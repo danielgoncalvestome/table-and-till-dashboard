@@ -1,7 +1,7 @@
 # Roadmap
 - [x] Redesign Apple completo (1.ª fase): painel, administração, login, menu e reservas públicos; refinar site institucional preservando identidade
 - [x] Controlos transparentes, tipografia de sistema, tema escuro mais claro, vidro limitado a superfícies fixas/janelas
-- [ ] Verificar páginas com sessão, interações, claro/escuro, telemóvel e ausência de desfoque em listas
+- [x] Verificar páginas com sessão, interações, claro/escuro, telemóvel e ausência de desfoque em listas
 - [x] Registo sem email obrigatório, username único, associação posterior de email e alteração de palavra-passe (registo, duplicados e mudança de password testados; entrega do email não verificada)
 - [x] Novo logótipo em todas as páginas
 - [x] Alerta no admin: mensagens não lidas / encomendas não em preparação nem enviadas
@@ -29,8 +29,9 @@
 - [x] Análise: gráficos circulares refeitos em SVG (anel 96px, legenda colada ao nome, sem cortes nem sobreposições)
 
 ## Dashboard macOS e Dock personalizável
-- [ ] Barra de menu fina e baça com página, restaurante, estado, tema, notificações e relógio
-- [ ] Grelha de widgets sem scroll vertical, com catálogo, ordem, visibilidade e tamanho editáveis dentro dos limites do ecrã
-- [ ] Novos widgets operacionais de menu, pratos, salas, reservas e pedidos
-- [ ] Ações rápidas escolhidas pelo restaurante na Dock, com ícones invertidos e janela de configuração
-- [ ] Validar claro/escuro, computador e telemóvel com sessão real
+- [x] Substituir widgets antigos pela referência: cinco cápsulas, planta interativa, pedidos, notificações, resumo e curva de ocupação
+- [x] Catálogo adicional com dados reais, grelha fluida e limites do ecrã
+- [x] Separar ações operacionais da navegação; formulários rápidos de pedido, reserva, sentar, libertar e prato
+- [x] Personalização numa segunda Dock ligada apenas ao botão dedicado
+- [x] Barra fina, tipografia Apple global e acabamento claro/escuro sem desfoque em listas
+- [x] Validar sessão real, movimento, personalização, computador e telemóvel

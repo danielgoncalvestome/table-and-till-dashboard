@@ -3,8 +3,20 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsAdmin, useRestaurant } from "@/lib/restaurant";
-import { DEFAULT_LAYOUT, normalizeLayout, type LayoutItem, type SectionId } from "@/lib/overview-layout";
-import { DEFAULT_DOCK_ACTIONS, normalizeDockActions, toggleDockAction, type DockActionId } from "@/lib/dock-actions";
+import {
+  DEFAULT_LAYOUT,
+  fitLayout,
+  normalizeLayout,
+  type LayoutItem,
+  type SectionId,
+} from "@/lib/overview-layout";
+import { useWorkspaceCopy } from "@/lib/i18n";
+import {
+  DEFAULT_DOCK_ACTIONS,
+  normalizeDockActions,
+  toggleDockAction,
+  type DockActionId,
+} from "@/lib/dock-actions";
 
 type DashboardCustomizationValue = {
   layout: LayoutItem[];
@@ -25,11 +37,12 @@ type DashboardCustomizationValue = {
 const Ctx = createContext<DashboardCustomizationValue | null>(null);
 
 export function DashboardCustomizationProvider({ children }: { children: ReactNode }) {
+  const copy = useWorkspaceCopy();
   const { restaurant: r } = useRestaurant();
   const { data: admin } = useIsAdmin();
   const isAdmin = !!admin;
-  const storeKey = `mt-overview-layout-${r.id}`;
-  const actionKey = `mt-dock-actions-${r.id}`;
+  const storeKey = `crumb-workspace-v3-${r.id}`;
+  const actionKey = `crumb-dock-actions-v3-${r.id}`;
   const [layout, setLayout] = useState<LayoutItem[]>(DEFAULT_LAYOUT);
   const [actions, setActions] = useState<DockActionId[]>(DEFAULT_DOCK_ACTIONS);
   const [editing, setEditing] = useState(false);
@@ -39,14 +52,20 @@ export function DashboardCustomizationProvider({ children }: { children: ReactNo
     queryFn: async () => (await supabase.rpc("default_overview_layout")).data ?? null,
   });
   const baseLayout = useMemo(() => {
-    const modern = Array.isArray(platformDefault) && platformDefault.some((x) => x && typeof x === "object" && "w" in x);
+    const modern =
+      Array.isArray(platformDefault) &&
+      platformDefault.some((x) => x && typeof x === "object" && "id" in x && x.id === "occupancy");
     return modern ? normalizeLayout(platformDefault) : DEFAULT_LAYOUT;
   }, [platformDefault]);
 
   useEffect(() => {
     if (platformDefault === undefined) return;
     const raw = localStorage.getItem(storeKey);
-    try { setLayout(raw ? normalizeLayout(JSON.parse(raw)) : baseLayout); } catch { setLayout(baseLayout); }
+    try {
+      setLayout(raw ? normalizeLayout(JSON.parse(raw)) : baseLayout);
+    } catch {
+      setLayout(baseLayout);
+    }
     setEditing(false);
   }, [storeKey, platformDefault, baseLayout]);
 
@@ -54,15 +73,24 @@ export function DashboardCustomizationProvider({ children }: { children: ReactNo
     try {
       const raw = localStorage.getItem(actionKey);
       setActions(raw ? normalizeDockActions(JSON.parse(raw)) : [...DEFAULT_DOCK_ACTIONS]);
-    } catch { setActions([...DEFAULT_DOCK_ACTIONS]); }
+    } catch {
+      setActions([...DEFAULT_DOCK_ACTIONS]);
+    }
   }, [actionKey]);
 
   const saveLayout = (next: LayoutItem[]) => {
-    const normalized = normalizeLayout(next);
+    const fitted = fitLayout(next);
+    if (!fitted) {
+      toast.info(copy.noSpace);
+      setLayout((old) => [...old]);
+      return;
+    }
+    const normalized = normalizeLayout(fitted);
     setLayout(normalized);
     localStorage.setItem(storeKey, JSON.stringify(normalized));
   };
-  const patchWidget = (id: SectionId, patch: Partial<Omit<LayoutItem, "id">>) => saveLayout(layout.map((x) => x.id === id ? { ...x, ...patch } : x));
+  const patchWidget = (id: SectionId, patch: Partial<Omit<LayoutItem, "id">>) =>
+    saveLayout(layout.map((x) => (x.id === id ? { ...x, ...patch } : x)));
   const moveWidget = (from: SectionId, to: SectionId) => {
     if (from === to) return;
     const next = [...layout];
@@ -75,8 +103,14 @@ export function DashboardCustomizationProvider({ children }: { children: ReactNo
   };
   const resetLayout = () => saveLayout(baseLayout.map((x) => ({ ...x })));
   const setAsDefault = async () => {
-    const { error } = await supabase.from("platform_settings").update({ overview_layout: layout as never, updated_at: new Date().toISOString() }).eq("id", 1);
-    if (error) { toast.error(error.message); return; }
+    const { error } = await supabase
+      .from("platform_settings")
+      .update({ overview_layout: layout as never, updated_at: new Date().toISOString() })
+      .eq("id", 1);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success("Disposição definida como predefinida para todos os restaurantes");
     await refetch();
   };
@@ -87,7 +121,27 @@ export function DashboardCustomizationProvider({ children }: { children: ReactNo
     localStorage.setItem(actionKey, JSON.stringify(next));
   };
 
-  return <Ctx.Provider value={{ layout, editing, setEditing, saveLayout, patchWidget, moveWidget, resetLayout, setAsDefault, isAdmin, actions, toggleAction, configOpen, setConfigOpen }}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider
+      value={{
+        layout,
+        editing,
+        setEditing,
+        saveLayout,
+        patchWidget,
+        moveWidget,
+        resetLayout,
+        setAsDefault,
+        isAdmin,
+        actions,
+        toggleAction,
+        configOpen,
+        setConfigOpen,
+      }}
+    >
+      {children}
+    </Ctx.Provider>
+  );
 }
 
 export function useDashboardCustomization() {

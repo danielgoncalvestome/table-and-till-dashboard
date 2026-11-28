@@ -1,0 +1,817 @@
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  BarChart3,
+  Bell,
+  Brain,
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  ChefHat,
+  Clock,
+  Flame,
+  MoreHorizontal,
+  Printer,
+  Users,
+  Utensils,
+} from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { supabase } from "@/integrations/supabase/client";
+import { useResData } from "@/components/res/data";
+import { useRestaurant } from "@/lib/restaurant";
+import { useCatalog } from "@/lib/use-catalog";
+import { useI18n, useWorkspaceCopy } from "@/lib/i18n";
+import { fetchEvents, summarize } from "@/lib/analytics";
+import {
+  fetchReservations,
+  menuInsights,
+  reservationInsights,
+  summarizeReservations,
+} from "@/lib/insights";
+import { canAccess } from "@/lib/team-rules";
+import { hhmm, isLate, tableState, todayStr } from "@/lib/reservations";
+import { formatPrice } from "@/lib/menu";
+import { ORDER_STATUSES, ORDER_STATUS_LABEL, type CartLine } from "@/lib/orders";
+import type { SectionId } from "@/lib/overview-layout";
+import { RoomWidget } from "./RoomWidget";
+
+export function useOverviewData() {
+  const { restaurant: r, refresh } = useRestaurant();
+  const { lang } = useI18n();
+  const c = useWorkspaceCopy();
+  const qc = useQueryClient();
+  const { tables, res, zones } = useResData(todayStr());
+  const { data: cat } = useCatalog(r.id);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const interval = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(interval);
+  }, []);
+  const ordersQuery = useQuery({
+    queryKey: ["orders", r.id],
+    refetchInterval: 15000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("table_orders")
+        .select("*")
+        .eq("restaurant_id", r.id)
+        .eq("cleared", false)
+        .order("created_at");
+      if (error) throw error;
+      return data;
+    },
+  });
+  const dailyOrdersQuery = useQuery({
+    queryKey: ["daily-orders", r.id, todayStr()],
+    refetchInterval: 30000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("table_orders")
+        .select("*")
+        .eq("restaurant_id", r.id)
+        .gte("created_at", new Date(todayStr() + "T00:00:00").toISOString());
+      if (error) throw error;
+      return data;
+    },
+  });
+  const { data: events } = useQuery({
+    queryKey: ["events", r.id],
+    queryFn: () => fetchEvents(r.id),
+  });
+  const { data: res30 } = useQuery({
+    queryKey: ["res-intel", r.id],
+    queryFn: () => fetchReservations(r.id, 30),
+  });
+  const { data: wait = [] } = useQuery({
+    queryKey: ["waitlist", r.id],
+    refetchInterval: 20000,
+    queryFn: async () =>
+      (
+        await supabase
+          .from("waitlist")
+          .select("*")
+          .eq("restaurant_id", r.id)
+          .eq("status", "waiting")
+      ).data ?? [],
+  });
+  const active = tables.filter((t) => t.active),
+    dishes = (cat?.dishes ?? []).filter((d) => !d.archived);
+  const seated = res.filter((x) => x.status === "seated"),
+    completed = res.filter((x) => x.status === "completed");
+  const valid = res.filter((x) => !["cancelled", "no_show"].includes(x.status));
+  const occupancy = active.length
+    ? Math.round(
+        (active.filter(
+          (t) => tableState(t.id, res, r.late_tolerance_minutes, now).state === "seated",
+        ).length /
+          active.length) *
+          100,
+      )
+    : 0;
+  const covers = valid.reduce((sum, x) => sum + x.party, 0),
+    currentGuests = seated.reduce((sum, x) => sum + x.party, 0);
+  const openOrders = (ordersQuery.data ?? []).filter(
+    (o) => !["delivered", "cancelled"].includes(o.status),
+  );
+  const dailyOrders = (dailyOrdersQuery.data ?? []).filter((o) => o.status !== "cancelled");
+  const ticket = dailyOrders.length
+    ? dailyOrders.reduce((sum, x) => sum + Number(x.total), 0) / dailyOrders.length
+    : null;
+  const completedDurations = completed
+    .map((x) => (Date.parse(x.updated_at) - Date.parse(x.starts_at)) / 60000)
+    .filter((x) => x > 0 && x < 720);
+  const duration = completedDurations.length
+    ? Math.round(completedDurations.reduce((a, b) => a + b, 0) / completedDurations.length)
+    : null;
+  const hours = Array.from({ length: 13 }, (_, i) => i + 11);
+  const curve = hours.map((hour) => {
+    const at = new Date(todayStr() + `T${String(hour).padStart(2, "0")}:00:00`).getTime();
+    const occupied = new Set(
+      valid
+        .filter((x) => x.table_id && Date.parse(x.starts_at) <= at && Date.parse(x.ends_at) > at)
+        .map((x) => x.table_id),
+    );
+    return active.length ? Math.round((occupied.size / active.length) * 100) : 0;
+  });
+  const peopleByHour = hours.map((hour) =>
+    valid
+      .filter((x) => new Date(x.starts_at).getHours() === hour)
+      .reduce((sum, x) => sum + x.party, 0),
+  );
+  const maxPeople = Math.max(...peopleByHour),
+    peak = maxPeople ? hours[peopleByHour.indexOf(maxPeople)] : null;
+  const upcoming = valid
+    .filter((x) => ["pending", "confirmed"].includes(x.status) && Date.parse(x.starts_at) > now)
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  const s = events ? summarize(events) : null;
+  const intelligence = [
+    ...(s && cat ? menuInsights(s, cat, lang === "pt") : []),
+    ...(res30 ? reservationInsights(summarizeReservations(res30), lang === "pt") : []),
+  ];
+  const popular = useMemo(() => {
+    const totals = new Map<string, { name: string; qty: number }>();
+    for (const o of dailyOrders)
+      for (const line of o.items as CartLine[]) {
+        const old = totals.get(line.dish_id);
+        totals.set(line.dish_id, { name: line.name, qty: (old?.qty ?? 0) + line.qty });
+      }
+    return [...totals.values()].sort((a, b) => b.qty - a.qty).slice(0, 5);
+  }, [dailyOrders]);
+  const alerts: {
+    title: string;
+    detail: string;
+    tone: string;
+    icon: typeof Bell;
+    to: "/dashboard/reservations" | "/dashboard/orders" | "/dashboard/menus";
+  }[] = [];
+  upcoming
+    .filter((x) => Date.parse(x.starts_at) - now <= 30 * 60000)
+    .slice(0, 3)
+    .forEach((x) =>
+      alerts.push({
+        title: `${c.coming} ${Math.max(1, Math.round((Date.parse(x.starts_at) - now) / 60000))} min`,
+        detail: `${x.table_id ? `${c.table} ${tables.find((t) => t.id === x.table_id)?.label ?? "—"}` : x.name} · ${x.party} ${c.party.toLowerCase()}`,
+        tone: "reserved",
+        icon: CalendarDays,
+        to: "/dashboard/reservations",
+      }),
+    );
+  res
+    .filter((x) => isLate(x.status, x.starts_at, r.late_tolerance_minutes, now))
+    .slice(0, 2)
+    .forEach((x) =>
+      alerts.push({
+        title: c.lateReservation,
+        detail: `${x.name} · ${hhmm(x.starts_at)}`,
+        tone: "seated",
+        icon: CalendarDays,
+        to: "/dashboard/reservations",
+      }),
+    );
+  openOrders
+    .filter((o) => now - Date.parse(o.created_at) > 15 * 60000)
+    .slice(0, 2)
+    .forEach((o) =>
+      alerts.push({
+        title: c.lateOrder,
+        detail: `${c.table} ${o.table_label} · ${Math.round((now - Date.parse(o.created_at)) / 60000)} min`,
+        tone: "seated",
+        icon: ChefHat,
+        to: "/dashboard/orders",
+      }),
+    );
+  if (wait.length)
+    alerts.push({
+      title: `${wait.length} ${c.waiting}`,
+      detail: wait
+        .map((x) => x.name)
+        .slice(0, 2)
+        .join(", "),
+      tone: "neutral",
+      icon: Users,
+      to: "/dashboard/reservations",
+    });
+  const unverified = dishes.filter((d) => !d.allergens_verified);
+  if (unverified.length)
+    alerts.push({
+      title: c.allergens,
+      detail: `${unverified.length} ${c.allergensPending}`,
+      tone: "reserved",
+      icon: AlertTriangle,
+      to: "/dashboard/menus",
+    });
+  const unavailable = dishes.filter((d) => !d.available);
+  if (unavailable.length)
+    alerts.push({
+      title: c.availability,
+      detail: `${unavailable.length} ${c.unavailable}`,
+      tone: "neutral",
+      icon: Utensils,
+      to: "/dashboard/menus",
+    });
+  async function advance(id: string, status: string) {
+    const index = ORDER_STATUSES.indexOf(status as (typeof ORDER_STATUSES)[number]);
+    const next = ORDER_STATUSES[Math.min(index + 1, 3)];
+    if (!next) return;
+    const { error } = await supabase
+      .from("table_orders")
+      .update({ status: next, updated_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) return toast.error(error.message);
+    void ordersQuery.refetch();
+    void qc.invalidateQueries({ queryKey: ["orders", r.id] });
+  }
+  async function cancel(id: string) {
+    if (!window.confirm(c.confirmCancel)) return;
+    const { error } = await supabase
+      .from("table_orders")
+      .update({ status: "cancelled", updated_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) return toast.error(error.message);
+    void ordersQuery.refetch();
+  }
+  async function flag(key: "published" | "booking_enabled" | "orders_enabled", v: boolean) {
+    const patch: { published?: boolean; booking_enabled?: boolean; orders_enabled?: boolean } = {};
+    patch[key] = v;
+    const { error } = await supabase.from("restaurants").update(patch).eq("id", r.id);
+    if (error) return toast.error(error.message);
+    refresh();
+  }
+  async function availability(id: string, v: boolean) {
+    const { error } = await supabase.from("dishes").update({ available: v }).eq("id", id);
+    if (error) return toast.error(error.message);
+    void qc.invalidateQueries({ queryKey: ["catalog", r.id] });
+  }
+  return {
+    r,
+    c,
+    lang,
+    now,
+    tables,
+    res,
+    zones,
+    active,
+    dishes,
+    cat,
+    occupancy,
+    covers,
+    currentGuests,
+    valid,
+    seated,
+    completed,
+    openOrders,
+    ticket,
+    duration,
+    hours,
+    curve,
+    peak,
+    maxPeople,
+    upcoming,
+    intelligence,
+    popular,
+    alerts,
+    unverified,
+    unavailable,
+    advance,
+    cancel,
+    flag,
+    availability,
+    served: new Set(completed.map((x) => x.table_id).filter(Boolean)).size,
+  };
+}
+type Data = ReturnType<typeof useOverviewData>;
+const Empty = ({
+  children,
+  icon: Icon = CheckCircle2,
+}: {
+  children: ReactNode;
+  icon?: typeof Users;
+}) => (
+  <div className="widget-empty">
+    <Icon className="h-7 w-7 opacity-40" />
+    <p>{children}</p>
+  </div>
+);
+function WidgetTitle({
+  icon: Icon,
+  title,
+  action,
+}: {
+  icon: typeof Users;
+  title: string;
+  action?: ReactNode;
+}) {
+  return (
+    <header className="widget-drag-handle mb-3 flex shrink-0 items-center gap-2">
+      <Icon className="h-4 w-4 text-muted-foreground" />
+      <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</h2>
+      {action}
+    </header>
+  );
+}
+function Capsule({
+  label,
+  value,
+  sub,
+  icon: Icon,
+  children,
+}: {
+  label: string;
+  value: ReactNode;
+  sub?: string;
+  icon: typeof Users;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="widget-drag-handle kpi-capsule">
+      <span className="kpi-symbol">
+        <Icon className="h-5 w-5" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="kpi-value">{value}</p>
+        <p className="truncate text-xs text-muted-foreground">{sub ?? label}</p>
+      </div>
+      {children}
+    </div>
+  );
+}
+export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
+  const c = d.c;
+  const [selectedOrder, setSelectedOrder] = useState<string | null>(null);
+  const order = d.openOrders.find((o) => o.id === selectedOrder) ?? d.openOrders[0];
+  if (id === "floor") return <RoomWidget now={d.now} />;
+  if (id === "occupancy")
+    return (
+      <Capsule label={c.occupancy} value={`${d.occupancy}%`} icon={Users}>
+        <svg
+          viewBox="0 0 44 44"
+          className="h-11 w-11 shrink-0 -rotate-90"
+          aria-label={`${d.occupancy}%`}
+        >
+          <circle cx={22} cy={22} r={17} fill="none" className="stroke-muted" strokeWidth={5} />
+          <circle
+            cx={22}
+            cy={22}
+            r={17}
+            fill="none"
+            className="stroke-st-free"
+            strokeWidth={5}
+            strokeLinecap="round"
+            strokeDasharray={`${(d.occupancy / 100) * 107} 107`}
+          />
+        </svg>
+      </Capsule>
+    );
+  if (id === "reservations")
+    return <Capsule label={c.reservations} value={d.valid.length} icon={CalendarDays} />;
+  if (id === "people")
+    return (
+      <Capsule
+        label={c.people}
+        value={d.covers}
+        sub={`${c.people} · ${d.currentGuests} ${c.now.toLowerCase()}`}
+        icon={Users}
+      />
+    );
+  if (id === "clock")
+    return (
+      <Capsule
+        label={c.clock}
+        value={new Date(d.now).toLocaleTimeString(d.lang === "pt" ? "pt-PT" : "en-GB", {
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "Europe/Lisbon",
+        })}
+        sub={new Date(d.now).getHours() < 16 ? c.lunch : c.dinner}
+        icon={Clock}
+      />
+    );
+  if (id === "peak")
+    return (
+      <Capsule
+        label={c.peak}
+        value={d.peak ? `${d.peak}:00` : "—"}
+        sub={d.peak ? `${c.peak} · ${d.maxPeople} ${c.party.toLowerCase()}` : c.noPeak}
+        icon={Flame}
+      />
+    );
+  if (id === "orders")
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <WidgetTitle
+          icon={ChefHat}
+          title={`${c.orders} (${d.openOrders.length})`}
+          action={
+            <Button asChild size="icon" variant="ghost" className="!h-6 !w-6">
+              <Link to="/dashboard/orders" aria-label={c.orders}>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </Button>
+          }
+        />
+        {order ? (
+          <>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <div className="live-order-highlight">
+                <div className="mb-2 flex items-center gap-1.5">
+                  <span
+                    className={`status-dot status-${order.status === "new" ? "seated" : order.status === "ready" ? "free" : "reserved"}`}
+                  />
+                  <strong className="min-w-0 flex-1 truncate text-sm">
+                    {c.table} {order.table_label}
+                  </strong>
+                  <span className="text-[10px] text-muted-foreground">
+                    {Math.max(0, Math.floor((d.now - Date.parse(order.created_at)) / 60000))} min
+                  </span>
+                </div>
+                <ul className="space-y-1 text-xs">
+                  {(order.items as CartLine[]).map((line, i) => (
+                    <li key={i}>
+                      {line.qty} × {line.name}
+                      {line.note && (
+                        <span className="block text-muted-foreground">{line.note}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-xs font-semibold text-muted-foreground">
+                  {formatPrice(Number(order.total))}
+                </p>
+              </div>
+              <div className="mt-1 divide-y">
+                {d.openOrders
+                  .filter((o) => o.id !== order.id)
+                  .map((o) => (
+                    <Button
+                      variant="ghost"
+                      key={o.id}
+                      className="!h-auto w-full justify-start gap-2 px-1 py-2.5"
+                      onClick={() => setSelectedOrder(o.id)}
+                    >
+                      <span
+                        className={`status-dot status-${o.status === "new" ? "seated" : o.status === "ready" ? "free" : "reserved"}`}
+                      />
+                      <span className="flex-1 text-left text-xs font-semibold">
+                        {c.table} {o.table_label}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground">
+                        {Math.floor((d.now - Date.parse(o.created_at)) / 60000)} min
+                      </span>
+                    </Button>
+                  ))}
+              </div>
+            </div>
+            <div className="mt-2 flex shrink-0 justify-around border-t pt-2">
+              {canAccess(d.r.role, d.r.permissions, "orders") && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  title={c.advance}
+                  aria-label={c.advance}
+                  onClick={() => void d.advance(order.id, order.status)}
+                >
+                  <Check className="h-5 w-5" />
+                </Button>
+              )}
+              <Button
+                variant="ghost"
+                size="icon"
+                title={c.print}
+                aria-label={c.print}
+                onClick={() => window.print()}
+              >
+                <Printer className="h-4 w-4" />
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" title={c.options} aria-label={c.options}>
+                    <MoreHorizontal className="h-5 w-5" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem disabled>
+                    {ORDER_STATUS_LABEL[d.lang][order.status as keyof typeof ORDER_STATUS_LABEL.pt]}
+                  </DropdownMenuItem>
+                  {canAccess(d.r.role, d.r.permissions, "orders") && (
+                    <DropdownMenuItem onClick={() => void d.cancel(order.id)}>
+                      {c.cancelOrder}
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+            <div className="workspace-print-order">
+              <h2>
+                {d.r.name} · {c.table} {order.table_label}
+              </h2>
+              {(order.items as CartLine[]).map((line, i) => (
+                <p key={i}>
+                  {line.qty} × {line.name} {line.note}
+                </p>
+              ))}
+              <p>{formatPrice(Number(order.total))}</p>
+            </div>
+          </>
+        ) : (
+          <Empty icon={ChefHat}>{c.noOrders}</Empty>
+        )}
+      </div>
+    );
+  if (id === "alerts")
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <WidgetTitle
+          icon={Bell}
+          title={c.alerts}
+          action={<span className="widget-counter">{d.alerts.length}</span>}
+        />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {d.alerts.length ? (
+            d.alerts.map((a, i) => (
+              <Link key={i} to={a.to} className="operational-alert">
+                <span className={`alert-symbol tone-${a.tone}`}>
+                  <a.icon className="h-4 w-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <strong className="block text-xs font-semibold">{a.title}</strong>
+                  <span className="block text-[11px] text-muted-foreground">{a.detail}</span>
+                </span>
+                <ArrowUpRight className="h-3 w-3 shrink-0 text-muted-foreground" />
+              </Link>
+            ))
+          ) : (
+            <Empty>{c.noAlerts}</Empty>
+          )}
+        </div>
+      </div>
+    );
+  if (id === "summary")
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <WidgetTitle icon={BarChart3} title={c.summary} />
+        <div className="daily-summary-grid flex-1">
+          {[
+            [c.served, d.served],
+            [
+              c.duration,
+              d.duration ? `${Math.floor(d.duration / 60)}h ${d.duration % 60}min` : "—",
+            ],
+            [c.ticket, d.ticket !== null ? formatPrice(d.ticket) : "—"],
+          ].map(([label, value]) => (
+            <div key={label} className="min-w-0">
+              <p className="summary-value">{value}</p>
+              <p className="text-[11px] text-muted-foreground">{label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  if (id === "curve") return <OccupancyCurve data={d} />;
+  if (id === "intelligence")
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <WidgetTitle icon={Brain} title={c.intelligence} />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {d.intelligence.length ? (
+            <ul className="space-y-3 text-xs">
+              {d.intelligence.map((text, i) => (
+                <li key={i} className="flex gap-2">
+                  <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-chart-4" />
+                  {text}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Empty icon={Brain}>{c.noData}</Empty>
+          )}
+        </div>
+      </div>
+    );
+  if (id === "popular")
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <WidgetTitle icon={Utensils} title={c.popular} />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {d.popular.length ? (
+            d.popular.map((x, i) => (
+              <div className="mb-3" key={x.name}>
+                <div className="mb-1 flex gap-2 text-xs">
+                  <span className="text-muted-foreground">{i + 1}</span>
+                  <span className="min-w-0 flex-1 truncate">{x.name}</span>
+                  <strong>{x.qty}</strong>
+                </div>
+                <div className="h-1.5 rounded-full bg-muted">
+                  <div
+                    className="h-full rounded-full bg-chart-2"
+                    style={{ width: `${(x.qty / (d.popular[0]?.qty ?? 1)) * 100}%` }}
+                  />
+                </div>
+              </div>
+            ))
+          ) : (
+            <Empty icon={Utensils}>{c.noData}</Empty>
+          )}
+        </div>
+      </div>
+    );
+  if (id === "menu")
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <WidgetTitle icon={Utensils} title={c.menu} />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <p className="mb-3 text-2xl font-semibold tabular-nums">
+            {d.dishes.length}
+            <span className="ml-2 text-xs font-normal text-muted-foreground">
+              {d.lang === "pt" ? "pratos" : "dishes"}
+            </span>
+          </p>
+          {(
+            [
+              ["published", c.published, "menus"],
+              ["booking_enabled", c.booking, "reservations"],
+              ["orders_enabled", c.ordering, "orders"],
+            ] as const
+          ).map(([key, label, perm]) => (
+            <label
+              key={key}
+              className="flex items-center justify-between gap-2 border-t py-3 text-xs"
+            >
+              {label}
+              <Switch
+                checked={!!d.r[key]}
+                disabled={!canAccess(d.r.role, d.r.permissions, perm)}
+                onCheckedChange={(v) => void d.flag(key, v)}
+              />
+            </label>
+          ))}
+        </div>
+      </div>
+    );
+  if (id === "allergens" || id === "availability")
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <WidgetTitle icon={id === "allergens" ? AlertTriangle : Utensils} title={c[id]} />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {(id === "allergens" ? d.unverified : d.dishes).map((dish) => (
+            <div key={dish.id} className="flex items-center gap-2 border-b py-2.5 text-xs">
+              {dish.image_url && (
+                <img
+                  src={dish.image_url}
+                  alt=""
+                  loading="lazy"
+                  className="h-8 w-8 rounded-md object-cover"
+                />
+              )}
+              <span className="min-w-0 flex-1 truncate">{dish.name}</span>
+              {id === "availability" ? (
+                <Switch
+                  disabled={!canAccess(d.r.role, d.r.permissions, "menus")}
+                  checked={dish.available}
+                  aria-label={`${dish.name} ${c.available}`}
+                  onCheckedChange={(v) => void d.availability(dish.id, v)}
+                />
+              ) : (
+                <AlertTriangle className="h-3.5 w-3.5 text-st-reserved" />
+              )}
+            </div>
+          ))}
+          {id === "allergens" && !d.unverified.length && <Empty>{c.noAlerts}</Empty>}
+        </div>
+      </div>
+    );
+  const list =
+    id === "arrivals"
+      ? d.upcoming
+      : [...d.seated].sort((a, b) => Date.parse(a.ends_at) - Date.parse(b.ends_at));
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <WidgetTitle icon={CalendarDays} title={c[id]} />
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {list.length ? (
+          list.map((x) => (
+            <div key={x.id} className="flex gap-2 border-b py-3">
+              <span className="text-xs font-semibold tabular-nums">
+                {hhmm(id === "arrivals" ? x.starts_at : x.ends_at)}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold">{x.name}</p>
+                <p className="text-[11px] text-muted-foreground">
+                  {c.table} {d.tables.find((t) => t.id === x.table_id)?.label ?? "—"} · {x.party}{" "}
+                  {c.party.toLowerCase()}
+                </p>
+              </div>
+            </div>
+          ))
+        ) : (
+          <Empty icon={Clock}>{id === "arrivals" ? c.emptyReservations : c.noSeated}</Empty>
+        )}
+      </div>
+    </div>
+  );
+}
+function OccupancyCurve({ data: d }: { data: Data }) {
+  const c = d.c;
+  const points = d.curve.map((v, i) => ({
+    x: 10 + (i * 380) / (d.curve.length - 1),
+    y: 68 - v * 0.56,
+  }));
+  const line = points
+    .map((p, i) => {
+      const previous = points[i - 1];
+      return previous
+        ? `C${previous.x + (p.x - previous.x) / 2},${previous.y} ${previous.x + (p.x - previous.x) / 2},${p.y} ${p.x},${p.y}`
+        : `M${p.x},${p.y}`;
+    })
+    .join(" ");
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <header className="widget-drag-handle flex shrink-0 items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold">{c.curve}</h2>
+        <span className="text-[10px] text-muted-foreground">{c.estimated}</span>
+      </header>
+      <div className="flex min-h-0 flex-1 items-center gap-3">
+        <svg
+          viewBox="0 0 400 82"
+          className="h-full min-h-0 flex-1 overflow-visible"
+          preserveAspectRatio="none"
+          role="img"
+          aria-label={c.estimated}
+        >
+          <defs>
+            <linearGradient id="occupancy-area" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="var(--chart-1)" stopOpacity=".4" />
+              <stop offset="1" stopColor="var(--chart-1)" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {[20, 44, 68].map((y) => (
+            <path
+              key={y}
+              d={`M10 ${y}H390`}
+              className="stroke-border"
+              strokeWidth=".6"
+              fill="none"
+            />
+          ))}
+          <path d={`${line} L390,70 L10,70Z`} fill="url(#occupancy-area)" />
+          <path
+            d={line}
+            className="stroke-chart-1"
+            strokeWidth={2.5}
+            fill="none"
+            vectorEffect="non-scaling-stroke"
+            strokeLinejoin="round"
+          />
+          {d.hours
+            .filter((_, i) => i % 3 === 0)
+            .map((h) => (
+              <text
+                key={h}
+                x={10 + ((h - 11) * 380) / 12}
+                y={80}
+                fontSize={8}
+                textAnchor="middle"
+                fill="var(--muted-foreground)"
+              >
+                {h}:00
+              </text>
+            ))}
+        </svg>
+        <div className="shrink-0 text-right">
+          <p className="text-2xl font-semibold tabular-nums">{d.occupancy}%</p>
+          <p className="text-[10px] text-muted-foreground">{c.clock.toLowerCase()}</p>
+        </div>
+      </div>
+    </div>
+  );
+}

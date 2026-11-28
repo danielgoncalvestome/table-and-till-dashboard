@@ -1,30 +1,117 @@
-import { BarChart3, BookOpen, Brain, CalendarPlus, ChefHat, LayoutGrid, Palette, UtensilsCrossed, type LucideIcon } from "lucide-react";
-
+import {
+  CalendarPlus,
+  ChefHat,
+  DoorOpen,
+  Receipt,
+  UtensilsCrossed,
+  UserPlus,
+  ShieldOff,
+  Pause,
+  type LucideIcon,
+} from "lucide-react";
 export const MAX_DOCK_ACTIONS = 6;
-export const DOCK_ACTION_IDS = ["new-reservation", "orders", "room", "new-dish", "menus", "design", "intelligence", "analytics"] as const;
+export const DOCK_ACTION_IDS = [
+  "new-order",
+  "new-reservation",
+  "seat",
+  "release",
+  "new-dish",
+  "waitlist",
+  "block-table",
+  "pause-room",
+] as const;
 export type DockActionId = (typeof DOCK_ACTION_IDS)[number];
-export type DockAction = { id: DockActionId; label: string; icon: LucideIcon; color: string; plus?: boolean };
-
+export type DockAction = {
+  id: DockActionId;
+  label: string;
+  icon: LucideIcon;
+  color: string;
+  plus: boolean;
+  permission: "orders" | "reservations" | "menus" | "room_edit";
+};
 export const DOCK_ACTIONS: DockAction[] = [
-  { id: "new-reservation", label: "Nova reserva", icon: CalendarPlus, color: "#ff3b30", plus: true },
-  { id: "orders", label: "Pedidos ao vivo", icon: ChefHat, color: "#ff2d55" },
-  { id: "room", label: "Abrir sala", icon: LayoutGrid, color: "#248a3d" },
-  { id: "new-dish", label: "Novo prato", icon: UtensilsCrossed, color: "#ff9f0a", plus: true },
-  { id: "menus", label: "Gerir menus", icon: BookOpen, color: "#ff9f0a" },
-  { id: "design", label: "Editar design", icon: Palette, color: "#bf5af2" },
-  { id: "intelligence", label: "Menu Intelligence", icon: Brain, color: "#5856d6" },
-  { id: "analytics", label: "Abrir análise", icon: BarChart3, color: "#007aff" },
+  {
+    id: "new-order",
+    label: "Criar pedido rápido",
+    icon: ChefHat,
+    color: "var(--dock-orders)",
+    plus: true,
+    permission: "orders",
+  },
+  {
+    id: "new-reservation",
+    label: "Nova reserva",
+    icon: CalendarPlus,
+    color: "var(--dock-reservations)",
+    plus: true,
+    permission: "reservations",
+  },
+  {
+    id: "seat",
+    label: "Sentar clientes",
+    icon: DoorOpen,
+    color: "var(--dock-room)",
+    plus: true,
+    permission: "reservations",
+  },
+  {
+    id: "release",
+    label: "Libertar mesa",
+    icon: Receipt,
+    color: "var(--dock-room)",
+    plus: false,
+    permission: "reservations",
+  },
+  {
+    id: "new-dish",
+    label: "Adicionar prato",
+    icon: UtensilsCrossed,
+    color: "var(--dock-menu)",
+    plus: true,
+    permission: "menus",
+  },
+  {
+    id: "waitlist",
+    label: "Adicionar à espera",
+    icon: UserPlus,
+    color: "var(--dock-intelligence)",
+    plus: true,
+    permission: "reservations",
+  },
+  {
+    id: "block-table",
+    label: "Pausar reservas da mesa",
+    icon: ShieldOff,
+    color: "var(--dock-room)",
+    plus: false,
+    permission: "room_edit",
+  },
+  {
+    id: "pause-room",
+    label: "Pausar reservas da sala",
+    icon: Pause,
+    color: "var(--dock-room)",
+    plus: false,
+    permission: "room_edit",
+  },
 ];
-
-export const DEFAULT_DOCK_ACTIONS: DockActionId[] = ["new-reservation", "orders", "room"];
-
+export const DEFAULT_DOCK_ACTIONS: DockActionId[] = ["new-order", "new-reservation", "seat"];
 export function normalizeDockActions(v: unknown): DockActionId[] {
   if (!Array.isArray(v)) return [...DEFAULT_DOCK_ACTIONS];
-  const valid = v.filter((x): x is DockActionId => typeof x === "string" && (DOCK_ACTION_IDS as readonly string[]).includes(x));
-  return [...new Set(valid)].slice(0, MAX_DOCK_ACTIONS);
+  const valid = v.filter(
+    (x): x is DockActionId =>
+      typeof x === "string" && (DOCK_ACTION_IDS as readonly string[]).includes(x),
+  );
+  return valid.length
+    ? [...new Set(valid)].slice(0, MAX_DOCK_ACTIONS)
+    : v.length
+      ? [...DEFAULT_DOCK_ACTIONS]
+      : [];
 }
-
 export function toggleDockAction(current: DockActionId[], id: DockActionId): DockActionId[] {
-  if (current.includes(id)) return current.filter((x) => x !== id);
-  return current.length >= MAX_DOCK_ACTIONS ? current : [...current, id];
+  return current.includes(id)
+    ? current.filter((x) => x !== id)
+    : current.length >= MAX_DOCK_ACTIONS
+      ? current
+      : [...current, id];
 }

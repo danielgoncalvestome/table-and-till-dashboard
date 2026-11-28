@@ -1,0 +1,405 @@
+import { useId, useState } from "react";
+import {
+  CalendarDays,
+  Check,
+  ChefHat,
+  Maximize2,
+  Minus,
+  MoreHorizontal,
+  Plus,
+  Users,
+  X,
+} from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useResData } from "@/components/res/data";
+import { TableOrdersList } from "@/components/res/TableOrderDialog";
+import { hhmm, tableState, todayStr } from "@/lib/reservations";
+import { useWorkspaceCopy } from "@/lib/i18n";
+import { canAccess } from "@/lib/team-rules";
+import { supabase } from "@/integrations/supabase/client";
+import { WorkspaceOperation } from "./WorkspaceOperations";
+import type { DockActionId } from "@/lib/dock-actions";
+import type { Database } from "@/integrations/supabase/types";
+type Table = Database["public"]["Tables"]["dining_tables"]["Row"];
+
+function Chairs({ table: t }: { table: Table }) {
+  const n = Math.min(16, t.seats),
+    round = t.shape === "round";
+  return (
+    <>
+      {Array.from({ length: n }, (_, i) => {
+        if (round) {
+          const a = (i * 2 * Math.PI) / n - Math.PI / 2;
+          return (
+            <rect
+              key={i}
+              x={-10}
+              y={-5}
+              width={20}
+              height={10}
+              rx={4}
+              transform={`translate(${t.w / 2 + (t.w / 2 + 7) * Math.cos(a)} ${t.h / 2 + (t.h / 2 + 7) * Math.sin(a)}) rotate(${(a * 180) / Math.PI + 90})`}
+              className="room-chair"
+            />
+          );
+        }
+        const top = Math.ceil(n / 2),
+          bottom = n - top,
+          upper = i < top,
+          count = upper ? top : bottom,
+          index = upper ? i : i - top;
+        return (
+          <rect
+            key={i}
+            x={(t.w * (index + 1)) / (count + 1) - 10}
+            y={upper ? -11 : t.h + 2}
+            width={20}
+            height={9}
+            rx={4}
+            className="room-chair"
+          />
+        );
+      })}
+    </>
+  );
+}
+export function RoomWidget({ now, expanded = false }: { now: number; expanded?: boolean }) {
+  const c = useWorkspaceCopy();
+  const { r, zones, tables, res } = useResData(todayStr());
+  const qc = useQueryClient();
+  const uid = useId().replace(/:/g, "");
+  const [zoneId, setZoneId] = useState("");
+  const [zoom, setZoom] = useState(1);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [full, setFull] = useState(false);
+  const [showOrders, setShowOrders] = useState(false);
+  const [operation, setOperation] = useState<{ action: DockActionId; tableId: string } | null>(
+    null,
+  );
+  const zone = zones.find((z) => z.id === zoneId) ?? zones[0];
+  const active = tables.filter((t) => t.active && (!zone || t.zone_id === zone.id));
+  const samePosition =
+    active.length > 1 && active.every((t) => t.x === active[0]?.x && t.y === active[0]?.y);
+  const positioned = active.map((t, i) =>
+    samePosition ? { ...t, x: 50 + (i % 4) * 150, y: 50 + Math.floor(i / 4) * 140 } : t,
+  );
+  const minX = Math.min(0, ...positioned.map((t) => t.x - 35)),
+    minY = Math.min(0, ...positioned.map((t) => t.y - 35));
+  const width = Math.max(320, ...positioned.map((t) => t.x + t.w + 40)) - minX,
+    height = Math.max(200, ...positioned.map((t) => t.y + t.h + 40)) - minY;
+  const pick = tables.find((t) => t.id === selected);
+  const state = pick ? tableState(pick.id, res, r.late_tolerance_minutes, now) : null;
+  const counts = { free: 0, seated: 0, reserved: 0 };
+  active.forEach((t) => {
+    const s = tableState(t.id, res, r.late_tolerance_minutes, now).state;
+    counts[s === "late" ? "reserved" : s]++;
+  });
+  async function seatReservation() {
+    if (!state?.next) return;
+    const { error } = await supabase
+      .from("reservations")
+      .update({ status: "seated", updated_at: new Date().toISOString() })
+      .eq("id", state.next.id);
+    if (error) return toast.error(error.message);
+    void qc.invalidateQueries({ queryKey: ["reservations", r.id] });
+    setSelected(null);
+  }
+  const allowed = canAccess(r.role, r.permissions, "reservations");
+  return (
+    <div className="room-widget flex h-full min-h-0 flex-col">
+      <header className="widget-drag-handle flex shrink-0 items-center gap-1.5 pb-2">
+        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{zone?.name ?? c.floor}</h2>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="!h-7 !w-7"
+          title={c.full}
+          aria-label={c.full}
+          onClick={() => setFull(true)}
+        >
+          <Maximize2 className="h-3.5 w-3.5" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="!h-7 !w-7"
+          aria-label={c.configureWidgets}
+          title={c.configureWidgets}
+          onClick={() => {
+            document.dispatchEvent(new CustomEvent("crumb-edit-widgets"));
+          }}
+        >
+          <MoreHorizontal className="h-4 w-4" />
+        </Button>
+      </header>
+      {zones.length > 1 && (
+        <div
+          className="room-tabs mb-2 flex shrink-0 gap-0.5 overflow-x-auto"
+          role="tablist"
+          aria-label={c.floor}
+        >
+          {zones.map((z) => (
+            <Button
+              key={z.id}
+              role="tab"
+              aria-selected={zone?.id === z.id}
+              variant="ghost"
+              className="!h-7 shrink-0 px-2 text-[11px]"
+              onClick={() => {
+                setZoneId(z.id);
+                setSelected(null);
+                setZoom(1);
+              }}
+            >
+              {z.name}
+            </Button>
+          ))}
+        </div>
+      )}
+      <div className="room-canvas relative min-h-0 flex-1 overflow-hidden rounded-xl">
+        {active.length ? (
+          <svg
+            className="h-full w-full"
+            viewBox={`${minX} ${minY} ${width} ${height}`}
+            preserveAspectRatio="xMidYMid meet"
+            aria-label={c.floor}
+          >
+            <defs>
+              <pattern id={`grid-${uid}`} width={30} height={30} patternUnits="userSpaceOnUse">
+                <path
+                  d="M 30 0 L 0 0 0 30"
+                  fill="none"
+                  className="room-grid-line"
+                  strokeWidth={0.7}
+                />
+              </pattern>
+              {(["free", "seated", "reserved"] as const).map((s) => (
+                <linearGradient key={s} id={`${s}-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor={`var(--st-${s})`} stopOpacity=".48" />
+                  <stop offset="1" stopColor={`var(--st-${s})`} stopOpacity=".2" />
+                </linearGradient>
+              ))}
+            </defs>
+            <rect x={minX} y={minY} width={width} height={height} fill={`url(#grid-${uid})`} />
+            <g
+              transform={`translate(${width / 2} ${height / 2}) scale(${zoom}) translate(${-width / 2} ${-height / 2})`}
+            >
+              {positioned.map((t) => {
+                const ts = tableState(t.id, res, r.late_tolerance_minutes, now),
+                  s = ts.state === "late" ? "reserved" : ts.state;
+                return (
+                  <g
+                    key={t.id}
+                    transform={`translate(${t.x} ${t.y}) rotate(${t.rotation} ${t.w / 2} ${t.h / 2})`}
+                    className={`room-table room-table-${s}`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${c.table} ${t.label} · ${c[s]} · ${t.seats} ${c.party.toLowerCase()}`}
+                    onClick={() => {
+                      setSelected(t.id);
+                      setShowOrders(false);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelected(t.id);
+                      }
+                    }}
+                  >
+                    <title>{`${c.table} ${t.label} · ${c[s]}${ts.seated ? ` · ${ts.seated.name} · ${hhmm(ts.seated.ends_at)}` : ts.next ? ` · ${hhmm(ts.next.starts_at)}` : ""}`}</title>
+                    <Chairs table={t} />
+                    <rect
+                      width={t.w}
+                      height={t.h}
+                      rx={t.shape === "round" ? Math.min(t.w, t.h) / 2 : 12}
+                      fill={`url(#${s}-${uid})`}
+                      className="room-table-top"
+                      strokeWidth={1.5}
+                    />
+                    <rect
+                      x={3}
+                      y={3}
+                      width={Math.max(10, t.w - 6)}
+                      height={Math.max(10, t.h - 6)}
+                      rx={t.shape === "round" ? Math.min(t.w, t.h) / 2 : 10}
+                      fill="none"
+                      className="room-table-highlight"
+                    />
+                    <text
+                      x={t.w / 2}
+                      y={t.h / 2 + 6}
+                      textAnchor="middle"
+                      className="room-table-number"
+                      fontSize={20}
+                      fontWeight={600}
+                    >
+                      {t.label}
+                    </text>
+                    {s !== "free" && (
+                      <g transform={`translate(${t.w / 2 - 9} -12)`}>
+                        <rect width={18} height={18} rx={6} className="room-status-badge" />
+                        {s === "seated" ? (
+                          <path
+                            d="M4 12h10M5 10a4 4 0 0 1 8 0M9 4v2"
+                            fill="none"
+                            className="room-status-mark"
+                            strokeWidth={1.2}
+                          />
+                        ) : (
+                          <path
+                            d="M5 5h8v8H5zM5 7h8M7 3v3M11 3v3"
+                            fill="none"
+                            className="room-status-mark"
+                            strokeWidth={1.2}
+                          />
+                        )}
+                      </g>
+                    )}
+                  </g>
+                );
+              })}
+            </g>
+          </svg>
+        ) : (
+          <div className="grid h-full place-items-center p-4 text-center text-sm text-muted-foreground">
+            {c.noTables}
+          </div>
+        )}
+        {pick && state && (
+          <div
+            className="room-table-popover absolute bottom-2 left-2 right-2 z-10 max-h-[85%] overflow-y-auto rounded-xl border bg-popover p-3 shadow-[var(--shadow-window)]"
+            role="dialog"
+            aria-label={`${c.table} ${pick.label}`}
+          >
+            <div className="flex items-center gap-2">
+              <span
+                className={`status-dot status-${state.state === "late" ? "reserved" : state.state}`}
+              />
+              <strong className="flex-1 text-sm">
+                {c.table} {pick.label}
+              </strong>
+              <span className="text-xs text-muted-foreground">
+                {pick.seats} <Users className="inline h-3 w-3" />
+              </span>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="!h-6 !w-6"
+                aria-label={c.close}
+                onClick={() => setSelected(null)}
+              >
+                <X className="h-3 w-3" />
+              </Button>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {state.seated
+                ? `${state.seated.name} · ${c.freeing} ${hhmm(state.seated.ends_at)}`
+                : state.next
+                  ? `${state.next.name} · ${hhmm(state.next.starts_at)} · ${state.next.party} ${c.party.toLowerCase()}`
+                  : c.free}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-1">
+              {allowed &&
+                (state.seated ? (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setOperation({ action: "release", tableId: pick.id })}
+                  >
+                    {c.release}
+                  </Button>
+                ) : state.next ? (
+                  <Button size="sm" variant="ghost" onClick={() => void seatReservation()}>
+                    <Check className="h-3 w-3" />
+                    {c.seat}
+                  </Button>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setOperation({ action: "seat", tableId: pick.id })}
+                  >
+                    {c.seat}
+                  </Button>
+                ))}
+              {canAccess(r.role, r.permissions, "orders") && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setOperation({ action: "new-order", tableId: pick.id })}
+                >
+                  <Plus className="h-3 w-3" />
+                  {c.orders}
+                </Button>
+              )}
+              <Button size="sm" variant="ghost" onClick={() => setShowOrders(!showOrders)}>
+                <ChefHat className="h-3 w-3" />
+                {c.details}
+              </Button>
+            </div>
+            {showOrders && <TableOrdersList restaurantId={r.id} tableId={pick.id} />}
+          </div>
+        )}
+      </div>
+      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-1 pt-2">
+        <div className="flex gap-2 text-[10px]">
+          {(["free", "seated", "reserved"] as const).map((s) => (
+            <span key={s} className="inline-flex items-center gap-1 whitespace-nowrap">
+              <span className={`status-dot status-${s}`} />
+              {c[s]} ({counts[s]})
+            </span>
+          ))}
+        </div>
+        <div className="flex items-center gap-0.5">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="!h-6 !w-6"
+            aria-label={c.zoomOut}
+            disabled={zoom <= 0.6}
+            onClick={() => setZoom((z) => Math.max(0.6, z - 0.2))}
+          >
+            <Minus className="h-3 w-3" />
+          </Button>
+          <span className="w-9 text-center text-[10px] tabular-nums">
+            {Math.round(zoom * 100)}%
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="!h-6 !w-6"
+            aria-label={c.zoomIn}
+            disabled={zoom >= 1.8}
+            onClick={() => setZoom((z) => Math.min(1.8, z + 0.2))}
+          >
+            <Plus className="h-3 w-3" />
+          </Button>
+        </div>
+      </footer>
+      {operation && (
+        <WorkspaceOperation
+          key={`${operation.action}-${operation.tableId}`}
+          action={operation.action}
+          initialTableId={operation.tableId}
+          onClose={() => {
+            setOperation(null);
+            setSelected(null);
+          }}
+        />
+      )}
+      {!expanded && (
+        <Dialog open={full} onOpenChange={setFull}>
+          <DialogContent className="!h-[85dvh] !w-[95vw] !max-w-6xl">
+            <DialogHeader className="sr-only">
+              <DialogTitle>{c.floor}</DialogTitle>
+            </DialogHeader>
+            <RoomWidget expanded now={now} />
+          </DialogContent>
+        </Dialog>
+      )}
+    </div>
+  );
+}

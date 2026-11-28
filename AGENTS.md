@@ -43,3 +43,7 @@ use the editor.
 - Admin AI menu import runs in admin-only server functions (has_role check) that write via service role into the chosen restaurant. Why: admins are not restaurant members.
 - Scope workspace styling to `html.panel`, including authentication and portals; public menu/booking use `public-menu`/`public-booking` shells and restaurant-derived semantic variables, and marketing uses `site-shell`. Why: consistent Apple-inspired controls without replacing restaurant-authored colours or typography.
 - Use blur only on the fixed workspace toolbar and open dialog surfaces; scrolling cards and lists are opaque or alpha-colour surfaces, with transform/opacity-only motion. Why: limit scroll repaint cost and respect reduced-motion preferences.
+
+- Workspace widgets and Dock operations are separate modules; quick actions open existing staff forms without navigating. Why: avoid duplicate navigation and keep operational state visible.
+- Use react-grid-layout for desktop widget collision/compaction and validate every saved placement against a fixed screen grid; mobile uses a horizontal widget rail. Why: predictable resizing without page overflow or custom drag physics.
+- Version restaurant-local workspace preferences when replacing an obsolete visual layout. Why: legacy saved widgets must not override the reference design.

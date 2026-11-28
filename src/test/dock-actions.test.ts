@@ -1,20 +1,29 @@
-import { describe, expect, it } from "vitest";
-import { DEFAULT_DOCK_ACTIONS, MAX_DOCK_ACTIONS, normalizeDockActions, toggleDockAction } from "@/lib/dock-actions";
-
-describe("Dock quick actions", () => {
-  it("uses the three useful defaults for a new restaurant", () => {
-    expect(normalizeDockActions(null)).toEqual(DEFAULT_DOCK_ACTIONS);
-  });
-  it("removes duplicates, unknown actions and entries above the limit", () => {
-    const result = normalizeDockActions(["orders", "orders", "bogus", "room", "menus", "design", "analytics", "intelligence", "new-dish"]);
-    expect(result).toHaveLength(MAX_DOCK_ACTIONS);
-    expect(result).not.toContain("new-dish");
-  });
-  it("does not add a seventh quick action", () => {
-    const six = ["orders", "room", "menus", "design", "analytics", "intelligence"] as const;
-    expect(toggleDockAction([...six], "new-dish")).toEqual(six);
-  });
-  it("can remove an existing action", () => {
-    expect(toggleDockAction(["orders", "room"], "orders")).toEqual(["room"]);
+import { describe, it, expect } from "vitest";
+import {
+  DOCK_ACTION_IDS,
+  DOCK_ACTIONS,
+  DEFAULT_DOCK_ACTIONS,
+  normalizeDockActions,
+  toggleDockAction,
+} from "@/lib/dock-actions";
+describe("operational Dock actions", () => {
+  it("uses order creation, reservation creation and seating as defaults", () =>
+    expect(DEFAULT_DOCK_ACTIONS).toEqual(["new-order", "new-reservation", "seat"]));
+  it("rejects redundant navigation actions from the old Dock", () =>
+    expect(
+      normalizeDockActions(["orders", "room", "menus", "design", "analytics", "intelligence"]),
+    ).toEqual(DEFAULT_DOCK_ACTIONS));
+  it("keeps only unique operational actions", () =>
+    expect(normalizeDockActions(["new-order", "new-order", "unknown", "release"])).toEqual([
+      "new-order",
+      "release",
+    ]));
+  it("can remove a quick action", () =>
+    expect(toggleDockAction(["seat", "release"], "seat")).toEqual(["release"]));
+  it("keeps at most six operational actions in the Dock", () =>
+    expect(normalizeDockActions([...DOCK_ACTION_IDS])).toHaveLength(6));
+  it("limits table and room booking pauses to the explicit room-edit permission", () => {
+    expect(DOCK_ACTIONS.find((a) => a.id === "block-table")?.permission).toBe("room_edit");
+    expect(DOCK_ACTIONS.find((a) => a.id === "pause-room")?.permission).toBe("room_edit");
   });
 });

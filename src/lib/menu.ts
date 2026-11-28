@@ -59,7 +59,7 @@ export const TEMPLATES = [
   { id: "minimalist", pt: "Minimalista", en: "Minimalist", primary: "#18352B", bg: "#F6F3EC", accent: "#8FA68E", font: "serif" },
   { id: "elegant", pt: "Elegante", en: "Elegant", primary: "#2B2320", bg: "#FBF8F2", accent: "#B08D57", font: "classic" },
   { id: "cafe", pt: "Café moderno", en: "Modern café", primary: "#3A2E26", bg: "#F3EEE6", accent: "#C46A3A", font: "modern" },
-  { id: "premium", pt: "Restaurante premium", en: "Premium restaurant", primary: "#E9E2D3", bg: "#151A17", accent: "#B9A26C", font: "classic" },
+  { id: "premium", pt: "Espaço premium", en: "Premium venue", primary: "#E9E2D3", bg: "#151A17", accent: "#B9A26C", font: "classic" },
   { id: "mediterraneo", pt: "Mediterrâneo", en: "Mediterranean", primary: "#1F3A5F", bg: "#F4F7FA", accent: "#D98E3A", font: "lora" },
   { id: "trattoria", pt: "Trattoria", en: "Trattoria", primary: "#5A1F1B", bg: "#FAF4EC", accent: "#B5452B", font: "playfair" },
   { id: "oceano", pt: "Marisqueira", en: "Seafood", primary: "#0F3B47", bg: "#EEF6F6", accent: "#2A9D8F", font: "outfit" },

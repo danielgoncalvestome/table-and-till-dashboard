@@ -12,10 +12,10 @@ export const Route = createFileRoute("/")({
     s.p === "reservas" ? { p: "reservas" } : {},
   head: () => ({
     meta: [
-      { title: "Crumb — Menus digitais com QR code e NFC para restaurantes" },
-      { name: "description", content: "Crie o menu do seu restaurante uma vez e partilhe-o num link que nunca muda. QR code e NFC, sem app. 10 dias grátis." },
+      { title: "Crumb — Menus digitais com QR code e NFC para qualquer espaço" },
+      { name: "description", content: "Crie o menu do seu espaço uma vez e partilhe-o num link que nunca muda. QR code e NFC, sem app. 10 dias grátis." },
       { property: "og:title", content: "Crumb — O seu menu digital. Simples, elegante e sempre atualizado." },
-      { property: "og:description", content: "Menus digitais por QR e NFC para restaurantes, cafés e bares em Portugal." },
+      { property: "og:description", content: "Menus digitais por QR e NFC para qualquer espaço em Portugal." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -61,7 +61,7 @@ const C = {
   en: {
     eyebrow: "Digital menus via QR and NFC",
     h1a: "Your digital menu. Simple, elegant and", h1b: "always up to date.",
-    sub: "Create your restaurant, café or bar menu once and share it on a link that never changes. Guests scan the QR or tap the NFC tag and open it on their phone — no app, no sign-up.",
+    sub: "Create your venue's menu once and share it on a link that never changes. Guests scan the QR or tap the NFC tag and open it on their phone — no app, no sign-up.",
     start: "Start for free", seeFeatures: "Features", addr: "Your address, forever:",
     ideaEy: "The idea behind Crumb", ideaT: "One fixed link. A menu that's always alive.",
     ideaD: "Every venue gets its own address. That address lives on the table QR and the NFC tag — and behind it, your menu changes whenever you need.",
@@ -166,7 +166,7 @@ function Index() {
             <p className="text-xs font-medium uppercase tracking-[0.2em] opacity-80">— {c.ideaEy}</p>
             <h2 className="mt-3 text-4xl">{c.ideaT}</h2>
             <p className="mt-4 opacity-85">{c.ideaD}</p>
-            <div className="mt-6 inline-flex items-center gap-3 rounded-md bg-primary-foreground/10 px-4 py-2 font-mono text-sm"><span className="flex gap-1"><QrCode className="h-4 w-4" /><Nfc className="h-4 w-4" /></span>menutap.pt/r/o-seu-restaurante</div>
+            <div className="mt-6 inline-flex items-center gap-3 rounded-md bg-primary-foreground/10 px-4 py-2 font-mono text-sm"><span className="flex gap-1"><QrCode className="h-4 w-4" /><Nfc className="h-4 w-4" /></span>menutap.pt/r/o-seu-espaco</div>
           </Reveal>
           <IdeaTabs ideas={c.ideas} />
         </div>
@@ -330,8 +330,8 @@ function Bar({ label, pct, clay }: { label: string; pct: number; clay: boolean }
 function CopyLink() {
   const [ok, setOk] = useState(false);
   return (
-    <button onClick={() => { navigator.clipboard?.writeText("menutap.pt/r/o-seu-restaurante"); setOk(true); setTimeout(() => setOk(false), 1500); }} className="mt-1 inline-flex items-center gap-2 rounded-md border bg-card px-3 py-1.5 font-mono text-sm transition-colors hover:border-primary">
-      menutap.pt/r/o-seu-restaurante {ok ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5 text-muted-foreground" />}
+    <button onClick={() => { navigator.clipboard?.writeText("menutap.pt/r/o-seu-espaco"); setOk(true); setTimeout(() => setOk(false), 1500); }} className="mt-1 inline-flex items-center gap-2 rounded-md border bg-card px-3 py-1.5 font-mono text-sm transition-colors hover:border-primary">
+      menutap.pt/r/o-seu-espaco {ok ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5 text-muted-foreground" />}
     </button>
   );
 }

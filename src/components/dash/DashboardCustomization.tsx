@@ -111,7 +111,7 @@ export function DashboardCustomizationProvider({ children }: { children: ReactNo
       toast.error(error.message);
       return;
     }
-    toast.success("Disposição definida como predefinida para todos os restaurantes");
+    toast.success("Disposição definida como predefinida para todos os espaços");
     await refetch();
   };
   const toggleAction = (id: DockActionId) => {

@@ -30,9 +30,9 @@ type Key = "overview" | "restaurants" | "messages" | "announce" | "aimenu" | "pl
 const KEYS: Key[] = ["overview", "restaurants", "messages", "announce", "aimenu", "platform", "activity"];
 const SECTIONS: { key: Key; icon: LucideIcon; title: string; desc: string }[] = [
   { key: "overview", icon: LayoutGrid, title: "Resumo", desc: "Números e alertas" },
-  { key: "restaurants", icon: Store, title: "Restaurantes", desc: "Estado, planos e prazos" },
+  { key: "restaurants", icon: Store, title: "Espaços", desc: "Estado, planos e prazos" },
   { key: "messages", icon: Mail, title: "Mensagens", desc: "Formulário de contacto" },
-  { key: "announce", icon: Megaphone, title: "Avisos", desc: "Mensagem aos restaurantes" },
+  { key: "announce", icon: Megaphone, title: "Avisos", desc: "Mensagem aos espaços" },
   { key: "aimenu", icon: Sparkles, title: "Menu com IA", desc: "Criar menu a partir de fotos" },
   { key: "platform", icon: SlidersHorizontal, title: "Plataforma", desc: "Período experimental e preços" },
   { key: "activity", icon: History, title: "Atividade", desc: "Últimas ações registadas" },
@@ -145,7 +145,7 @@ function Admin() {
           <section key={active.key} className="min-w-0 space-y-4 animate-in fade-in slide-in-from-bottom-1 duration-300">
             {active.key === "overview" && <>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Kpi icon={Store} label="Restaurantes" value={(rs ?? []).filter((r) => !r.is_demo).length} onClick={() => go("restaurants")} />
+                <Kpi icon={Store} label="Espaços" value={(rs ?? []).filter((r) => !r.is_demo).length} onClick={() => go("restaurants")} />
                 <Kpi icon={CreditCard} label="Subscrições" value={liveSubs.length} onClick={() => { setFilter("paid"); go("restaurants"); }} />
                 <Kpi icon={Timer} label="Experimentais" value={counts.trial} onClick={() => { setFilter("trial"); go("restaurants"); }} />
                 <Kpi icon={TrendingUp} label="Receita mensal" value={`${mrr.toFixed(2).replace(".", ",")} €`} />
@@ -165,7 +165,7 @@ function Admin() {
                   ) : <Empty icon={CheckCircle2} text="Sem alertas. Tudo em ordem." />}
                 </div>
                 <div className={card}>
-                  <h2 className="mb-3 text-sm font-semibold">Estado dos restaurantes</h2>
+                  <h2 className="mb-3 text-sm font-semibold">Estado dos espaços</h2>
                   <div className="space-y-2.5">
                     {(["paid", "trial", "draft", "expired", "demo"] as const).map((k) => {
                       const pct = counts.all ? (counts[k] / counts.all) * 100 : 0;
@@ -214,7 +214,7 @@ function Admin() {
                     </Link>
                   </li>;
                 })}
-              </ul> : <Empty icon={Store} text="Nenhum restaurante encontrado." />}
+              </ul> : <Empty icon={Store} text="Nenhum espaço encontrado." />}
             </div>}
 
             {active.key === "messages" && <div className={card}>
@@ -297,7 +297,7 @@ function TrialDaysCard() {
   }
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/10 text-primary"><Timer className="h-4 w-4" /></span><div><h3 className="text-sm font-semibold">{t("admin.trial")}</h3><p className="text-xs text-muted-foreground">Dias grátis para novos restaurantes</p></div></div>
+      <div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/10 text-primary"><Timer className="h-4 w-4" /></span><div><h3 className="text-sm font-semibold">{t("admin.trial")}</h3><p className="text-xs text-muted-foreground">Dias grátis para novos espaços</p></div></div>
       <div className="flex items-center gap-2">
         <Button size="icon" variant="outline" onClick={() => setDays((d) => Math.max(0, d - 1))}><Minus /></Button>
         <Input type="number" min={0} max={365} className="text-center text-lg font-semibold" value={days} onChange={(e) => setDays(Number(e.target.value))} />

@@ -24,7 +24,7 @@ export const Route = createFileRoute("/auth")({
       { title: "Entrar — Crumb" },
       { name: "description", content: "Entre ou crie a sua conta Crumb." },
       { property: "og:title", content: "Entrar — Crumb" },
-      { property: "og:description", content: "Aceda ao painel do seu restaurante." },
+      { property: "og:description", content: "Aceda ao painel do seu espaço." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

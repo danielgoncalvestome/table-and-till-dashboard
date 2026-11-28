@@ -1,7 +1,7 @@
 {
   "name": "Crumb",
   "short_name": "Crumb",
-  "description": "Menus digitais para restaurantes, cafés e bares, com QR code e NFC.",
+  "description": "Menus digitais para qualquer espaço, com QR code e NFC.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

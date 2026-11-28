@@ -23,7 +23,7 @@ import { adminAssignPlan } from "@/utils/payments.functions";
 import { PLANS } from "@/lib/billing-rules";
 
 export const Route = createFileRoute("/_authenticated/admin_/restaurants/$id")({
-  head: () => ({ meta: [{ title: "Restaurante — Administração Crumb" }, { name: "description", content: "Ficha completa do restaurante." }, { property: "og:title", content: "Restaurante — Administração Crumb" }, { property: "og:description", content: "Ficha completa do restaurante." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Espaço — Administração Crumb" }, { name: "description", content: "Ficha completa do espaço." }, { property: "og:title", content: "Espaço — Administração Crumb" }, { property: "og:description", content: "Ficha completa do espaço." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: AdminRestaurant,
 });
 
@@ -133,7 +133,7 @@ function AdminRestaurant() {
             <Row k="Email" v={info?.email && !info.email.endsWith(".invalid") ? info.email : "—"} />
             <Row k="Conta criada" v={info?.created_at ? formatDate(info.created_at, lang) : "—"} />
             <Row k="Último acesso" v={info?.last_sign_in_at ? formatDate(info.last_sign_in_at, lang) : "—"} />
-            <Row k="Restaurante criado" v={formatDate(r.created_at, lang)} />
+            <Row k="Espaço criado" v={formatDate(r.created_at, lang)} />
           </dl>
         </Sec>
         <Sec title="Subscrição" hint={manual ? planByPrice(manual.price_id)?.name : subs?.length ? planByPrice(subs[0].price_id)?.name : r.trial_ends_at ? `Experimental · ${tl! >= 0 ? `${tl} d` : "terminado"}` : "Sem plano"} defaultOpen>
@@ -165,11 +165,11 @@ function AdminRestaurant() {
 
       <Sec title="Mesas e links"><TableLinks restaurantId={id} slug={r.slug} /></Sec>
 
-      <Sec title="Editar restaurante" icon={Pencil}>
+      <Sec title="Editar espaço" icon={Pencil}>
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
           {field("name", "Nome")}{field("slug", "Endereço (/r/…)")}
           <div><Label>Estado</Label><select className="h-9 w-full rounded-md border bg-card px-2 text-sm" value={f.status ?? "draft"} onChange={(e) => set("status", e.target.value)}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></div>
-          {field("address", "Morada")}{field("phone", "Telefone", "tel")}{field("email", "Email do restaurante", "email")}
+          {field("address", "Morada")}{field("phone", "Telefone", "tel")}{field("email", "Email do espaço", "email")}
           {field("website", "Website", "url")}{field("instagram_url", "Instagram", "url")}{field("google_reviews_url", "Avaliações Google", "url")}
           {field("opening_hours", "Horário")}{field("font", "Tipo de letra")}{field("template", "Modelo")}
           {color("primary_color", "Cor principal")}{color("background_color", "Cor de fundo")}{color("accent_color", "Cor de destaque")}

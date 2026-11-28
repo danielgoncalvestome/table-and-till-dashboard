@@ -20,7 +20,7 @@ function Terms() {
   const { lang, t } = useI18n();
   const body = lang === "pt"
     ? [TERMS_PT]
-    : ["Crumb provides a purely digital menu platform (software as a service) through a monthly subscription, with a free trial period. No subscription includes, supplies or ships any physical goods, devices, cards or tags; each plan only sets the maximum number of compatible customer-owned devices that can be linked to the menu.", "The restaurant is responsible for the accuracy of published prices, ingredients and allergens.", "You are contracting with Daniel Gonçalves Tomé, trading as Crumb. By using the service you accept these terms. You must not misuse it (unlawful use, fraud, spam, IP infringement, malware, probing or scraping). Crumb retains all IP in the service, which is provided without guarantee of uninterrupted or error-free operation.", "Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns. Payment, billing, tax, cancellation and refunds are also governed by the Paddle Buyer Terms (https://www.paddle.com/legal/checkout-buyer-terms).", "You can cancel anytime; refunds follow our 14-day Refund Policy. We may suspend or terminate access for material breach, non-payment, security or fraud risk, or repeated policy violations."];
+    : ["Crumb provides a purely digital menu platform (software as a service) through a monthly subscription, with a free trial period. No subscription includes, supplies or ships any physical goods, devices, cards or tags; each plan only sets the maximum number of compatible customer-owned devices that can be linked to the menu.", "The venue is responsible for the accuracy of published prices, ingredients and allergens.", "You are contracting with Daniel Gonçalves Tomé, trading as Crumb. By using the service you accept these terms. You must not misuse it (unlawful use, fraud, spam, IP infringement, malware, probing or scraping). Crumb retains all IP in the service, which is provided without guarantee of uninterrupted or error-free operation.", "Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns. Payment, billing, tax, cancellation and refunds are also governed by the Paddle Buyer Terms (https://www.paddle.com/legal/checkout-buyer-terms).", "You can cancel anytime; refunds follow our 14-day Refund Policy. We may suspend or terminate access for material breach, non-payment, security or fraud risk, or repeated policy violations."];
   return (
     <SitePage>
       <PageIntro title={t("footer.terms")} />
@@ -41,7 +41,7 @@ Titular: Daniel Gonçalves Tomé, sob a designação comercial Crumb
 ATENÇÃO: O website e a plataforma Crumb são um projeto independente em fase de desenvolvimento e lançamento, dedicado à disponibilização de soluções digitais para estabelecimentos de restauração. 
 Website: https://menutap.pt
 
-Neste documento, a expressão «Crumb» refere-se ao titular e operador da plataforma e a expressão «Cliente» refere-se ao restaurante ou entidade que cria uma conta e utiliza os serviços disponibilizados.
+Neste documento, a expressão «Crumb» refere-se ao titular e operador da plataforma e a expressão «Cliente» refere-se ao espaço ou entidade que cria uma conta e utiliza os serviços disponibilizados.
 
 2. Objeto e âmbito
 

@@ -27,15 +27,15 @@ type Cat = { id: string; icon: LucideIcon; pt: string; en: string; qa: { pt: QA[
 const CATS: Cat[] = [
   { id: "start", icon: Rocket, pt: "Começar", en: "Getting started", qa: {
     pt: [
-      ["Quanto tempo demora a configurar?", "A maioria dos restaurantes publica o primeiro menu em menos de 30 minutos: crie a conta, adicione categorias e pratos e publique."],
+      ["Quanto tempo demora a configurar?", "A maioria dos espaços publica o primeiro menu em menos de 30 minutos: crie a conta, adicione categorias e pratos e publique."],
       ["Posso entrar com a conta Google?", "Sim. Pode entrar com Google, com email ou com nome de utilizador e palavra-passe."],
-      ["Posso gerir vários restaurantes?", "Sim. Cada restaurante tem o seu menu, equipa e subscrição, e troca entre eles no menu lateral do painel."],
+      ["Posso gerir vários espaços?", "Sim. Cada espaço tem o seu menu, equipa e subscrição, e troca entre eles no menu lateral do painel."],
       ["Funciona no telemóvel?", "Sim. O painel, o controlo da sala e os pedidos estão otimizados para telemóvel e tablet, e pode adicionar o Crumb ao ecrã principal do iPhone."],
     ],
     en: [
-      ["How long does setup take?", "Most restaurants publish their first menu in under 30 minutes: create an account, add categories and dishes and publish."],
+      ["How long does setup take?", "Most venues publish their first menu in under 30 minutes: create an account, add categories and dishes and publish."],
       ["Can I sign in with Google?", "Yes. Sign in with Google, email, or username and password."],
-      ["Can I manage several restaurants?", "Yes. Each restaurant has its own menu, team and subscription; switch between them in the dashboard sidebar."],
+      ["Can I manage several venues?", "Yes. Each venue has its own menu, team and subscription; switch between them in the dashboard sidebar."],
       ["Does it work on mobile?", "Yes. The dashboard, room control and orders are optimised for phones and tablets, and you can add Crumb to your iPhone home screen."],
     ] } },
   { id: "menu", icon: QrCode, pt: "Menu digital", en: "Digital menu", qa: {
@@ -45,7 +45,7 @@ const CATS: Cat[] = [
       ["Posso ter vários menus?", "Sim — por exemplo almoço, jantar e bebidas — e reordenar categorias e pratos quando quiser."],
       ["Os clientes podem filtrar alergénios?", "Sim. Cada prato pode ter alergénios e dietas, e o cliente filtra o menu de acordo."],
       ["Em que idiomas funciona?", "Português e inglês. Os pratos podem ser traduzidos um a um; se faltar uma tradução, mostramos o original."],
-      ["Posso personalizar o aspeto do menu?", "Sim. Em Design escolhe cores, logótipo, fotografias e estilo para o menu ficar com a cara do restaurante."],
+      ["Posso personalizar o aspeto do menu?", "Sim. Em Design escolhe cores, logótipo, fotografias e estilo para o menu ficar com a cara do espaço."],
     ],
     en: [
       ["Do I need to reprint the QR code when I change the menu?", "No. The QR code and NFC tag point to a permanent link; every change appears at the same address."],
@@ -53,18 +53,18 @@ const CATS: Cat[] = [
       ["Can I have several menus?", "Yes — for example lunch, dinner and drinks — and reorder categories and dishes anytime."],
       ["Can guests filter allergens?", "Yes. Each dish can list allergens and diets, and guests filter the menu accordingly."],
       ["Which languages are supported?", "Portuguese and English. Dishes can be translated one by one; if a translation is missing, the original is shown."],
-      ["Can I customise the menu's look?", "Yes. In Design pick colours, logo, photos and style to match your restaurant."],
+      ["Can I customise the menu's look?", "Yes. In Design pick colours, logo, photos and style to match your venue."],
     ] } },
   { id: "res", icon: CalendarDays, pt: "Reservas e sala", en: "Bookings & room", qa: {
     pt: [
-      ["Como recebo reservas online?", "O restaurante tem uma página de reservas pública. O cliente escolhe dia, hora e pessoas e só vê horários com mesa disponível."],
+      ["Como recebo reservas online?", "O espaço tem uma página de reservas pública. O cliente escolhe dia, hora e pessoas e só vê horários com mesa disponível."],
       ["Pode haver reservas duplicadas na mesma mesa?", "Não. A disponibilidade é verificada no servidor no momento da marcação, por isso duas reservas nunca ficam na mesma mesa à mesma hora."],
       ["Como edito a planta da sala?", "Na página Salas ative a edição da planta e arraste as mesas, crie zonas e ajuste lugares. Pode abrir o controlo da sala em ecrã inteiro."],
       ["E os clientes que chegam sem reserva?", "Use “Cliente à porta”: indica pessoas e mesa e o cliente fica sentado de imediato."],
       ["Posso limitar quem altera a planta?", "Sim. A edição da sala é uma permissão própria; a equipa pode gerir reservas sem mexer na disposição das mesas."],
     ],
     en: [
-      ["How do I receive online bookings?", "Your restaurant gets a public booking page. Guests choose day, time and party size and only see slots with a free table."],
+      ["How do I receive online bookings?", "Your venue gets a public booking page. Guests choose day, time and party size and only see slots with a free table."],
       ["Can two bookings land on the same table?", "No. Availability is checked on the server at booking time, so two bookings never share a table at the same time."],
       ["How do I edit the floor plan?", "In Rooms turn on plan editing and drag tables, create zones and set seats. Room control can open full screen."],
       ["What about walk-ins?", "Use “Walk-in”: set party size and table and the guest is seated immediately."],
@@ -97,11 +97,11 @@ const CATS: Cat[] = [
   { id: "team", icon: Users, pt: "Equipa", en: "Team", qa: {
     pt: [
       ["Posso convidar a minha equipa?", "Sim. Em Definições → Equipa convide membros e escolha o que cada um pode fazer."],
-      ["A equipa vê a faturação?", "Não. A subscrição e os dados de pagamento são geridos apenas pelo dono do restaurante."],
+      ["A equipa vê a faturação?", "Não. A subscrição e os dados de pagamento são geridos apenas pelo dono do espaço."],
     ],
     en: [
       ["Can I invite my team?", "Yes. In Settings → Team invite members and choose what each can do."],
-      ["Does staff see billing?", "No. Subscription and payment details are managed by the restaurant owner only."],
+      ["Does staff see billing?", "No. Subscription and payment details are managed by the venue owner only."],
     ] } },
   { id: "billing", icon: CreditCard, pt: "Planos e pagamento", en: "Plans & billing", qa: {
     pt: [
@@ -120,11 +120,11 @@ const CATS: Cat[] = [
     ] } },
   { id: "sec", icon: ShieldCheck, pt: "Dados e segurança", en: "Data & security", qa: {
     pt: [
-      ["Os meus dados estão seguros?", "Sim. Cada restaurante só é acessível à sua equipa, e os pagamentos são processados por um fornecedor certificado — nunca guardamos dados de cartão."],
+      ["Os meus dados estão seguros?", "Sim. Cada espaço só é acessível à sua equipa, e os pagamentos são processados por um fornecedor certificado — nunca guardamos dados de cartão."],
       ["O que acontece ao menu se a subscrição terminar?", "O menu público deixa de estar visível, mas nada é apagado: ao reativar, tudo volta como estava."],
     ],
     en: [
-      ["Is my data safe?", "Yes. Each restaurant is only accessible to its team, and payments are handled by a certified provider — we never store card details."],
+      ["Is my data safe?", "Yes. Each venue is only accessible to its team, and payments are handled by a certified provider — we never store card details."],
       ["What happens to my menu if the subscription ends?", "The public menu stops showing, but nothing is deleted: reactivate and everything is back."],
     ] } },
 ];

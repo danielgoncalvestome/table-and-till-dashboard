@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
       {
         name: "description",
         content:
-          "Sala interativa, reservas, pedidos e indicadores do restaurante num espaço personalizável.",
+          "Sala interativa, reservas, pedidos e indicadores do espaço numa vista personalizável.",
       },
       { property: "og:title", content: "Dashboard — Crumb" },
       {

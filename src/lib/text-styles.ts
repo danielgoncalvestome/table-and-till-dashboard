@@ -5,7 +5,7 @@ export type TextStyle = { font?: string; color?: string; size?: number; upper?: 
 export type TextStyles = Partial<Record<SectionId, TextStyle>>;
 
 export const TEXT_SECTIONS = [
-  { id: "name", pt: "Nome do restaurante", en: "Restaurant name" },
+  { id: "name", pt: "Nome do espaço", en: "Venue name" },
   { id: "menus", pt: "Menus (separadores)", en: "Menus (tabs)" },
   { id: "nav", pt: "Barra de categorias", en: "Category bar" },
   { id: "category", pt: "Títulos das categorias", en: "Category titles" },

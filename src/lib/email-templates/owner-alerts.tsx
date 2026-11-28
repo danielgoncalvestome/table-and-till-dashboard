@@ -44,5 +44,5 @@ export const contactAlert = {
 export const subscriptionAlert = {
   component: Sub, to: OWNER, displayName: 'Aviso: nova subscrição',
   subject: (d: Record<string, any>) => `Nova subscrição — ${d.plan ?? ''}`,
-  previewData: { plan: 'Gestão e Reservas', email: 'restaurante@exemplo.pt', status: 'active', environment: 'live' },
+  previewData: { plan: 'Gestão e Reservas', email: 'espaco@exemplo.pt', status: 'active', environment: 'live' },
 } satisfies TemplateEntry

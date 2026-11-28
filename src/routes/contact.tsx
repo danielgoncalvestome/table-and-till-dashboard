@@ -61,7 +61,7 @@ const STR = {
   en: {
     emailT: "Email", emailD: "Write to us about anything — we answer every message.",
     timeT: "Response time", timeD: "Business days, usually within 24 hours.",
-    faqT: "We're in development", faqD: "We welcome suggestions and specific needs from your restaurant — tell us what you're missing.",
+    faqT: "We're in development", faqD: "We welcome suggestions and specific needs from your venue — tell us what you're missing.",
     topicsT: "What do you want to talk about?",
     topics: ["Digital menu & QR", "Bookings & room", "Orders", "Plans & billing", "Something else"],
     namePh: "Your name", emailPh: "email@example.com", msgPh: "Tell us how we can help…",

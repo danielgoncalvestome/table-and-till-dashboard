@@ -28,7 +28,7 @@ function Book() {
   const { data: slots, isFetching } = useQuery({ queryKey: ["slots", slug, date, party], enabled: step === 2, queryFn: async () => (await supabase.rpc("public_slots", { _slug: slug, _date: date, _party: party })).data?.map((s) => s.slot) ?? [] });
 
   if (isLoading) return <div className="grid min-h-screen place-items-center text-muted-foreground">A carregar…</div>;
-  if (!info) return <div className="grid min-h-screen place-items-center p-6 text-center text-muted-foreground">As reservas online não estão disponíveis para este restaurante.</div>;
+  if (!info) return <div className="grid min-h-screen place-items-center p-6 text-center text-muted-foreground">As reservas online não estão disponíveis para este espaço.</div>;
   const d = { primary_color: info.primary_color, background_color: info.background_color, accent_color: "", font: "", logo_url: info.logo_url, cover_url: "", cover_color: "", text_styles: {}, ...((info.booking_design ?? {}) as Record<string, unknown>) } as { primary_color: string; background_color: string; accent_color: string; font: string; logo_url: string; cover_url: string; cover_color: string; text_styles: unknown };
   const ts = d.text_styles;
   const btn = { background: d.accent_color || d.primary_color, ...textStyle(ts, "bk_button") };

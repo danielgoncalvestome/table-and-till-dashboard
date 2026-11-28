@@ -85,7 +85,7 @@ export const createImportedMenu = createServerFn({ method: "POST" })
     checkImages(data.images);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rest } = await supabaseAdmin.from("restaurants").select("id").eq("id", data.restaurantId).maybeSingle();
-    if (!rest) throw new Error("Restaurante não encontrado");
+    if (!rest) throw new Error("Espaço não encontrado");
     const urls = new Map<number, string>();
     const upload = async (i: number) => {
       if (urls.has(i)) return urls.get(i)!;

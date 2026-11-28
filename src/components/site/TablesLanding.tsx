@@ -327,7 +327,7 @@ function PlatformSections() {
         <Showcase flip eyebrow="Pedidos" icon={ChefHat} title="Cada pedido, um cartão claro." text="Os pedidos chegam em cartões com o estado, os pratos, as notas e há quanto tempo entraram. Um toque avança para o passo seguinte." points={["Novo → Em preparação → Pronto → Entregue", "Filtro por estado no topo", "Modo ecrã inteiro para a cozinha"]} demo={<OrdersDemo />} />
         <Showcase eyebrow="Pedido pela mesa" icon={Send} title="Toque na mesa. Faça o pedido." text="Com a mesa ocupada, a equipa abre um menu simples por categorias, junta os pratos e envia diretamente para os pedidos." points={["Pratos e preços sempre do menu", "Ver os pedidos de cada mesa", "Total da mesa em tempo real"]} demo={<TableOrderDemo />} />
         <Showcase flip eyebrow="Menu Intelligence" icon={Brain} title="Saiba o que cada prato vale." text="Cruzamos popularidade e rentabilidade para mostrar onde está cada prato e o que fazer a seguir." points={["Matriz de engenharia de menu", "Períodos de 7, 30 e 90 dias", "Oportunidades sugeridas"]} demo={<IntelligenceDemo />} />
-        <Showcase eyebrow="Dashboard" icon={Gauge} title="O seu dia, num relance." text="Reservas, pessoas, ocupação e pedidos em cartões que pode arrastar e redimensionar à sua medida." points={["Ações rápidas", "Mesas que ficam livres em breve", "Disposição guardada por restaurante"]} demo={<DashboardDemo />} />
+        <Showcase eyebrow="Dashboard" icon={Gauge} title="O seu dia, num relance." text="Reservas, pessoas, ocupação e pedidos em cartões que pode arrastar e redimensionar à sua medida." points={["Ações rápidas", "Mesas que ficam livres em breve", "Disposição guardada por espaço"]} demo={<DashboardDemo />} />
       </section>
 
       <section className="border-y bg-card/50 py-24">
@@ -383,7 +383,7 @@ export function TablesLanding() {
           <div>
             <p className="eyebrow text-primary">Mesas e reservas</p>
             <h1 className="mt-3 text-4xl leading-tight md:text-6xl">As suas mesas. As suas reservas. Tudo sob controlo.</h1>
-            <p className="mt-5 max-w-lg text-lg text-muted-foreground">Uma gestão de mesas e reservas pensada para o seu restaurante. Simples quando precisa de simplicidade. Avançada quando precisa de mais.</p>
+            <p className="mt-5 max-w-lg text-lg text-muted-foreground">Uma gestão de mesas e reservas pensada para o seu espaço. Simples quando precisa de simplicidade. Avançada quando precisa de mais.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg"><Link to="/auth" search={{ mode: "signup" }}>Começar agora</Link></Button>
               <Button size="lg" variant="outline" onClick={() => document.getElementById("modos")?.scrollIntoView({ behavior: "smooth" })}>Explorar funcionalidades</Button>
@@ -394,7 +394,7 @@ export function TablesLanding() {
 
         <section id="modos" className="scroll-mt-20 border-y bg-card/50 py-20">
           <div className="mx-auto max-w-6xl px-5">
-            <Reveal className="max-w-2xl"><h2 className="text-3xl md:text-5xl">O seu restaurante não é igual aos outros. A sua gestão também não tem de ser.</h2><p className="mt-4 text-muted-foreground">Escolha a experiência que melhor acompanha a dimensão e as necessidades do seu estabelecimento.</p></Reveal>
+            <Reveal className="max-w-2xl"><h2 className="text-3xl md:text-5xl">O seu espaço não é igual aos outros. A sua gestão também não tem de ser.</h2><p className="mt-4 text-muted-foreground">Escolha a experiência que melhor acompanha a dimensão e as necessidades do seu estabelecimento.</p></Reveal>
             <div className="mt-12 grid gap-10 md:grid-cols-2">
               <Reveal>
                 <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary"><LayoutGrid className="h-4 w-4" />Modo simples</p>
@@ -402,7 +402,7 @@ export function TablesLanding() {
                 <p className="mt-2 text-sm text-muted-foreground">Todas as ferramentas essenciais para organizar as suas mesas e gerir reservas, sem configurações complicadas.</p>
                 <div className="mt-5"><SimpleDemo /></div>
                 <ul className="mt-5 grid grid-cols-2 gap-2"><Benefit>Configuração rápida</Benefit><Benefit>Reservas online e manuais</Benefit><Benefit>Atribuição automática de mesas</Benefit><Benefit>Controlo imediato da ocupação</Benefit></ul>
-                <p className="mt-4 text-xs text-muted-foreground">Ideal para cafés, pequenos restaurantes e estabelecimentos que valorizam a simplicidade.</p>
+                <p className="mt-4 text-xs text-muted-foreground">Ideal para cafés, pequenos espaços e estabelecimentos que valorizam a simplicidade.</p>
               </Reveal>
               <Reveal>
                 <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary"><MapIcon className="h-4 w-4" />Modo avançado</p>
@@ -410,7 +410,7 @@ export function TablesLanding() {
                 <p className="mt-2 text-sm text-muted-foreground">Uma solução completa para gerir espaços, mesas e reservas com maior flexibilidade e precisão.</p>
                 <div className="mt-5"><AdvancedDemo /></div>
                 <ul className="mt-5 grid grid-cols-2 gap-2"><Benefit>Planta visual interativa</Benefit><Benefit>Atribuição automática otimizada</Benefit><Benefit>Gestão de várias salas e mesas</Benefit><Benefit>Controlo detalhado da ocupação</Benefit></ul>
-                <p className="mt-4 text-xs text-muted-foreground">Ideal para restaurantes com várias salas, maior capacidade ou operações mais exigentes.</p>
+                <p className="mt-4 text-xs text-muted-foreground">Ideal para espaços com várias salas, maior capacidade ou operações mais exigentes.</p>
               </Reveal>
             </div>
           </div>
@@ -434,7 +434,7 @@ export function TablesLanding() {
 
         <section className="mx-auto max-w-6xl px-5 py-20">
           <div className="rounded-2xl bg-primary px-6 py-14 text-center text-primary-foreground md:px-16">
-            <h2 className="mx-auto max-w-3xl text-3xl md:text-5xl">Dê ao seu restaurante uma forma mais inteligente de gerir reservas.</h2>
+            <h2 className="mx-auto max-w-3xl text-3xl md:text-5xl">Dê ao seu espaço uma forma mais inteligente de gerir reservas.</h2>
             <p className="mx-auto mt-4 max-w-xl opacity-80">Escolha o modo ideal para o seu estabelecimento e comece a simplificar a gestão das suas mesas.</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Button asChild size="lg" variant="secondary"><Link to="/auth" search={{ mode: "signup" }}>Começar agora</Link></Button>

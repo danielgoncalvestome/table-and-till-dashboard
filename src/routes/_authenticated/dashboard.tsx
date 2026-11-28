@@ -64,9 +64,9 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
       { title: "Painel — Crumb" },
-      { name: "description", content: "Gira os restaurantes da sua conta Crumb." },
+      { name: "description", content: "Gira os espaços da sua conta Crumb." },
       { property: "og:title", content: "Painel — Crumb" },
-      { property: "og:description", content: "Gira os restaurantes da sua conta Crumb." },
+      { property: "og:description", content: "Gira os espaços da sua conta Crumb." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -234,7 +234,7 @@ function DashboardLayout() {
       {list.length > 1 && (
         <div className="relative mx-3 mt-4">
           <select
-            aria-label="Restaurante"
+            aria-label="Espaço"
             className="w-full cursor-pointer appearance-none truncate rounded-md bg-transparent py-1 pl-2 pr-6 text-[13px] font-semibold hover:bg-foreground/[0.06]"
             value={current.id}
             onChange={(e) => {
@@ -448,7 +448,7 @@ function DashboardLayout() {
             >
               {blocked ? (
                 <p className="py-20 text-center text-muted-foreground">
-                  Não tem permissão para aceder a esta página. Peça ao proprietário do restaurante.
+                  Não tem permissão para aceder a esta página. Peça ao proprietário do espaço.
                 </p>
               ) : (
                 <Outlet />

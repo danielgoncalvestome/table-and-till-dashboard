@@ -20,7 +20,7 @@ function Privacy() {
   const { lang, t } = useI18n();
   const body = lang === "pt"
     ? [PRIVACY_PT]
-    : ["Restaurant guests browse menus without signing up. We only record anonymous events (views, searches, language) tied to a random session identifier, without name, email or IP address.", "Restaurant accounts store the user's email and name for authentication. You can request export or deletion of your data at danielgoncalvestome+menutap@gmail.com.", "The data controller is Daniel Gonçalves Tomé, trading as Crumb. Payments, subscriptions, invoicing and tax compliance are handled by Paddle.com, our Merchant of Record, which receives the data needed for those purposes.", "We also use service providers (hosting, authentication, cookieless Lovable visitor analytics), professional advisers and authorities where required by law. Data is never sold. You have the rights of access, rectification, erasure, restriction, portability, objection and complaint to the CNPD."];
+    : ["Venue guests browse menus without signing up. We only record anonymous events (views, searches, language) tied to a random session identifier, without name, email or IP address.", "Venue accounts store the user's email and name for authentication. You can request export or deletion of your data at danielgoncalvestome+menutap@gmail.com.", "The data controller is Daniel Gonçalves Tomé, trading as Crumb. Payments, subscriptions, invoicing and tax compliance are handled by Paddle.com, our Merchant of Record, which receives the data needed for those purposes.", "We also use service providers (hosting, authentication, cookieless Lovable visitor analytics), professional advisers and authorities where required by law. Data is never sold. You have the rights of access, rectification, erasure, restriction, portability, objection and complaint to the CNPD."];
   return (
     <SitePage>
       <PageIntro title={t("footer.privacy")} />
@@ -35,7 +35,7 @@ const PRIVACY_PT = `Política de Privacidade — Crumb
 
 1. Introdução
 
-A presente Política de Privacidade explica como o Crumb recolhe, utiliza, conserva e protege os dados pessoais dos utilizadores do website, dos restaurantes registados na plataforma e dos visitantes dos menus digitais.
+A presente Política de Privacidade explica como o Crumb recolhe, utiliza, conserva e protege os dados pessoais dos utilizadores do website, dos espaços registados na plataforma e dos visitantes dos menus digitais.
 
 O Crumb compromete-se a tratar os dados pessoais de forma transparente, segura e responsável, em conformidade com o Regulamento Geral sobre a Proteção de Dados (Regulamento UE 2016/679 — RGPD) e demais legislação aplicável.
 
@@ -55,7 +55,7 @@ Dependendo da forma como utiliza o Crumb, poderemos recolher diferentes categori
 
 3.1. Dados de registo e conta
 
-Quando um restaurante cria uma conta, poderemos recolher:
+Quando um espaço cria uma conta, poderemos recolher:
 
 Nome do responsável pela conta;
 
@@ -137,15 +137,15 @@ Enviar comunicações comerciais — Consentimento ou outra base legal aplicáve
 
 O Crumb não utilizará os dados para finalidades incompatíveis com aquelas para as quais foram recolhidos.
 
-5. Tratamento de dados em nome dos restaurantes
+5. Tratamento de dados em nome dos espaços
 
-Os restaurantes que utilizam o Crumb podem determinar as finalidades e os meios de tratamento de determinados dados relacionados com a utilização dos seus menus.
+Os espaços que utilizam o Crumb podem determinar as finalidades e os meios de tratamento de determinados dados relacionados com a utilização dos seus menus.
 
-Nessas situações, o restaurante poderá atuar como responsável pelo tratamento e o Crumb como subcontratante, tratando os dados por conta do restaurante e de acordo com as respetivas instruções.
+Nessas situações, o espaço poderá atuar como responsável pelo tratamento e o Crumb como subcontratante, tratando os dados por conta do espaço e de acordo com as respetivas instruções.
 
-O Crumb poderá, por exemplo, tratar dados de utilização dos menus para disponibilizar estatísticas e relatórios ao restaurante.
+O Crumb poderá, por exemplo, tratar dados de utilização dos menus para disponibilizar estatísticas e relatórios ao espaço.
 
-Quando aplicável, a relação entre o Crumb e o restaurante será regulada por condições específicas de tratamento de dados, nos termos do artigo 28.º do RGPD.
+Quando aplicável, a relação entre o Crumb e o espaço será regulada por condições específicas de tratamento de dados, nos termos do artigo 28.º do RGPD.
 
 6. Partilha de dados com terceiros
 

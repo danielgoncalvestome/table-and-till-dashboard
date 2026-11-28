@@ -53,9 +53,9 @@ export function AiMenuImport({ restaurants }: { restaurants: { id: string; name:
       <div className="rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)] sm:p-5">
         <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold"><Sparkles className="h-4 w-4 text-primary" />Gerar menu com IA</h2>
         <p className="mb-4 text-xs text-muted-foreground">Envia fotos do menu (com preços) e fotos dos pratos. A IA segue os preços tabelados e junta as fotos do mesmo prato como imagens secundárias.</p>
-        <Label htmlFor="ai-rest">Restaurante</Label>
+        <Label htmlFor="ai-rest">Espaço</Label>
         <select id="ai-rest" value={rid} onChange={(e) => setRid(e.target.value)} className="mt-1 mb-4 h-10 w-full rounded-md border bg-background px-3 text-sm">
-          <option value="">Escolher restaurante…</option>
+          <option value="">Escolher espaço…</option>
           {restaurants.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
         </select>
         <label onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); add(e.dataTransfer.files); }}
@@ -97,7 +97,7 @@ export function AiMenuImport({ restaurants }: { restaurants: { id: string; name:
             </ul>
           </div>)}
         </div>
-        <Button className="mt-4" disabled={!rid || !!busy || !total} onClick={save}>{busy === "save" && <Loader2 className="animate-spin" />}{rid ? "Criar menu no restaurante" : "Escolhe um restaurante"}</Button>
+        <Button className="mt-4" disabled={!rid || !!busy || !total} onClick={save}>{busy === "save" && <Loader2 className="animate-spin" />}{rid ? "Criar menu no espaço" : "Escolhe um espaço"}</Button>
       </div>}
     </div>
   );

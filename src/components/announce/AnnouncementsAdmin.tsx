@@ -23,7 +23,7 @@ export function AnnouncementsAdmin({ restaurants }: { restaurants: R[] }) {
 
   async function send() {
     if (!title.trim()) return toast.error("Escreva um título.");
-    if (!all && !sel.length) return toast.error("Escolha pelo menos um restaurante.");
+    if (!all && !sel.length) return toast.error("Escolha pelo menos um espaço.");
     setBusy(true);
     const { data: u } = await supabase.auth.getUser();
     const { error } = await supabase.from("announcements").insert({ title: title.trim(), subtitle: subtitle.trim() || null, body: body.trim() || null, target_all: all, restaurant_ids: all ? [] : sel, created_by: u.user?.id });
@@ -49,7 +49,7 @@ export function AnnouncementsAdmin({ restaurants }: { restaurants: R[] }) {
         <div className="space-y-2">
           <Label>Enviar para</Label>
           <div className="inline-flex rounded-full border bg-muted/40 p-1 text-sm">
-            {[true, false].map((v) => <button key={String(v)} onClick={() => setAll(v)} className={`rounded-full px-3 py-1 ${all === v ? "bg-card font-medium shadow-sm" : "text-muted-foreground"}`}>{v ? "Todos os restaurantes" : "Escolher"}</button>)}
+            {[true, false].map((v) => <button key={String(v)} onClick={() => setAll(v)} className={`rounded-full px-3 py-1 ${all === v ? "bg-card font-medium shadow-sm" : "text-muted-foreground"}`}>{v ? "Todos os espaços" : "Escolher"}</button>)}
           </div>
           {!all && <div className="flex max-h-52 flex-wrap gap-1.5 overflow-auto rounded-xl border p-2">
             {restaurants.map((r) => { const on = sel.includes(r.id); return <button key={r.id} onClick={() => toggle(r.id)} className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs ${on ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground"}`}>{on && <Check className="h-3 w-3" />}{r.name}</button>; })}
@@ -62,7 +62,7 @@ export function AnnouncementsAdmin({ restaurants }: { restaurants: R[] }) {
         <p className="mb-3 text-sm font-semibold">Enviadas</p>
         {list?.length ? <ul className="space-y-2">{list.map((a) => <li key={a.id} className="flex items-start gap-2 rounded-xl border p-2.5">
           <Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-          <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{a.title}</p><p className="text-xs text-muted-foreground">{a.target_all ? "Todos" : `${a.restaurant_ids.length} restaurante(s)`} · vista por {a.announcement_reads?.length ?? 0}</p></div>
+          <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{a.title}</p><p className="text-xs text-muted-foreground">{a.target_all ? "Todos" : `${a.restaurant_ids.length} espaço(s)`} · vista por {a.announcement_reads?.length ?? 0}</p></div>
           <button onClick={() => remove(a.id)} className="text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
         </li>)}</ul> : <p className="text-sm text-muted-foreground">Nenhuma mensagem enviada.</p>}
       </div>

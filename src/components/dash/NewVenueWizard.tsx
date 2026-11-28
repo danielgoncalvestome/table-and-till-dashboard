@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, ChefHat, Globe, MapPin, Plus, Store, ChevronDown, AlignLeft, Languages, Clock, Mail, Phone, Instagram, MapPinned, Hash, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, ChefHat, Globe, MapPin, Plus, Store, ChevronDown, AlignLeft, Languages, Clock, Mail, Phone, Instagram, MapPinned, Hash, LogOut, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -75,9 +75,14 @@ export function NewVenueWizard() {
   if(created)localStorage.setItem('mt-current-restaurant',created.id);
   await qc.invalidateQueries({queryKey:['my-restaurants']}); await qc.invalidateQueries({queryKey:['admin-managed']}); await navigate({to});
  }
+ async function signOut() {
+  await qc.cancelQueries(); qc.clear();
+  await supabase.auth.signOut();
+  await navigate({to:'/auth', replace:true});
+ }
  function advance(e:React.FormEvent) {e.preventDefault();if(step===0&&!f.name.trim())return toast.error(c.identityRequired);if(step===1&&!f.address.trim())return toast.error(c.addressRequired);if(step<3)setStep(s=>s+1);else void create();}
  return <div className="venue-onboarding min-h-screen bg-background">
-  <header className="venue-onboarding-top"><Logo/><div className="flex items-center gap-2"><LangSwitch/><ThemeToggle/><Button asChild variant="ghost" size="icon" aria-label={c.back}><Link to="/admin" search={{s:'restaurants'}}><ArrowLeft/></Link></Button></div></header>
+  <header className="venue-onboarding-top"><Logo/><div className="flex items-center gap-2"><LangSwitch/><Button variant="outline" size="icon" type="button" onClick={signOut} aria-label={c.signOut} title={c.signOut} className="rounded-xl bg-card text-foreground/80"><LogOut className="h-4 w-4"/></Button><ThemeToggle/><Button asChild variant="ghost" size="icon" aria-label={c.back}><Link to="/admin" search={{s:'restaurants'}}><ArrowLeft/></Link></Button></div></header>
   <main className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-10 sm:py-12">
    {!created ? <>
     <nav aria-label={c.intro} className="venue-stepper">{steps.map((s,i)=><Button key={s.label} variant="ghost" disabled={i>step} aria-current={i===step?'step':undefined} onClick={()=>setStep(i)} className={`venue-step ${i===step?'is-current':''}`}><span className="venue-step-icon">{i<step?<Check/>:<s.icon/>}</span><span>{s.label}</span></Button>)}</nav>

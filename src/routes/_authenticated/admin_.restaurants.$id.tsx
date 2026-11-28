@@ -114,7 +114,7 @@ function AdminRestaurant() {
         {r.logo_url ? <img src={r.logo_url} alt="" className="h-10 w-10 shrink-0 rounded-xl border object-contain" /> : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 font-bold text-primary">{r.name.slice(0, 1).toUpperCase()}</span>}
         <div className="min-w-0 flex-1"><h1 className="truncate text-lg font-bold tracking-tight">{r.name}</h1><p className="truncate text-xs text-muted-foreground">/r/{r.slug} · {r.published ? "publicado" : "não publicado"}</p></div>
         <div className="flex shrink-0 gap-1">
-          <Button size="icon" variant="outline" className="h-8 w-8" title="Ver menu" asChild><a href={`https://menutap.pt/r/${r.slug}`} target="_blank" rel="noreferrer"><ExternalLink /></a></Button>
+          <Button size="icon" variant="outline" className="h-8 w-8" title="Ver menu" asChild><a href={`https://crumb.pt/r/${r.slug}`} target="_blank" rel="noreferrer"><ExternalLink /></a></Button>
           <Button size="icon" variant="outline" className="h-8 w-8" title="Gerir menus e pratos" onClick={manage}><LayoutDashboard /></Button>
           <Button size="icon" variant="outline" className="h-8 w-8 text-destructive" title="Eliminar" onClick={remove}><Trash2 /></Button>
         </div>

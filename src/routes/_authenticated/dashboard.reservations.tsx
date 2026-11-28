@@ -54,7 +54,7 @@ function Reservations() {
   const isToday = date === todayStr();
   return (
     <div>
-      <PageTitle icon={CalendarDaysIcon} title="Reservas" sub="Mesas, reservas do dia e reservas online." action={<div className="flex flex-wrap gap-2">{r.booking_enabled && <Button asChild variant="outline" size="sm" className="rounded-xl"><a href={`https://menutap.pt/r/${r.slug}/reservar`} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" />Página pública</a></Button>}{canEditRoom && <Button size="sm" variant="outline" className="rounded-xl" onClick={submitPlan}><Send className="h-4 w-4" />Submeter planta</Button>}<Button size="sm" className="rounded-xl shadow-[var(--shadow-tile)]" onClick={() => setOpen({})}><Plus className="h-4 w-4" />Nova reserva</Button></div>} />
+      <PageTitle icon={CalendarDaysIcon} title="Reservas" sub="Mesas, reservas do dia e reservas online." action={<div className="flex flex-wrap gap-2">{r.booking_enabled && <Button asChild variant="outline" size="sm" className="rounded-xl"><a href={`https://crumb.pt/r/${r.slug}/reservar`} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" />Página pública</a></Button>}{canEditRoom && <Button size="sm" variant="outline" className="rounded-xl" onClick={submitPlan}><Send className="h-4 w-4" />Submeter planta</Button>}<Button size="sm" className="rounded-xl shadow-[var(--shadow-tile)]" onClick={() => setOpen({})}><Plus className="h-4 w-4" />Nova reserva</Button></div>} />
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <nav className="inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-xl border bg-card p-1 shadow-sm" aria-label="Secções">

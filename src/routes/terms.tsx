@@ -39,7 +39,7 @@ O presente website e a plataforma Crumb são operados por:
 
 Titular: Daniel Gonçalves Tomé, sob a designação comercial Crumb
 ATENÇÃO: O website e a plataforma Crumb são um projeto independente em fase de desenvolvimento e lançamento, dedicado à disponibilização de soluções digitais para estabelecimentos de restauração. 
-Website: https://menutap.pt
+Website: https://crumb.pt
 
 Neste documento, a expressão «Crumb» refere-se ao titular e operador da plataforma e a expressão «Cliente» refere-se ao espaço ou entidade que cria uma conta e utiliza os serviços disponibilizados.
 
@@ -157,7 +157,7 @@ O cancelamento impede a renovação dos períodos seguintes;
 
 O acesso às funcionalidades pagas mantém-se até ao final do período já pago;
 
-Os reembolsos regem-se pela nossa Política de Reembolso (https://menutap.pt/refund), que prevê uma garantia de reembolso de 14 dias.
+Os reembolsos regem-se pela nossa Política de Reembolso (https://crumb.pt/refund), que prevê uma garantia de reembolso de 14 dias.
 
 Após o cancelamento, o Crumb poderá eliminar ou anonimizar os dados associados à conta, respeitando os prazos de conservação legalmente aplicáveis e as condições da Política de Privacidade.
 

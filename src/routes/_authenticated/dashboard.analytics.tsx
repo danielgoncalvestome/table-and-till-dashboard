@@ -72,7 +72,7 @@ function Analytics() {
     rows.push([pt ? "Pedidos" : "Orders"], [pt ? "Pedidos" : "Orders", os.count], [pt ? "Valor" : "Value", os.revenue.toFixed(2)], ...os.topItems.slice(0, 15).map(([k, v]) => [k, v]), []);
     rows.push([t("an.ratings")]);
     (ratings ?? []).forEach((x) => rows.push([dn(x.dish_id), Number(x.avg_stars).toFixed(1), Number(x.total)]));
-    downloadCsv(rows, `menutap-${r.slug ?? "relatorio"}-${days}d.csv`);
+    downloadCsv(rows, `crumb-${r.slug ?? "relatorio"}-${days}d.csv`);
   };
   const exportPdf = async () => {
     const { jsPDF } = await import("jspdf");
@@ -126,7 +126,7 @@ function Analytics() {
     bars(t("an.ratings"), (ratings ?? []).map((x) => [`${dn(x.dish_id)} · ${Number(x.avg_stars).toFixed(1)}/5`, Number(x.total)] as [string, number]).sort((a, b) => b[1] - a[1]));
     const n = doc.getNumberOfPages();
     for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setFontSize(8); doc.setTextColor(140, 140, 140); doc.text(`Crumb · ${p}/${n}`, W - M, 292, { align: "right" }); }
-    doc.save(`menutap-${r.slug ?? "relatorio"}-${days}d.pdf`);
+    doc.save(`crumb-${r.slug ?? "relatorio"}-${days}d.pdf`);
   };
   const pct = (x: number) => `${Math.round(x * 100)}%`;
   const hourData = Array.from({ length: 24 }, (_, h) => ({ h: String(h), menu: s.hours[h], reservas: rs.hours[h], pedidos: os.hours[h] })).filter((x, i) => i >= 8 || x.menu || x.reservas || x.pedidos);

@@ -545,7 +545,7 @@ function Onboarding() {
         <div>
           <Label>{t("f.slug")} *</Label>
           <div className="flex items-center rounded-md border bg-card pl-3 text-sm text-muted-foreground">
-            menutap.pt/r/
+            crumb.pt/r/
             <input
               required
               pattern="[a-z0-9]+(-[a-z0-9]+)*"

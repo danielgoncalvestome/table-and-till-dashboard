@@ -20,7 +20,7 @@ function Privacy() {
   const { lang, t } = useI18n();
   const body = lang === "pt"
     ? [PRIVACY_PT]
-    : ["Venue guests browse menus without signing up. We only record anonymous events (views, searches, language) tied to a random session identifier, without name, email or IP address.", "Venue accounts store the user's email and name for authentication. You can request export or deletion of your data at danielgoncalvestome+menutap@gmail.com.", "The data controller is Daniel Gonçalves Tomé, trading as Crumb. Payments, subscriptions, invoicing and tax compliance are handled by Paddle.com, our Merchant of Record, which receives the data needed for those purposes.", "We also use service providers (hosting, authentication, cookieless Lovable visitor analytics), professional advisers and authorities where required by law. Data is never sold. You have the rights of access, rectification, erasure, restriction, portability, objection and complaint to the CNPD."];
+    : ["Venue guests browse menus without signing up. We only record anonymous events (views, searches, language) tied to a random session identifier, without name, email or IP address.", "Venue accounts store the user's email and name for authentication. You can request export or deletion of your data at danielgoncalvestome+crumb@gmail.com.", "The data controller is Daniel Gonçalves Tomé, trading as Crumb. Payments, subscriptions, invoicing and tax compliance are handled by Paddle.com, our Merchant of Record, which receives the data needed for those purposes.", "We also use service providers (hosting, authentication, cookieless Lovable visitor analytics), professional advisers and authorities where required by law. Data is never sold. You have the rights of access, rectification, erasure, restriction, portability, objection and complaint to the CNPD."];
   return (
     <SitePage>
       <PageIntro title={t("footer.privacy")} />
@@ -42,7 +42,7 @@ O Crumb compromete-se a tratar os dados pessoais de forma transparente, segura e
 2. Responsável pelo tratamento
  
 
-Identificação: Daniel Gonçalves Tomé, que opera o serviço com a designação comercial Crumb (website: https://menutap.pt).
+Identificação: Daniel Gonçalves Tomé, que opera o serviço com a designação comercial Crumb (website: https://crumb.pt).
 
 Daniel Gonçalves Tomé é o responsável pelo tratamento dos dados pessoais descritos nesta política, determinando as finalidades e os meios desse tratamento.
 
@@ -225,7 +225,7 @@ Direito de apresentar reclamação junto da autoridade de controlo competente.
 
 Em Portugal, a autoridade de controlo é a Comissão Nacional de Proteção de Dados (CNPD).
 
-Os pedidos relacionados com o exercício destes direitos poderão ser enviados para danielgoncalvestome+menutap@gmail.com.
+Os pedidos relacionados com o exercício destes direitos poderão ser enviados para danielgoncalvestome+crumb@gmail.com.
 
 O Crumb poderá solicitar informações adicionais para confirmar a identidade do requerente, quando necessário.
 

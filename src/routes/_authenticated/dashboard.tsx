@@ -325,7 +325,7 @@ function DashboardLayout() {
         </div>
         <nav
           aria-label="Navegação"
-          className="dock-bar flex max-w-[calc(100vw-1.5rem)] items-end gap-1.5 rounded-[22px] px-2 pb-1.5 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="dock-bar flex max-w-[calc(100vw-1.5rem)] items-center rounded-[22px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {dockItems.map((d) => (
             <Button
@@ -343,19 +343,19 @@ function DashboardLayout() {
               />
             </Button>
           ))}
-          <span className="mx-1 mb-3 h-10 w-px shrink-0 bg-foreground/15" />
+          <span className="dock-divider bg-foreground/15" />
           <DockQuickActions />
           {isAdmin && (
             <>
-              <span className="mx-1 mb-3 h-10 w-px shrink-0 bg-foreground/15" />
-              <Link
-                to="/admin"
-                title={t("dash.admin")}
-                aria-label={t("dash.admin")}
-                className="dock-item mb-1.5 grid h-12 w-12 place-items-center rounded-xl bg-card"
-              >
-                <Shield className="h-6 w-6 text-muted-foreground" />
-              </Link>
+              <span className="dock-divider bg-foreground/15" />
+              <Button asChild variant="ghost" className="dock-item dock-admin relative !h-auto !p-0 flex flex-col items-center">
+                <Link to="/admin" title={t("dash.admin")} aria-label={t("dash.admin")}>
+                  <span className="dock-admin-icon grid place-items-center rounded-xl bg-card">
+                    <Shield className="h-6 w-6 text-muted-foreground" />
+                  </span>
+                  <span className="mt-0.5 h-1 w-1 rounded-full bg-transparent" />
+                </Link>
+              </Button>
             </>
           )}
         </nav>

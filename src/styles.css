@@ -734,15 +734,44 @@ html.panel .dock-item:focus {
   box-shadow: none !important;
 }
 html.panel .dock-item {
+  width: var(--dock-item-size);
+  min-width: var(--dock-item-size);
+  height: calc(var(--dock-icon-size) + 8px) !important;
+  gap: 0;
+  justify-content: flex-start;
   transform-origin: bottom center;
   transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
   flex-shrink: 0;
 }
 html.panel .dock-bar {
-  overflow: visible;
+  --dock-icon-size: 44px;
+  --dock-item-size: 48px;
+  gap: 4px;
+  padding: 9px 10px 7px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+html.panel .dock-bar .dock-action-icon,
+html.panel .dock-admin-icon {
+  width: var(--dock-icon-size);
+  height: var(--dock-icon-size);
+}
+html.panel .dock-admin-icon > svg {
+  width: 24px;
+  height: 24px;
+}
+html.panel .dock-divider {
+  width: 1px;
+  height: 32px;
+  margin: 0 5px 6px;
+  flex-shrink: 0;
 }
 html.panel .dock-system-controls {
-  min-height: 32px;
+  height: 36px;
+  min-height: 36px;
+  top: auto;
+  bottom: calc(100% + 8px);
+  gap: 2px;
 }
 html.panel .dock-wrap:has(.dock-config-panel) .dock-system-controls {
   opacity: 1;
@@ -1129,9 +1158,12 @@ html.panel .summary-value {
     padding: 12px 8px 110px;
   }
   html.panel .dock-bar {
+    --dock-icon-size: 36px;
+    --dock-item-size: 40px;
+    gap: 3px;
     overflow-x: auto;
     overflow-y: hidden;
-    padding-top: 8px;
+    padding: 8px;
   }
   html.panel .dock-system-controls {
     opacity: 1;
@@ -1203,8 +1235,8 @@ html.panel .summary-value {
   }
 }
 html.panel .dock-item > svg {
-  width: 48px;
-  height: 48px;
+  width: var(--dock-icon-size);
+  height: var(--dock-icon-size);
 }
 html.panel .kpi-capsule > svg {
   width: 44px;

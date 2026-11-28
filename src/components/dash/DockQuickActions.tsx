@@ -266,7 +266,7 @@ export function DockConfigurator() {
               <Button
                 key={action.id}
                 variant="ghost"
-                className="!h-auto flex-col gap-2 !px-1 !py-2"
+                className="!h-auto min-w-0 flex-col gap-2 !px-1 !py-2"
                 aria-pressed={actions.includes(action.id)}
                 aria-label={labels[action.id]}
                 onClick={() => toggleAction(action.id)}
@@ -279,7 +279,7 @@ export function DockConfigurator() {
                     </span>
                   )}
                 </span>
-                <span className="text-center text-[11px] leading-tight">{labels[action.id]}</span>
+                <span className="w-full whitespace-normal text-center text-[11px] leading-tight">{labels[action.id]}</span>
               </Button>
             ),
           )}

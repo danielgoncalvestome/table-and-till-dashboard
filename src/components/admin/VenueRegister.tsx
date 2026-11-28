@@ -69,8 +69,9 @@ export function VenueRegister({ venues, subscriptions }: { venues: Restaurant[];
   } catch { toast.error(c.error); } finally { setBusy(null); }
  }
  const date = (value: string | null) => value ? new Date(value).toLocaleDateString(lang === 'pt' ? 'pt-PT' : 'en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '—';
- const heads = [c.name,c.username,c.address,c.postal,c.city,c.tableLinks,c.menuLink,c.tables,c.devices,c.created,c.ends,c.active,c.revenue,c.notes,c.actions];
- const weights = [11,7,12,6,7,12,4,4,4,6,6,4,7,4,5]; const total = weights.reduce((a,b) => a+b,0);
+ const money = (cents: number) => new Intl.NumberFormat(lang === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR', minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
+ const heads = [c.name,c.username,c.address,c.postal,c.city,c.tableLinks,c.menuLink,c.tables,c.devices,c.created,c.ends,c.active,c.revenue,c.actions];
+ const weights = [11,7,16,6,7,12,4,4,4,6,6,4,5,6]; const total = weights.reduce((a,b) => a+b,0);
  return <div className={`venue-register ${full ? 'is-fullscreen' : ''}`}>
   <header className="venue-register-toolbar">
    <div className="flex items-center gap-2"><h2 className="text-sm font-semibold">{c.register}</h2><span className="text-xs text-muted-foreground">{rows.length}</span></div>
@@ -85,7 +86,7 @@ export function VenueRegister({ venues, subscriptions }: { venues: Restaurant[];
   <div className="venue-sheet-scroll">
    <table className="venue-sheet" aria-label={c.register}>
     <colgroup>{weights.map((w,i)=><col key={i} style={{width: `${w/total*100}%`}}/>)}</colgroup>
-    <thead><tr>{heads.map((h,i)=><th key={h} scope="col">{[0,4,9].includes(i) ? <Button variant="ghost" onClick={()=>{ const key = i===0?'name':i===4?'city':'created_at'; setSort(v=>({key,desc: v.key===key ? !v.desc : false})); }} className="sheet-sort">{h}<ArrowUpDown className="size-3"/></Button> : i===13 ? <span title={c.notes}><NotebookPen className="mx-auto size-3.5"/><span className="sr-only">{c.notes}</span></span> : <span title={i===12 ? c.revenueHint : undefined}>{h}</span>}</th>)}</tr></thead>
+    <thead><tr>{heads.map((h,i)=><th key={h} scope="col">{[0,4,9].includes(i) ? <Button variant="ghost" onClick={()=>{ const key = i===0?'name':i===4?'city':'created_at'; setSort(v=>({key,desc: v.key===key ? !v.desc : false})); }} className="sheet-sort">{h}<ArrowUpDown className="size-3"/></Button> : <span title={i===12 ? c.revenueHint : undefined}>{h}</span>}</th>)}</tr></thead>
     <tbody>{rows.map(r=>{
      const tables = data?.tables.filter(t=>t.restaurant_id===r.id && t.active) ?? []; const links = data?.links.filter(l=>l.restaurant_id===r.id) ?? [];
      const record = data?.records.find(n=>n.restaurant_id===r.id); const dev = data?.devices.find(d=>d.restaurant_id===r.id);
@@ -107,9 +108,8 @@ export function VenueRegister({ venues, subscriptions }: { venues: Restaurant[];
       <td><input key={dev?.devices_count ?? 0} className="sheet-input sheet-device" aria-label={`${c.devices} ${r.name}`} title={c.deviceHint} type="number" min="0" step="1" defaultValue={dev?.devices_count ?? 0} onBlur={e=>void saveDevices(r.id,e.currentTarget)} onKeyDown={e=>{if(e.key==='Enter') e.currentTarget.blur();}}/></td>
       <td className="tabular-nums">{date(r.created_at)}</td><td className="tabular-nums" title={end ?? (sub ? c.noEnd : c.pending)}>{date(end)}</td>
       <td><span title={paid ? c.active : c.noSubscription} aria-label={paid ? c.active : c.noSubscription}>{paid ? <Check className="mx-auto size-4 text-primary"/> : <span className="text-muted-foreground">—</span>}</span></td>
-      <td className="tabular-nums" title={share===null ? c.revenueUnavailable : accountVenues.length>1 ? c.shared : c.revenueHint}>{revenues.isPending ? '…' : share===null ? '—' : new Intl.NumberFormat(lang==='pt'?'pt-PT':'en-GB',{style:'currency',currency:'EUR'}).format(share/100)}</td>
-      <td className="text-center"><RegisterNotes value={record?.notes ?? ''} label={`${c.notes} ${r.name}`} onSave={async value=>{await saveRecord(r.id,{notes:value});toast.success(c.saved);}}/></td>
-      <td><div className="flex flex-wrap justify-center gap-1"><Button size="icon" variant="ghost" disabled={!missing || busy===r.id} title={`${c.generate} (${missing})`} aria-label={`${c.generate} ${r.name}`} onClick={()=>generate(r.id)}><Link2/></Button><Button size="icon" variant="ghost" aria-pressed={!!record?.needs_review} title={record?.needs_review ? c.reviewed : c.review} aria-label={`${c.review} ${r.name}`} className={record?.needs_review ? 'text-primary' : ''} onClick={()=>void saveRecord(r.id,{needs_review:!record?.needs_review}).catch(()=>{})}><Flag/></Button></div></td>
+      <td className="tabular-nums whitespace-nowrap" title={share===null ? c.revenueUnavailable : accountVenues.length>1 ? c.shared : c.revenueHint}>{revenues.isPending ? '…' : share===null ? '—' : money(share)}</td>
+      <td><div className="flex flex-wrap justify-center gap-1"><RegisterNotes value={record?.notes ?? ''} label={`${c.notes} ${r.name}`} onSave={async value=>{await saveRecord(r.id,{notes:value});toast.success(c.saved);}}/><Button size="icon" variant="ghost" disabled={!missing || busy===r.id} title={`${c.generate} (${missing})`} aria-label={`${c.generate} ${r.name}`} onClick={()=>generate(r.id)}><Link2/></Button><Button size="icon" variant="ghost" aria-pressed={!!record?.needs_review} title={record?.needs_review ? c.reviewed : c.review} aria-label={`${c.review} ${r.name}`} className={record?.needs_review ? 'text-primary' : ''} onClick={()=>void saveRecord(r.id,{needs_review:!record?.needs_review}).catch(()=>{})}><Flag/></Button></div></td>
      </tr>;
     })}</tbody>
    </table>

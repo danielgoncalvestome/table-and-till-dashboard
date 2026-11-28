@@ -183,6 +183,13 @@
       "when": 1795879674054,
       "tag": "0025_atomic_admin_venue_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795881245616,
+      "tag": "0026_admin_update_venue_location",
+      "breakpoints": true
     }
   ]
 }

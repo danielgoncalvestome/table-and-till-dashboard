@@ -1417,6 +1417,15 @@ export type Database = {
         Args: { _ends: string; _restaurant_id: string }
         Returns: undefined
       }
+      admin_update_venue_location: {
+        Args: {
+          _address: string
+          _city: string
+          _postal_code: string
+          _restaurant_id: string
+        }
+        Returns: undefined
+      }
       admin_update_venue_record: {
         Args: {
           _needs_review?: boolean

@@ -169,6 +169,20 @@
       "when": 1794819603271,
       "tag": "0023_collaborator_announcements_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795879382196,
+      "tag": "0024_admin_venue_register",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795879674054,
+      "tag": "0025_atomic_admin_venue_notes",
+      "breakpoints": true
     }
   ]
 }

@@ -37,6 +37,7 @@ import { Route as AuthenticatedDashboardRoomRouteImport } from './routes/_authen
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard.settings'
 import { Route as AuthenticatedDashboardSubscriptionRouteImport } from './routes/_authenticated/dashboard.subscription'
 import { Route as AuthenticatedDashboardTeamRouteImport } from './routes/_authenticated/dashboard.team'
+import { Route as AuthenticatedDashboardNewRouteImport } from './routes/_authenticated/dashboard_.new'
 import { Route as RSlugReservarRouteImport } from './routes/r.$slug_.reservar'
 import { Route as AuthenticatedAdminRestaurantsIdRouteImport } from './routes/_authenticated/admin_.restaurants.$id'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
@@ -197,6 +198,12 @@ const AuthenticatedDashboardTeamRoute =
     path: '/team',
     getParentRoute: () => AuthenticatedDashboardRoute,
   } as any)
+const AuthenticatedDashboardNewRoute =
+  AuthenticatedDashboardNewRouteImport.update({
+    id: '/dashboard_/new',
+    path: '/dashboard/new',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const RSlugReservarRoute = RSlugReservarRouteImport.update({
   id: '/r/$slug_/reservar',
   path: '/r/$slug/reservar',
@@ -258,6 +265,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/subscription': typeof AuthenticatedDashboardSubscriptionRoute
   '/dashboard/team': typeof AuthenticatedDashboardTeamRoute
+  '/dashboard/new': typeof AuthenticatedDashboardNewRoute
   '/r/$slug/reservar': typeof RSlugReservarRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/admin/restaurants/$id': typeof AuthenticatedAdminRestaurantsIdRoute
@@ -292,6 +300,7 @@ export interface FileRoutesByTo {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/subscription': typeof AuthenticatedDashboardSubscriptionRoute
   '/dashboard/team': typeof AuthenticatedDashboardTeamRoute
+  '/dashboard/new': typeof AuthenticatedDashboardNewRoute
   '/r/$slug/reservar': typeof RSlugReservarRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/admin/restaurants/$id': typeof AuthenticatedAdminRestaurantsIdRoute
@@ -329,6 +338,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/subscription': typeof AuthenticatedDashboardSubscriptionRoute
   '/_authenticated/dashboard/team': typeof AuthenticatedDashboardTeamRoute
+  '/_authenticated/dashboard_/new': typeof AuthenticatedDashboardNewRoute
   '/r/$slug_/reservar': typeof RSlugReservarRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/_authenticated/admin_/restaurants/$id': typeof AuthenticatedAdminRestaurantsIdRoute
@@ -366,6 +376,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/subscription'
     | '/dashboard/team'
+    | '/dashboard/new'
     | '/r/$slug/reservar'
     | '/dashboard/'
     | '/admin/restaurants/$id'
@@ -400,6 +411,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/subscription'
     | '/dashboard/team'
+    | '/dashboard/new'
     | '/r/$slug/reservar'
     | '/dashboard'
     | '/admin/restaurants/$id'
@@ -436,6 +448,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/subscription'
     | '/_authenticated/dashboard/team'
+    | '/_authenticated/dashboard_/new'
     | '/r/$slug_/reservar'
     | '/_authenticated/dashboard/'
     | '/_authenticated/admin_/restaurants/$id'
@@ -663,6 +676,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardTeamRouteImport
       parentRoute: typeof AuthenticatedDashboardRoute
     }
+    '/_authenticated/dashboard_/new': {
+      id: '/_authenticated/dashboard_/new'
+      path: '/dashboard/new'
+      fullPath: '/dashboard/new'
+      preLoaderRoute: typeof AuthenticatedDashboardNewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/r/$slug_/reservar': {
       id: '/r/$slug_/reservar'
       path: '/r/$slug/reservar'
@@ -753,6 +773,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRouteWithChildren
   AuthenticatedAdminMessagesRoute: typeof AuthenticatedAdminMessagesRoute
+  AuthenticatedDashboardNewRoute: typeof AuthenticatedDashboardNewRoute
   AuthenticatedAdminRestaurantsIdRoute: typeof AuthenticatedAdminRestaurantsIdRoute
 }
 
@@ -760,6 +781,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRouteWithChildren,
   AuthenticatedAdminMessagesRoute: AuthenticatedAdminMessagesRoute,
+  AuthenticatedDashboardNewRoute: AuthenticatedDashboardNewRoute,
   AuthenticatedAdminRestaurantsIdRoute: AuthenticatedAdminRestaurantsIdRoute,
 }
 

@@ -18,6 +18,7 @@ import { updatePlanPrice } from "@/utils/payments.functions";
 import { activeSub, daysLeft, platformAlerts, type DeviceInfo } from "@/lib/admin-alerts-rules";
 import { AlertDot } from "@/hooks/use-admin-alerts";
 import { AiMenuImport } from "@/components/admin/AiMenuImport";
+import { VenueRegister } from "@/components/admin/VenueRegister";
 import { AnnouncementsAdmin } from "@/components/announce/AnnouncementsAdmin";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -106,7 +107,7 @@ function Admin() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 md:py-8">
+      <div className={`mx-auto px-4 py-5 sm:px-6 md:py-8 ${active.key === "restaurants" ? "max-w-none" : "max-w-6xl"}`}>
         <header className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-[var(--shadow-tile)]"><Shield className="h-5 w-5" /></span>
@@ -121,7 +122,7 @@ function Admin() {
           </div>
         </header>
 
-        <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+        <div className={`grid gap-6 ${active.key === "restaurants" ? "admin-register-layout" : "lg:grid-cols-[240px_1fr]"}`}>
           <aside className="-mx-4 min-w-0 px-4 lg:sticky lg:top-6 lg:mx-0 lg:self-start lg:px-0">
             <ul className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:flex-col lg:overflow-visible">
               {SECTIONS.map((s) => {
@@ -183,39 +184,7 @@ function Admin() {
               </div>
             </>}
 
-            {active.key === "restaurants" && <div className={card}>
-              <div className="mb-4 space-y-3">
-                <label className="relative block">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Procurar por nome ou endereço…" className="h-10 w-full rounded-xl border bg-background pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
-                </label>
-                <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
-                  {(["all", "paid", "trial", "draft", "expired"] as const).map((k) => (
-                    <button key={k} onClick={() => setFilter(k)} className={`shrink-0 rounded-full border px-3 py-1 text-xs transition ${filter === k ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:bg-muted"}`}>{k === "all" ? "Todos" : stateLabel[k]} <span className="opacity-70">{counts[k]}</span></button>
-                  ))}
-                </div>
-              </div>
-              {list.length ? <ul className="grid gap-2">
-                {list.map((r) => {
-                  const st = state(r); const sub = activeSub(subs ?? [], r.created_by);
-                  const end = sub?.current_period_end ?? r.trial_ends_at; const d = end ? daysLeft(end) : null;
-                  return <li key={r.id}>
-                    <Link to="/admin/restaurants/$id" params={{ id: r.id }} className="group flex items-center gap-3 rounded-xl border bg-background/50 p-3 transition hover:-translate-y-0.5 hover:bg-card hover:shadow-[var(--shadow-card)]">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-sm font-bold text-primary">{r.name.slice(0, 1).toUpperCase()}</span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex min-w-0 items-center gap-2"><span className="truncate text-sm font-semibold">{r.name}</span><span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${stateCls[st]}`}>{stateLabel[st]}</span></div>
-                        <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-                          <span className="inline-flex items-center gap-1"><Globe className="h-3 w-3" />/r/{r.slug}{r.published ? "" : " · não publicado"}</span>
-                          {sub && <span className="inline-flex items-center gap-1"><CreditCard className="h-3 w-3" />{planByPrice(sub.price_id)?.name ?? "?"}</span>}
-                          {end && <span className={`inline-flex items-center gap-1 ${d !== null && d <= 3 ? "text-destructive" : ""}`}><Clock className="h-3 w-3" />{formatDate(end, lang)} · {d} d</span>}
-                        </div>
-                      </div>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60 transition group-hover:translate-x-0.5" />
-                    </Link>
-                  </li>;
-                })}
-              </ul> : <Empty icon={Store} text="Nenhum espaço encontrado." />}
-            </div>}
+            {active.key === "restaurants" && <VenueRegister venues={rs ?? []} subscriptions={subs ?? []} />}
 
             {active.key === "messages" && <div className={card}>
               <div className="mb-4 flex items-center justify-between gap-2">

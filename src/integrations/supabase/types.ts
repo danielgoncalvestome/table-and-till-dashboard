@@ -65,6 +65,35 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_venue_records: {
+        Row: {
+          needs_review: boolean
+          notes: string
+          restaurant_id: string
+          updated_at: string
+        }
+        Insert: {
+          needs_review?: boolean
+          notes?: string
+          restaurant_id: string
+          updated_at?: string
+        }
+        Update: {
+          needs_review?: boolean
+          notes?: string
+          restaurant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_venue_records_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: true
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       analytics_events: {
         Row: {
           category_id: string | null
@@ -880,6 +909,7 @@ export type Database = {
           booking_enabled: boolean
           booking_open: string
           buffer_minutes: number
+          city: string | null
           closed_days: number[]
           cover_color: string | null
           cover_url: string | null
@@ -905,6 +935,7 @@ export type Database = {
           order_options: Json
           orders_enabled: boolean
           phone: string | null
+          postal_code: string | null
           primary_color: string
           published: boolean
           res_mode: string
@@ -927,6 +958,7 @@ export type Database = {
           booking_enabled?: boolean
           booking_open?: string
           buffer_minutes?: number
+          city?: string | null
           closed_days?: number[]
           cover_color?: string | null
           cover_url?: string | null
@@ -952,6 +984,7 @@ export type Database = {
           order_options?: Json
           orders_enabled?: boolean
           phone?: string | null
+          postal_code?: string | null
           primary_color?: string
           published?: boolean
           res_mode?: string
@@ -974,6 +1007,7 @@ export type Database = {
           booking_enabled?: boolean
           booking_open?: string
           buffer_minutes?: number
+          city?: string | null
           closed_days?: number[]
           cover_color?: string | null
           cover_url?: string | null
@@ -999,6 +1033,7 @@ export type Database = {
           order_options?: Json
           orders_enabled?: boolean
           phone?: string | null
+          postal_code?: string | null
           primary_color?: string
           published?: boolean
           res_mode?: string
@@ -1365,6 +1400,10 @@ export type Database = {
     }
     Functions: {
       account_login_email: { Args: { _username: string }; Returns: string }
+      admin_create_missing_table_links: {
+        Args: { _restaurant_id: string }
+        Returns: number
+      }
       admin_owner_info: {
         Args: { _user_id: string }
         Returns: {
@@ -1377,6 +1416,21 @@ export type Database = {
       admin_set_trial_end: {
         Args: { _ends: string; _restaurant_id: string }
         Returns: undefined
+      }
+      admin_update_venue_record: {
+        Args: {
+          _needs_review?: boolean
+          _notes?: string
+          _restaurant_id: string
+        }
+        Returns: undefined
+      }
+      admin_venue_usernames: {
+        Args: never
+        Returns: {
+          user_id: string
+          username: string
+        }[]
       }
       can_edit_room: { Args: { _restaurant_id: string }; Returns: boolean }
       default_overview_layout: { Args: never; Returns: Json }

@@ -42,6 +42,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { NewVenueWizard } from "@/components/dash/NewVenueWizard";
 import { AnnouncementPopup } from "@/components/announce/AnnouncementPopup";
 import { Logo } from "@/components/site/SiteLayout";
 import { LangSwitch, useI18n } from "@/lib/i18n";
@@ -462,126 +463,7 @@ function DashboardLayout() {
   );
 }
 
-function Onboarding() {
-  const { t } = useI18n();
-  const qc = useQueryClient();
-  const [f, setF] = useState({
-    name: "",
-    slug: "",
-    description: "",
-    address: "",
-    phone: "",
-    email: "",
-    website: "",
-    instagram_url: "",
-    google_reviews_url: "",
-    opening_hours: "",
-  });
-  const [slugTouched, setSlugTouched] = useState(false);
-  const [en, setEn] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const set = (k: keyof typeof f, v: string) =>
-    setF((p) => ({ ...p, [k]: v, ...(k === "name" && !slugTouched ? { slug: slugify(v) } : {}) }));
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    const { data: u } = await supabase.auth.getUser();
-    if (!u.user) {
-      setBusy(false);
-      return toast.error(t("common.error"));
-    }
-    const { data, error } = await supabase
-      .from("restaurants")
-      .insert({ ...f, created_by: u.user.id, languages: en ? ["pt", "en"] : ["pt"] })
-      .select()
-      .single();
-    if (error) {
-      setBusy(false);
-      return toast.error(error.code === "23505" ? t("f.slug") + " ✕" : error.message);
-    }
-    const { data: menu } = await supabase
-      .from("menus")
-      .insert({ restaurant_id: data.id, name: "Menu", name_i18n: { en: "Menu" } })
-      .select()
-      .single();
-    if (menu)
-      await supabase
-        .from("categories")
-        .insert({
-          restaurant_id: data.id,
-          menu_id: menu.id,
-          name: "Entradas",
-          name_i18n: { en: "Starters" },
-        });
-    await audit("restaurant.create", data.id);
-    await qc.invalidateQueries({ queryKey: ["my-restaurants"] });
-    setBusy(false);
-  }
-
-  const field = (k: keyof typeof f, label: string, type = "text") => (
-    <div>
-      <Label>{label}</Label>
-      <Input type={type} value={f[k]} onChange={(e) => set(k, e.target.value)} />
-    </div>
-  );
-
-  return (
-    <div className="min-h-screen">
-      <div className="flex items-center justify-between border-b px-6 py-4">
-        <Logo />
-        <div className="flex items-center gap-3">
-          <LangSwitch />
-          <ThemeToggle />
-        </div>
-      </div>
-      <form onSubmit={submit} className="mx-auto max-w-2xl space-y-5 px-6 py-12">
-        <h1 className="text-4xl">{t("onb.title")}</h1>
-        <p className="text-muted-foreground">{t("onb.sub")}</p>
-        <div>
-          <Label>{t("f.name")} *</Label>
-          <Input required value={f.name} onChange={(e) => set("name", e.target.value)} />
-        </div>
-        <div>
-          <Label>{t("f.slug")} *</Label>
-          <div className="flex items-center rounded-md border bg-card pl-3 text-sm text-muted-foreground">
-            crumb.pt/r/
-            <input
-              required
-              pattern="[a-z0-9]+(-[a-z0-9]+)*"
-              className="h-9 flex-1 bg-transparent px-1 text-foreground outline-none"
-              value={f.slug}
-              onChange={(e) => {
-                setSlugTouched(true);
-                set("slug", slugify(e.target.value));
-              }}
-            />
-          </div>
-        </div>
-        <div>
-          <Label>{t("f.description")}</Label>
-          <Textarea value={f.description} onChange={(e) => set("description", e.target.value)} />
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          {field("address", t("f.address"))}
-          {field("phone", t("f.phone"), "tel")}
-          {field("email", t("f.email"), "email")}
-          {field("website", t("f.website"), "url")}
-          {field("instagram_url", t("f.instagram"), "url")}
-          {field("google_reviews_url", t("f.reviews"), "url")}
-        </div>
-        {field("opening_hours", t("f.hours"))}
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={en} onChange={(e) => setEn(e.target.checked)} />{" "}
-          {t("f.languages")}: PT + EN
-        </label>
-        <Button size="lg" disabled={busy}>
-          {t("onb.create")}
-        </Button>
-      </form>
-    </div>
-  );
-}
+function Onboarding() { return <NewVenueWizard />; }
 
 function AdminBadge() {
   const { data } = useAdminAlerts(true);

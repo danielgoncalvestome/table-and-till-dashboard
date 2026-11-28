@@ -1302,3 +1302,60 @@ html.panel .quick-action-art {
 html.panel .dock-config-panel select {
   font-size: 10px;
 }
+
+/* Admin register: fixed-width worksheet, wrapping cells instead of sideways scrolling. */
+html.panel .admin-register-layout > aside { position: static; }
+html.panel .admin-register-layout > aside ul { flex-direction: row; overflow-x: auto; }
+html.panel .admin-register-layout > aside li { flex-shrink: 0; }
+html.panel .admin-register-layout > aside li button { padding: 8px 12px; }
+html.panel .admin-register-layout > aside li button span span + span,
+html.panel .admin-register-layout > aside li button > svg { display: none; }
+.venue-register { min-width: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+.venue-register.is-fullscreen { position: fixed; inset: 0; z-index: 80; border-radius: 0; display: flex; flex-direction: column; background: var(--background); }
+.venue-register-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px; border-bottom: 1px solid var(--border); }
+.venue-register-toolbar > label { max-width: 360px; }
+.venue-register.is-fullscreen .venue-register-toolbar { background: var(--panel-glass, var(--card)); backdrop-filter: blur(16px); }
+.venue-sheet-scroll { min-height: 0; overflow-y: auto; overflow-x: clip; }
+.venue-register.is-fullscreen .venue-sheet-scroll { flex: 1; }
+.venue-sheet { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
+.venue-sheet th { overflow-wrap: normal; position: sticky; top: 0; z-index: 1; background: var(--muted); padding: 12px 5px; text-align: left; color: var(--muted-foreground); font-weight: 600; }
+.venue-sheet th, .venue-sheet td { overflow-wrap: anywhere; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); vertical-align: middle; }
+.venue-sheet td { padding: 8px 5px; }
+.venue-sheet tr:nth-child(even) td { background: color-mix(in oklch, var(--muted) 45%, transparent); }
+.venue-sheet tr.needs-review td { background: color-mix(in oklch, var(--star) 13%, var(--card)); }
+html.panel .venue-sheet .sheet-sort { height: auto; min-height: 0; padding: 0; white-space: normal; font-size: 12px; text-align: left; justify-content: flex-start; gap: 3px; }
+.sheet-table-links { display: flex; flex-wrap: wrap; gap: 2px; }
+html.panel .venue-sheet button { height: 26px; min-height: 26px; min-width: 24px; border-radius: 5px; padding: 3px; font-size: 11px; gap: 3px; }
+html.panel .venue-sheet button svg { width: 12px; height: 12px; flex-shrink: 0; }
+.sheet-input { width: 100%; min-width: 0; border: 1px solid transparent; border-radius: 4px; padding: 4px; font: inherit; color: var(--foreground); background: transparent; }
+.sheet-input:hover { border-color: var(--border); }
+.sheet-input:focus { outline: 2px solid var(--ring); background: var(--card); }
+.sheet-device { appearance: textfield; text-align: center; padding-inline: 0; }
+.sheet-device::-webkit-inner-spin-button { appearance: none; }
+.sheet-notes { resize: vertical; min-height: 44px; scrollbar-width: none; }
+.sheet-notes::-webkit-scrollbar { display: none; }
+.venue-onboarding-top { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(16px); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 24px; border-bottom: 1px solid var(--border); background: var(--panel-glass, var(--card)); }
+.venue-stepper { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin-bottom: 48px; }
+html.panel .venue-step { display: flex; flex-direction: column; height: auto; min-height: 74px; gap: 8px; padding: 8px 4px; font-size: 12px; white-space: normal; text-align: center; }
+.venue-step-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--muted); color: var(--muted-foreground); }
+.venue-step.is-current .venue-step-icon { color: var(--primary); background: var(--accent); box-shadow: var(--shadow-card); }
+.venue-step.is-current { color: var(--foreground); }
+.venue-step-form, .venue-created { animation: venue-enter 180ms ease-out; }
+.venue-step-fields { display: grid; gap: 22px; min-height: 300px; align-content: start; }
+html.panel .venue-name-input { height: 54px; font-size: 22px; }
+.venue-slug { display: flex; align-items: center; overflow: hidden; gap: 2px; padding-left: 12px; border: 1px solid var(--input); border-radius: var(--panel-control-radius,8px); background: var(--card); font-size: 14px; color: var(--muted-foreground); }
+.venue-slug input { width: 100%; min-width: 0; height: 42px; padding: 8px 8px 8px 0; outline: none; color: var(--foreground); }
+.venue-slug:focus-within { outline: 2px solid var(--ring); }
+.venue-review { display: flex; align-items: center; gap: 16px; }
+.venue-review > div { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+@keyframes venue-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 760px) {
+ .venue-sheet { font-size: 10px; }
+ .venue-sheet th, .venue-sheet td { padding: 6px 2px; }
+ html.panel .venue-sheet .sheet-sort { font-size: 10px; }
+ .venue-register-toolbar > label { order: 2; flex-basis: 100%; max-width: none; }
+ .venue-stepper { gap: 2px; margin-bottom: 24px; }
+ .venue-step-fields { min-height: 280px; }
+ .venue-onboarding-top { padding: 12px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .venue-step-form, .venue-created { animation: none; } }

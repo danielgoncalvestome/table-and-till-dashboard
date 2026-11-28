@@ -1,4 +1,8 @@
 # Roadmap
+- [x] Dividir mensalidades reais por todos os espaços associados à conta
+- [x] Administração: lista fullscreen com contactos, links, dispositivos editáveis, prazos, receita real e observações privadas
+- [x] Criação de espaços: etapas Apple, código postal/cidade e ações para primeiro menu/prato
+- [x] Verificar lista e criação com sessão, limites horizontais e persistência
 - [x] Redesign Apple completo (1.ª fase): painel, administração, login, menu e reservas públicos; refinar site institucional preservando identidade
 - [x] Controlos transparentes, tipografia de sistema, tema escuro mais claro, vidro limitado a superfícies fixas/janelas
 - [x] Verificar páginas com sessão, interações, claro/escuro, telemóvel e ausência de desfoque em listas

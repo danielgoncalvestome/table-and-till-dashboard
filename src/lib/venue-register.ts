@@ -1,3 +1,10 @@
+import { hasPaidAccess } from './billing-rules';
+
+/** The register filter and checkmark both represent unexpired live active subscriptions. */
+export function isActiveRegisterSubscription(s: { environment: string; status: string; current_period_end: string | null }, now = Date.now()) {
+ return s.environment === 'live' && s.status === 'active' && hasPaidAccess(s.status, s.current_period_end, now);
+}
+
 export type PaidTransaction = { id: string; status: string; subscription_id?: string | null; currency_code: string; details?: { totals?: { grand_total?: string } } };
 /** Sum provider-confirmed subscription payments, never estimates or test checkouts. */
 export function subscriptionRevenue(transactions: PaidTransaction[], subscriptionIds: Set<string>) {

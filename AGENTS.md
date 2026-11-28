@@ -48,6 +48,7 @@ use the editor.
 - Use react-grid-layout for desktop widget collision/compaction and validate every saved placement against a fixed screen grid; mobile uses a horizontal widget rail. Why: predictable resizing without page overflow or custom drag physics.
 - Version restaurant-local workspace preferences when replacing an obsolete visual layout. Why: legacy saved widgets must not override the reference design.
 - Admin venue register stores notes/review flags in an admin-only table; postal code/city belong to venue records. Why: operational observations must never leak into public menus.
+- Admin register location edits use the has_role-checked admin_update_venue_location RPC; notes save on closing their popover. Why: admin edits need verified authority and must survive dismissal.
 - Lifetime revenue is fetched from completed live provider subscription transactions, then allocated across account venues with deterministic cent remainders; unavailable or legacy-provider history is not estimated. Why: financial totals must reconcile with real payments.
 - Venue creation uses one shared staged wizard for onboarding and the dedicated new-venue route, reusing the existing dish form. Why: new accounts and additional venues must follow identical validation and setup.
 

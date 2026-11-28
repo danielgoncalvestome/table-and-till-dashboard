@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { allocateRevenue, missingTableIds, subscriptionRevenue, validDeviceCount, type PaidTransaction } from '@/lib/venue-register';
+import { allocateRevenue, isActiveRegisterSubscription, missingTableIds, subscriptionRevenue, validDeviceCount, type PaidTransaction } from '@/lib/venue-register';
 describe('venue register', () => {
+ it('filters active subscriptions without including trials, expired or test subscriptions', () => {
+  const now = Date.parse('2026-11-28T15:53:00Z');
+  const sub = { environment: 'live', status: 'active', current_period_end: '2026-12-28T15:53:00Z' };
+  expect(isActiveRegisterSubscription(sub, now)).toBe(true);
+  expect(isActiveRegisterSubscription({ ...sub, status: 'trialing' }, now)).toBe(false);
+  expect(isActiveRegisterSubscription({ ...sub, status: 'past_due' }, now)).toBe(false);
+  expect(isActiveRegisterSubscription({ ...sub, environment: 'sandbox' }, now)).toBe(false);
+  expect(isActiveRegisterSubscription({ ...sub, current_period_end: '2026-11-27T15:53:00Z' }, now)).toBe(false);
+ });
  it('divides account monthly payments equally across spaces without losing cents', () => expect(allocateRevenue(1990, ['c','a','b'])).toEqual({a:664,b:663,c:663}));
  it('counts only actually completed subscription payments, across all months', () => {
   const base: PaidTransaction = { id: 'one', status: 'completed', subscription_id: 'sub', currency_code: 'EUR', details: { totals: { grand_total: '990' } } };

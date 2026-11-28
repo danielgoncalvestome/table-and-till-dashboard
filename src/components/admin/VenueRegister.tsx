@@ -12,7 +12,7 @@ import type { Restaurant } from '@/lib/restaurant';
 import type { Database } from '@/integrations/supabase/types';
 import { useI18n, useVenueCopy } from '@/lib/i18n';
 import { hasPaidAccess } from '@/lib/billing-rules';
-import { allocateRevenue, missingTableIds, validDeviceCount } from '@/lib/venue-register';
+import { allocateRevenue, isActiveRegisterSubscription, missingTableIds, validDeviceCount } from '@/lib/venue-register';
 import { getVenueRevenues } from '@/utils/venue-register.functions';
 
 type Subscription = Database['public']['Tables']['account_subscriptions']['Row'];
@@ -37,7 +37,7 @@ export function VenueRegister({ venues, subscriptions }: { venues: Restaurant[];
  const data = resources.data;
  const rows = useMemo(() => venues.filter(r => {
   const user = data?.users.find(u => u.user_id === r.created_by)?.username ?? '';
-  const live = subscriptions.find(s => s.user_id === r.created_by && s.environment === 'live' && s.status === 'active' && hasPaidAccess(s.status, s.current_period_end));
+  const live = subscriptions.find(s => s.user_id === r.created_by && isActiveRegisterSubscription(s));
   if (onlyActive && !live) return false;
   return (!marked || data?.records.find(n => n.restaurant_id === r.id)?.needs_review) && `${r.name} ${r.slug} ${r.address ?? ''} ${r.postal_code ?? ''} ${r.city ?? ''} ${user}`.toLowerCase().includes(search.toLowerCase());
  }).sort((a,b) => (a[sort.key] ?? '').localeCompare(b[sort.key] ?? '', lang) * (sort.desc ? -1 : 1)), [venues, data, marked, onlyActive, subscriptions, search, sort, lang]);
@@ -85,13 +85,14 @@ export function VenueRegister({ venues, subscriptions }: { venues: Restaurant[];
   <div className="venue-sheet-scroll">
    <table className="venue-sheet" aria-label={c.register}>
     <colgroup>{weights.map((w,i)=><col key={i} style={{width: `${w/total*100}%`}}/>)}</colgroup>
-    <thead><tr>{heads.map((h,i)=><th key={h} scope="col">{[0,4,9].includes(i) ? <Button variant="ghost" onClick={()=>{ const key = i===0?'name':i===4?'city':'created_at'; setSort(v=>({key,desc: v.key===key ? !v.desc : false})); }} className="sheet-sort">{h}<ArrowUpDown className="size-3"/></Button> : <span title={i===12 ? c.revenueHint : undefined}>{h}</span>}</th>)}</tr></thead>
+    <thead><tr>{heads.map((h,i)=><th key={h} scope="col">{[0,4,9].includes(i) ? <Button variant="ghost" onClick={()=>{ const key = i===0?'name':i===4?'city':'created_at'; setSort(v=>({key,desc: v.key===key ? !v.desc : false})); }} className="sheet-sort">{h}<ArrowUpDown className="size-3"/></Button> : i===13 ? <span title={c.notes}><NotebookPen className="mx-auto size-3.5"/><span className="sr-only">{c.notes}</span></span> : <span title={i===12 ? c.revenueHint : undefined}>{h}</span>}</th>)}</tr></thead>
     <tbody>{rows.map(r=>{
      const tables = data?.tables.filter(t=>t.restaurant_id===r.id && t.active) ?? []; const links = data?.links.filter(l=>l.restaurant_id===r.id) ?? [];
      const record = data?.records.find(n=>n.restaurant_id===r.id); const dev = data?.devices.find(d=>d.restaurant_id===r.id);
      const subs = subscriptions.filter(s=>s.user_id===r.created_by && s.environment==='live');
-     const sub = subs.find(s=>hasPaidAccess(s.status,s.current_period_end)); const latest = sub ?? subs[0];
-     const paid = !!sub && sub.status==='active'; const end = latest?.current_period_end ?? r.trial_ends_at;
+     const activeSub = subs.find(s=>isActiveRegisterSubscription(s));
+     const sub = activeSub ?? subs.find(s=>hasPaidAccess(s.status,s.current_period_end)); const latest = sub ?? subs[0];
+     const paid = !!activeSub; const end = latest?.current_period_end ?? r.trial_ends_at;
      const accountVenues = venues.filter(v=>v.created_by===r.created_by).map(v=>v.id);
      const cents = r.created_by ? revenues.data?.[r.created_by] ?? (subs.length === 0 && revenues.isSuccess ? 0 : null) : 0;
      const share = cents == null ? null : allocateRevenue(cents, accountVenues)[r.id] ?? 0;
@@ -107,8 +108,7 @@ export function VenueRegister({ venues, subscriptions }: { venues: Restaurant[];
       <td className="tabular-nums">{date(r.created_at)}</td><td className="tabular-nums" title={end ?? (sub ? c.noEnd : c.pending)}>{date(end)}</td>
       <td><span title={paid ? c.active : c.noSubscription} aria-label={paid ? c.active : c.noSubscription}>{paid ? <Check className="mx-auto size-4 text-primary"/> : <span className="text-muted-foreground">—</span>}</span></td>
       <td className="tabular-nums" title={share===null ? c.revenueUnavailable : accountVenues.length>1 ? c.shared : c.revenueHint}>{revenues.isPending ? '…' : share===null ? '—' : new Intl.NumberFormat(lang==='pt'?'pt-PT':'en-GB',{style:'currency',currency:'EUR'}).format(share/100)}</td>
-      <td className="text-center"><Popover><PopoverTrigger asChild><Button size="icon" variant="ghost" className="relative" aria-label={`${c.notes} ${r.name}`} title={record?.notes || c.notes}><NotebookPen/>{record?.notes?.trim() && <span className="absolute right-1 top-1 size-2 rounded-full bg-destructive" />}</Button></PopoverTrigger>
-       <PopoverContent className="w-72 p-2"><p className="mb-1.5 px-1 text-xs font-semibold">{c.notes} · {r.name}</p><textarea key={record?.notes ?? ''} autoFocus className="sheet-input min-h-28 w-full rounded-md border p-2 text-sm" aria-label={`${c.notes} ${r.name}`} defaultValue={record?.notes ?? ''} onBlur={e=>{const value=e.currentTarget.value;if(value!==(record?.notes ?? '')) void saveRecord(r.id,{notes:value}).then(()=>toast.success(c.saved)).catch(()=>{});}}/></PopoverContent></Popover></td>
+      <td className="text-center"><RegisterNotes value={record?.notes ?? ''} label={`${c.notes} ${r.name}`} onSave={async value=>{await saveRecord(r.id,{notes:value});toast.success(c.saved);}}/></td>
       <td><div className="flex flex-wrap justify-center gap-1"><Button size="icon" variant="ghost" disabled={!missing || busy===r.id} title={`${c.generate} (${missing})`} aria-label={`${c.generate} ${r.name}`} onClick={()=>generate(r.id)}><Link2/></Button><Button size="icon" variant="ghost" aria-pressed={!!record?.needs_review} title={record?.needs_review ? c.reviewed : c.review} aria-label={`${c.review} ${r.name}`} className={record?.needs_review ? 'text-primary' : ''} onClick={()=>void saveRecord(r.id,{needs_review:!record?.needs_review}).catch(()=>{})}><Flag/></Button></div></td>
      </tr>;
     })}</tbody>
@@ -116,6 +116,24 @@ export function VenueRegister({ venues, subscriptions }: { venues: Restaurant[];
    {!rows.length && <p className="p-10 text-center text-sm text-muted-foreground">{resources.isPending ? c.loading : c.noRows}</p>}
   </div>
  </div>;
+}
+
+function RegisterNotes({ value, label, onSave }: { value: string; label: string; onSave: (v: string) => Promise<void> }) {
+ const [open, setOpen] = useState(false);
+ const [draft, setDraft] = useState(value);
+ const [saving, setSaving] = useState(false);
+ async function changeOpen(next: boolean) {
+  if (saving) return;
+  if (next) { setDraft(value); setOpen(true); return; }
+  if (draft === value) { setOpen(false); return; }
+  setSaving(true);
+  try { await onSave(draft); setOpen(false); } catch { /* Keep the editable draft open when saving fails. */ }
+  finally { setSaving(false); }
+ }
+ return <Popover open={open} onOpenChange={next=>void changeOpen(next)}>
+  <PopoverTrigger asChild><Button size="icon" variant="ghost" className="relative" aria-label={label} title={label}><NotebookPen/>{value.trim() && <span className="absolute right-1 top-1 size-2 rounded-full bg-destructive" />}</Button></PopoverTrigger>
+  <PopoverContent className="w-72 p-2"><p className="mb-1.5 px-1 text-xs font-semibold">{label}</p><textarea autoFocus disabled={saving} className="sheet-input min-h-28 w-full rounded-md border p-2 text-sm" aria-label={label} value={draft} onChange={e=>setDraft(e.target.value)}/></PopoverContent>
+ </Popover>;
 }
 
 function EditCell({ value, label, hint, onSave }: { value: string; label: string; hint: string; onSave: (v: string) => Promise<void> }) {

@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Administração: editar localização por duplo clique, coluna NFC compacta, filtro de subscrições ativas e notas suspensas com gravação automática (verificado com conta temporária e reabertura da página)
 - [x] Simplificar campos com ícones e opcionais recolhidos, corrigir foco, exigir nome/morada e gerar link curto automaticamente
 - [x] Dividir mensalidades reais por todos os espaços associados à conta
 - [x] Administração: lista fullscreen com contactos, links, dispositivos editáveis, prazos, receita real e observações privadas

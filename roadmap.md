@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Simplificar campos com ícones e opcionais recolhidos, corrigir foco, exigir nome/morada e gerar link curto automaticamente
 - [x] Dividir mensalidades reais por todos os espaços associados à conta
 - [x] Administração: lista fullscreen com contactos, links, dispositivos editáveis, prazos, receita real e observações privadas
 - [x] Criação de espaços: etapas Apple, código postal/cidade e ações para primeiro menu/prato

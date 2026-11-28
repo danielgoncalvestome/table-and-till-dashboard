@@ -50,3 +50,5 @@ use the editor.
 - Admin venue register stores notes/review flags in an admin-only table; postal code/city belong to venue records. Why: operational observations must never leak into public menus.
 - Lifetime revenue is fetched from completed live provider subscription transactions, then allocated across account venues with deterministic cent remainders; unavailable or legacy-provider history is not estimated. Why: financial totals must reconcile with real payments.
 - Venue creation uses one shared staged wizard for onboarding and the dedicated new-venue route, reusing the existing dish form. Why: new accounts and additional venues must follow identical validation and setup.
+
+- Short public venue URLs and legacy /r URLs render the same public menu component with an explicit slug prop. Why: automatic name-based links must work without breaking existing table links.

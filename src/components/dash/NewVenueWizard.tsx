@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, ChefHat, Globe, MapPin, Plus, Store } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, ChefHat, Globe, MapPin, Plus, Store, ChevronDown, AlignLeft, Languages, Clock, Mail, Phone, Instagram, MapPinned, Hash, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,7 +12,7 @@ import { Logo } from '@/components/site/SiteLayout';
 import { DishDialog } from '@/components/dash/DishDialog';
 import { ThemeToggle } from '@/lib/panel-theme';
 import { LangSwitch, useI18n, useVenueCopy } from '@/lib/i18n';
-import { slugify } from '@/lib/menu';
+import { creationStep, venueSlug } from '@/lib/venue-creation';
 import { audit } from '@/lib/restaurant';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
@@ -20,15 +20,20 @@ import type { Database } from '@/integrations/supabase/types';
 type Category = Database['public']['Tables']['categories']['Row'];
 export function NewVenueWizard() {
  const { t, lang } = useI18n(); const c = useVenueCopy(); const qc = useQueryClient(); const navigate = useNavigate();
- const [step, setStep] = useState(0); const [busy,setBusy] = useState(false); const [slugTouched,setSlugTouched] = useState(false);
+ const [step, setStep] = useState(0); const [busy,setBusy] = useState(false);
  const [english,setEnglish] = useState(true); const [withMenu,setWithMenu] = useState(true); const [menuName,setMenuName] = useState('Menu');
  const [created,setCreated] = useState<{id:string;name:string} | null>(null); const [menuId,setMenuId] = useState<string | null>(null);
  const [cats,setCats] = useState<Category[]>([]); const [dishOpen,setDishOpen] = useState(false);
  const [f,setF] = useState({name:'',slug:'',description:'',address:'',postal_code:'',city:'',phone:'',email:'',website:'',instagram_url:'',google_reviews_url:'',opening_hours:''});
- const set = (k:keyof typeof f,v:string) => setF(p=>({...p,[k]:v,...(k==='name'&&!slugTouched?{slug:slugify(v)}:{})}));
+ const set = (k:keyof typeof f,v:string) => setF(p=>({...p,[k]:v,...(k==='name'?{slug:venueSlug(v)}:{})}));
  const steps = [{label:c.identity,icon:Store,title:c.stepName},{label:c.location,icon:MapPin,title:c.stepLocation},{label:c.connections,icon:Globe,title:c.stepConnections},{label:c.finish,icon:CheckCircle2,title:c.stepFinish}];
  const current = steps[step];
- const field = (key:keyof typeof f,label:string,type='text',autoComplete?:string) => <div className="space-y-2"><Label htmlFor={`venue-${key}`}>{label}</Label><Input id={`venue-${key}`} autoComplete={autoComplete} type={type} value={f[key]} onChange={e=>set(key,e.target.value)}/></div>;
+ const icons: Partial<Record<keyof typeof f,LucideIcon>> = {name:Store,address:MapPin,postal_code:Hash,city:MapPinned,phone:Phone,email:Mail,website:Globe,instagram_url:Instagram,google_reviews_url:MapPinned,opening_hours:Clock};
+ const field = (key:keyof typeof f,label:string,type='text',autoComplete?:string) => {
+  const Icon = icons[key] ?? Globe; const required = key==='name'||key==='address';
+  return <div className="venue-field"><Label htmlFor={`venue-${key}`}>{label}{required?' *':''}</Label><div className="venue-field-control"><Icon aria-hidden="true"/><Input autoFocus={key==='name'} required={required} id={`venue-${key}`} autoComplete={autoComplete} type={type} value={f[key]} onChange={e=>set(key,e.target.value)}/></div></div>;
+ };
+ const optional = (label:string,Icon:LucideIcon,children:React.ReactNode) => <details className="venue-optional"><summary><Icon aria-hidden="true"/><span>{label}</span><span className="venue-optional-label">{c.optional}</span><ChevronDown className="venue-chevron"/></summary><div className="venue-optional-content">{children}</div></details>;
  async function ensureMenu(venueId:string) {
   let id = menuId;
   if (!id) {
@@ -42,12 +47,20 @@ export function NewVenueWizard() {
  }
  async function create(addDish=false) {
   if (busy || created) return;
-  if (!f.name.trim() || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(f.slug)) {setStep(0);toast.error(c.identityRequired);return;}
+  const invalid = creationStep(f.name,f.address);
+  if (invalid !== null) {setStep(invalid);toast.error(invalid===0?c.identityRequired:c.addressRequired);return;}
   setBusy(true);
   try {
    const {data:auth,error:authError}=await supabase.auth.getUser(); if(authError||!auth.user) throw new Error(c.error);
-   const {data,error}=await supabase.from('restaurants').insert({...f,name:f.name.trim(),created_by:auth.user.id,languages:english?['pt','en']:['pt']}).select().single();
-   if(error) { if(error.code==='23505'){setStep(0);throw new Error(c.slugTaken);} throw error; }
+   const base = venueSlug(f.name);
+   let result = await supabase.from('restaurants').insert({...f,name:f.name.trim(),address:f.address.trim(),slug:base,created_by:auth.user.id,languages:english?['pt','en']:['pt']}).select().single();
+   if (result.error?.code==='23505') {
+    const uniqueSlug = `${base}-${crypto.randomUUID().slice(0,8)}`;
+    result = await supabase.from('restaurants').insert({...f,name:f.name.trim(),address:f.address.trim(),slug:uniqueSlug,created_by:auth.user.id,languages:english?['pt','en']:['pt']}).select().single();
+   }
+   if(result.error) throw result.error;
+   const data=result.data; if(!data) throw new Error(c.error);
+   set('slug',data.slug);
    setCreated({id:data.id,name:data.name}); localStorage.setItem('mt-current-restaurant',data.id);
    await audit('restaurant.create',data.id);
    await qc.invalidateQueries({queryKey:['admin-restaurants']});
@@ -62,7 +75,7 @@ export function NewVenueWizard() {
   if(created)localStorage.setItem('mt-current-restaurant',created.id);
   await qc.invalidateQueries({queryKey:['my-restaurants']}); await qc.invalidateQueries({queryKey:['admin-managed']}); await navigate({to});
  }
- function advance(e:React.FormEvent) {e.preventDefault();if(step===0 && (!f.name.trim()||!f.slug))return toast.error(c.identityRequired);if(step<3)setStep(s=>s+1);else void create();}
+ function advance(e:React.FormEvent) {e.preventDefault();if(step===0&&!f.name.trim())return toast.error(c.identityRequired);if(step===1&&!f.address.trim())return toast.error(c.addressRequired);if(step<3)setStep(s=>s+1);else void create();}
  return <div className="venue-onboarding min-h-screen bg-background">
   <header className="venue-onboarding-top"><Logo/><div className="flex items-center gap-2"><LangSwitch/><ThemeToggle/><Button asChild variant="ghost" size="icon" aria-label={c.back}><Link to="/admin" search={{s:'restaurants'}}><ArrowLeft/></Link></Button></div></header>
   <main className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-10 sm:py-12">
@@ -72,18 +85,16 @@ export function NewVenueWizard() {
      <p className="mb-3 text-xs font-medium text-muted-foreground">{c.intro} · {step+1} / 4</p><h1 className="mb-8 text-3xl font-semibold sm:text-4xl">{current?.title}</h1>
      <div className="venue-step-fields">
       {step===0 && <>
-       <div className="space-y-2"><Label htmlFor="venue-name">{t('f.name')} *</Label><Input autoFocus required id="venue-name" value={f.name} onChange={e=>set('name',e.target.value)} className="venue-name-input"/></div>
-       <div className="space-y-2"><Label htmlFor="venue-slug">{t('f.slug')} *</Label><div className="venue-slug"><span>crumb.pt/r/</span><input id="venue-slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" value={f.slug} onChange={e=>{setSlugTouched(true);set('slug',slugify(e.target.value));}}/></div></div>
-       <div className="space-y-2"><Label htmlFor="venue-description">{t('f.description')}</Label><Textarea id="venue-description" value={f.description} onChange={e=>set('description',e.target.value)} rows={3}/></div>
-       <div className="flex items-center justify-between gap-3 border-t pt-4"><Label htmlFor="venue-english">{t('f.languages')} · PT + EN</Label><Switch id="venue-english" checked={english} onCheckedChange={setEnglish}/></div>
+       {field('name',t('f.name'))}
+       {optional(t('f.description'),AlignLeft,<div className="venue-field"><Label htmlFor="venue-description">{t('f.description')}</Label><Textarea id="venue-description" value={f.description} onChange={e=>set('description',e.target.value)} rows={3}/></div>)}
+       {optional(t('f.languages'),Languages,<div className="flex items-center justify-between gap-3"><Label htmlFor="venue-english">PT + EN</Label><Switch id="venue-english" checked={english} onCheckedChange={setEnglish}/></div>)}
       </>}
-      {step===1 && <>{field('address',c.address,'text','street-address')}<div className="grid grid-cols-[1fr_1.6fr] gap-4">{field('postal_code',c.postal,'text','postal-code')}{field('city',c.city,'text','address-level2')}</div>{field('opening_hours',t('f.hours'))}</>}
-      {step===2 && <><div className="grid gap-4 sm:grid-cols-2">{field('phone',t('f.phone'),'tel','tel')}{field('email',t('f.email'),'email','email')}</div>{field('website',t('f.website'),'url')}{field('instagram_url',t('f.instagram'),'url')}{field('google_reviews_url',t('f.reviews'),'url')}</>}
+      {step===1 && <>{field('address',c.address,'text','street-address')}{optional(c.location,MapPinned,<div className="grid gap-4 sm:grid-cols-2">{field('postal_code',c.postal,'text','postal-code')}{field('city',c.city,'text','address-level2')}</div>)}{optional(t('f.hours'),Clock,field('opening_hours',t('f.hours')))}</>}
+      {step===2 && <>{optional(c.connections,Phone,<div className="grid gap-4 sm:grid-cols-2">{field('phone',t('f.phone'),'tel','tel')}{field('email',t('f.email'),'email','email')}</div>)}{optional(t('f.website'),Globe,field('website',t('f.website'),'url'))}{optional(t('f.instagram'),Instagram,field('instagram_url',t('f.instagram'),'url'))}{optional(t('f.reviews'),MapPinned,field('google_reviews_url',t('f.reviews'),'url'))}</>}
       {step===3 && <>
-       <div className="venue-review"><Store className="size-7 text-primary"/><div><h2 className="text-xl font-semibold">{f.name}</h2><p className="text-sm text-muted-foreground">crumb.pt/r/{f.slug}</p></div><Button size="icon" variant="ghost" aria-label={c.identity} onClick={()=>setStep(0)}><ArrowLeft/></Button></div>
+       <div className="venue-review"><Store className="size-7 text-primary"/><div><h2 className="text-xl font-semibold">{f.name}</h2><p className="text-sm text-muted-foreground">crumb.pt/{f.slug}</p></div><Button size="icon" variant="ghost" aria-label={c.identity} onClick={()=>setStep(0)}><ArrowLeft/></Button></div>
        <div className="border-y py-4"><div className="flex items-start gap-3"><MapPin className="mt-1 size-4 text-muted-foreground"/><div className="min-w-0 flex-1 text-sm"><p>{f.address||'—'}</p><p className="text-muted-foreground">{[f.postal_code,f.city].filter(Boolean).join(' · ')||'—'}</p></div><Button size="icon" variant="ghost" aria-label={c.location} onClick={()=>setStep(1)}><ArrowLeft/></Button></div></div>
-       <div className="flex items-center justify-between gap-3"><Label htmlFor="venue-first-menu" className="flex items-center gap-2"><BookOpen className="size-4"/>{c.createMenu}</Label><Switch id="venue-first-menu" checked={withMenu} onCheckedChange={setWithMenu}/></div>
-       {withMenu && <div className="space-y-2"><Label htmlFor="venue-menu-name">{c.menuName}</Label><Input id="venue-menu-name" required value={menuName} onChange={e=>setMenuName(e.target.value)}/></div>}
+       {optional(c.createMenu,BookOpen,<><div className="flex items-center justify-between gap-3"><Label htmlFor="venue-first-menu">{c.createMenu}</Label><Switch id="venue-first-menu" checked={withMenu} onCheckedChange={setWithMenu}/></div>{withMenu&&<div className="venue-field mt-4"><Label htmlFor="venue-menu-name">{c.menuName}</Label><div className="venue-field-control"><BookOpen/><Input id="venue-menu-name" value={menuName} onChange={e=>setMenuName(e.target.value)}/></div></div>}</>)}
       </>}
      </div>
      <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t pt-5"><Button type="button" variant="ghost" disabled={step===0||busy} onClick={()=>setStep(s=>s-1)}><ArrowLeft/>{c.back}</Button><div className="flex flex-wrap gap-2">{step===3&&<Button type="button" variant="outline" disabled={busy} onClick={()=>create(true)}><ChefHat/>{c.createDish}</Button>}<Button type="submit" disabled={busy}>{busy?c.creating:step===3?c.create:c.next}{!busy&&<ArrowRight/>}</Button></div></footer>

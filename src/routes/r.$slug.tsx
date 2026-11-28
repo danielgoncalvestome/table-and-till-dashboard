@@ -25,7 +25,7 @@ export const Route = createFileRoute("/r/$slug")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: PublicMenu,
+  component: MenuRoute,
 });
 
 const UI = {
@@ -59,8 +59,9 @@ function GoogleG() {
   return <span className="text-sm font-bold">G</span>;
 }
 
-function PublicMenu() {
-  const { slug } = Route.useParams();
+function MenuRoute() { const { slug } = Route.useParams(); return <PublicMenu slug={slug} />; }
+
+export function PublicMenu({ slug }: { slug: string }) {
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ["public-menu", slug], queryFn: () => loadMenu(slug), refetchInterval: 60_000 });
   const [lang, setLang] = useState<Lang>("pt");

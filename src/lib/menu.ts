@@ -53,6 +53,8 @@ export const FONTS = [
   { id: "outfit", label: "Outfit", css: "'Outfit', system-ui, sans-serif" },
   { id: "modern", label: "Space Grotesk", css: "'Space Grotesk', system-ui, sans-serif" },
   { id: "syne", label: "Syne", css: "'Syne', system-ui, sans-serif" },
+  { id: "bagel", label: "Bagel Fat One", css: "'Bagel Fat One', 'Archivo', system-ui, sans-serif" },
+  { id: "poppins", label: "Poppins", css: "'Poppins', system-ui, sans-serif" },
 ] as const;
 
 export const TEMPLATES = [
@@ -72,7 +74,20 @@ export const TEMPLATES = [
   { id: "urbano", pt: "Urbano", en: "Urban", primary: "#151515", bg: "#FFFFFF", accent: "#F2B705", font: "archivo" },
   { id: "cacau", pt: "Pastelaria", en: "Bakery", primary: "#3B2418", bg: "#FBF3E7", accent: "#B97A4A", font: "classic" },
   { id: "neon", pt: "Street food", en: "Street food", primary: "#EAF7EF", bg: "#0E1A14", accent: "#3DDC84", font: "modern" },
+  { id: "cartaz", pt: "Cartaz", en: "Poster", primary: "#161616", bg: "#ECECEC", accent: "#2A7DE1", font: "bagel" },
+  { id: "app", pt: "App", en: "App", primary: "#1C1C1E", bg: "#F7F7F8", accent: "#1C1C1E", font: "poppins" },
+  { id: "carta", pt: "Carta clássica", en: "Classic card", primary: "#2B2320", bg: "#F8F3EA", accent: "#9A3B2E", font: "garamond" },
+  { id: "revista", pt: "Revista", en: "Magazine", primary: "#F4F1EA", bg: "#0F0F0F", accent: "#E9C46A", font: "dmserif" },
 ] as const;
+
+/** Page structure of the public menu; templates not listed use the original grid. */
+export type MenuLayout = "classic" | "poster" | "app" | "editorial" | "magazine";
+const LAYOUTS: Record<string, MenuLayout> = { cartaz: "poster", app: "app", carta: "editorial", revista: "magazine" };
+export const layoutOf = (template?: string | null): MenuLayout => LAYOUTS[template ?? ""] ?? "classic";
+export const LAYOUT_LABEL: Record<MenuLayout, { pt: string; en: string }> = {
+  classic: { pt: "Grelha", en: "Grid" }, poster: { pt: "Cartaz", en: "Poster" }, app: { pt: "Lista app", en: "App list" },
+  editorial: { pt: "Só texto", en: "Text only" }, magazine: { pt: "Fotos grandes", en: "Big photos" },
+};
 
 export const WEEKDAYS = { pt: ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"], en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] };
 

@@ -52,3 +52,4 @@ use the editor.
 - Venue creation uses one shared staged wizard for onboarding and the dedicated new-venue route, reusing the existing dish form. Why: new accounts and additional venues must follow identical validation and setup.
 
 - Short public venue URLs and legacy /r URLs render the same public menu component with an explicit slug prop. Why: automatic name-based links must work without breaking existing table links.
+- Public menu structure comes from layoutOf(template) in src/lib/menu.ts; classic-layout templates are colour/font palettes only, shown collapsed in Design → Colours. Why: structural models must differ from palettes without a schema change.

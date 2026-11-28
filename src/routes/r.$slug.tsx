@@ -6,9 +6,10 @@ import { Phone, Instagram, Star, Search, X, MapPin, Clock, ChevronLeft, Plus, Mo
 import type { CartLine } from "@/lib/orders";
 import { supabase } from "@/integrations/supabase/client";
 import type { Lang } from "@/lib/i18n";
-import { ALLERGENS, DIETARY, FONTS, formatPrice, getRaterId, isMenuActive, labelOf, track, tr } from "@/lib/menu";
+import { ALLERGENS, DIETARY, FONTS, layoutOf, formatPrice, getRaterId, isMenuActive, labelOf, track, tr } from "@/lib/menu";
 import { TableOrdering } from "@/components/orders/TableOrdering";
 import { textStyle } from "@/lib/text-styles";
+import { MenuLayoutView } from "@/components/menu/MenuLayouts";
 import logoDark from "@/assets/crumb-logo.png.asset.json";
 import logoLight from "@/assets/crumb-logo-light.png.asset.json";
 
@@ -141,6 +142,10 @@ export function PublicMenu({ slug }: { slug: string }) {
     });
   }
 
+  function removeDish(d: Dish) {
+    setCart((c) => c.flatMap((l) => (l.dish_id !== d.id ? [l] : l.qty > 1 ? [{ ...l, qty: l.qty - 1 }] : [])));
+  }
+
   function openDish(d: Dish) {
     setOpen(d);
     track(r.id, "dish_view", { dish_id: d.id, lang });
@@ -152,9 +157,34 @@ export function PublicMenu({ slug }: { slug: string }) {
     track(r.id, "language_change", { lang: l });
   }
 
+  const layout = layoutOf(r.template);
+  const contacts = (<>
+            {r.booking_enabled && <a href={`/r/${r.slug}/reservar`} aria-label="Reservar" className="grid h-8 w-8 place-items-center rounded-full border border-[var(--m-primary)]/30"><CalendarDays className="h-4 w-4" /></a>}
+            {r.phone && <a href={`tel:${r.phone}`} aria-label={u.call} onClick={() => track(r.id, "call_click")} className="grid h-8 w-8 place-items-center rounded-full border border-[var(--m-primary)]/30"><Phone className="h-4 w-4" /></a>}
+            {r.google_reviews_url && <a href={r.google_reviews_url} target="_blank" rel="noreferrer" aria-label={u.reviews} onClick={() => track(r.id, "reviews_click")} className="grid h-8 w-8 place-items-center rounded-full border border-[var(--m-primary)]/30"><GoogleG /></a>}
+            {r.instagram_url && <a href={r.instagram_url} target="_blank" rel="noreferrer" aria-label="Instagram" onClick={() => track(r.id, "instagram_click")} className="grid h-8 w-8 place-items-center rounded-full border border-[var(--m-primary)]/30"><Instagram className="h-4 w-4" /></a>}
+  </>);
+  const langSwitch = (
+    <div className="flex shrink-0 items-center gap-1 text-xs font-semibold">
+      {r.languages.filter((l) => l === "pt" || l === "en").map((l, i) => (
+        <span key={l}>{i > 0 && <span className="opacity-40"> | </span>}<button onClick={() => changeLang(l as Lang)} className={lang === l ? "underline underline-offset-4" : "opacity-50"}>{l.toUpperCase()}</button></span>
+      ))}
+    </div>
+  );
+  const menuTabs = data.menus.length > 1 ? (
+    <div className="mt-4 flex gap-2 overflow-x-auto">
+      {data.menus.map((m) => (
+        <button key={m.id} onClick={() => setMenuId(m.id)} className={`whitespace-nowrap rounded-full border px-3 py-1 text-xs ${activeMenu?.id === m.id ? "border-[var(--m-primary)] bg-[var(--m-primary)] text-[var(--m-bg)]" : "border-[var(--m-primary)]/30"}`}>{tr(m.name, m.name_i18n, lang)}</button>
+      ))}
+    </div>
+  ) : null;
+
   return (
     <div style={style} className="public-menu min-h-screen bg-[var(--m-bg)] text-[var(--m-primary)] antialiased">
       {r.is_demo && <div className="bg-[var(--m-primary)] py-1.5 text-center text-xs text-[var(--m-bg)]">{u.demo}</div>}
+      {layout !== "classic" ? (
+        <MenuLayoutView layout={layout} r={r} lang={lang} cats={cats} featured={featured} dishesOf={dishesOf} q={q} setQ={setQ} qtyOf={qtyOf} add={addDish} remove={removeDish} open={openDish} ratingOf={ratingOf} langSwitch={langSwitch} contacts={contacts} menuTabs={menuTabs} u={u} />
+      ) : (<>
       {r.logo_url && (
         <div className="sticky top-0 z-20 flex items-center justify-center overflow-hidden bg-cover bg-center"
           style={{ height: heroH, backgroundImage: r.cover_url ? `url(${r.cover_url})` : undefined, backgroundColor: r.cover_url ? undefined : (r.cover_color ?? "var(--m-bg)") }}>
@@ -276,6 +306,7 @@ export function PublicMenu({ slug }: { slug: string }) {
           </footer>
         )}
       </main>
+      </>)}
 
       <TableOrdering cart={cart} setCart={setCart} lang={lang} style={style} />
       {open && (

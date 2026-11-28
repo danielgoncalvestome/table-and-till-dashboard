@@ -7,7 +7,7 @@ import { PageTitle } from "@/components/dash/ui";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useRestaurant } from "@/lib/restaurant";
-import { FONTS, TEMPLATES, uploadImage } from "@/lib/menu";
+import { FONTS, LAYOUT_LABEL, TEMPLATES, layoutOf, uploadImage } from "@/lib/menu";
 import { BOOKING_SECTIONS, MENU_SECTIONS, TEXT_SECTIONS, textStyle, type TextStyles, type TextStyle } from "@/lib/text-styles";
 
 export const Route = createFileRoute("/_authenticated/dashboard/design")({ head: () => ({ meta: [{ title: "Aparência — Crumb" }, { name: "description", content: "Personalize a aparência do seu menu digital." }, { property: "og:title", content: "Aparência — Crumb" }, { property: "og:description", content: "Personalize a aparência do seu menu digital." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }), component: Design });
@@ -92,16 +92,16 @@ function Design() {
 
           {sec === "style" && (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {TEMPLATES.map((tp) => {
-                const on = f.template === tp.id;
+              {TEMPLATES.filter((tp) => tp.id === "minimalist" || layoutOf(tp.id) !== "classic").map((tp) => {
+                const on = layoutOf(f.template) === layoutOf(tp.id);
                 return (
                   <button key={tp.id} onClick={() => setF({ ...f, template: tp.id, primary_color: tp.primary, background_color: tp.bg, accent_color: tp.accent, font: tp.font })} className={`group relative overflow-hidden rounded-xl border text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${on ? "border-primary ring-2 ring-primary/20" : ""}`}>
                     <div className="flex h-20 flex-col justify-end gap-1 p-3" style={{ background: tp.bg, color: tp.primary, fontFamily: FONTS.find((x) => x.id === tp.font)?.css }}>
-                      <span className="text-lg leading-none">Aa</span>
+                      <span className="flex items-center justify-between"><span className="text-lg leading-none">Aa</span><span className="rounded-full px-1.5 py-0.5 font-sans text-[10px] font-semibold" style={{ background: tp.accent, color: tp.bg }}>{LAYOUT_LABEL[layoutOf(tp.id)][lang]}</span></span>
                       <span className="h-1 w-10 rounded-full" style={{ background: tp.accent }} />
                     </div>
                     <div className="flex items-center justify-between border-t px-3 py-2">
-                      <span className="text-sm font-medium">{tp[lang]}</span>
+                      <span className="text-sm font-medium">{tp.id === "minimalist" ? LAYOUT_LABEL.classic[lang] : tp[lang]}</span>
                       {on ? <span className="grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="h-3 w-3" /></span> : <span className="flex -space-x-1">{[tp.primary, tp.bg, tp.accent].map((c, i) => <span key={i} className="h-3.5 w-3.5 rounded-full border-2 border-card" style={{ background: c }} />)}</span>}
                     </div>
                   </button>
@@ -115,6 +115,21 @@ function Design() {
               {([["primary_color", t("design.primary"), pt ? "Texto e títulos" : "Text and titles"], ["background_color", t("design.bg"), pt ? "Fundo da página" : "Page background"], ["accent_color", t("design.accent"), pt ? "Botões e realces" : "Buttons and highlights"]] as const).map(([k, l, d]) => (
                 <ColorRow key={k} label={l} desc={d} value={f[k]} onChange={(v) => setF({ ...f, [k]: v })} />
               ))}
+              <details className="group rounded-xl border">
+                <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-sm font-medium">{pt ? "Paletas prontas (cores e letra)" : "Ready palettes (colours and font)"}<span className="text-muted-foreground transition-transform group-open:rotate-90">›</span></summary>
+                <div className="grid gap-2 border-t p-3 sm:grid-cols-2 xl:grid-cols-3">
+                  {TEMPLATES.filter((tp) => layoutOf(tp.id) === "classic").map((tp) => {
+                    const on = f.primary_color === tp.primary && f.background_color === tp.bg && f.accent_color === tp.accent;
+                    return (
+                      <button key={tp.id} onClick={() => setF({ ...f, primary_color: tp.primary, background_color: tp.bg, accent_color: tp.accent, font: tp.font })} className={`flex items-center gap-2.5 rounded-lg border p-2 text-left transition-all hover:border-primary/40 ${on ? "border-primary ring-2 ring-primary/15" : ""}`}>
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-base" style={{ background: tp.bg, color: tp.primary, fontFamily: FONTS.find((x) => x.id === tp.font)?.css }}>Aa</span>
+                        <span className="min-w-0 flex-1 truncate text-xs font-medium">{tp[lang]}</span>
+                        <span className="flex -space-x-1">{[tp.primary, tp.accent].map((c, i) => <span key={i} className="h-3 w-3 rounded-full border-2 border-card" style={{ background: c }} />)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </details>
             </div>
           )}
 

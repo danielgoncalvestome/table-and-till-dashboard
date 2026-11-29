@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, BarChart3, Check, ChevronDown, ChevronUp, Brain, Copy, Image as ImageIcon, Languages, Layers, Leaf, Nfc, Palette, Plus, QrCode, ShieldCheck, Smartphone, Sparkles, Star, ToggleRight, TrendingUp, UserPlus, Users, UtensilsCrossed, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { SitePage } from "@/components/site/SiteLayout";
 import { useI18n } from "@/lib/i18n";
 import { PhonePreview } from "@/components/site/PhonePreview";
@@ -403,9 +404,7 @@ function AvailabilityDemo({ dishes }: { dishes: string[] }) {
         {dishes.map((d, i) => (
           <li key={d} className="flex items-center justify-between gap-3 text-sm">
             <span className={`transition-all ${off[i] ? "text-muted-foreground line-through" : ""}`}>{d.replace("!", "")}</span>
-            <button role="switch" aria-checked={!off[i]} onClick={() => setOff(off.map((x, j) => (j === i ? !x : x)))} className={`relative h-5 w-9 rounded-full transition-colors ${off[i] ? "bg-muted" : "bg-primary"}`}>
-              <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-background shadow transition-all ${off[i] ? "left-0.5" : "left-[18px]"}`} />
-            </button>
+            <Switch aria-label={d.replace("!", "")} checked={!off[i]} onCheckedChange={(checked) => setOff(off.map((x, j) => (j === i ? !checked : x)))} />
           </li>
         ))}
       </ul>

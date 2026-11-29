@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Armchair, ArrowRight, CalendarDays, Check, ChevronDown, Clock, Loader2, Minus, Plus, RefreshCw, StickyNote, UserRound, Users } from 'lucide-react';
+import { Armchair, ArrowRight, CalendarDays, Check, ChevronDown, Clock, Loader2, RefreshCw, StickyNote, UserRound, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,6 +13,7 @@ import { useReservationFormCopy } from '@/lib/i18n';
 import { dayRange, hhmm, resError, todayStr } from '@/lib/reservations';
 import { isSimpleBooking, reservationEnd } from "@/lib/booking-rules";
 import { SimpleBookingDialog } from "./SimpleBookingDialog";
+import { PartySelector } from './PartySelector';
 import { useBookingCopy } from "@/lib/i18n";
 import { bookingTimes, recommendedTable, tableAvailability } from '@/lib/reservation-availability';
 import type { Tables } from '@/integrations/supabase/types';
@@ -136,11 +137,8 @@ function TableReservationDialog({ date, tableId, walkin = false, onClose }: Prop
               {[false, true].map(w => <Button key={String(w)} type="button" variant="ghost" aria-pressed={f.walkin === w} className={`h-9 px-0 ${f.walkin === w ? 'font-bold text-foreground' : 'text-muted-foreground'}`} onClick={() => setF(v => ({ ...v, walkin: w }))}>{w ? <Armchair /> : <CalendarDays />}{w ? c.walkin : c.booking}{f.walkin === w && <Check className="text-st-free" />}</Button>)}
             </div>
             <div>
-              <div className="mb-2 flex items-center justify-between"><Label htmlFor="booking-party">{c.party}</Label><span className="text-xs text-muted-foreground"><Clock className="mr-1 inline size-3" />{r.meal_minutes > 0 ? `${r.meal_minutes} min` : bookingCopy.noDuration}</span></div>
-              <div className="flex items-center gap-2">
-                <div className="flex shrink-0 items-center gap-1 rounded-lg border p-1"><Button type="button" variant="ghost" size="icon" aria-label={c.fewer} disabled={f.party <= 1} onClick={() => setF(v => ({ ...v, party: v.party - 1 }))}><Minus /></Button><Input id="booking-party" type="number" min={1} max={50} value={f.party} onChange={e => setF(v => ({ ...v, party: Math.max(1, Math.min(50, Number(e.target.value) || 1)) }))} className="h-9 w-14 border-0 bg-transparent p-0 text-center text-xl font-semibold shadow-none" /><Button type="button" variant="ghost" size="icon" aria-label={c.more} disabled={f.party >= 50} onClick={() => setF(v => ({ ...v, party: v.party + 1 }))}><Plus /></Button></div>
-                <div className="flex min-w-0 flex-1 justify-between">{[2, 4, 6, 8].map(n => <Button key={n} type="button" variant="ghost" className={`h-9 min-w-0 flex-1 px-0 ${f.party === n ? 'font-bold' : 'text-muted-foreground'}`} aria-pressed={f.party === n} onClick={() => setF(v => ({ ...v, party: n }))}>{n}</Button>)}</div>
-              </div>
+              <div className="mb-2 flex items-center justify-between"><Label>{c.party}</Label><span className="text-xs text-muted-foreground"><Clock className="mr-1 inline size-3" />{r.meal_minutes > 0 ? `${r.meal_minutes} min` : bookingCopy.noDuration}</span></div>
+              <PartySelector value={f.party} max={50} onChange={party => setF(v => ({ ...v, party }))} />
             </div>
             {!f.walkin ? <>
               <div className="grid grid-cols-[minmax(0,1fr)_120px] gap-3"><div><Label htmlFor="booking-date">{c.date}</Label><Input id="booking-date" type="date" required value={f.date} onChange={e => e.target.value && setF(v => ({ ...v, date: e.target.value }))} className="mt-2" /></div><div><Label htmlFor="booking-time">{c.time}</Label><Input id="booking-time" type="time" required step={900} value={f.time} onChange={e => setF(v => ({ ...v, time: e.target.value }))} className="mt-2" /></div></div>

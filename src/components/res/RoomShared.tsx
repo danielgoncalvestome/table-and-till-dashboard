@@ -2,7 +2,7 @@ import { CalendarDays as CalendarDaysIcon } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Minus, Trash2, Users, Clock, AlertTriangle, ExternalLink, DoorOpen, UserRound, StickyNote } from "lucide-react";
+import { Plus, Trash2, Users, Clock, AlertTriangle, ExternalLink, DoorOpen, UserRound, StickyNote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -88,6 +88,7 @@ import { reservationEnd } from "@/lib/booking-rules";
 import { walkInArrival } from "@/lib/walk-in";
 import { SimpleBookingDialog } from './SimpleBookingDialog';
 import { isSimpleBooking } from '@/lib/booking-rules';
+import { PartySelector } from './PartySelector';
 
 type BookingDialogProps = { date: string; tableId?: string; walkin?: boolean; onClose: () => void };
 export function NewReservation(props: BookingDialogProps) {
@@ -131,14 +132,7 @@ function SimpleWalkIn({ date, tableId, onClose }: { date: string; tableId?: stri
         <form onSubmit={submit} className="space-y-3">
           <div>
             <Label>Pessoas</Label>
-            <div className="mt-1 flex items-center justify-between rounded-xl border bg-card px-2 py-1.5">
-              <button type="button" aria-label="Menos pessoas" disabled={f.party <= 1} onClick={() => setF({ ...f, party: Math.max(1, f.party - 1) })} className="flex h-9 w-9 items-center justify-center rounded-full border bg-background transition-colors hover:bg-muted disabled:opacity-40"><Minus className="h-4 w-4" /></button>
-              <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-muted-foreground" />
-                <span className="min-w-8 text-center text-xl font-bold tabular-nums">{f.party}</span>
-              </div>
-              <button type="button" aria-label="Mais pessoas" disabled={f.party >= 50} onClick={() => setF({ ...f, party: Math.min(50, f.party + 1) })} className="flex h-9 w-9 items-center justify-center rounded-full border bg-background transition-colors hover:bg-muted disabled:opacity-40"><Plus className="h-4 w-4" /></button>
-            </div>
+            <PartySelector value={f.party} max={50} onChange={party => setF(v => ({ ...v, party }))} />
           </div>
           <div>
             <Label>Mesa</Label>

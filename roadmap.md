@@ -60,3 +60,4 @@
 - [x] Seletor de categoria moderno e minimalista, com fundo da cor da janela
 - [x] Trocar a ordem do texto e do interruptor em Disponível/Destaque e adicionar ícone antes de «Disponível»
 - [x] «Disponível» e «Destaque» um ao lado do outro
+- [x] Eliminar os halos azuis por baixo dos menus suspensos, listas, janelas, doca e cartões

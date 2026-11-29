@@ -9,7 +9,8 @@ import type { Lang } from "@/lib/i18n";
 import { normalizeHoursEntries, normalizeHolidayHours, formatHoursEntry, DAY_NAMES } from "@/lib/venue-hours";
 import { ALLERGENS, DIETARY, FONTS, layoutOf, formatPrice, getRaterId, isMenuActive, labelOf, track, tr } from "@/lib/menu";
 import { TableOrdering } from "@/components/orders/TableOrdering";
-import { textStyle } from "@/lib/text-styles";
+import { mediaUrl, menuText, textStyle } from "@/lib/text-styles";
+import { MenuContacts, MenuLanguageSwitch, MenuTabs } from "@/components/menu/MenuPublicControls";
 import { MenuLayoutView } from "@/components/menu/MenuLayouts";
 import { GoogleG, PublicMenuBody, UI, noEuro } from "@/components/menu/PublicMenuBody";
 import logoDark from "@/assets/crumb-logo.png.asset.json";
@@ -136,7 +137,7 @@ export function PublicMenu({ slug }: { slug: string }) {
   function openDish(d: Dish) {
     setOpen(d);
     track(r.id, "dish_view", { dish_id: d.id, lang });
-    data!.recs.filter((x) => x.dish_id === d.id).forEach((x) => track(r.id, "rec_impression", { dish_id: x.recommended_dish_id, lang }));
+    data?.recs.filter((x) => x.dish_id === d.id).forEach((x) => track(r.id, "rec_impression", { dish_id: x.recommended_dish_id, lang }));
   }
   function changeLang(l: Lang) {
     setLang(l);
@@ -145,26 +146,9 @@ export function PublicMenu({ slug }: { slug: string }) {
   }
 
   const layout = layoutOf(r.template);
-  const contacts = (<>
-            {r.booking_enabled && <a href={`/r/${r.slug}/reservar`} aria-label="Reservar" className="grid h-8 w-8 place-items-center rounded-full border border-[var(--m-primary)]/30"><CalendarDays className="h-4 w-4" /></a>}
-            {r.phone && <a href={`tel:${r.phone}`} aria-label={u.call} onClick={() => track(r.id, "call_click")} className="grid h-8 w-8 place-items-center rounded-full border border-[var(--m-primary)]/30"><Phone className="h-4 w-4" /></a>}
-            {r.google_reviews_url && <a href={r.google_reviews_url} target="_blank" rel="noreferrer" aria-label={u.reviews} onClick={() => track(r.id, "reviews_click")} className="grid h-8 w-8 place-items-center rounded-full border border-[var(--m-primary)]/30"><GoogleG /></a>}
-            {r.instagram_url && <a href={r.instagram_url} target="_blank" rel="noreferrer" aria-label="Instagram" onClick={() => track(r.id, "instagram_click")} className="grid h-8 w-8 place-items-center rounded-full border border-[var(--m-primary)]/30"><Instagram className="h-4 w-4" /></a>}
-  </>);
-  const langSwitch = (
-    <div className="flex shrink-0 items-center gap-1 text-xs font-semibold">
-      {r.languages.filter((l) => l === "pt" || l === "en").map((l, i) => (
-        <span key={l}>{i > 0 && <span className="opacity-40"> | </span>}<button onClick={() => changeLang(l as Lang)} className={lang === l ? "underline underline-offset-4" : "opacity-50"}>{l.toUpperCase()}</button></span>
-      ))}
-    </div>
-  );
-  const menuTabs = data.menus.length > 1 ? (
-    <div className="mt-4 flex gap-2 overflow-x-auto">
-      {data.menus.map((m) => (
-        <button key={m.id} onClick={() => setMenuId(m.id)} className={`whitespace-nowrap rounded-full border px-3 py-1 text-xs ${activeMenu?.id === m.id ? "border-[var(--m-primary)] bg-[var(--m-primary)] text-[var(--m-bg)]" : "border-[var(--m-primary)]/30"}`}>{tr(m.name, m.name_i18n, lang)}</button>
-      ))}
-    </div>
-  ) : null;
+  const contacts = <MenuContacts r={r} lang={lang} onTrack={(event) => track(r.id, event, { lang })} />;
+  const langSwitch = <MenuLanguageSwitch r={r} lang={lang} onChange={changeLang} />;
+  const menuTabs = <MenuTabs r={r} menus={data.menus} lang={lang} activeId={activeMenu?.id} onChange={setMenuId} />;
 
   return (
     <div style={style} className="public-menu min-h-screen bg-[var(--m-bg)] text-[var(--m-primary)] antialiased">
@@ -216,7 +200,7 @@ function DishDetail({ dish: d, data, lang, onOpen, onRated, onClose }: { dish: D
     return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
   }, [d.id]);
   const recs = data.recs.filter((x) => x.dish_id === d.id).map((x) => ({ rec: x, dish: data.dishes.find((y) => y.id === x.recommended_dish_id) })).filter((x) => x.dish);
-  const desc = tr(d.long_description, d.long_description_i18n, lang) || tr(d.description, d.description_i18n, lang);
+  const desc = menuText(data.r.text_styles, `description:${d.id}`, tr(d.long_description, d.long_description_i18n, lang) || tr(d.description, d.description_i18n, lang));
   const ingredients = tr(d.ingredients, d.ingredients_i18n, lang);
   const gallery = (d.gallery ?? []).filter(Boolean);
 
@@ -232,7 +216,7 @@ function DishDetail({ dish: d, data, lang, onOpen, onRated, onClose }: { dish: D
       <button onClick={onClose} aria-label="Voltar" className="fixed left-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-foreground/50 text-background"><ChevronLeft className="h-5 w-5" /></button>
       <section className="w-full bg-[var(--m-primary)]">
         <div className="mx-auto max-w-3xl px-6 pb-5 pt-16 text-white">
-          <h2 className="text-3xl font-bold leading-tight md:text-5xl" style={{ fontFamily: "var(--m-font)" }}>{tr(d.name, d.name_i18n, lang)}</h2>
+          <h2 className="text-3xl font-bold leading-tight md:text-5xl" style={{ fontFamily: "var(--m-font)" }}>{menuText(data.r.text_styles, `dish:${d.id}`, tr(d.name, d.name_i18n, lang))}</h2>
           <p className="mt-1 text-lg leading-tight">
             {d.promo_price != null ? (<><span className="font-semibold">{noEuro(formatPrice(d.promo_price, lang))}</span> <s className="text-sm opacity-70">{noEuro(formatPrice(d.price, lang))}</s></>) : noEuro(formatPrice(d.price, lang))}
             {!d.available && <span className="ml-2 text-xs font-semibold uppercase">{u.sold}</span>}
@@ -251,7 +235,7 @@ function DishDetail({ dish: d, data, lang, onOpen, onRated, onClose }: { dish: D
           {done && <p className="mt-1 text-xs opacity-90">{u.thanks}</p>}
         </div>
       </section>
-      {d.image_url && <img src={d.image_url} alt={tr(d.name, d.name_i18n, lang)} className="block h-auto w-full" />}
+      {mediaUrl(data.r.text_styles, `image:${d.id}`, d.image_url) && <img src={mediaUrl(data.r.text_styles, `image:${d.id}`, d.image_url)} alt={tr(d.name, d.name_i18n, lang)} className="block h-auto w-full" />}
       {gallery.map((g) => <img key={g} src={g} alt="" loading="lazy" className="block h-auto w-full" />)}
 
       <div className="mx-auto max-w-3xl px-6 py-10">
@@ -275,12 +259,12 @@ function DishDetail({ dish: d, data, lang, onOpen, onRated, onClose }: { dish: D
           <div className="mt-6 border-t border-[var(--m-primary)]/15 pt-4">
             <p className="text-xs font-semibold uppercase tracking-wider opacity-70">{tr(recs[0].rec.label, recs[0].rec.label_i18n, lang) || u.pairs}</p>
             <div className="mt-3 grid grid-cols-2 gap-3">
-              {recs.map(({ dish }) => (
-                <button key={dish!.id} onClick={() => onOpen(dish!)} className="flex items-center gap-2 text-left">
-                  {dish!.image_url ? <img src={dish!.image_url} alt="" className="h-12 w-12 rounded object-cover" /> : <div className="h-12 w-12 rounded bg-[var(--m-primary)]/10" />}
-                  <span className="text-sm leading-tight">{tr(dish!.name, dish!.name_i18n, lang)}<br /><span className="text-xs opacity-70">{noEuro(formatPrice(dish!.promo_price ?? dish!.price, lang))}</span></span>
+              {recs.map(({ dish }) => dish ? (
+                <button key={dish.id} onClick={() => onOpen(dish)} className="flex items-center gap-2 text-left">
+                  {dish.image_url ? <img src={dish.image_url} alt="" className="h-12 w-12 rounded object-cover" /> : <div className="h-12 w-12 rounded bg-[var(--m-primary)]/10" />}
+                  <span className="text-sm leading-tight">{tr(dish.name, dish.name_i18n, lang)}<br /><span className="text-xs opacity-70">{noEuro(formatPrice(dish.promo_price ?? dish.price, lang))}</span></span>
                 </button>
-              ))}
+              ) : null)}
             </div>
           </div>
         )}

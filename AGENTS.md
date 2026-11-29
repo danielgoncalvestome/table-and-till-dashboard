@@ -53,7 +53,7 @@ use the editor.
 - Venue creation uses one shared staged wizard for onboarding and the dedicated new-venue route, reusing the existing dish form. Why: new accounts and additional venues must follow identical validation and setup.
 
 - Short public venue URLs and legacy /r URLs render the same public menu component with an explicit slug prop. Why: automatic name-based links must work without breaking existing table links.
-- Public menu structure comes from layoutOf(template) in src/lib/menu.ts; classic-layout templates are colour/font palettes only, shown collapsed in Design → Colours. Why: structural models must differ from palettes without a schema change.
+- Menu editor/public share renderers, text_styles and MenuCanvas width fitting; react-rnd handles gestures. BookingAppearance shares one layout; booking-design filters allowed JSON fields. Why: previews match and legacy styles cannot override booking limits.
 - Widget catalogue previews reuse live widgets; click/drop share minimum sizes and grid fitting, and `framed` controls the background. Why: previews and saved placements stay consistent.
 - Reservation calendar previews are advisory; moves use the locked reschedule_reservation RPC to recheck conflicts and table capacity. Why: concurrent edits must not create double bookings.
 - Weekly and holiday schedules use venue-hours helpers and stored JSON; free-text interpretation runs in an authenticated server function with RLS. Why: one schedule format and the existing access boundary.

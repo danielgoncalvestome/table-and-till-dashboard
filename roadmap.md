@@ -62,5 +62,13 @@
 - [x] «Disponível» e «Destaque» um ao lado do outro
 - [x] Eliminar os halos azuis por baixo dos menus suspensos, listas, janelas, doca e cartões
 - [x] Página Design: eliminar título «Design e marca», o ícone e o espaço ocupado; guardar/descartar movidos para a barra
-- [ ] Pré-visualização da página Design: mostrar corretamente os diferentes modelos prontos
+- [x] Pré-visualização da página Design: mostrar corretamente os diferentes modelos prontos
 - [x] Pré-visualização da página Design: ser igual ao menu público (mesmos componentes, pratos reais do espaço)
+- [x] Reformular Design como editor visual do menu e reservas, com seleção direta, modelos, cores, texto, imagens, posição e tamanho
+- [x] Verificar edição, desfazer/refazer, gravação/reabertura e correspondência com o menu público, em computador e telemóvel
+- [x] Permitir esconder/recolher elementos exceto pratos e arrastar livremente dentro da largura da página; validar recuperação dos elementos escondidos
+- [x] Garantir correspondência no menu público e impedir deslocação horizontal em todos os tamanhos de ecrã
+- [x] Reservas: usar exclusivamente o modelo da imagem, sem logótipo; permitir apenas letra, fundo e estilos Apple dos cartões
+- [x] Verificar horários reais, edição/gravação dos três ajustes e ausência de deslocação horizontal no modelo único
+- [x] Adicionar botão para voltar a mostrar todos os itens escondidos no editor do menu
+- [x] Substituir botões ovais por retângulos de cantos arredondados em toda a aplicação, sem alterar interruptores

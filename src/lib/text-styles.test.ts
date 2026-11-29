@@ -1,0 +1,23 @@
+import { describe, expect, it } from "vitest";
+import { canHideMenuElement, menuOffset, resolvedStyle, textStyle } from "./text-styles";
+
+describe("menu element visibility and free movement", () => {
+  it("allows hiding optional items but never dish blocks or names", () => {
+    expect(canHideMenuElement("name")).toBe(true);
+    expect(canHideMenuElement("cover")).toBe(true);
+    expect(canHideMenuElement("nav:starter")).toBe(true);
+    expect(canHideMenuElement("dish:1")).toBe(false);
+    expect(canHideMenuElement("card:1")).toBe(false);
+    expect(textStyle({ "card:1": { hidden: true } }, "card:1").display).not.toBe("none");
+    expect(textStyle({ name: { hidden: true } }, "name").display).toBe("none");
+  });
+  it("preserves dragged positions beyond the old 96px limit in either direction", () => {
+    expect(menuOffset(520)).toBe(520);
+    expect(menuOffset(-340)).toBe(-340);
+    expect(textStyle({ name: { x: 520, y: -340 } }, "name").transform).toBe("translate(var(--menu-safe-x, 520px), -340px)");
+  });
+  it("inherits collapsed visibility and allows an individual item to override it", () => {
+    expect(resolvedStyle({ nav: { collapsed: true }, "nav:1": { collapsed: false } }, "nav:1").collapsed).toBe(false);
+    expect(resolvedStyle({ nav: { collapsed: true } }, "nav:2").collapsed).toBe(true);
+  });
+});

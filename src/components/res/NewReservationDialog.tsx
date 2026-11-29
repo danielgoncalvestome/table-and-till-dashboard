@@ -11,7 +11,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useRestaurant } from '@/lib/restaurant';
 import { useReservationFormCopy } from '@/lib/i18n';
 import { dayRange, hhmm, resError, todayStr } from '@/lib/reservations';
-import { reservationEnd } from "@/lib/booking-rules";
+import { isSimpleBooking, reservationEnd } from "@/lib/booking-rules";
+import { SimpleBookingDialog } from "./SimpleBookingDialog";
 import { useBookingCopy } from "@/lib/i18n";
 import { bookingTimes, recommendedTable, tableAvailability } from '@/lib/reservation-availability';
 import type { Tables } from '@/integrations/supabase/types';
@@ -20,7 +21,13 @@ type Props = { date: string; tableId?: string; walkin?: boolean; onClose: () => 
 const shiftDay = (date: string, days: number) => { const d = new Date(`${date}T12:00:00`); d.setDate(d.getDate() + days); return todayStr(d); };
 const roundedTime = () => { const d = new Date(Math.ceil(Date.now() / 1800000) * 1800000); return hhmm(d.toISOString()); };
 
-export function NewReservationDialog({ date, tableId, walkin = false, onClose }: Props) {
+export function NewReservationDialog(props: Props) {
+  const { restaurant } = useRestaurant();
+  if (isSimpleBooking(restaurant)) return <SimpleBookingDialog date={props.date} walkin={props.walkin} onClose={props.onClose} />;
+  return <TableReservationDialog {...props} />;
+}
+
+function TableReservationDialog({ date, tableId, walkin = false, onClose }: Props) {
   const c = useReservationFormCopy();
   const bookingCopy = useBookingCopy();
   const { restaurant: r } = useRestaurant();

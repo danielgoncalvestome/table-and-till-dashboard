@@ -88,14 +88,14 @@ export function DishDialog({ dish, cats, restaurantId, defaultCategoryId, open, 
         <div className="dish-composer-scroll space-y-5 overflow-y-auto px-6 py-5">
           <div className="dish-essential-grid">
             <div className="dish-primary-photo min-w-0 space-y-2" role="group" aria-labelledby="dish-photo-label">
-              <Label id="dish-photo-label" className="text-xs text-muted-foreground">{c.mainPhoto}</Label>
-              <ImageUploadField value={f.image_url || undefined} accept="image/jpeg,image/png,image/webp" disabled={busy} onFile={files => onFile(files?.[0])} onRemove={() => setF({...f,image_url:''})} hint={c.optional} />
+              <Label id="dish-photo-label" className="dish-field-label">{c.mainPhoto}</Label>
+              <ImageUploadField value={f.image_url || undefined} accept="image/jpeg,image/png,image/webp" disabled={busy} onFile={files => onFile(files?.[0])} onRemove={() => setF({...f,image_url:''})} hint="" />
             </div>
-            <div className="min-w-0 space-y-4">
-              <div className="space-y-2"><Label htmlFor="dish-name" className="text-xs text-muted-foreground">{c.dishName}</Label><Input id="dish-name" autoFocus required value={f.name} onChange={e => setF({...f,name:e.target.value})} className="dish-name-input" /></div>
+            <div className="min-w-0 space-y-2.5">
+              <div className="space-y-1.5"><Label htmlFor="dish-name" className="dish-field-label">{c.dishName}</Label><Input id="dish-name" autoFocus required value={f.name} onChange={e => setF({...f,name:e.target.value})} className="dish-name-input" /></div>
               <div className="dish-price-category-grid">
-                <div className="min-w-0 space-y-2"><Label htmlFor="dish-price" className="text-xs text-muted-foreground">{c.price}</Label><Input id="dish-price" required inputMode="decimal" value={f.price} onChange={e => setF({...f,price:e.target.value})} /></div>
-                <div className="min-w-0 space-y-2"><Label htmlFor="dish-category" className="text-xs text-muted-foreground">{t('dish.category')}</Label><select id="dish-category" className="h-10 w-full min-w-0 px-3 text-sm" value={f.category_id} onChange={e => setF({...f,category_id:e.target.value})}>{cats.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}</select></div>
+                <div className="min-w-0 space-y-1.5"><Label htmlFor="dish-price" className="dish-field-label">{c.price}</Label><Input id="dish-price" required inputMode="decimal" value={f.price} onChange={e => setF({...f,price:e.target.value})} className="dish-compact-input" /></div>
+                <div className="min-w-0 space-y-1.5"><Label htmlFor="dish-category" className="dish-field-label">{t('dish.category')}</Label><select id="dish-category" className="dish-compact-select" value={f.category_id} onChange={e => setF({...f,category_id:e.target.value})}>{cats.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}</select></div>
               </div>
             </div>
           </div>

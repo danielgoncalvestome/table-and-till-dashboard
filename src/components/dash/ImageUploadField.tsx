@@ -20,6 +20,7 @@ export function ImageUploadField({ value, onFile, onRemove, accept = "image/*", 
   const { lang } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
+  const hintLabel = hint ?? (lang === "pt" ? "Clica ou arrasta a imagem para aqui" : "Click or drag the image here");
 
   const pick = (files: FileList | null) => {
     if (!files?.length) return;
@@ -66,7 +67,7 @@ export function ImageUploadField({ value, onFile, onRemove, accept = "image/*", 
       >
         <ImagePlus className="h-6 w-6" />
         <span className="text-sm font-medium">{lang === "pt" ? "Carregar imagem" : "Upload image"}</span>
-        <span className="px-3 text-center text-xs">{hint ?? (lang === "pt" ? "Clica ou arrasta a imagem para aqui" : "Click or drag the image here")}</span>
+        {hintLabel ? <span className="px-3 text-center text-xs">{hintLabel}</span> : null}
       </button>
       <input ref={inputRef} type="file" accept={accept} multiple={multiple} disabled={disabled} className="hidden" onChange={(e) => pick(e.target.files)} />
     </>

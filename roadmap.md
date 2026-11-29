@@ -1,6 +1,7 @@
 # Roadmap
 - [x] Reformular página Menus com lista minimalista, ações com ícones e sem painel de definições do menu
 - [x] Reformular criação/edição de pratos com campos essenciais visíveis, opcionais recolhidos e transições suaves
+- [x] Encolher e afincar os campos nome/preço/categoria e retirar da fotografia principal a etiqueta «Opcional» e a frase de ajuda
 - [x] Verificar criação e edição persistidas, pesquisa, computador/telemóvel e temas claro/escuro; prato temporário removido e 4 testes aprovados
 - [x] Adicionar modo simples opcional com aviso, desligado por defeito, em Definições → Reservas
 - [x] Simplificar agenda, criação, confirmação e reagendamento para horas sem mesas nem limites de capacidade; ocultar vistas, widgets e ações de mesas sem apagar dados ou preferências

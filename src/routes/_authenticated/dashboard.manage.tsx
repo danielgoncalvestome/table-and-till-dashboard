@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/manage")({
 });
 
 const SECTIONS: { key: Key; icon: LucideIcon; title: string; desc: string; tags: string; perm?: "settings" | "team" | "subscription" }[] = [
-  { key: "restaurant", icon: Store, title: "Empresa", desc: "Nome, contactos, horário, idiomas e conta", tags: "morada telefone email website instagram google horário descrição exportar password username", perm: "settings" },
+  { key: "restaurant", icon: Store, title: "Espaço", desc: "Nome, contactos, horário, idiomas e conta", tags: "morada telefone email website instagram google horário descrição exportar password username", perm: "settings" },
   { key: "reservations", icon: CalendarCheck, title: "Reservas", desc: "Regras e confirmação de reservas", tags: "reservas regras confirmação horários antecedência duração", perm: "settings" },
   { key: "team", icon: Users, title: "Equipa e locais", desc: "Funcionários, permissões e locais", tags: "membros permissões staff funcionário locais morada", perm: "team" },
   { key: "subscription", icon: CreditCard, title: "Subscrição", desc: "Plano, pagamentos e faturas", tags: "plano pagamento fatura trial experimental preço", perm: "subscription" },

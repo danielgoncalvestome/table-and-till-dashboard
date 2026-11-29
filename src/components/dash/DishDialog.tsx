@@ -97,11 +97,11 @@ export function DishDialog({ dish, cats, restaurantId, defaultCategoryId, open, 
                 <div className="min-w-0 space-y-1.5"><Label htmlFor="dish-price" className="dish-field-label">{c.price}</Label><Input id="dish-price" required inputMode="decimal" value={f.price} onChange={e => setF({...f,price:e.target.value})} className="dish-compact-input" /></div>
                 <div className="min-w-0 space-y-1.5"><Label htmlFor="dish-category" className="dish-field-label">{t('dish.category')}</Label><select id="dish-category" className="dish-compact-select" value={f.category_id} onChange={e => setF({...f,category_id:e.target.value})}>{cats.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}</select></div>
               </div>
+              <div className="dish-availability-row">
+                <label className="dish-toggle-label"><Switch checked={f.available} onCheckedChange={available => setF({...f,available})} />{t('dish.available')}</label>
+                <label className="dish-toggle-label"><Star className="size-3.5 text-muted-foreground" /><span>{t('dish.featured')}</span><Switch checked={f.featured} onCheckedChange={featured => setF({...f,featured})} /></label>
+              </div>
             </div>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-y py-3">
-            <label className="flex items-center gap-2 text-sm"><Switch checked={f.available} onCheckedChange={available => setF({...f,available})} />{t('dish.available')}</label>
-            <label className="flex items-center gap-2 text-sm"><Star className="size-4 text-muted-foreground" /><span>{t('dish.featured')}</span><Switch checked={f.featured} onCheckedChange={featured => setF({...f,featured})} /></label>
           </div>
           <div key={`${dish?.id ?? 'new'}-${open}`}>
             <MenuOptionalSection title={c.gallery} icon={ImagePlus} filled={!!f.gallery.length}>

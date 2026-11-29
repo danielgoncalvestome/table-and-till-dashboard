@@ -18,7 +18,6 @@ export function BookingSettings() {
     const b = bookingRules(r.booking_rules);
     return { open: b.open ?? '', close: b.close ?? '', duration: b.duration?.toString() ?? '', buffer: b.buffer?.toString() ?? '', notice: b.notice?.toString() ?? '', advance: b.advance?.toString() ?? '', tolerance: b.tolerance?.toString() ?? '', timezone: b.timezone ?? '' };
   });
-  const [days, setDays] = useState(() => bookingRules(r.booking_rules).closed_days ?? []);
   const [online, setOnline] = useState(r.booking_enabled);
   const [manual, setManual] = useState(r.booking_require_confirmation);
   const [busy, setBusy] = useState(false);
@@ -40,7 +39,6 @@ export function BookingSettings() {
       if (!Number.isInteger(n) || n < 0 || n > 2147483647 || (key === 'duration' && n === 0)) return toast.error(c.invalid);
       rules[key] = n;
     }
-    if (days.length) rules['closed_days'] = days;
     setBusy(true);
     const { error } = await supabase.from('restaurants').update({ booking_rules: rules, booking_enabled: online, booking_require_confirmation: manual, booking_simple_mode: simple }).eq('id', r.id);
     setBusy(false);
@@ -54,7 +52,6 @@ export function BookingSettings() {
     <section className="space-y-4 border-b pb-6"><h3 className="flex items-center gap-2 text-sm font-semibold"><Clock className="size-4 text-muted-foreground" />{c.hours}</h3><div className="grid gap-4 sm:grid-cols-2">{field('open', c.open, Clock, 'time')}{field('close', c.close, Clock, 'time')}{field('timezone', c.timezone, Globe, 'text')}</div></section>
     {!simple && <section className="space-y-4 border-b pb-6"><h3 className="flex items-center gap-2 text-sm font-semibold"><Hourglass className="size-4 text-muted-foreground" />{c.timing}</h3><div className="grid gap-4 sm:grid-cols-2">{field('duration', c.duration, Hourglass)}{field('buffer', c.buffer, Clock)}{field('tolerance', c.tolerance, Clock)}</div>{!f.duration && <p className="text-xs text-muted-foreground">{c.untilEnd}</p>}</section>}
     <section className="space-y-4 border-b pb-6"><h3 className="flex items-center gap-2 text-sm font-semibold"><CalendarRange className="size-4 text-muted-foreground" />{c.advance}</h3><div className="grid gap-4 sm:grid-cols-2">{field('notice', c.notice, Clock)}{field('advance', c.limit, CalendarRange)}</div></section>
-    <section className="space-y-3"><h3 className="flex items-center gap-2 text-sm font-semibold"><CalendarDays className="size-4 text-muted-foreground" />{c.closed}</h3><div className="flex flex-wrap gap-1.5">{c.days.map((day, i) => <Button key={day} type="button" variant="outline" data-selection="filled" aria-pressed={days.includes(i)} onClick={() => setDays(v => v.includes(i) ? v.filter(d => d !== i) : [...v, i])} className="min-w-12">{day}</Button>)}</div></section>
     <Dialog open={simpleWarning} onOpenChange={setSimpleWarning}><DialogContent className="max-w-md"><DialogHeader><DialogTitle className="flex items-center gap-2"><CalendarDays className="size-5 text-muted-foreground" />{c.simple}</DialogTitle></DialogHeader><p className="text-sm leading-relaxed text-muted-foreground">{c.simpleWarning}</p><div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setSimpleWarning(false)}>{c.cancelSimple}</Button><Button type="button" onClick={() => { setSimple(true); setSimpleWarning(false); }}>{c.enableSimple}</Button></div></DialogContent></Dialog>
     <footer className="flex justify-end border-t pt-4"><Button type="submit" disabled={busy}><>{busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}{busy ? c.saving : c.save}</></Button></footer>
   </form>;

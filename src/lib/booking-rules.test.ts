@@ -13,7 +13,7 @@ describe('optional reservation rules', () => {
   it('hides table occupancy widgets without hiding arrivals', () => { expect(bookingWidgetVisible('floor', true)).toBe(false); expect(bookingWidgetVisible('occupancy', true)).toBe(false); expect(bookingWidgetVisible('curve', true)).toBe(false); expect(bookingWidgetVisible('arrivals', true)).toBe(true); expect(bookingWidgetVisible('floor', false)).toBe(true); });
   it('keeps all unchosen rules empty rather than assigning values', () => {
     expect(bookingRules({})).toEqual({});
-    expect(effectiveBookingRules({})).toEqual({ booking_open: '', booking_close: '', meal_minutes: 0, buffer_minutes: 0, min_notice_minutes: 0, max_days_ahead: Infinity, late_tolerance_minutes: Infinity, closed_days: [] });
+    expect(effectiveBookingRules({})).toEqual({ booking_open: '', booking_close: '', meal_minutes: 0, buffer_minutes: 0, min_notice_minutes: 0, max_days_ahead: Infinity, late_tolerance_minutes: Infinity });
   });
   it('keeps explicitly selected zero notice instead of treating it as unset', () => {
     expect(bookingRules({ notice: 0, advance: 4 })).toEqual({ notice: 0, advance: 4 });

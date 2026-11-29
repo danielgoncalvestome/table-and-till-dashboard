@@ -211,6 +211,20 @@
       "when": 1795912514333,
       "tag": "0029_simple_time_based_bookings",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1795912888119,
+      "tag": "0030_closed_days_from_venue_hours",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1795912900891,
+      "tag": "0031_closed_days_empty_hours_open",
+      "breakpoints": true
     }
   ]
 }

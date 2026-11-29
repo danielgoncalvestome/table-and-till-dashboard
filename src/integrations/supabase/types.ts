@@ -1457,7 +1457,7 @@ export type Database = {
         }[]
       }
       booking_allowed: {
-        Args: { _rules: Json; _start: string; _timezone: string }
+        Args: { _hours: Json; _rules: Json; _start: string; _timezone: string }
         Returns: boolean
       }
       booking_end: {
@@ -1604,6 +1604,7 @@ export type Database = {
       }
       submit_floor_plan: { Args: { _restaurant_id: string }; Returns: number }
       username_available: { Args: { _username: string }; Returns: boolean }
+      venue_closed_dow: { Args: { _hours: Json }; Returns: number[] }
     }
     Enums: {
       app_role: "admin" | "user"

@@ -71,6 +71,8 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
   const qc = useQueryClient();
   const { restaurant: rest } = useRestaurant();
   const { r, zones, tables, res } = useResData(date);
+  const simple = r.booking_simple_mode;
+  useEffect(() => { if (simple && view === "rooms") setView("agenda"); }, [simple, view]);
   useEffect(() => { setMiniMonth(monthStart(date)); }, [date]);
 
   const ms = monthStart(view === "month" ? date : miniMonth);
@@ -83,9 +85,9 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
   const term = q.trim().replace(/[%,()*\\]/g, "");
   const remote = useQuery({ enabled: term.length >= 2, queryKey: ["res-search", r.id, term], queryFn: async () => (await supabase.from("reservations").select("*").eq("restaurant_id", r.id).or(`name.ilike.%${term}%,phone.ilike.%${term}%,email.ilike.%${term}%`).order("starts_at", { ascending: false }).limit(20)).data ?? [] }).data ?? [];
 
-  const activeTables = tables.filter((t) => t.active);
+  const activeTables = simple ? [] : tables.filter((t) => t.active);
   const shownTables = activeTables.filter((t) => !zoneSel.length || (t.zone_id && zoneSel.includes(t.zone_id)));
-  const inZone = (x: Res) => !zoneSel.length || !x.table_id || shownTables.some((t) => t.id === x.table_id);
+  const inZone = (x: Res) => simple || !zoneSel.length || !x.table_id || shownTables.some((t) => t.id === x.table_id);
   const dayRes = res.filter(inZone);
   const live = dayRes.filter((x) => isBlocking(x.status));
   const covers = live.reduce((a, x) => a + x.party, 0);
@@ -94,7 +96,7 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
   const openH = r.booking_open ? Number(r.booking_open.slice(0, 2)) : 0;
   const closeH = r.booking_close ? Math.min(24, Number(r.booking_close.slice(0, 2)) + Math.ceil(r.meal_minutes / 60) + 1) : 24;
   const { slots, peak } = occupancySlots(dayRes, seats, d0(date).getTime(), openH, closeH);
-  const conflicts = useMemo(() => findConflicts(res, tables, r.buffer_minutes), [res, tables, r.buffer_minutes]);
+  const conflicts = useMemo(() => simple ? new Map<string, { overlap: boolean; capacity: boolean }>() : findConflicts(res, tables, r.buffer_minutes), [simple, res, tables, r.buffer_minutes]);
   const all = useMemo(() => { const m = new Map<string, Res>(); for (const x of [...monthRes, ...weekRes, ...remote, ...res]) m.set(x.id, x); return m; }, [monthRes, weekRes, remote, res]);
   const selected = selectedId ? all.get(selectedId) ?? null : null;
   const results = term ? [...all.values()].filter((x) => matchesSearch(x, term)).sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at)).slice(0, 8) : [];
@@ -109,7 +111,8 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
   }
   async function move(x: Res, tableId: string | null, start: number, end: number) {
     const sameDay = res.some((y) => y.id === x.id) ? res : [...res, x];
-    const p = moveProblem(sameDay, tables, x.id, tableId, start, end, r.buffer_minutes);
+    if (simple) tableId = null;
+    const p = simple ? null : moveProblem(sameDay, tables, x.id, tableId, start, end, r.buffer_minutes);
     if (p) { toast.error(PROBLEM[p]); return false; }
     const { error } = await supabase.rpc("reschedule_reservation", { _id: x.id, _start: new Date(start).toISOString(), _end: new Date(end).toISOString(), _table_id: tableId ?? undefined });
     if (error) { toast.error(resError(error.message)); return false; }
@@ -137,7 +140,7 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
           <Button type="button" variant="ghost" data-selection="filled" aria-pressed={waitOpen} aria-expanded={waitOpen} onClick={() => setWaitOpen(!waitOpen)} className={`h-auto w-full justify-start gap-3 rounded-xl px-3 py-2 text-left ${waitOpen ? "font-semibold" : "font-normal"}`}><UsersRound className="h-4 w-4" /><span className="flex-1">Lista de espera</span><span className="tabular-nums opacity-70">{waitCount}</span></Button>
           <Link to="/dashboard/orders" className="flex items-center gap-3 rounded-xl px-3 py-2 text-foreground/80 hover:bg-muted/50"><ClipboardList className="h-4 w-4" /><span className="flex-1">Pedidos de mesa</span><span className="tabular-nums text-muted-foreground">{ordersCount}</span></Link>
         </nav>
-        <div>
+        {!simple && <div>
           <button type="button" className="flex w-full items-center justify-between text-sm font-semibold" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>Filtros<ChevronDown className={`h-4 w-4 transition-transform ${filtersOpen ? "rotate-180" : ""}`} /></button>
           {filtersOpen && (
             <div className="mt-3 space-y-2.5 text-sm">
@@ -147,6 +150,7 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
             </div>
           )}
         </div>
+        }
         {sidebarFooter && <div className="mt-auto flex flex-col gap-2">{sidebarFooter}</div>}
         </aside>
         {waitOpen && (
@@ -180,7 +184,7 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
               )}
             </div>
             <div className="flex items-center gap-1 p-1" role="tablist" aria-label="Vista do calendário">
-              {VIEWS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`rounded-lg px-3 py-1.5 text-sm ${view === k ? "font-semibold" : "text-muted-foreground"}`} style={view === k ? { color: "var(--foreground)", fontWeight: 700 } : { color: "var(--muted-foreground)" }}>{l}</button>)}
+              {VIEWS.filter(([key]) => !simple || key !== "rooms").map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`rounded-lg px-3 py-1.5 text-sm ${view === k ? "font-semibold" : "text-muted-foreground"}`} style={view === k ? { color: "var(--foreground)", fontWeight: 700 } : { color: "var(--muted-foreground)" }}>{l}</button>)}
             </div>
           </header>
 
@@ -191,6 +195,7 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
             <Sep />
             <Kpi icon={<Users className="h-4 w-4" />} value={covers} label="Pessoas" />
             <Sep />
+            {!simple && <>
             <div className="flex items-center gap-2.5">
               <Donut pct={occ} />
               <div><p className="text-lg font-semibold tabular-nums leading-none">{occ}%</p><p className="mt-1 text-[11px] text-muted-foreground">Ocupação prevista</p></div>
@@ -199,6 +204,7 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
               <div className="flex h-8 min-w-0 flex-1 items-end gap-[3px]">{slots.map((s) => <span key={s.t} className={`min-w-[3px] flex-1 rounded-sm ${s.t === peak.t && s.pct ? "bg-primary" : "bg-res-confirmed-edge/50"}`} style={{ height: `${Math.max(8, s.pct)}%` }} title={`${hhmm(new Date(s.t).toISOString())} · ${s.pct}%`} />)}</div>
               <div className="shrink-0 text-right"><p className="text-[11px] text-muted-foreground">Pico {peak.pct ? hhmm(new Date(peak.t).toISOString()) : "—"}</p><p className="text-sm font-semibold tabular-nums leading-tight">{peak.pct}%</p></div>
             </div>
+            </>}
           </div>
           <div className="flex min-w-0 flex-col gap-2">
             <Button data-button-fill="action" className="h-14 w-full justify-start gap-3 rounded-lg px-5 text-base font-semibold" onClick={() => setNewOpen({})}><Plus className="size-6! text-muted-foreground" strokeWidth={1.75} />Nova reserva</Button>
@@ -207,11 +213,11 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
           </div>
 
           {/* Body */}
-          <div className={`flex min-h-0 flex-1 flex-col ${view === "day" ? "overflow-hidden" : "overflow-auto"}`}>
-          {view === "day" && <DayTimeline date={date} tables={shownTables} res={dayRes} openH={openH} closeH={closeH} zoom={zoom} setZoom={setZoom} now={now} selectedId={selectedId} conflicts={conflicts} counts={counts} onSelect={setSelectedId} onCreate={(tableId) => setNewOpen({ tableId })} onMove={move} />}
-          {view === "week" && <WeekView start={ws} res={weekRes.filter(inZone)} tables={tables} selectedId={selectedId} onDay={(d) => { setDate(d); setView("day"); }} onSelect={(x) => setSelectedId(x.id)} />}
+          <div className={`flex min-h-0 flex-1 flex-col ${view === "day" && !simple ? "overflow-hidden" : "overflow-auto"}`}>
+          {view === "day" && !simple && <DayTimeline date={date} tables={shownTables} res={dayRes} openH={openH} closeH={closeH} zoom={zoom} setZoom={setZoom} now={now} selectedId={selectedId} conflicts={conflicts} counts={counts} onSelect={setSelectedId} onCreate={(tableId) => setNewOpen({ tableId })} onMove={move} />}
+          {view === "week" && <WeekView start={ws} res={weekRes.filter(inZone)} tables={simple ? [] : tables} selectedId={selectedId} onDay={(d) => { setDate(d); setView("day"); }} onSelect={(x) => setSelectedId(x.id)} />}
           {view === "month" && <MonthView date={date} res={monthRes.filter(inZone)} seats={seats} onDay={(d) => { setDate(d); setView("day"); }} />}
-          {view === "agenda" && <AgendaView res={dayRes} tables={tables} conflicts={conflicts} selectedId={selectedId} onSelect={(x) => setSelectedId(x.id)} onNew={() => setNewOpen({})} />}
+          {(view === "agenda" || (simple && view === "day")) && <AgendaView res={dayRes} tables={activeTables} conflicts={conflicts} selectedId={selectedId} onSelect={(x) => setSelectedId(x.id)} onNew={() => setNewOpen({})} />}
           {view === "rooms" && <div className="dash-card p-4"><FloorPlan date={date} live={date === todayStr()} onBook={(tableId) => setNewOpen({ tableId })} /></div>}
           </div>
         </div>
@@ -413,6 +419,7 @@ function MonthView({ date, res, seats, onDay }: { date: string; res: Res[]; seat
 }
 
 function AgendaView({ res, tables, conflicts, selectedId, onSelect, onNew }: { res: Res[]; tables: Table[]; conflicts: Map<string, { overlap: boolean; capacity: boolean }>; selectedId: string | null; onSelect: (x: Res) => void; onNew: () => void }) {
+  const { restaurant: venue } = useRestaurant();
   const groups = res.reduce<Record<string, Res[]>>((g, x) => { const h = hhmm(x.starts_at).slice(0, 2) + ":00"; (g[h] ||= []).push(x); return g; }, {});
   if (!res.length) return <div className="dash-card flex flex-col items-center gap-3 p-12 text-center"><CalendarDays className="h-6 w-6 text-muted-foreground" /><p className="font-medium">Sem reservas neste dia</p><Button size="sm" variant="outline" className="rounded-xl" onClick={onNew}><Plus className="h-4 w-4" />Criar reserva</Button></div>;
   return (
@@ -424,10 +431,10 @@ function AgendaView({ res, tables, conflicts, selectedId, onSelect, onNew }: { r
             {items.map((x) => (
               <div key={x.id} tabIndex={0} onClick={() => onSelect(x)} onKeyDown={(e) => e.key === "Enter" && onSelect(x)} className={`flex cursor-pointer flex-wrap items-center gap-3 p-3 text-sm hover:bg-muted/40 ${selectedId === x.id ? "bg-muted/50" : ""}`}>
                 <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${DOT_CLS[resKind(x)]}`} />
-                <span className="w-24 tabular-nums">{hhmm(x.starts_at)} – {hhmm(x.ends_at)}</span>
+                <span className="w-24 tabular-nums">{hhmm(x.starts_at)}{!venue.booking_simple_mode && ` – ${hhmm(x.ends_at)}`}</span>
                 <span className="min-w-0 flex-1 truncate font-medium">{x.name} <span className="font-normal text-muted-foreground">· {x.party} pax</span></span>
                 {conflicts.has(x.id) && <AlertTriangle className="h-4 w-4 text-destructive" aria-label="Conflito" />}
-                <span className="text-xs text-muted-foreground">{tlabel(tables, x.table_id) ? `Mesa ${tlabel(tables, x.table_id)}` : "Sem mesa"}</span>
+                {!venue.booking_simple_mode && <span className="text-xs text-muted-foreground">{tlabel(tables, x.table_id) ? `Mesa ${tlabel(tables, x.table_id)}` : "Sem mesa"}</span>}
                 <span className="w-28 text-right text-xs text-muted-foreground">{STATUS_LABEL[x.status as ResStatus] ?? x.status}</span>
               </div>
             ))}
@@ -442,6 +449,7 @@ function Details({ x, tables, dayRes, conflict, buffer, onClose, onEdit, onStatu
   x: Res; tables: Table[]; dayRes: Res[]; conflict?: { overlap: boolean; capacity: boolean }; buffer: number;
   onClose: () => void; onEdit: () => void; onStatus: (id: string, s: string) => void; onMove: (x: Res, t: string | null, s: number, e: number) => Promise<boolean>;
 }) {
+  const { restaurant: venue } = useRestaurant();
   const [reassign, setReassign] = useState(false);
   useEffect(() => setReassign(false), [x.id]);
   const label = tlabel(tables, x.table_id);
@@ -453,13 +461,13 @@ function Details({ x, tables, dayRes, conflict, buffer, onClose, onEdit, onStatu
       <div className="flex items-start gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-muted"><Users className="h-5 w-5" /></span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-lg font-semibold">{label ? `Mesa ${label}` : "Sem mesa"}</p>
+          <p className="truncate text-lg font-semibold">{venue.booking_simple_mode ? x.name : label ? `Mesa ${label}` : "Sem mesa"}</p>
           <span className={`mt-1 inline-flex rounded-full border px-2 py-0.5 text-xs font-medium ${KIND_CLS[resKind(x)]}`}>{x.source === "walk_in" ? "Walk-in · " : ""}{STATUS_LABEL[x.status as ResStatus] ?? x.status}</span>
         </div>
         <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Fechar detalhes" onClick={onClose}><X className="h-4 w-4" /></Button>
       </div>
       <div className="space-y-2.5 border-b pb-4 text-sm">
-        <p className="flex items-center gap-3"><CalendarDays className="h-4 w-4 text-muted-foreground" />{isToday ? "Hoje" : d0(dateOf(x.starts_at)).toLocaleDateString("pt-PT", { day: "numeric", month: "short" })}, {hhmm(x.starts_at)} – {hhmm(x.ends_at)}</p>
+        <p className="flex items-center gap-3"><CalendarDays className="h-4 w-4 text-muted-foreground" />{isToday ? "Hoje" : d0(dateOf(x.starts_at)).toLocaleDateString("pt-PT", { day: "numeric", month: "short" })}, {hhmm(x.starts_at)}{!venue.booking_simple_mode && ` – ${hhmm(x.ends_at)}`}</p>
         <p className="flex items-center gap-3"><Users className="h-4 w-4 text-muted-foreground" />{x.party} pessoas</p>
       </div>
       <div className="space-y-2.5 text-sm">
@@ -478,7 +486,7 @@ function Details({ x, tables, dayRes, conflict, buffer, onClose, onEdit, onStatu
       </div>
       <Button variant="outline" className="h-11 rounded-xl" onClick={onEdit}><Pencil className="h-4 w-4" />Editar reserva</Button>
       <div className="grid grid-cols-3 gap-2">
-        <button type="button" onClick={() => setReassign(!reassign)} aria-expanded={reassign} className="flex flex-col items-center gap-1 rounded-xl border py-2.5 text-xs"><Repeat2 className="h-4 w-4" />Reatribuir</button>
+        {!venue.booking_simple_mode && <button type="button" onClick={() => setReassign(!reassign)} aria-expanded={reassign} className="flex flex-col items-center gap-1 rounded-xl border py-2.5 text-xs"><Repeat2 className="h-4 w-4" />Reatribuir</button>}
         <button type="button" disabled={x.status === "cancelled"} onClick={() => { if (confirm(`Cancelar a reserva de ${x.name}?`)) onStatus(x.id, "cancelled"); }} className="flex flex-col items-center gap-1 rounded-xl border py-2.5 text-xs disabled:opacity-40"><Trash2 className="h-4 w-4" />Cancelar</button>
         {contact ? <a href={contact} className="flex flex-col items-center gap-1 rounded-xl border py-2.5 text-xs"><Phone className="h-4 w-4" />Contactar</a> : <span className="flex flex-col items-center gap-1 rounded-xl border py-2.5 text-xs opacity-40"><Phone className="h-4 w-4" />Sem contacto</span>}
       </div>
@@ -500,13 +508,14 @@ function Details({ x, tables, dayRes, conflict, buffer, onClose, onEdit, onStatu
 }
 
 function EditReservation({ x, tables, restaurantId, onClose, onSaved, onMove }: { x: Res; tables: Table[]; restaurantId: string; onClose: () => void; onSaved: () => void; onMove: (x: Res, t: string | null, s: number, e: number) => Promise<boolean> }) {
+  const { restaurant: venue } = useRestaurant();
   const [f, setF] = useState({ date: dateOf(x.starts_at), time: hhmm(x.starts_at), duration: Math.round((Date.parse(x.ends_at) - Date.parse(x.starts_at)) / 60000), party: x.party, name: x.name, phone: x.phone ?? "", email: x.email ?? "", notes: x.notes ?? "", table: x.table_id ?? "", status: x.status });
   const [busy, setBusy] = useState(false);
   void restaurantId;
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (f.name.trim().length < 2) return toast.error("Indique o nome do cliente.");
-    if (f.party < 1 || f.duration < 15) return toast.error("Dados inválidos.");
+    if (!Number.isInteger(f.party) || f.party < 1 || (!venue.booking_simple_mode && f.duration < 15)) return toast.error("Dados inválidos.");
     setBusy(true);
     const start = new Date(`${f.date}T${f.time}:00`).getTime(), end = start + f.duration * 60000;
     const { error } = await supabase.from("reservations").update({ name: f.name.trim(), phone: f.phone || null, email: f.email || null, notes: f.notes || null, party: f.party, status: f.status, updated_at: new Date().toISOString() }).eq("id", x.id);
@@ -523,9 +532,9 @@ function EditReservation({ x, tables, restaurantId, onClose, onSaved, onMove }: 
         <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
           <div><Label htmlFor="er-date">Data</Label><Input id="er-date" type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} required /></div>
           <div><Label htmlFor="er-time">Hora</Label><Input id="er-time" type="time" step={900} value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} required /></div>
-          <div><Label htmlFor="er-dur">Duração (min)</Label><Input id="er-dur" type="number" min={15} step={15} value={f.duration} onChange={(e) => setF({ ...f, duration: Number(e.target.value) })} /></div>
-          <div><Label htmlFor="er-party">Pessoas</Label><Input id="er-party" type="number" min={1} max={99} value={f.party} onChange={(e) => setF({ ...f, party: Number(e.target.value) })} /></div>
-          <div><Label htmlFor="er-table">Mesa</Label><select id="er-table" className="h-9 w-full rounded-md border bg-card px-2 text-sm" value={f.table} onChange={(e) => setF({ ...f, table: e.target.value })}><option value="">Sem mesa</option>{tables.map((t) => <option key={t.id} value={t.id}>Mesa {t.label} ({t.max_seats} pax){f.party > t.max_seats ? " — pequena" : ""}</option>)}</select></div>
+          {!venue.booking_simple_mode && <div><Label htmlFor="er-dur">Duração (min)</Label><Input id="er-dur" type="number" min={15} step={15} value={f.duration} onChange={(e) => setF({ ...f, duration: Number(e.target.value) })} /></div>}
+          <div><Label htmlFor="er-party">Pessoas</Label><Input id="er-party" type="number" min={1} max={venue.booking_simple_mode ? undefined : 99} value={f.party} onChange={(e) => setF({ ...f, party: Number(e.target.value) })} /></div>
+          {!venue.booking_simple_mode && <div><Label htmlFor="er-table">Mesa</Label><select id="er-table" className="h-9 w-full rounded-md border bg-card px-2 text-sm" value={f.table} onChange={(e) => setF({ ...f, table: e.target.value })}><option value="">Sem mesa</option>{tables.map((t) => <option key={t.id} value={t.id}>Mesa {t.label} ({t.max_seats} pax){f.party > t.max_seats ? " — pequena" : ""}</option>)}</select></div>}
           <div><Label htmlFor="er-status">Estado</Label><select id="er-status" className="h-9 w-full rounded-md border bg-card px-2 text-sm" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}>{RES_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select></div>
           <div className="sm:col-span-2"><Label htmlFor="er-name">Nome</Label><Input id="er-name" value={f.name} maxLength={100} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
           <div><Label htmlFor="er-phone">Telefone</Label><Input id="er-phone" value={f.phone} maxLength={30} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>

@@ -85,7 +85,7 @@ export function Waitlist({ compact = false }: { compact?: boolean } = {}) {
     const { data: id, error } = await supabase.rpc("staff_book", { _restaurant_id: r.id, _start: new Date().toISOString(), _party: w.party, _name: w.name, _phone: w.phone ?? "", _email: "", _notes: w.notes ?? "", _source: "walk_in" });
     if (error || !id) return toast.error(error ? resError(error.message) : "Sem mesa livre");
     const { data: row } = await supabase.from("reservations").select("table_id").eq("id", id).single();
-    if (!row?.table_id) { await supabase.from("reservations").delete().eq("id", id); return toast.error("Ainda não há mesa livre para este grupo."); }
+    if (!r.booking_simple_mode && !row?.table_id) { await supabase.from("reservations").delete().eq("id", id); return toast.error("Ainda não há mesa livre para este grupo."); }
     await supabase.from("reservations").update({ status: "seated" }).eq("id", id);
     await supabase.from("waitlist").update({ status: "seated" }).eq("id", w.id);
     inv(); qc.invalidateQueries({ queryKey: ["reservations", r.id] }); toast.success("Cliente sentado");

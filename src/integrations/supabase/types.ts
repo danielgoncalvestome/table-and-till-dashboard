@@ -910,6 +910,7 @@ export type Database = {
           booking_open: string
           booking_require_confirmation: boolean
           booking_rules: Json
+          booking_simple_mode: boolean
           buffer_minutes: number
           city: string | null
           closed_days: number[]
@@ -963,6 +964,7 @@ export type Database = {
           booking_open?: string
           booking_require_confirmation?: boolean
           booking_rules?: Json
+          booking_simple_mode?: boolean
           buffer_minutes?: number
           city?: string | null
           closed_days?: number[]
@@ -1016,6 +1018,7 @@ export type Database = {
           booking_open?: string
           booking_require_confirmation?: boolean
           booking_rules?: Json
+          booking_simple_mode?: boolean
           buffer_minutes?: number
           city?: string | null
           closed_days?: number[]

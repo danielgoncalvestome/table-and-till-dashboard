@@ -12,6 +12,7 @@ import { FloorPlan } from "@/components/res/FloorPlan";
 import { RoomControl } from "@/components/res/RoomControl";
 import { Floor, NewReservation } from "@/components/res/RoomShared";
 import { todayStr } from "@/lib/reservations";
+import { ReservationCalendar } from '@/components/res/ReservationCalendar';
 
 export const Route = createFileRoute("/_authenticated/dashboard/room")({
   head: () => ({ meta: [{ title: "Salas — Crumb" }, { name: "description", content: "Controlo da sala em tempo real: planta, mesas e ações rápidas." }, { property: "og:title", content: "Salas — Crumb" }, { property: "og:description", content: "Controlo da sala em tempo real: planta, mesas e ações rápidas." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
@@ -51,6 +52,7 @@ function Room() {
   }
   async function setMode(m: string) { if (!canEditRoom) return; const { error } = await supabase.rpc("set_room_mode", { _restaurant_id: r.id, _mode: m }); if (error) return toast.error(error.message); refresh(); }
 
+  if (r.booking_simple_mode) return <ReservationCalendar initialView="agenda" canEditRoom={false} />;
   return (
     <div>
       <PageTitle icon={LayoutGrid} title="Salas" sub="Controlo da sala, planta e mesas em tempo real." action={<div className="flex gap-2">{canEditRoom && <Button size="sm" variant="outline" onClick={submitPlan}>Submeter planta</Button>}<Button size="sm" onClick={openFull}><Maximize2 className="h-4 w-4" />Ecrã inteiro</Button></div>} />

@@ -204,6 +204,13 @@
       "when": 1795911718884,
       "tag": "0028_optional_booking_rules_and_confirmation",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1795912514333,
+      "tag": "0029_simple_time_based_bookings",
+      "breakpoints": true
     }
   ]
 }

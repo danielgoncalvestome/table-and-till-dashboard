@@ -8,6 +8,7 @@ import { OverviewWidget, useOverviewData } from "@/components/dash/OverviewWidge
 import { OVERVIEW_COLUMNS, OVERVIEW_ROWS, WIDGET_MIN_SIZE, isFramed, type SectionId } from "@/lib/overview-layout";
 import { WidgetCatalogue } from "@/components/dash/WidgetCatalogue";
 import { useWorkspaceCopy } from "@/lib/i18n";
+import { bookingWidgetVisible } from '@/lib/booking-rules';
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   head: () => ({
@@ -49,7 +50,7 @@ function Overview() {
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  const visible = layout.filter((x) => !x.hidden);
+  const visible = layout.filter((x) => !x.hidden && bookingWidgetVisible(x.id, data.r.booking_simple_mode));
   const capsuleIds: SectionId[] = ["occupancy", "reservations", "people", "clock", "peak"];
   const mobileCards = visible.filter((item) => !capsuleIds.includes(item.id));
   const commit = (next: Layout[], _old: Layout, moved: Layout) =>

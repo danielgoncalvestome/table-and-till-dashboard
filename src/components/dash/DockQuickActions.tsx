@@ -12,6 +12,7 @@ import { WorkspaceOperation } from "./WorkspaceOperations";
 import { useRestaurant } from "@/lib/restaurant";
 import { canAccess } from "@/lib/team-rules";
 import { useWorkspaceCopy } from "@/lib/i18n";
+import { bookingActionVisible } from '@/lib/booking-rules';
 
 export function QuickActionIcon({
   action,
@@ -141,7 +142,7 @@ export function DockQuickActions() {
     <>
       {actions.map((id) => {
         const action = DOCK_ACTIONS.find((a) => a.id === id);
-        if (!action || !canAccess(r.role, r.permissions, action.permission)) return null;
+        if (!action || !bookingActionVisible(id, r.booking_simple_mode) || !canAccess(r.role, r.permissions, action.permission)) return null;
         return (
           <Button
             key={id}
@@ -230,7 +231,7 @@ export function DockConfigurator() {
         </Button>
       </div>
         <div className="grid grid-cols-3 gap-2 py-3">
-          {DOCK_ACTIONS.filter((a) => canAccess(r.role, r.permissions, a.permission)).map(
+          {DOCK_ACTIONS.filter((a) => bookingActionVisible(a.id, r.booking_simple_mode) && canAccess(r.role, r.permissions, a.permission)).map(
             (action) => (
               <Button
                 key={action.id}

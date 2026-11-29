@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useDashboardCustomization } from "./DashboardCustomization";
 import { OverviewWidget, type useOverviewData } from "./OverviewWidgets";
 import { useWorkspaceCopy } from "@/lib/i18n";
+import { bookingWidgetVisible } from '@/lib/booking-rules';
 
 export function WidgetCatalogue({ data }: { data: ReturnType<typeof useOverviewData> }) {
   const { layout, editing, setEditing, catalogueOpen, setCatalogueOpen, addWidget, setDraggingWidget, resetLayout } = useDashboardCustomization();
@@ -19,7 +20,7 @@ export function WidgetCatalogue({ data }: { data: ReturnType<typeof useOverviewD
     return () => document.removeEventListener("keydown", close);
   }, [editing, setEditing, catalogueOpen, setCatalogueOpen]);
   if (!editing || !catalogueOpen) return null;
-  const available = layout.filter((item) => item.hidden);
+  const available = layout.filter((item) => item.hidden && bookingWidgetVisible(item.id, data.r.booking_simple_mode));
   return (
     <aside className="widget-catalogue" aria-label={c.widgets}>
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b px-4 py-3">

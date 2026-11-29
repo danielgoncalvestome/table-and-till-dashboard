@@ -86,9 +86,13 @@ export function Floor({ date, onBook }: { date: string; onBook: (id: string) => 
 import { NewReservationDialog } from "./NewReservationDialog";
 import { reservationEnd } from "@/lib/booking-rules";
 import { walkInArrival } from "@/lib/walk-in";
+import { SimpleBookingDialog } from './SimpleBookingDialog';
+import { isSimpleBooking } from '@/lib/booking-rules';
 
 type BookingDialogProps = { date: string; tableId?: string; walkin?: boolean; onClose: () => void };
 export function NewReservation(props: BookingDialogProps) {
+  const { restaurant } = useRestaurant();
+  if (isSimpleBooking(restaurant)) return <SimpleBookingDialog {...props} />;
   return props.walkin ? <SimpleWalkIn {...props} /> : <NewReservationDialog {...props} />;
 }
 

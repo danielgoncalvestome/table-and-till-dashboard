@@ -741,7 +741,7 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
               <div className="min-w-0">
                 <p className="truncate text-xs font-semibold">{x.name}</p>
                 <p className="text-[11px] text-muted-foreground">
-                  {c.table} {d.tables.find((t) => t.id === x.table_id)?.label ?? "—"} · {x.party}{" "}
+                  {!d.r.booking_simple_mode && <>{c.table} {d.tables.find((t) => t.id === x.table_id)?.label ?? "—"} · </>}{x.party}{" "}
                   {c.party.toLowerCase()}
                 </p>
               </div>

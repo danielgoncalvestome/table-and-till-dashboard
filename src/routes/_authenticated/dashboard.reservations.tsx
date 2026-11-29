@@ -44,9 +44,9 @@ function Reservations() {
   const { restaurant: r, refresh } = useRestaurant();
   const canEditRoom = canAccess(r.role, r.permissions, "room_edit");
   async function setMode(m: string) { if (!canEditRoom) return; const { error } = await supabase.rpc("set_room_mode", { _restaurant_id: r.id, _mode: m }); if (error) return toast.error(error.message); refresh(); }
-  const calendar = tab === "list" || tab === "agenda";
+  const calendar = tab === "list" || tab === "agenda" || (r.booking_simple_mode && tab === "tables");
   if (calendar) return (
-    <ReservationCalendar key={tab} initialView={tab === "agenda" ? "agenda" : "day"} initialNew={!!search.nova} canEditRoom={canEditRoom} sidebarFooter={r.booking_enabled ? <Button asChild variant="outline" size="sm" className="justify-start rounded-xl"><a href={`https://crumb.pt/r/${r.slug}/reservar`} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" />Página pública</a></Button> : undefined} />
+    <ReservationCalendar key={tab} initialView={r.booking_simple_mode || tab === "agenda" ? "agenda" : "day"} initialNew={!!search.nova} canEditRoom={canEditRoom} sidebarFooter={r.booking_enabled ? <Button asChild variant="outline" size="sm" className="justify-start rounded-xl"><a href={`https://crumb.pt/r/${r.slug}/reservar`} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" />Página pública</a></Button> : undefined} />
   );
   return (
     <div>

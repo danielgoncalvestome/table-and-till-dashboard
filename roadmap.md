@@ -1,4 +1,7 @@
 # Roadmap
+- [x] Adicionar modo simples opcional com aviso, desligado por defeito, em Definições → Reservas
+- [x] Simplificar agenda, criação, confirmação e reagendamento para horas sem mesas nem limites de capacidade; ocultar vistas, widgets e ações de mesas sem apagar dados ou preferências
+- [x] Verificar reservas simultâneas sem mesas, grupos de 100/200 pessoas, confirmação, gravação/reabertura, reagendamento, regresso ao modo normal e 36 testes
 - [x] Reduzir interruptores para 30×16 com botão circular de 12×12 contido; verificar ligado/desligado em claro/escuro e telemóvel, e rever todos os usos do controlo partilhado
 - [x] Corrigir o contorno exterior dos interruptores e reduzir para 40×18; usos revistos em Definições, Pedidos, Menus, edição de pratos, widgets, administração e homepage; estados verificados com estilos do painel claro/escuro
 - [x] Reunir regras opcionais em Definições → Reservas, sem preencher valores automaticamente; sem duração, até libertar ou terminar o dia

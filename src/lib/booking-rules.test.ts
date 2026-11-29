@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { bookingRules, effectiveBookingRules, onlineBookingStatus, reservationEnd } from './booking-rules';
 import { tableAvailability } from './reservation-availability';
+import { isSimpleBooking, validBookingParty, bookingActionVisible, bookingWidgetVisible } from './booking-rules';
+import { resSectionsFor } from './reservation-sections';
 
 describe('optional reservation rules', () => {
+  it('leaves simple booking disabled by default', () => { expect(isSimpleBooking({})).toBe(false); expect(isSimpleBooking({ booking_simple_mode: false })).toBe(false); });
+  it('enables simple booking only by explicit choice', () => { expect(isSimpleBooking({ booking_simple_mode: true })).toBe(true); });
+  it('does not limit simple bookings by group size', () => { expect(validBookingParty(100, true, 30)).toBe(true); expect(validBookingParty(100, false, 30)).toBe(false); expect(validBookingParty(0, true, 30)).toBe(false); });
+  it('hides table setup in simple mode but retains confirmations', () => { expect(resSectionsFor(true, true, true).map(([key]) => key)).not.toContain('tables'); expect(resSectionsFor(true, true, true).map(([key]) => key)).toContain('confirmations'); expect(resSectionsFor(true, true, false).map(([key]) => key)).toContain('tables'); });
+  it('hides table operations but retains booking creation in simple mode', () => { expect(bookingActionVisible('release', true)).toBe(false); expect(bookingActionVisible('block-table', true)).toBe(false); expect(bookingActionVisible('pause-room', true)).toBe(false); expect(bookingActionVisible('new-reservation', true)).toBe(true); expect(bookingActionVisible('release', false)).toBe(true); });
+  it('hides table occupancy widgets without hiding arrivals', () => { expect(bookingWidgetVisible('floor', true)).toBe(false); expect(bookingWidgetVisible('occupancy', true)).toBe(false); expect(bookingWidgetVisible('curve', true)).toBe(false); expect(bookingWidgetVisible('arrivals', true)).toBe(true); expect(bookingWidgetVisible('floor', false)).toBe(true); });
   it('keeps all unchosen rules empty rather than assigning values', () => {
     expect(bookingRules({})).toEqual({});
     expect(effectiveBookingRules({})).toEqual({ booking_open: '', booking_close: '', meal_minutes: 0, buffer_minutes: 0, min_notice_minutes: 0, max_days_ahead: Infinity, late_tolerance_minutes: Infinity, closed_days: [] });

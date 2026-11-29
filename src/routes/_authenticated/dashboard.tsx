@@ -212,7 +212,7 @@ function DashboardLayout() {
       setPublishing(false);
     }
   }
-  const nav = allNav.filter((n) => allowed("perm" in n ? n.perm : undefined));
+  const nav = allNav.filter((n) => !(current.booking_simple_mode && n.to === '/dashboard/room') && allowed("perm" in n ? n.perm : undefined));
   const groups = [...new Set(nav.map((n) => n.group))];
   const topItem = {
     to: "/dashboard",
@@ -402,7 +402,7 @@ function DashboardLayout() {
   const overview = path === "/dashboard" || path === "/dashboard/";
   const onRes = path === "/dashboard/reservations";
   const resTab: ResSection = isResSection(resSearch?.tab) ? resSearch.tab : "list";
-  const resSections = resSectionsFor(canAccess(current.role, perms, "room_edit"), current.booking_require_confirmation || (pendingCount ?? 0) > 0);
+  const resSections = resSectionsFor(canAccess(current.role, perms, "room_edit"), current.booking_require_confirmation || (pendingCount ?? 0) > 0, current.booking_simple_mode);
   return (
     <RestaurantProvider restaurant={current}>
       <DashboardCustomizationProvider>

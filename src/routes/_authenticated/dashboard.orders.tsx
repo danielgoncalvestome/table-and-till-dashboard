@@ -1,4 +1,4 @@
-import { Bell, ChefHat, Info, Maximize2, Settings2, X } from "lucide-react";
+import { Bell, ChefHat, Info, X } from "lucide-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { PageTitle } from "@/components/dash/ui";
 import { supabase } from "@/integrations/supabase/client";
 import { useRestaurant } from "@/lib/restaurant";
 import { formatPrice } from "@/lib/menu";
@@ -74,9 +73,7 @@ function Orders() {
   const [showSettings, setShowSettings] = useState(false);
   const [filter, setFilter] = useState("open");
   useEffect(() => { try { if (localStorage.getItem("mt-orders-settings") === "1") setShowSettings(true); } catch { /* ignore */ } }, []);
-  function toggleSettings() { setShowSettings((v) => { try { localStorage.setItem("mt-orders-settings", v ? "0" : "1"); } catch { /* ignore */ } return !v; }); }
   useEffect(() => { if (search.full) enterFs(); }, [search.full]);
-  function openFull() { enterFs(); setFull(true); }
   function closeFull() { exitFs(); setFull(false); if (search.full) navigate({ to: "/dashboard/orders", search: {}, replace: true }); }
   const opt = orderOptions(r.order_options);
   const { data: hasPlan } = useQuery({ queryKey: ["orders-plan", r.id], queryFn: async () => (await supabase.rpc("has_orders_plan", { _restaurant_id: r.id })).data ?? false });
@@ -182,7 +179,6 @@ function Orders() {
 
   return (
     <div>
-      <PageTitle icon={ChefHat} title="Pedidos" sub="Pedidos feitos pelos clientes através do link da mesa, ao vivo." action={<div className="flex items-center gap-2"><Button size="icon" variant="outline" aria-label="Configurações dos pedidos" aria-expanded={showSettings} onClick={toggleSettings} className={showSettings ? "bg-secondary text-primary" : ""}><Settings2 className="h-4 w-4" /></Button><Button size="sm" onClick={openFull}><Maximize2 className="h-4 w-4" />Ecrã inteiro</Button></div>} />
       {hasPlan === false && <div className="mb-4 rounded-xl border border-st-reserved/40 bg-card p-4 text-sm">Os pedidos pelo menu estão incluídos no plano <strong>Gestão e Reservas (19,90 €/mês)</strong>. Pode configurar já, mas só aparecem no menu com esse plano ativo.</div>}
       {showSettings && (
         <div className="mb-6 rounded-2xl border bg-card p-4 animate-in fade-in slide-in-from-top-2 duration-200">

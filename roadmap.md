@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Reduzir interruptores para 30×16 com botão circular de 12×12 contido; verificar ligado/desligado em claro/escuro e telemóvel, e rever todos os usos do controlo partilhado
 - [x] Corrigir o contorno exterior dos interruptores e reduzir para 40×18; usos revistos em Definições, Pedidos, Menus, edição de pratos, widgets, administração e homepage; estados verificados com estilos do painel claro/escuro
 - [x] Reunir regras opcionais em Definições → Reservas, sem preencher valores automaticamente; sem duração, até libertar ou terminar o dia
 - [x] Ativar confirmação manual por defeito e criar a vista de reservas pendentes

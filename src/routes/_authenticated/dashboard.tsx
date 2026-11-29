@@ -22,7 +22,6 @@ import {
   Palette,
   Users,
   CreditCard,
-  Settings,
   LifeBuoy,
   CalendarDays,
   CalendarPlus,
@@ -37,20 +36,25 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Gauge,
+  Globe,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { NewVenueWizard } from "@/components/dash/NewVenueWizard";
 import { AnnouncementPopup } from "@/components/announce/AnnouncementPopup";
 import { Logo } from "@/components/site/SiteLayout";
+import crumbIcon from "@/assets/crumb-c.png.asset.json";
+import crumbIconLight from "@/assets/crumb-c-light.png.asset.json";
 import { LangSwitch, useI18n } from "@/lib/i18n";
 import { RestaurantProvider, audit, useIsAdmin, useMyRestaurants } from "@/lib/restaurant";
 import { supabase } from "@/integrations/supabase/client";
 import { slugify } from "@/lib/menu";
-import { ThemeToggle } from "@/lib/panel-theme";
+import { ThemeToggle, usePanelTheme } from "@/lib/panel-theme";
 import { canAccess, type Permission } from "@/lib/team-rules";
+import { isResSection, resSectionsFor, type ResSection } from "@/lib/reservation-sections";
 import { useLocation } from "@tanstack/react-router";
 import { SystemControls } from "@/components/dash/SystemControls";
 import { DashboardCustomizationProvider } from "@/components/dash/DashboardCustomization";
@@ -59,6 +63,7 @@ import {
   DockConfigurator,
   DockMiniConfigurator,
   DockQuickActions,
+  AddWidgetsButton,
 } from "@/components/dash/DockQuickActions";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -78,11 +83,15 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 function DashboardLayout() {
   const { t } = useI18n();
+  const { dark } = usePanelTheme();
+  const [logoUnavailable, setLogoUnavailable] = useState(false);
   const { data: mine, isLoading } = useMyRestaurants();
   const { data: isAdmin } = useIsAdmin();
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [mobileNav, setMobileNav] = useState(false);
   const [collapsed, setCollapsed] = useState(true);
+  const [publishOpen, setPublishOpen] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   useEffect(() => {
     setCollapsed(localStorage.getItem("crumb-nav-style") !== "sidebar");
   }, []);
@@ -93,6 +102,7 @@ function DashboardLayout() {
     });
   const navigate = useNavigate();
   const path = useLocation({ select: (l) => l.pathname });
+  const resSearch = useLocation({ select: (l) => l.search as Record<string, unknown> });
   const qc = useQueryClient();
 
   const { data: extra } = useQuery({
@@ -181,6 +191,26 @@ function DashboardLayout() {
   const perms = (current as { permissions?: Record<string, boolean> }).permissions;
   const allowed = (perm?: string) =>
     !perm || canAccess(current.role, perms, perm as Permission | "team" | "subscription");
+  async function publish() {
+    if (!current || publishing || !allowed("settings")) return;
+    setPublishing(true);
+    try {
+      const { data, error } = await supabase.from("restaurants")
+        .update({ published: true }).eq("id", current.id).select("id").single();
+      if (error || !data) throw error ?? new Error("Publication failed");
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["my-restaurants"] }),
+        qc.invalidateQueries({ queryKey: ["admin-managed"] }),
+      ]);
+      setPublishOpen(false);
+      toast.success(t("dash.published"));
+      await audit("restaurant.publish", current.id);
+    } catch {
+      toast.error(t("common.error"));
+    } finally {
+      setPublishing(false);
+    }
+  }
   const nav = allNav.filter((n) => allowed("perm" in n ? n.perm : undefined));
   const groups = [...new Set(nav.map((n) => n.group))];
   const topItem = {
@@ -361,6 +391,7 @@ function DashboardLayout() {
           )}
         </nav>
         <DockConfigurator />
+        <AddWidgetsButton />
       </div>
     </div>
   );
@@ -368,6 +399,9 @@ function DashboardLayout() {
   const iconBtn =
     "grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground";
   const overview = path === "/dashboard" || path === "/dashboard/";
+  const onRes = path === "/dashboard/reservations";
+  const resTab: ResSection = isResSection(resSearch?.tab) ? resSearch.tab : "list";
+  const resSections = resSectionsFor(canAccess(current.role, perms, "room_edit"));
   return (
     <RestaurantProvider restaurant={current}>
       <DashboardCustomizationProvider>
@@ -394,50 +428,74 @@ function DashboardLayout() {
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <header className="panel-menubar sticky top-0 z-40 flex items-center justify-between gap-2 border-b px-2 sm:px-3">
-              <div className="flex min-w-0 items-center gap-1.5">
+            <header className="panel-menubar dashboard-menubar sticky top-0 z-40 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b px-2 sm:px-3">
+              <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-1.5 sm:flex">
                 <Button
                   variant="ghost"
                   size="icon"
-                  className={`${iconBtn} !h-7 !w-7 md:hidden`}
+                  className={`${iconBtn} row-span-2 shrink-0 !h-7 !w-7 md:hidden`}
                   onClick={() => setMobileNav(true)}
                   aria-label="Menu"
                 >
                   <MenuIcon className="h-4 w-4" />
                 </Button>
-                <Link to="/dashboard" className="px-1.5 text-[13px] font-bold">
-                  Crumb
-                </Link>
-                <span className="truncate px-1.5 text-xs font-medium">
-                  {active?.label ?? current.name}
-                </span>
-                <span className="hidden truncate px-2 text-xs text-muted-foreground lg:inline">
-                  {current.name}
-                </span>
+                <div className="flex min-w-0 items-center gap-2">
+                  <Link to="/dashboard" className="inline-flex shrink-0 items-center px-1" aria-label="Crumb">
+                    <span role="img" aria-label="Crumb" className="grid h-5 w-5 shrink-0 place-items-center">
+                      {logoUnavailable ? (
+                        <span className="text-lg font-bold leading-none">C</span>
+                      ) : (
+                        <img src={dark ? crumbIconLight.url : crumbIcon.url} alt="" className="h-[18px] w-5 object-contain" onError={() => setLogoUnavailable(true)} />
+                      )}
+                    </span>
+                  </Link>
+                  <span className="menubar-word menubar-name min-w-0 truncate" title={current.name}>
+                    {current.name}
+                  </span>
+                </div>
+                {onRes ? (
+                  <div className="flex min-w-0 flex-wrap items-center gap-3 overflow-x-auto sm:flex-nowrap sm:ml-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {resSections.map(([k, l]) => (
+                      <Link
+                        key={k}
+                        to="/dashboard/reservations"
+                        search={{ tab: k }}
+                        aria-current={resTab === k ? "page" : undefined}
+                        className={`menubar-word shrink-0 ${resTab === k ? "" : "menubar-muted"}`}
+                      >
+                        {l}
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex min-w-0 items-center gap-3 sm:ml-3">
+                    <span className="menubar-word min-w-0 truncate">{active?.label ?? t("dash.overview")}</span>
+                    {overview && <DashboardEditControl />}
+                  </div>
+                )}
               </div>
               <div className="flex shrink-0 items-center gap-0.5">
-                <span
-                  className={`mr-1 hidden items-center gap-1 text-[11px] sm:inline-flex ${current.published ? "text-st-free" : "text-muted-foreground"}`}
-                >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${current.published ? "bg-st-free" : "bg-muted-foreground"}`}
-                  />
-                  {current.published ? t("dash.published") : t("dash.unpublished")}
-                </span>
-                {overview && <DashboardEditControl />}
+                {current.published ? (
+                  <span className="mx-2 inline-flex items-center" role="status" aria-label={t("dash.published")} title={t("dash.published")}>
+                    <span className="h-1.5 w-1.5 rounded-full bg-st-free" />
+                  </span>
+                ) : (
+                  <Popover open={publishOpen} onOpenChange={setPublishOpen}>
+                    <PopoverTrigger asChild>
+                      <Button variant="ghost" disabled={!allowed("settings")} className="mr-1 !h-7 gap-1 !px-1 text-[11px] text-muted-foreground">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground" />
+                        {t("dash.unpublished")}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent align="end" className="w-auto p-2">
+                      <Button variant="ghost" onClick={publish} disabled={publishing}>
+                        <Globe className="h-4 w-4" />
+                        {publishing ? t("common.loading") : t("dash.publish")}
+                      </Button>
+                    </PopoverContent>
+                  </Popover>
+                )}
                 <SystemControls variant="bar" onSignOut={signOut} />
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="icon"
-                  className="!h-7 !w-7"
-                  title={t("dash.settings")}
-                  aria-label={t("dash.settings")}
-                >
-                  <Link to="/dashboard/manage" search={{ s: undefined, checkout: undefined }}>
-                    <Settings className="h-3.5 w-3.5" />
-                  </Link>
-                </Button>
               </div>
             </header>
             <main

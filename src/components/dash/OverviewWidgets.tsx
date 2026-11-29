@@ -333,9 +333,9 @@ function WidgetTitle({
   action?: ReactNode;
 }) {
   return (
-    <header className="widget-drag-handle mb-3 flex shrink-0 items-center gap-2">
-      <Icon className="h-4 w-4 text-muted-foreground" />
-      <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</h2>
+    <header className="widget-drag-handle widget-title mb-3 flex shrink-0 items-center gap-2">
+      <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <h2 className="min-w-0 flex-1 break-words text-sm font-semibold">{title}</h2>
       {action}
     </header>
   );
@@ -345,22 +345,27 @@ function Capsule({
   value,
   sub,
   icon: Icon,
+  leading,
   children,
 }: {
   label: string;
   value: ReactNode;
   sub?: string;
-  icon: typeof Users;
+  icon?: typeof Users;
+  leading?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <div className="widget-drag-handle kpi-capsule">
-      <span className="kpi-symbol">
-        <Icon className="h-5 w-5" />
-      </span>
+      {leading ??
+        (Icon ? (
+          <span className="kpi-symbol">
+            <Icon className="h-5 w-5" />
+          </span>
+        ) : null)}
       <div className="min-w-0 flex-1">
         <p className="kpi-value">{value}</p>
-        <p className="truncate text-xs text-muted-foreground">{sub ?? label}</p>
+        <p className="break-words text-xs text-muted-foreground">{sub ?? label}</p>
       </div>
       {children}
     </div>
@@ -373,25 +378,34 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
   if (id === "floor") return <RoomWidget now={d.now} />;
   if (id === "occupancy")
     return (
-      <Capsule label={c.occupancy} value={`${d.occupancy}%`} icon={Users}>
-        <svg
-          viewBox="0 0 44 44"
-          className="h-11 w-11 shrink-0 -rotate-90"
-          aria-label={`${d.occupancy}%`}
-        >
-          <circle cx={22} cy={22} r={17} fill="none" className="stroke-muted" strokeWidth={5} />
-          <circle
-            cx={22}
-            cy={22}
-            r={17}
-            fill="none"
-            className="stroke-st-free"
-            strokeWidth={5}
-            strokeLinecap="round"
-            strokeDasharray={`${(d.occupancy / 100) * 107} 107`}
-          />
-        </svg>
-      </Capsule>
+      <Capsule
+        label={c.occupancy}
+        value={`${d.occupancy}%`}
+        leading={
+          <span
+            className="occupancy-ring"
+            role="img"
+            aria-label={`${d.occupancy}% ${c.occupancy.toLowerCase()}`}
+          >
+            <svg viewBox="0 0 52 52" aria-hidden="true" className="occupancy-ring-arc -rotate-90">
+              <circle cx={26} cy={26} r={23} fill="none" className="stroke-muted" strokeWidth={4} />
+              <circle
+                cx={26}
+                cy={26}
+                r={23}
+                fill="none"
+                className="stroke-st-free"
+                strokeWidth={4}
+                strokeLinecap="round"
+                strokeDasharray={`${(d.occupancy / 100) * 144.5} 144.5`}
+              />
+            </svg>
+            <span className="kpi-symbol">
+              <Users className="h-5 w-5" />
+            </span>
+          </span>
+        }
+      />
     );
   if (id === "reservations")
     return <Capsule label={c.reservations} value={d.valid.length} icon={CalendarDays} />;
@@ -756,14 +770,15 @@ function OccupancyCurve({ data: d }: { data: Data }) {
     .join(" ");
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="widget-drag-handle flex shrink-0 items-center justify-between gap-2">
+      <header className="widget-drag-handle flex shrink-0 flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold">{c.curve}</h2>
         <span className="text-[10px] text-muted-foreground">{c.estimated}</span>
       </header>
       <div className="flex min-h-0 flex-1 items-center gap-3">
+        <div className="occupancy-plot flex h-full min-h-0 min-w-0 flex-1 flex-col">
         <svg
-          viewBox="0 0 400 82"
-          className="h-full min-h-0 flex-1 overflow-visible"
+          viewBox="0 0 400 72"
+          className="min-h-0 w-full flex-1 overflow-visible"
           preserveAspectRatio="none"
           role="img"
           aria-label={c.estimated}
@@ -792,21 +807,11 @@ function OccupancyCurve({ data: d }: { data: Data }) {
             vectorEffect="non-scaling-stroke"
             strokeLinejoin="round"
           />
-          {d.hours
-            .filter((_, i) => i % 3 === 0)
-            .map((h) => (
-              <text
-                key={h}
-                x={10 + ((h - 11) * 380) / 12}
-                y={80}
-                fontSize={8}
-                textAnchor="middle"
-                fill="var(--muted-foreground)"
-              >
-                {h}:00
-              </text>
-            ))}
         </svg>
+        <div className="occupancy-axis flex shrink-0 justify-between gap-1 text-[10px] text-muted-foreground tabular-nums">
+          {d.hours.filter((_, i) => i % 3 === 0).map((h) => <span key={h}>{h}:00</span>)}
+        </div>
+        </div>
         <div className="shrink-0 text-right">
           <p className="text-2xl font-semibold tabular-nums">{d.occupancy}%</p>
           <p className="text-[10px] text-muted-foreground">{c.clock.toLowerCase()}</p>

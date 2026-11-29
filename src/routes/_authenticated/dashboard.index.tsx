@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import GridLayout, { type Layout } from "react-grid-layout";
-import { Check, Grip, Pencil, X } from "lucide-react";
+import { Grip, Square, SquareDashed, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDashboardCustomization } from "@/components/dash/DashboardCustomization";
 import { OverviewWidget, useOverviewData } from "@/components/dash/OverviewWidgets";
-import { OVERVIEW_COLUMNS, OVERVIEW_ROWS, type SectionId } from "@/lib/overview-layout";
+import { OVERVIEW_COLUMNS, OVERVIEW_ROWS, WIDGET_MIN_SIZE, isFramed, type SectionId } from "@/lib/overview-layout";
+import { WidgetCatalogue } from "@/components/dash/WidgetCatalogue";
 import { useWorkspaceCopy } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
@@ -30,29 +31,25 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
   component: Overview,
 });
 function Overview() {
-  const { layout, editing, setEditing, saveLayout, patchWidget } = useDashboardCustomization();
+  const { layout, editing, catalogueOpen, saveLayout, patchWidget, addWidget, draggingWidget, setDraggingWidget } = useDashboardCustomization();
   const c = useWorkspaceCopy();
   const data = useOverviewData();
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [mobilePage, setMobilePage] = useState(0);
+  const [mobile, setMobile] = useState(false);
   const rail = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const element = box.current;
     if (!element) return;
     const observer = new ResizeObserver(([entry]) => {
       if (entry) setSize({ width: entry.contentRect.width, height: entry.contentRect.height });
+      setMobile(window.innerWidth < 768);
     });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  useEffect(() => {
-    const edit = () => setEditing(true);
-    document.addEventListener("crumb-edit-widgets", edit);
-    return () => document.removeEventListener("crumb-edit-widgets", edit);
-  }, [setEditing]);
-  const visible = layout.filter((x) => !x.hidden),
-    mobile = size.width > 0 && size.width < 700;
+  const visible = layout.filter((x) => !x.hidden);
   const capsuleIds: SectionId[] = ["occupancy", "reservations", "people", "clock", "peak"];
   const mobileCards = visible.filter((item) => !capsuleIds.includes(item.id));
   const commit = (next: Layout[], _old: Layout, moved: Layout) =>
@@ -66,10 +63,25 @@ function Overview() {
             : item;
         }),
     );
-  const render = (id: SectionId) => (
-    <div className={`workspace-widget workspace-widget-${id} ${editing ? "widget-editing" : ""}`}>
+  const render = (id: SectionId) => {
+    const item = layout.find((x) => x.id === id);
+    const framed = item ? isFramed(item) : true;
+    return (
+    <div className={`workspace-widget workspace-widget-${id} ${framed ? "" : "widget-unframed"} ${editing ? "widget-editing" : ""}`}>
       {editing && (
         <div className="widget-editor">
+          <Button
+            variant="ghost"
+            size="icon"
+            data-selection="plain"
+            className={`!h-6 !w-6 ${framed ? "" : "opacity-50"}`}
+            title={c.widgetBackground}
+            aria-label={`${c.widgetBackground} ${c[id]}`}
+            aria-pressed={framed}
+            onClick={() => patchWidget(id, { framed: !framed })}
+          >
+            {framed ? <Square className="h-3.5 w-3.5 fill-current opacity-60" /> : <SquareDashed className="h-3.5 w-3.5" />}
+          </Button>
           <span className="widget-move" title={c.move}>
             <Grip className="h-3.5 w-3.5" />
           </span>
@@ -87,11 +99,12 @@ function Overview() {
       )}
       <OverviewWidget id={id} data={data} />
     </div>
-  );
+    );
+  };
   return (
     <div
       ref={box}
-      className="overview-desktop relative h-full min-h-0"
+      className={`overview-desktop relative h-full min-h-0 ${editing && catalogueOpen ? "catalogue-open" : ""}`}
       aria-label="Widgets do dashboard"
     >
       {size.width > 0 &&
@@ -157,8 +170,8 @@ function Overview() {
               y: item.y,
               w: item.w,
               h: item.h,
-              minW: 2,
-              minH: 1,
+              minW: Math.min(item.w, WIDGET_MIN_SIZE[item.id].w),
+              minH: Math.min(item.h, WIDGET_MIN_SIZE[item.id].h),
               maxH: OVERVIEW_ROWS - item.y,
             }))}
             isDraggable={editing}
@@ -171,31 +184,20 @@ function Overview() {
             useCSSTransforms
             onDragStop={commit}
             onResizeStop={commit}
+            isDroppable={editing && draggingWidget !== null}
+            droppingItem={{ i: "catalogue-drop", ...(draggingWidget ? WIDGET_MIN_SIZE[draggingWidget] : { w: 3, h: 2 }) }}
+            onDropDragOver={() => draggingWidget ? WIDGET_MIN_SIZE[draggingWidget] : false}
+            onDrop={(_next, dropped) => {
+              if (draggingWidget && dropped) addWidget(draggingWidget, { x: dropped.x, y: dropped.y });
+              setDraggingWidget(null);
+            }}
           >
             {visible.map((item) => (
               <div key={item.id}>{render(item.id)}</div>
             ))}
           </GridLayout>
         ))}
-      {!visible.length && (
-        <div className="grid h-full place-items-center">
-          <Button
-            variant="ghost"
-            onClick={() => document.dispatchEvent(new CustomEvent("crumb-edit-widgets"))}
-          >
-            <Pencil className="h-4 w-4" />
-            {c.widgets}
-          </Button>
-        </div>
-      )}
-      {editing && (
-        <div className="widget-edit-done">
-          <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
-            <Check className="h-4 w-4" />
-            {c.done}
-          </Button>
-        </div>
-      )}
+      <WidgetCatalogue data={data} />
     </div>
   );
 }

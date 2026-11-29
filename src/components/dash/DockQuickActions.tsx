@@ -1,18 +1,11 @@
-import { useNavigate } from "@tanstack/react-router";
 import {
-  ArrowLeft,
-  ArrowRight,
   Check,
-  Grid2X2,
-  Pencil,
   Plus,
-  RotateCcw,
   Settings2,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import { DOCK_ACTIONS, type DockAction, type DockActionId } from "@/lib/dock-actions";
 import { useDashboardCustomization } from "./DashboardCustomization";
 import { WorkspaceOperation } from "./WorkspaceOperations";
@@ -192,17 +185,9 @@ export function DockConfigurator() {
     setConfigOpen,
     actions,
     toggleAction,
-    layout,
-    patchWidget,
-    editing,
-    setEditing,
-    resetLayout,
-    moveWidget,
   } = useDashboardCustomization();
-  const [tab, setTab] = useState<"actions" | "widgets">("actions");
   const { restaurant: r } = useRestaurant();
   const c = useWorkspaceCopy();
-  const navigate = useNavigate();
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!configOpen) return;
@@ -233,22 +218,7 @@ export function DockConfigurator() {
   return (
     <div ref={panel} className="dock-config-panel dock-mini" role="dialog" aria-label={c.customize}>
       <div className="flex items-center gap-1 border-b pb-2">
-        <Button
-          size="sm"
-          variant="ghost"
-          aria-pressed={tab === "actions"}
-          onClick={() => setTab("actions")}
-        >
-          {c.actions}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          aria-pressed={tab === "widgets"}
-          onClick={() => setTab("widgets")}
-        >
-          {c.widgets}
-        </Button>
+        <span className="text-xs font-medium">{c.actions}</span>
         <Button
           size="icon"
           variant="ghost"
@@ -259,7 +229,6 @@ export function DockConfigurator() {
           <X className="h-4 w-4" />
         </Button>
       </div>
-      {tab === "actions" ? (
         <div className="grid grid-cols-3 gap-2 py-3">
           {DOCK_ACTIONS.filter((a) => canAccess(r.role, r.permissions, a.permission)).map(
             (action) => (
@@ -267,6 +236,7 @@ export function DockConfigurator() {
                 key={action.id}
                 variant="ghost"
                 className="!h-auto min-w-0 flex-col gap-2 !px-1 !py-2"
+                data-selection="plain"
                 aria-pressed={actions.includes(action.id)}
                 aria-label={labels[action.id]}
                 onClick={() => toggleAction(action.id)}
@@ -284,93 +254,27 @@ export function DockConfigurator() {
             ),
           )}
         </div>
-      ) : (
-        <div className="max-h-[40dvh] overflow-y-auto py-2">
-          {layout.map((item, index) => (
-            <div key={item.id} className="flex items-center gap-2 py-1.5">
-              <Grid2X2 className="h-4 w-4 text-muted-foreground" />
-              <span className="flex-1 text-xs">{c[item.id]}</span>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="!h-6 !w-6"
-                aria-label={`${c.move} ${c[item.id]} ←`}
-                disabled={index === 0}
-                onClick={() => {
-                  const previous = layout[index - 1];
-                  if (previous) moveWidget(item.id, previous.id);
-                }}
-              >
-                <ArrowLeft className="h-3 w-3" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="!h-6 !w-6"
-                aria-label={`${c.move} ${c[item.id]} →`}
-                disabled={index === layout.length - 1}
-                onClick={() => {
-                  const next = layout[index + 1];
-                  if (next) moveWidget(item.id, next.id);
-                }}
-              >
-                <ArrowRight className="h-3 w-3" />
-              </Button>
-              <select
-                aria-label={`${c.sizes} ${c[item.id]}`}
-                value={`${item.w}x${item.h}`}
-                className="!min-h-6 !h-6 !w-16 !p-0 text-[10px]"
-                onChange={(e) => {
-                  const [w, h] = e.target.value.split("x").map(Number);
-                  if (w && h) patchWidget(item.id, { w, h });
-                }}
-              >
-                <option value={`${item.w}x${item.h}`}>
-                  {item.w}×{item.h}
-                </option>
-                {[
-                  [3, 1],
-                  [3, 2],
-                  [3, 3],
-                  [6, 3],
-                  [6, 5],
-                  [6, 2],
-                  [12, 3],
-                ]
-                  .filter(([w, h]) => w !== item.w || h !== item.h)
-                  .map(([w, h]) => (
-                    <option key={`${w}x${h}`} value={`${w}x${h}`}>
-                      {w}×{h}
-                    </option>
-                  ))}
-              </select>
-              <Switch
-                checked={!item.hidden}
-                aria-label={c[item.id]}
-                onCheckedChange={(v) => patchWidget(item.id, { hidden: !v })}
-              />
-            </div>
-          ))}
-        </div>
-      )}
-      <div className="flex justify-between border-t pt-2">
-        <Button size="sm" variant="ghost" onClick={resetLayout}>
-          <RotateCcw className="h-3.5 w-3.5" />
-          {c.reset}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => {
-            setConfigOpen(false);
-            setEditing(!editing);
-            void navigate({ to: "/dashboard" });
-          }}
-        >
-          <Pencil className="h-3.5 w-3.5" />
-          {editing ? c.done : c.edit}
-        </Button>
-      </div>
+
+    </div>
+  );
+}
+
+export function AddWidgetsButton() {
+  const { editing, catalogueOpen, setCatalogueOpen } = useDashboardCustomization();
+  const c = useWorkspaceCopy();
+  if (!editing) return null;
+  return (
+    <div className="dock-mini dock-add-widgets absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-full">
+      <Button
+        variant="ghost"
+        data-selection="plain"
+        className="dock-add-widgets-button"
+        aria-expanded={catalogueOpen}
+        onClick={() => setCatalogueOpen(!catalogueOpen)}
+      >
+        <Plus className="h-3.5 w-3.5" />
+        {c.addWidgets}
+      </Button>
     </div>
   );
 }
@@ -380,15 +284,16 @@ export function DashboardEditControl() {
   const c = useWorkspaceCopy();
   return (
     <Button
-      size="icon"
       variant="ghost"
-      className="!h-7 !w-7"
-      aria-label={editing ? c.done : c.edit}
+      className="menubar-word shrink-0"
+      data-selection="plain"
+      aria-label={c.widgets}
       title={editing ? c.done : c.edit}
       aria-pressed={editing}
+      aria-expanded={editing}
       onClick={() => setEditing(!editing)}
     >
-      {editing ? <Check className="h-3.5 w-3.5" /> : <Grid2X2 className="h-3.5 w-3.5" />}
+      {c.widgets}
     </Button>
   );
 }

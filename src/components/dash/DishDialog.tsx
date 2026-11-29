@@ -129,7 +129,7 @@ export function DishDialog({ dish, cats, restaurantId, defaultCategoryId, open, 
             <legend className="px-1 text-sm font-semibold">{t("dish.allergens")}</legend>
             <div className="flex flex-wrap gap-2">
               {ALLERGENS.map((a) => (
-                <button type="button" key={a.id} onClick={() => toggle("allergens", a.id)} className={`rounded-full border px-2.5 py-1 text-xs ${f.allergens.includes(a.id) ? "border-primary bg-primary text-primary-foreground" : ""}`}>{a[lang]}</button>
+                <Button type="button" variant="outline" size="sm" key={a.id} data-selection="filled" aria-pressed={f.allergens.includes(a.id)} onClick={() => toggle("allergens", a.id)} className="rounded-full px-2.5 py-1 text-xs">{a[lang]}</Button>
               ))}
             </div>
             <label className="mt-3 flex items-start gap-2 text-xs"><input type="checkbox" checked={f.allergens_verified} onChange={(e) => setF({ ...f, allergens_verified: e.target.checked })} />{t("dish.allergensVerified")}</label>
@@ -138,10 +138,10 @@ export function DishDialog({ dish, cats, restaurantId, defaultCategoryId, open, 
             <Label>{t("dish.dietary")}</Label>
             <div className="mt-1 flex flex-wrap gap-2">
               {DIETARY.map((a) => (
-                <button type="button" key={a.id} onClick={() => toggle("dietary", a.id)} className={`rounded-full border px-2.5 py-1 text-xs ${f.dietary.includes(a.id) ? "border-primary bg-secondary" : ""}`}>{a[lang]}</button>
+                <Button type="button" variant="outline" size="sm" key={a.id} data-selection="filled" aria-pressed={f.dietary.includes(a.id)} onClick={() => toggle("dietary", a.id)} className="rounded-full px-2.5 py-1 text-xs">{a[lang]}</Button>
               ))}
               {f.dietary.filter((x) => !DIETARY.some((d) => d.id === x)).map((x) => (
-                <button type="button" key={x} onClick={() => toggle("dietary", x)} className="rounded-full border border-primary bg-secondary px-2.5 py-1 text-xs">{x} ×</button>
+                <Button type="button" variant="outline" size="sm" key={x} data-selection="filled" aria-pressed={true} onClick={() => toggle("dietary", x)} className="rounded-full px-2.5 py-1 text-xs">{x} ×</Button>
               ))}
             </div>
             <div className="mt-2 flex gap-2">

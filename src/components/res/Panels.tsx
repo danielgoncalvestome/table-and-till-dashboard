@@ -75,7 +75,7 @@ function Week({ date, onPick }: { date: string; onPick: (d: string) => void }) {
   );
 }
 
-export function Waitlist() {
+export function Waitlist({ compact = false }: { compact?: boolean } = {}) {
   const { restaurant: r } = useRestaurant();
   const qc = useQueryClient();
   const { data = [] } = useQuery({ queryKey: ["waitlist", r.id], refetchInterval: 20000, queryFn: async () => (await supabase.from("waitlist").select("*").eq("restaurant_id", r.id).eq("status", "waiting").order("created_at")).data ?? [] });
@@ -90,13 +90,13 @@ export function Waitlist() {
     await supabase.from("waitlist").update({ status: "seated" }).eq("id", w.id);
     inv(); qc.invalidateQueries({ queryKey: ["reservations", r.id] }); toast.success("Cliente sentado");
   }
-  return (
-    <Panel>
-      <form className="flex flex-wrap gap-2" onSubmit={async (e) => { e.preventDefault(); if (!f.name.trim()) return; await supabase.from("waitlist").insert({ restaurant_id: r.id, name: f.name.trim(), phone: f.phone, party: f.party }); setF({ name: "", phone: "", party: 2 }); inv(); }}>
-        <Input placeholder="Nome" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className="max-w-[180px]" />
-        <Input type="tel" placeholder="Telefone" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} className="max-w-[150px]" />
-        <Input type="number" min={1} value={f.party} onChange={(e) => setF({ ...f, party: Number(e.target.value) })} className="w-20" aria-label="Pessoas" />
-        <Button>Adicionar</Button>
+  const body = (
+    <>
+      <form className={compact ? "grid grid-cols-[minmax(0,1fr)_4rem] gap-2" : "flex flex-wrap gap-2"} onSubmit={async (e) => { e.preventDefault(); if (!f.name.trim()) return; await supabase.from("waitlist").insert({ restaurant_id: r.id, name: f.name.trim(), phone: f.phone, party: f.party }); setF({ name: "", phone: "", party: 2 }); inv(); }}>
+        <Input placeholder="Nome" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className={compact ? "col-span-2" : "max-w-[180px]"} />
+        <Input type="tel" placeholder="Telefone" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} className={compact ? "" : "max-w-[150px]"} />
+        <Input type="number" min={1} value={f.party} onChange={(e) => setF({ ...f, party: Number(e.target.value) })} className={compact ? "" : "w-20"} aria-label="Pessoas" />
+        <Button className={compact ? "col-span-2" : ""}>Adicionar</Button>
       </form>
       {!data.length ? <p className="mt-4 text-sm text-muted-foreground">Ninguém em espera.</p> : (
         <ul className="mt-4 divide-y text-sm">
@@ -104,14 +104,15 @@ export function Waitlist() {
             <li key={w.id} className="flex items-center gap-3 py-2">
               <span className="grid h-7 w-7 place-items-center rounded-full bg-muted text-xs">{i + 1}</span>
               <div className="min-w-0 flex-1"><p className="truncate font-medium">{w.name} · {w.party}p</p><p className="text-xs text-muted-foreground">{w.phone} · à espera há {Math.round((Date.now() - Date.parse(w.created_at)) / 60000)} min</p></div>
-              <Button size="sm" onClick={() => seat(w)}><UserCheck className="h-4 w-4" />Sentar</Button>
+              <Button size="sm" aria-label="Sentar" onClick={() => seat(w)}><UserCheck className="h-4 w-4" />{!compact && "Sentar"}</Button>
               <Button size="icon" variant="ghost" aria-label="Remover" onClick={async () => { await supabase.from("waitlist").update({ status: "left" }).eq("id", w.id); inv(); }}><Trash2 className="h-4 w-4" /></Button>
             </li>
           ))}
         </ul>
       )}
-    </Panel>
+    </>
   );
+  return compact ? body : <Panel>{body}</Panel>;
 }
 
 function useYear() {

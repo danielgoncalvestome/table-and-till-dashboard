@@ -69,6 +69,8 @@
   --popover-foreground: var(--charcoal);
   --primary: var(--forest);
   --primary-foreground: oklch(0.98 0.003 250);
+  --button-selection: oklch(0.265 0.025 265);
+  --button-selection-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.93 0.018 140);
   --secondary-foreground: var(--forest);
   --muted: oklch(0.965 0.004 150);
@@ -182,6 +184,8 @@ html.panel {
   color-scheme: light;
 }
 html.panel.dark {
+  --button-selection: oklch(0.96 0.006 255);
+  --button-selection-foreground: oklch(0.2 0.02 265);
   --background: oklch(0.265 0.025 265);
   --foreground: oklch(0.965 0.006 255);
   --panel-glass: oklch(0.34 0.025 265 / 0.91);
@@ -357,7 +361,7 @@ html.panel button.text-destructive {
   html.panel
     button:not([role="switch"]):not([role="checkbox"]):not([role="radio"]):not(
       [data-surface="tile"]
-    ):hover:not(:disabled) {
+    ):not([data-selection="plain"]):hover:not(:disabled) {
     background: var(--panel-hover);
   }
 }
@@ -368,16 +372,6 @@ html.panel button.rounded-full {
 html.panel [data-ui="button"]:active:not(:disabled) {
   transform: scale(0.97);
   background: var(--panel-hover);
-}
-html.panel
-  button:is(
-    [aria-selected="true"],
-    [aria-pressed="true"],
-    [aria-current="page"],
-    [data-state="active"]
-  ) {
-  background: var(--panel-selection);
-  color: var(--foreground);
 }
 html.panel
   :is(
@@ -392,7 +386,7 @@ html.panel
   min-height: 38px;
   box-shadow: none;
 }
-html.panel :is(input, textarea, select, button, a):focus-visible {
+html.panel :is(input, textarea, select, button, a):not([data-selection="plain"]):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
@@ -432,7 +426,10 @@ html.panel :is([role="dialog"], [role="alertdialog"]) {
   background: var(--panel-glass);
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
-  max-width: calc(100vw - 2rem);
+}
+/* Each dialog keeps its own max-w-* size; the base layer lets that utility win. */
+@layer base {
+  html.panel :is([role="dialog"], [role="alertdialog"]) { max-width: calc(100vw - 2rem); }
 }
 html.panel
   :is([role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > [data-state="open"]) {
@@ -744,10 +741,10 @@ html.panel .dock-item {
   flex-shrink: 0;
 }
 html.panel .dock-bar {
-  --dock-icon-size: 44px;
-  --dock-item-size: 48px;
-  gap: 4px;
-  padding: 9px 10px 7px;
+  --dock-icon-size: 36px;
+  --dock-item-size: 40px;
+  gap: 3px;
+  padding: 7px 8px 5px;
   overflow-x: auto;
   overflow-y: hidden;
 }
@@ -757,13 +754,13 @@ html.panel .dock-admin-icon {
   height: var(--dock-icon-size);
 }
 html.panel .dock-admin-icon > svg {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 html.panel .dock-divider {
   width: 1px;
-  height: 32px;
-  margin: 0 5px 6px;
+  height: 26px;
+  margin: 0 4px 5px;
   flex-shrink: 0;
 }
 html.panel .dock-system-controls {
@@ -816,6 +813,14 @@ html.panel .dock-action-plus {
 html.panel .dock-action-plus-icon {
   color: var(--dock-icon-surface);
 }
+html.panel .dock-bar .dock-action-plus {
+  width: 14px;
+  height: 14px;
+}
+html.panel .dock-bar .dock-action-plus-icon {
+  width: 10px;
+  height: 10px;
+}
 @media (hover: hover) and (pointer: fine) {
   html.panel .dock-item:hover {
     transform: translateY(-4px) scale(1.1);
@@ -831,6 +836,30 @@ html.panel .panel-menubar :is(button, a) {
   min-height: 26px;
   border-radius: 6px;
   font-size: 12px;
+}
+/* Words that act as buttons in the workspace bar share the restaurant name's typography. */
+html.panel .panel-menubar .menubar-word,
+html.panel .panel-menubar :is(button, a).menubar-word {
+  height: auto;
+  min-height: 0;
+  padding: 0 2px;
+  border-radius: 6px;
+  font-size: 10px !important;
+  line-height: 16px;
+  font-weight: 500 !important;
+  letter-spacing: 0;
+  color: var(--foreground);
+  background: transparent;
+  box-shadow: none;
+}
+html.panel .panel-menubar .menubar-word.menubar-name { font-weight: 700 !important; }
+/* Inactive section words in the bar are dimmed; the active one keeps the plain colour. */
+html.panel .panel-menubar .menubar-word.menubar-muted { color: var(--muted-foreground); }
+html.panel .panel-menubar :is(button, a).menubar-word:hover { color: var(--foreground); }
+@media (max-width: 639px) {
+  html.panel .dashboard-menubar { height: auto; min-height: 56px; padding-top: 4px; padding-bottom: 4px; }
+  html.panel .dashboard-menubar + .overview-main { height: calc(100dvh - 56px); }
+  html.panel .dashboard-menubar + .overview-main .widget-catalogue { top: 56px; }
 }
 html.panel .workspace-overview {
   height: 100dvh;
@@ -866,10 +895,12 @@ html.panel .workspace-grid > .react-grid-placeholder {
 }
 html.panel .workspace-widget {
   position: relative;
+  container-type: inline-size;
+  --widget-space: clamp(8px, 4cqw, 20px);
   height: 100%;
   min-height: 0;
   min-width: 0;
-  padding: 15px;
+  padding: clamp(8px, 1.3vw, 18px);
   overflow: hidden;
   background: var(--workspace-widget);
   border: 1px solid var(--workspace-stroke);
@@ -896,6 +927,32 @@ html.panel .workspace-widget-peak {
 html.panel .widget-editing {
   outline: 1px solid var(--ring);
   outline-offset: -1px;
+}
+html.panel .widget-catalogue {
+  position: fixed;
+  top: 32px;
+  right: 0;
+  bottom: 0;
+  width: 320px;
+  max-width: 90vw;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-control);
+}
+html.panel .widget-catalogue-item { cursor: grab; }
+html.panel .widget-catalogue-preview {
+  height: 210px;
+  cursor: pointer;
+}
+html.panel .widget-catalogue-preview .workspace-widget { border-radius: 8px; }
+html.panel .widget-catalogue-preview:has(.workspace-widget-menu),
+html.panel .widget-catalogue-preview:has(.workspace-widget-floor) { height: 280px; }
+html.panel .widget-editing .widget-title {
+  padding-right: 38px;
 }
 html.panel .widget-editing .widget-drag-handle {
   cursor: grab;
@@ -934,9 +991,19 @@ html.panel .react-resizable-handle::after {
 html.panel .kpi-capsule {
   display: flex;
   height: 100%;
+  min-height: max-content;
   min-width: 0;
   align-items: center;
-  gap: 10px;
+  gap: var(--widget-space);
+}
+html.panel .workspace-widget:has(> .kpi-capsule) {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+html.panel .workspace-widget.widget-unframed {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
 html.panel .kpi-symbol {
   display: grid;
@@ -948,12 +1015,47 @@ html.panel .kpi-symbol {
   background: var(--kpi-surface);
   color: var(--muted-foreground);
 }
+html.panel .occupancy-ring {
+  position: relative;
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  place-items: center;
+}
+html.panel .occupancy-ring > .occupancy-ring-arc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+html.panel .occupancy-ring > .kpi-symbol {
+  position: relative;
+  z-index: 1;
+}
 html.panel .kpi-value {
   font-size: 23px;
   font-weight: 650;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+html.panel .widget-title {
+  margin-bottom: var(--widget-space);
+  gap: var(--widget-space);
+}
+html.panel .occupancy-axis {
+  padding-top: 4px;
+}
+@container (max-width: 220px) {
+  html.panel .kpi-capsule {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 4px;
+  }
+  html.panel .occupancy-axis span:nth-child(even) {
+    visibility: hidden;
+  }
 }
 html.panel .widget-empty {
   display: flex;
@@ -1127,11 +1229,12 @@ html.panel .summary-value {
     width: 30px;
     height: 30px;
   }
+  html.panel .occupancy-ring {
+    width: 40px;
+    height: 40px;
+  }
   html.panel .kpi-capsule {
     gap: 7px;
-  }
-  html.panel .kpi-value {
-    font-size: 21px;
   }
 }
 @media (max-height: 700px) and (min-width: 768px) {
@@ -1146,11 +1249,9 @@ html.panel .summary-value {
     width: 28px;
     height: 28px;
   }
-  html.panel .kpi-value {
-    font-size: 18px;
-  }
-  html.panel .summary-value {
-    font-size: 18px;
+  html.panel .occupancy-ring {
+    width: 38px;
+    height: 38px;
   }
 }
 @media (max-width: 767px) {
@@ -1158,12 +1259,12 @@ html.panel .summary-value {
     padding: 12px 8px 110px;
   }
   html.panel .dock-bar {
-    --dock-icon-size: 36px;
-    --dock-item-size: 40px;
-    gap: 3px;
+    --dock-icon-size: 30px;
+    --dock-item-size: 34px;
+    gap: 2px;
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 8px;
+    padding: 6px;
   }
   html.panel .dock-system-controls {
     opacity: 1;
@@ -1187,9 +1288,6 @@ html.panel .summary-value {
   }
   html.panel .kpi-capsule {
     justify-content: center;
-  }
-  html.panel .kpi-value {
-    font-size: 32px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1243,7 +1341,7 @@ html.panel .kpi-capsule > svg {
   height: 44px;
 }
 html.panel .workspace-widget-curve svg {
-  width: 0;
+  width: 100%;
   min-width: 0;
 }
 html.panel .room-tabs {
@@ -1256,7 +1354,7 @@ html.panel .dock-system-controls button {
   min-height: 28px;
 }
 html.panel .overview-main.with-dock {
-  padding-bottom: 144px;
+  padding-bottom: 84px;
 }
 html.panel .kpi-capsule > svg circle:first-child {
   stroke: color-mix(in oklab, var(--st-free) 22%, var(--background));
@@ -1281,9 +1379,6 @@ html.panel .kpi-capsule > svg circle:first-child {
 html.panel .mobile-kpis .workspace-widget {
   padding: 10px;
 }
-html.panel .mobile-kpis .kpi-value {
-  font-size: 23px;
-}
 html.panel .mobile-kpis .kpi-symbol {
   width: 30px;
   height: 30px;
@@ -1293,7 +1388,6 @@ html.panel .mobile-kpis .kpi-symbol {
 }
 html.panel .workspace-widget-people .kpi-capsule p:last-child {
   white-space: normal;
-  font-size: 10px;
 }
 html.panel .quick-action-art {
   width: 75%;
@@ -1374,3 +1468,141 @@ html.panel .venue-onboarding textarea { padding: 12px 14px; }
 .venue-optional-label { margin-left: auto; font-size: 12px; color: var(--muted-foreground); }
 .venue-optional[open] .venue-chevron { transform: rotate(180deg); }
 .venue-optional-content { display: grid; gap: 16px; padding: 4px 0 20px; }
+
+/* Opening hours: quick weekday chips and an open/close time picker. */
+.venue-day-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.venue-day-chip { min-height: 38px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--muted-foreground); font-size: 13px; font-weight: 500; cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+.venue-day-chip:hover { border-color: var(--ring); }
+.venue-day-chip.is-on { background: var(--venue-action); color: var(--venue-action-foreground); border-color: transparent; }
+.venue-day-chip:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.venue-hours-times { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.panel .venue-onboarding .venue-hours-times input { min-height: 48px; width: 100%; padding: 12px 14px; font-size: 16px; border-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .venue-day-chip { transition: none; } }
+
+/* Venue creation: solid action buttons — dark theme surface, white label. */
+.venue-onboarding { --venue-action: oklch(0.265 0.025 265); --venue-action-foreground: oklch(0.99 0 0); }
+html.panel.dark .venue-onboarding { --venue-action: oklch(0.96 0.006 255); --venue-action-foreground: oklch(0.2 0.02 265); }
+
+.venue-creating { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--background); animation: venue-creating-in .25s ease both; }
+.venue-creating.is-leaving { animation: venue-creating-out .3s ease both; }
+.venue-creating-name { font-size: 20px; font-weight: 500; letter-spacing: 0; }
+.venue-creating-bar { display: block; width: 140px; height: 2px; border-radius: 999px; overflow: hidden; background: color-mix(in oklab, var(--muted-foreground) 22%, transparent); }
+.venue-creating-bar > span { display: block; width: 45%; height: 100%; border-radius: 999px; background: var(--venue-action); animation: venue-creating-slide 1s ease-in-out infinite; }
+@keyframes venue-creating-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes venue-creating-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes venue-creating-slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(320%); } }
+@media (prefers-reduced-motion: reduce) {
+ .venue-creating, .venue-creating.is-leaving { animation: none; }
+ .venue-creating-bar > span { animation: none; width: 100%; }
+}
+
+/* Per-weekday hours editor (venue wizard + settings) */
+.week-hours { border: 0; background: transparent; }
+.week-hours > summary { display: flex; align-items: center; gap: 10px; padding: 12px 0; cursor: pointer; list-style: none; font-weight: 400; font-size: 14px; }
+.week-hours > summary::-webkit-details-marker { display: none; }
+.week-hours > summary svg { width: 16px; height: 16px; flex-shrink: 0; }
+.week-hours > summary .venue-chevron { margin-left: auto; transition: transform .15s ease; }
+.week-hours[open] > summary .venue-chevron { transform: rotate(180deg); }
+.week-hours-body { display: grid; gap: 10px; padding: 0 0 4px; }
+.week-hours-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: center; }
+.week-hours-row > input { grid-column: span 1; }
+@media (min-width: 640px) { .week-hours-row { grid-template-columns: 90px auto 1fr 1fr; } }
+.week-hours-day { font-size: 13px; font-weight: 400; min-width: 0; }
+.week-hours-holidays { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.week-hours-times { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .week-hours > summary .venue-chevron { transition: none; } }
+
+/* Buttons are unfilled in every shell and state. Native binary controls retain
+   their own indicators; filling a selection requires explicit opt-in. */
+html.panel :where(button, [data-ui="button"], [role="button"]):where(:not([role="switch"]):not([role="checkbox"]):not([role="radio"])),
+html.panel :where(button, [data-ui="button"], [role="button"]):where(:not([role="switch"]):not([role="checkbox"]):not([role="radio"])):where(:hover, :active, :focus-visible) {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: var(--foreground) !important;
+}
+html.panel :is(button, [data-ui="button"]):is([data-variant="destructive"], .text-destructive) {
+  color: var(--destructive) !important;
+}
+html.panel button[data-selection="filled"][aria-pressed="true"],
+html.panel button[data-selection="filled"][aria-pressed="true"]:is(:hover, :active, :focus-visible),
+html.panel .venue-onboarding button[data-button-fill="continue"],
+html.panel .venue-onboarding button[data-button-fill="continue"]:is(:hover, :active, :focus-visible) {
+  background: var(--button-selection) !important;
+  color: var(--button-selection-foreground) !important;
+  border-color: transparent !important;
+}
+
+/* Reservation actions use the neutral surface to blend into the workspace. */
+html .res-cal button[data-button-fill="action"],
+html .res-cal button[data-button-fill="action"]:is(:hover, :active, :focus-visible) {
+  background: var(--muted) !important;
+  background-image: none !important;
+  color: var(--foreground) !important;
+  border-color: transparent !important;
+}
+
+/* The reservations page keeps its content closer to the workspace bar. */
+html.panel main.workspace-content:has(.res-cal) { padding-top: 10px; }
+
+/* Calendar views remain unframed despite the shared workspace tab styling. */
+html.panel .res-cal header [role="tablist"] {
+  background: transparent;
+  border-radius: 0;
+}
+html.panel .res-cal header [role="tab"],
+html.panel .res-cal header [role="tab"]:is([data-state="active"], [aria-selected="true"]) {
+  background: transparent;
+  box-shadow: none;
+}
+
+html.panel [role="dialog"].reservation-composer {
+  display: flex;
+  flex-direction: column;
+  width: min(960px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: hidden;
+  background: var(--background);
+}
+html.panel .reservation-composer input[type="number"] { appearance: textfield; }
+html.panel .reservation-composer input[type="number"]::-webkit-inner-spin-button { appearance: none; }
+
+/* Widget edit mode: background switch per widget and the "Adicionar Widgets" pill above the Dock */
+html.panel .dock-add-widgets { white-space: nowrap; }
+html.panel .dock-add-widgets .dock-add-widgets-button {
+  height: 28px;
+  gap: 6px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 9999px;
+}
+
+/* Reservation calendar colour families (confirmed / pending / walk-in / seated) */
+:root {
+  --res-confirmed: oklch(0.93 0.05 135);
+  --res-confirmed-edge: oklch(0.72 0.1 135);
+  --res-pending: oklch(0.94 0.06 80);
+  --res-pending-edge: oklch(0.78 0.12 75);
+  --res-walkin: oklch(0.92 0.045 290);
+  --res-walkin-edge: oklch(0.7 0.1 290);
+  --res-seated-edge: oklch(0.5 0.12 135);
+}
+html.panel.dark, .dark {
+  --res-confirmed: oklch(0.36 0.06 135);
+  --res-confirmed-edge: oklch(0.6 0.1 135);
+  --res-pending: oklch(0.38 0.07 75);
+  --res-pending-edge: oklch(0.7 0.12 75);
+  --res-walkin: oklch(0.36 0.06 290);
+  --res-walkin-edge: oklch(0.65 0.1 290);
+  --res-seated-edge: oklch(0.75 0.12 135);
+}
+@theme inline {
+  --color-res-confirmed: var(--res-confirmed);
+  --color-res-confirmed-edge: var(--res-confirmed-edge);
+  --color-res-pending: var(--res-pending);
+  --color-res-pending-edge: var(--res-pending-edge);
+  --color-res-walkin: var(--res-walkin);
+  --color-res-walkin-edge: var(--res-walkin-edge);
+  --color-res-seated-edge: var(--res-seated-edge);
+}

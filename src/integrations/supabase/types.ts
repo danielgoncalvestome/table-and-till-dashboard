@@ -921,6 +921,8 @@ export type Database = {
           email: string | null
           font: string
           google_reviews_url: string | null
+          holiday_hours: Json | null
+          hours: Json | null
           id: string
           instagram_url: string | null
           is_demo: boolean
@@ -970,6 +972,8 @@ export type Database = {
           email?: string | null
           font?: string
           google_reviews_url?: string | null
+          holiday_hours?: Json | null
+          hours?: Json | null
           id?: string
           instagram_url?: string | null
           is_demo?: boolean
@@ -1019,6 +1023,8 @@ export type Database = {
           email?: string | null
           font?: string
           google_reviews_url?: string | null
+          holiday_hours?: Json | null
+          hours?: Json | null
           id?: string
           instagram_url?: string | null
           is_demo?: boolean
@@ -1546,6 +1552,10 @@ export type Database = {
       }
       rate_dish: {
         Args: { _dish_id: string; _session_id: string; _stars: number }
+        Returns: undefined
+      }
+      reschedule_reservation: {
+        Args: { _end: string; _id: string; _start: string; _table_id?: string }
         Returns: undefined
       }
       restaurant_billing_access: { Args: { _id: string }; Returns: boolean }

@@ -1,4 +1,6 @@
 # Roadmap
+- [ ] Integrar a versão ZIP atualizada: widgets, barra/Dock, criação de espaços, horários e calendário de reservas, preservando configuração e dados atuais
+- [ ] Verificar testes, páginas autenticadas, gravação/reagendamento e ecrãs de computador/telemóvel
 - [x] Administração: editar localização por duplo clique, coluna NFC compacta, filtro de subscrições ativas e notas suspensas com gravação automática (verificado com conta temporária e reabertura da página)
 - [x] Simplificar campos com ícones e opcionais recolhidos, corrigir foco, exigir nome/morada e gerar link curto automaticamente
 - [x] Dividir mensalidades reais por todos os espaços associados à conta

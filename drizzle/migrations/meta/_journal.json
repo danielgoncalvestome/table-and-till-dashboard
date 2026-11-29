@@ -190,6 +190,13 @@
       "when": 1795881245616,
       "tag": "0026_admin_update_venue_location",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1795911038092,
+      "tag": "0027_updated_venue_hours_and_reservation_calendar",
+      "breakpoints": true
     }
   ]
 }

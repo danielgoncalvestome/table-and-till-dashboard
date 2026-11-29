@@ -25,9 +25,32 @@ export type LayoutItem = {
   w: number;
   h: number;
   hidden: boolean;
+  /** Whether the card shows its theme background; omitted means the widget default. */
+  framed?: boolean;
 };
+/** Indicator capsules render without a card background unless the user turns it on. */
+export const KPI_WIDGETS: readonly SectionId[] = ["occupancy", "reservations", "people", "clock", "peak"];
+export const isFramed = (item: Pick<LayoutItem, "id" | "framed">) =>
+  item.framed ?? !KPI_WIDGETS.includes(item.id);
 export const OVERVIEW_COLUMNS = 12;
 export const OVERVIEW_ROWS = 8;
+export const WIDGET_MIN_SIZE: Record<SectionId, { w: number; h: number }> = {
+  occupancy: { w: 2, h: 1 }, reservations: { w: 2, h: 1 },
+  people: { w: 3, h: 1 }, clock: { w: 2, h: 1 }, peak: { w: 3, h: 1 },
+  floor: { w: 4, h: 3 }, orders: { w: 3, h: 2 }, alerts: { w: 3, h: 2 },
+  summary: { w: 4, h: 2 }, curve: { w: 4, h: 2 },
+  intelligence: { w: 3, h: 2 }, popular: { w: 3, h: 2 },
+  allergens: { w: 3, h: 2 }, availability: { w: 3, h: 2 },
+  menu: { w: 3, h: 3 }, arrivals: { w: 3, h: 2 }, freeing: { w: 3, h: 2 },
+};
+export function addWidgetToLayout(items: LayoutItem[], id: SectionId, position = { x: 0, y: 0 }): LayoutItem[] | null {
+  const source = items.find((item) => item.id === id);
+  if (!source || !source.hidden) return items;
+  return fitLayout([
+    { ...source, ...WIDGET_MIN_SIZE[id], ...position, hidden: false },
+    ...items.filter((item) => item.id !== id),
+  ]);
+}
 export const WIDGET_TITLES: Record<SectionId, string> = {
   occupancy: "Ocupação",
   reservations: "Reservas",
@@ -56,11 +79,11 @@ const item = (
   hidden = false,
 ): LayoutItem => ({ id, x, y, w, h, hidden });
 export const DEFAULT_LAYOUT: LayoutItem[] = [
-  item("occupancy", 0, 0, 3, 1),
-  item("reservations", 3, 0, 2, 1),
-  item("people", 5, 0, 2, 1),
-  item("clock", 7, 0, 2, 1),
-  item("peak", 9, 0, 3, 1),
+  item("occupancy", 0, 0, 2, 1),
+  item("reservations", 2, 0, 2, 1),
+  item("people", 4, 0, 2, 1),
+  item("clock", 6, 0, 2, 1),
+  item("peak", 8, 0, 4, 1),
   item("floor", 0, 1, 6, 5),
   item("orders", 6, 1, 3, 5),
   item("alerts", 9, 1, 3, 5),
@@ -165,8 +188,27 @@ export function normalizeLayout(v: unknown): LayoutItem[] {
       x: clamp(x.x, 0, 12 - w, fallback.x),
       y: clamp(x.y, 0, 8 - h, fallback.y),
       hidden: x.hidden === true,
+      ...(typeof x.framed === "boolean" ? { framed: x.framed } : {}),
     });
   }
   for (const d of DEFAULT_LAYOUT) if (!out.some((x) => x.id === d.id)) out.push({ ...d });
   return fitLayout(out) ?? DEFAULT_LAYOUT;
+}
+
+/** One-time upgrade of layouts saved while Ocupação was 3 columns wide: shrink it to the
+ * shared KPI width and close the gap by shifting its row neighbours left. */
+export function shrinkLegacyOccupancy(items: LayoutItem[]): LayoutItem[] {
+  const occ = items.find((x) => x.id === "occupancy");
+  if (!occ || occ.hidden || occ.w !== 3) return items;
+  const end = occ.x + occ.w;
+  const row = items.filter(
+    (x) => !x.hidden && x.id !== "occupancy" && x.h === 1 && x.y === occ.y && x.x >= end,
+  );
+  const last = row.reduce<LayoutItem | undefined>((a, b) => (!a || b.x > a.x ? b : a), undefined);
+  return items.map((x) => {
+    if (x.id === "occupancy") return { ...x, w: 2 };
+    if (!row.includes(x)) return x;
+    const grow = x === last && x.x + x.w === OVERVIEW_COLUMNS ? 1 : 0;
+    return { ...x, x: x.x - 1, w: x.w + grow };
+  });
 }

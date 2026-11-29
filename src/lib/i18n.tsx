@@ -196,6 +196,18 @@ const pt = {
   "f.instagram": "Link do Instagram",
   "f.reviews": "Link Google Reviews",
   "f.hours": "Horário",
+  "hours.days": "Dias da semana",
+  "hours.from": "Hora de abertura",
+  "hours.to": "Hora de fecho",
+  "hours.add": "Adicionar horário",
+  "hours.perDay": "Horário por dia da semana", "hours.closed": "Fechado", "hours.holidays": "Feriados", "hours.hol.closed": "Fechado nos feriados", "hours.hol.normal": "Horário normal do dia", "hours.hol.custom": "Horário próprio", "hours.holidayLabel": "Feriados", "hours.failed": "Não foi possível interpretar o horário automaticamente. Podes editá-lo nas definições do espaço.",
+  "day.mon": "Seg",
+  "day.tue": "Ter",
+  "day.wed": "Qua",
+  "day.thu": "Qui",
+  "day.fri": "Sex",
+  "day.sat": "Sáb",
+  "day.sun": "Dom",
   "f.logo": "Logótipo",
   "f.cover": "Imagem de capa",
   "f.languages": "Idiomas do menu",
@@ -539,6 +551,18 @@ const en: Record<Key, string> = {
   "f.instagram": "Instagram link",
   "f.reviews": "Google Reviews link",
   "f.hours": "Opening hours",
+  "hours.days": "Days of the week",
+  "hours.from": "Opening time",
+  "hours.to": "Closing time",
+  "hours.add": "Add hours",
+  "hours.perDay": "Hours for each weekday", "hours.closed": "Closed", "hours.holidays": "Public holidays", "hours.hol.closed": "Closed on holidays", "hours.hol.normal": "Usual hours for that day", "hours.hol.custom": "Custom hours", "hours.holidayLabel": "Public holidays", "hours.failed": "The hours could not be interpreted automatically. You can edit them in the venue settings.",
+  "day.mon": "Mon",
+  "day.tue": "Tue",
+  "day.wed": "Wed",
+  "day.thu": "Thu",
+  "day.fri": "Fri",
+  "day.sat": "Sat",
+  "day.sun": "Sun",
   "f.logo": "Logo",
   "f.cover": "Cover image",
   "f.languages": "Menu languages",
@@ -718,7 +742,7 @@ export function LangSwitch({ className = "" }: { className?: string }) {
   const { lang, setLang } = useI18n();
   return (
     <div
-      className={`inline-flex items-center gap-1 text-xs font-semibold tracking-wider ${className}`}
+      className={`inline-flex items-center gap-1 text-xs tracking-wider ${className}`}
     >
       {(["pt", "en"] as const).map((l, i) => (
         <span key={l} className="flex items-center gap-1">
@@ -726,11 +750,9 @@ export function LangSwitch({ className = "" }: { className?: string }) {
           <button
             type="button"
             onClick={() => setLang(l)}
-            className={
-              lang === l
-                ? "text-primary underline underline-offset-4"
-                : "text-muted-foreground hover:text-foreground"
-            }
+            data-selection="plain"
+            style={{ fontWeight: lang === l ? 700 : 400 }}
+            className="text-foreground"
             aria-pressed={lang === l}
           >
             {l.toUpperCase()}
@@ -784,6 +806,10 @@ export const WORKSPACE_COPY = {
     done: "Concluir",
     reset: "Repor",
     widgets: "Widgets",
+    addWidgets: "Adicionar Widgets",
+    widgetBackground: "Fundo do widget",
+    addWidget: "Adicionar",
+    allWidgetsAdded: "Todos os widgets estão no dashboard",
     actions: "Ações rápidas",
     customize: "Personalizar Dock",
     close: "Fechar",
@@ -886,6 +912,10 @@ export const WORKSPACE_COPY = {
     done: "Done",
     reset: "Reset",
     widgets: "Widgets",
+    addWidgets: "Add Widgets",
+    widgetBackground: "Widget background",
+    addWidget: "Add",
+    allWidgetsAdded: "All widgets are on the dashboard",
     actions: "Quick actions",
     customize: "Customize Dock",
     close: "Close",
@@ -951,10 +981,20 @@ export const useWorkspaceCopy = () => WORKSPACE_COPY[useI18n().lang];
 
 export const VENUE_COPY = {
  pt: {
-  register: 'Registo de espaços', name: 'Espaço', username: 'Utilizador', address: 'Morada', postal: 'Cód. postal', city: 'Cidade', tableLinks: 'Links das mesas', menuLink: 'Menu', tables: 'Mesas', devices: 'NFC', created: 'Criado', ends: 'Fim do período', active: 'Ativa', revenue: 'Receita total', notes: 'Observações', actions: 'Ações', search: 'Procurar espaço, utilizador ou cidade…', fullscreen: 'Ecrã inteiro', exit: 'Sair do ecrã inteiro', review: 'Precisa de revisão', reviewed: 'Marcar como visto', all: 'Todos', marked: 'Por rever', generate: 'Criar links em falta', copied: 'Copiado', saved: 'Guardado', error: 'Não foi possível guardar', noRows: 'Nenhum espaço encontrado.', missing: 'Sem link', general: 'Copiar link do menu', copyTable: 'Copiar link da mesa', noEnd: 'Sem prazo', shared: 'Mensalidades da conta divididas igualmente pelos espaços associados', revenueHint: 'Mensalidades efetivamente pagas em EUR, em modo real, desde sempre. Não inclui atribuições manuais nem pagamentos de teste.', revenueUnavailable: 'Histórico de pagamentos indisponível', loading: 'A carregar…', refresh: 'Atualizar', linksCreated: 'links criados', noMissing: 'Todas as mesas já têm link', deviceHint: 'Número de dispositivos existentes, preenchido pela administração', intro: 'Novo espaço', identity: 'Identidade', location: 'Localização', connections: 'Contactos e ligações', finish: 'Tudo pronto', stepName: 'Como se chama o seu espaço?', stepLocation: 'Onde fica o seu espaço?', stepConnections: 'Mantenha os seus clientes por perto.', stepFinish: 'O seu espaço começa aqui.', next: 'Continuar', back: 'Voltar', create: 'Criar espaço', creating: 'A criar…', menuName: 'Nome do primeiro menu', createMenu: 'Criar primeiro menu', createDish: 'Adicionar primeiro prato', openPanel: 'Abrir painel', openMenus: 'Abrir menus', ready: 'Espaço criado', optional: 'Opcional', addressRequired: 'Preencha a morada do espaço.', identityRequired: 'Preencha o nome do espaço.', retryMenu: 'O espaço foi criado. Pode criar o menu abaixo.', linksInvalid: 'Use uma ligação completa, começada por https://.', menuCreated: 'Menu criado', category: 'Categoria', createdMenu: 'Primeiro menu', newSpace: 'Novo espaço', devicesInvalid: 'Introduza um número inteiro igual ou superior a zero.', slugTaken: 'Este endereço já está em uso. Escolha outro.', noSubscription: 'Sem subscrição ativa', pending: 'Ainda não iniciado', signOut: 'Terminar sessão', onlyActive: 'Subscrição ativa', anySub: 'Todas as subscrições', dblEdit: 'Duplo clique para editar',
+  register: 'Registo de espaços', name: 'Espaço', username: 'Utilizador', address: 'Morada', postal: 'Cód. postal', city: 'Cidade', tableLinks: 'Links das mesas', menuLink: 'Menu', tables: 'Mesas', devices: 'NFC', created: 'Criado', ends: 'Fim do período', active: 'Ativa', revenue: 'Receita total', notes: 'Observações', actions: 'Ações', search: 'Procurar espaço, utilizador ou cidade…', fullscreen: 'Ecrã inteiro', exit: 'Sair do ecrã inteiro', review: 'Precisa de revisão', reviewed: 'Marcar como visto', all: 'Todos', marked: 'Por rever', generate: 'Criar links em falta', copied: 'Copiado', saved: 'Guardado', error: 'Não foi possível guardar', noRows: 'Nenhum espaço encontrado.', missing: 'Sem link', general: 'Copiar link do menu', copyTable: 'Copiar link da mesa', noEnd: 'Sem prazo', shared: 'Mensalidades da conta divididas igualmente pelos espaços associados', revenueHint: 'Mensalidades efetivamente pagas em EUR, em modo real, desde sempre. Não inclui atribuições manuais nem pagamentos de teste.', revenueUnavailable: 'Histórico de pagamentos indisponível', loading: 'A carregar…', refresh: 'Atualizar', linksCreated: 'links criados', noMissing: 'Todas as mesas já têm link', deviceHint: 'Número de dispositivos existentes, preenchido pela administração', intro: 'Novo espaço', identity: 'Identidade', location: 'Localização', connections: 'Contactos e ligações', finish: 'Tudo pronto', stepName: 'Como se chama o seu espaço?', stepLocation: 'Onde fica o seu espaço?', stepConnections: 'Mantenha os seus clientes por perto.', stepFinish: 'O seu espaço começa aqui.', next: 'Continuar', back: 'Voltar', create: 'Criar espaço', creating: 'A criar…', menuName: 'Nome do primeiro menu', createMenu: 'Criar primeiro menu', createDish: 'Adicionar primeiro prato', openPanel: 'Abrir painel', openMenus: 'Abrir menus', ready: 'Espaço criado', optional: 'Opcional', addressRequired: 'Preencha a morada, o código postal e a cidade.', postalInvalid: 'Introduza o código postal no formato XXXX-XXX.', identityRequired: 'Preencha o nome do espaço.', retryMenu: 'O espaço foi criado. Pode criar o menu abaixo.', linksInvalid: 'Use uma ligação completa, começada por https://.', menuCreated: 'Menu criado', category: 'Categoria', createdMenu: 'Primeiro menu', newSpace: 'Novo espaço', devicesInvalid: 'Introduza um número inteiro igual ou superior a zero.', slugTaken: 'Este endereço já está em uso. Escolha outro.', noSubscription: 'Sem subscrição ativa', pending: 'Ainda não iniciado', signOut: 'Terminar sessão', onlyActive: 'Subscrição ativa', anySub: 'Todas as subscrições', dblEdit: 'Duplo clique para editar',
  },
  en: {
-  register: 'Venue register', name: 'Venue', username: 'Username', address: 'Address', postal: 'Postcode', city: 'City', tableLinks: 'Table links', menuLink: 'Menu', tables: 'Tables', devices: 'NFC', created: 'Created', ends: 'Period end', active: 'Active', revenue: 'Total revenue', notes: 'Notes', actions: 'Actions', search: 'Search venue, username or city…', fullscreen: 'Full screen', exit: 'Exit full screen', review: 'Needs review', reviewed: 'Mark as reviewed', all: 'All', marked: 'To review', generate: 'Create missing links', copied: 'Copied', saved: 'Saved', error: 'Could not save', noRows: 'No venues found.', missing: 'No link', general: 'Copy menu link', copyTable: 'Copy table link', noEnd: 'No expiry', shared: 'Account subscription payments split equally across associated venues', revenueHint: 'All-time actually paid live EUR subscription payments. Excludes manual assignments and test payments.', revenueUnavailable: 'Payment history unavailable', loading: 'Loading…', refresh: 'Refresh', linksCreated: 'links created', noMissing: 'All tables already have a link', deviceHint: 'Existing devices, entered by the administrator', intro: 'New venue', identity: 'Identity', location: 'Location', connections: 'Contacts and links', finish: 'Ready to go', stepName: 'What is your venue called?', stepLocation: 'Where is your venue?', stepConnections: 'Keep your customers close.', stepFinish: 'Your venue starts here.', next: 'Continue', back: 'Back', create: 'Create venue', creating: 'Creating…', menuName: 'First menu name', createMenu: 'Create first menu', createDish: 'Add first dish', openPanel: 'Open dashboard', openMenus: 'Open menus', ready: 'Venue created', optional: 'Optional', addressRequired: 'Enter the venue address.', identityRequired: 'Enter the venue name.', retryMenu: 'Your venue was created. You can create a menu below.', linksInvalid: 'Use a complete link starting with https://.', menuCreated: 'Menu created', category: 'Category', createdMenu: 'First menu', newSpace: 'New venue', devicesInvalid: 'Enter a whole number equal to or greater than zero.', slugTaken: 'This address is already in use. Choose another.', noSubscription: 'No active subscription', pending: 'Not started yet', signOut: 'Sign out', onlyActive: 'Active subscription', anySub: 'All subscriptions', dblEdit: 'Double-click to edit',
+  register: 'Venue register', name: 'Venue', username: 'Username', address: 'Address', postal: 'Postcode', city: 'City', tableLinks: 'Table links', menuLink: 'Menu', tables: 'Tables', devices: 'NFC', created: 'Created', ends: 'Period end', active: 'Active', revenue: 'Total revenue', notes: 'Notes', actions: 'Actions', search: 'Search venue, username or city…', fullscreen: 'Full screen', exit: 'Exit full screen', review: 'Needs review', reviewed: 'Mark as reviewed', all: 'All', marked: 'To review', generate: 'Create missing links', copied: 'Copied', saved: 'Saved', error: 'Could not save', noRows: 'No venues found.', missing: 'No link', general: 'Copy menu link', copyTable: 'Copy table link', noEnd: 'No expiry', shared: 'Account subscription payments split equally across associated venues', revenueHint: 'All-time actually paid live EUR subscription payments. Excludes manual assignments and test payments.', revenueUnavailable: 'Payment history unavailable', loading: 'Loading…', refresh: 'Refresh', linksCreated: 'links created', noMissing: 'All tables already have a link', deviceHint: 'Existing devices, entered by the administrator', intro: 'New venue', identity: 'Identity', location: 'Location', connections: 'Contacts and links', finish: 'Ready to go', stepName: 'What is your venue called?', stepLocation: 'Where is your venue?', stepConnections: 'Keep your customers close.', stepFinish: 'Your venue starts here.', next: 'Continue', back: 'Back', create: 'Create venue', creating: 'Creating…', menuName: 'First menu name', createMenu: 'Create first menu', createDish: 'Add first dish', openPanel: 'Open dashboard', openMenus: 'Open menus', ready: 'Venue created', optional: 'Optional', addressRequired: 'Enter the address, postcode and city.', postalInvalid: 'Enter the postcode in the XXXX-XXX format.', identityRequired: 'Enter the venue name.', retryMenu: 'Your venue was created. You can create a menu below.', linksInvalid: 'Use a complete link starting with https://.', menuCreated: 'Menu created', category: 'Category', createdMenu: 'First menu', newSpace: 'New venue', devicesInvalid: 'Enter a whole number equal to or greater than zero.', slugTaken: 'This address is already in use. Choose another.', noSubscription: 'No active subscription', pending: 'Not started yet', signOut: 'Sign out', onlyActive: 'Active subscription', anySub: 'All subscriptions', dblEdit: 'Double-click to edit',
  }
 } as const;
 export const useVenueCopy = () => VENUE_COPY[useI18n().lang];
+
+export const RESERVATION_FORM_COPY = {
+  pt: {
+    title: 'Nova reserva', walkinTitle: 'Sentar cliente', booking: 'Reserva', walkin: 'Walk-in', live: 'Disponibilidade atualizada', refreshing: 'A atualizar…', refresh: 'Atualizar disponibilidade', date: 'Data', today: 'Hoje', tomorrow: 'Amanhã', time: 'Hora de chegada', now: 'Agora', party: 'Pessoas', fewer: 'Menos pessoas', more: 'Mais pessoas', duration: 'Duração prevista', hours: 'Horários', suggested: 'Sugestões próximas', available: 'livres', unavailable: 'Sem mesa disponível', rooms: 'Salas', allRooms: 'Todas as salas', noRoom: 'Sem sala', tables: 'Mesas', automatic: 'Melhor mesa disponível', automaticNote: 'Atribuição automática', free: 'Livre', occupied: 'Ocupada', capacity: 'Capacidade', seats: 'lugares', until: 'Até', nextFree: 'Livre às', customer: 'Cliente', name: 'Nome do cliente', phone: 'Telefone', email: 'Email', contact: 'Contactos', notes: 'Notas', optional: 'opcional', observations: 'Preferências, ocasião ou pedidos especiais…', save: 'Criar reserva', seat: 'Sentar agora', saving: 'A guardar…', cancel: 'Cancelar', saved: 'Reserva criada', seated: 'Cliente sentado', noTables: 'Ainda não existem mesas ativas nesta sala.', error: 'Não foi possível atualizar a disponibilidade.', retry: 'Tentar novamente', busyTable: 'Esta mesa está ocupada neste intervalo.', smallTable: 'Esta mesa não tem capacidade para este grupo.', noMatch: 'Sem mesa compatível neste horário.', unassigned: 'A reserva ficará sem mesa se não houver disponibilidade.', closed: 'Dia de encerramento habitual', check: 'A disponibilidade é confirmada ao guardar.', occupiedTables: 'mesas ocupadas', selected: 'Selecionada', recommended: 'Sugerida', noSuggestions: 'Sem alternativas disponíveis neste dia.', freeCount: 'mesas livres', noCapacity: 'Sem mesas para este grupo', summary: 'Resumo', updated: 'Atualizado às', manualTime: 'Outra hora',
+  },
+  en: {
+    title: 'New reservation', walkinTitle: 'Seat guests', booking: 'Reservation', walkin: 'Walk-in', live: 'Updated availability', refreshing: 'Refreshing…', refresh: 'Refresh availability', date: 'Date', today: 'Today', tomorrow: 'Tomorrow', time: 'Arrival time', now: 'Now', party: 'Guests', fewer: 'Fewer guests', more: 'More guests', duration: 'Expected duration', hours: 'Times', suggested: 'Nearby suggestions', available: 'free', unavailable: 'No table available', rooms: 'Rooms', allRooms: 'All rooms', noRoom: 'Unassigned room', tables: 'Tables', automatic: 'Best available table', automaticNote: 'Automatic assignment', free: 'Free', occupied: 'Occupied', capacity: 'Capacity', seats: 'seats', until: 'Until', nextFree: 'Free at', customer: 'Guest', name: 'Guest name', phone: 'Phone', email: 'Email', contact: 'Contact details', notes: 'Notes', optional: 'optional', observations: 'Preferences, occasion or special requests…', save: 'Create reservation', seat: 'Seat now', saving: 'Saving…', cancel: 'Cancel', saved: 'Reservation created', seated: 'Guests seated', noTables: 'There are no active tables in this room yet.', error: 'Could not update availability.', retry: 'Try again', busyTable: 'This table is occupied during this interval.', smallTable: 'This table cannot accommodate this group.', noMatch: 'No suitable table at this time.', unassigned: 'The reservation will remain unassigned if no table is available.', closed: 'Usual closing day', check: 'Availability is confirmed when saving.', occupiedTables: 'occupied tables', selected: 'Selected', recommended: 'Suggested', noSuggestions: 'No available alternatives for this day.', freeCount: 'free tables', noCapacity: 'No tables for this group', summary: 'Summary', updated: 'Updated at', manualTime: 'Other time',
+  },
+} as const;
+export const useReservationFormCopy = () => RESERVATION_FORM_COPY[useI18n().lang];

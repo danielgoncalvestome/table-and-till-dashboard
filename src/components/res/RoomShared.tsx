@@ -1,6 +1,6 @@
 import { CalendarDays as CalendarDaysIcon } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Plus, Minus, Trash2, Users, Clock, AlertTriangle, ExternalLink, DoorOpen, UserRound, StickyNote } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -83,34 +83,47 @@ export function Floor({ date, onBook }: { date: string; onBook: (id: string) => 
 }
 
 
-export function NewReservation({ date, tableId, walkin: walkin0, onClose }: { date: string; tableId?: string; walkin?: boolean; onClose: () => void }) {
-  const { r, tables } = useData(date);
+import { NewReservationDialog } from "./NewReservationDialog";
+import { walkInArrival } from "@/lib/walk-in";
+
+type BookingDialogProps = { date: string; tableId?: string; walkin?: boolean; onClose: () => void };
+export function NewReservation(props: BookingDialogProps) {
+  return props.walkin ? <SimpleWalkIn {...props} /> : <NewReservationDialog {...props} />;
+}
+
+type Res = { id: string; table_id: string | null; status: string; starts_at: string; ends_at: string };
+function SimpleWalkIn({ date, tableId, onClose }: { date: string; tableId?: string; onClose: () => void }) {
+  const { r, tables, res } = useData(date);
   const qc = useQueryClient();
-  const nowT = new Date(); const def = `${String(nowT.getHours()).padStart(2, "0")}:${nowT.getMinutes() < 30 ? "30" : "00"}`;
-  const [f, setF] = useState({ date, time: def, party: 2, name: "", phone: "", email: "", notes: "", table: tableId ?? "", walkin: !!walkin0 });
+  const [f, setF] = useState({ party: 2, name: "", phone: "", email: "", notes: "", table: tableId ?? "" });
   const [showContact, setShowContact] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const i = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(i); }, []);
+  const stayEnd = now + (r.meal_minutes ?? 90) * 60000;
+  const live = tables.filter((t) => t.active).map((t) => {
+    const mine = (res as Res[]).filter((x) => x.table_id === t.id && BLOCKING.includes(x.status as ResStatus)).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+    const current = mine.find((x) => x.status === "seated" || (Date.parse(x.starts_at) <= now && Date.parse(x.ends_at) > now));
+    const next = mine.find((x) => x !== current && x.status !== "seated" && Date.parse(x.starts_at) > now);
+    const state: "free" | "soon" | "busy" = current ? "busy" : next && Date.parse(next.starts_at) < stayEnd ? "soon" : "free";
+    return { t, state, until: current ? hhmm(current.ends_at) : null, nextAt: next ? hhmm(next.starts_at) : null };
+  }).sort((a, b) => Number(a.t.seats < f.party) - Number(b.t.seats < f.party) || ["free", "soon", "busy"].indexOf(a.state) - ["free", "soon", "busy"].indexOf(b.state));
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setBusy(true);
-    const start = f.walkin ? new Date() : new Date(`${f.date}T${f.time}:00`);
-    const { data, error } = await supabase.rpc("staff_book", { _restaurant_id: r.id, _start: start.toISOString(), _party: f.party, _name: f.name || "Cliente", _phone: f.phone, _email: f.email, _notes: f.notes, _table_id: f.table || undefined, _source: f.walkin ? "walk_in" : "staff" });
-    if (!error && f.walkin && data) await supabase.from("reservations").update({ status: "seated" }).eq("id", data);
+    const arrival = walkInArrival();
+    const { data, error } = await supabase.rpc("staff_book", { _restaurant_id: r.id, _start: arrival.start, _party: f.party, _name: f.name || "Cliente", _phone: f.phone, _email: f.email, _notes: f.notes, _table_id: f.table || undefined, _source: arrival.source });
+    if (!error && data) await supabase.from("reservations").update({ status: arrival.status }).eq("id", data);
     setBusy(false);
     if (error) return toast.error(resError(error.message));
-    toast.success(f.walkin ? "Cliente sentado" : "Reserva criada");
+    toast.success("Cliente sentado");
     qc.invalidateQueries({ queryKey: ["reservations", r.id] }); onClose();
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-md">
-        <DialogHeader><DialogTitle>Nova reserva</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>Walk-in</DialogTitle></DialogHeader>
         <form onSubmit={submit} className="space-y-3">
-          <button type="button" role="switch" aria-checked={f.walkin} onClick={() => { const w = !f.walkin; setF({ ...f, walkin: w }); if (!w) setShowContact(true); }} className={`flex w-full flex-col items-center justify-center gap-1.5 rounded-xl border px-4 py-3 text-center transition-colors ${f.walkin ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:bg-muted"}`}>
-            <DoorOpen className={`h-5 w-5 ${f.walkin ? "text-primary-foreground" : "text-muted-foreground"}`} />
-            <span className="text-sm font-semibold">Cliente à porta (sentar agora)</span>
-          </button>
-          {!f.walkin && <div className="grid grid-cols-2 gap-2"><div><Label>Data</Label><Input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></div><div><Label>Hora</Label><Input type="time" step={900} value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} /></div></div>}
           <div>
             <Label>Pessoas</Label>
             <div className="mt-1 flex items-center justify-between rounded-xl border bg-card px-2 py-1.5">
@@ -124,11 +137,23 @@ export function NewReservation({ date, tableId, walkin: walkin0, onClose }: { da
           </div>
           <div>
             <Label>Mesa</Label>
-            <div className="mt-1 flex flex-wrap gap-1.5">
-              <button type="button" onClick={() => setF({ ...f, table: "" })} className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${f.table === "" ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}>Automática</button>
-              {tables.filter((t) => t.active).map((t) => (
-                <button type="button" key={t.id} onClick={() => setF({ ...f, table: f.table === t.id ? "" : t.id })} className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${f.table === t.id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}>{t.label} <span className={`text-xs ${f.table === t.id ? "text-primary-foreground/70" : "text-muted-foreground"}`}>({t.seats})</span></button>
-              ))}
+            <div className="mt-1 grid max-h-56 grid-cols-2 gap-1.5 overflow-y-auto">
+              <button type="button" data-selection="filled" aria-pressed={f.table === ""} onClick={() => setF({ ...f, table: "" })} className={`rounded-xl border px-3 py-2 text-left text-sm transition-colors ${f.table === "" ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}>
+                <span className="block font-semibold">Automática</span>
+                <span className="block text-[11px] opacity-70">Melhor mesa livre</span>
+              </button>
+              {live.map(({ t, state, until, nextAt }) => {
+                const sel = f.table === t.id;
+                const off = state === "busy";
+                const dot = state === "free" ? "bg-st-free" : state === "soon" ? "bg-st-reserved" : "bg-st-seated";
+                const info = state === "busy" ? (until ? `Ocupada até ${until}` : "Ocupada") : nextAt ? `Reserva às ${nextAt}` : "Livre";
+                return (
+                  <button type="button" key={t.id} disabled={off} data-selection="filled" aria-pressed={sel} title={info} onClick={() => setF({ ...f, table: sel ? "" : t.id })} className={`min-w-0 rounded-xl border px-3 py-2 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${sel ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted"} ${t.seats < f.party && !sel ? "border-dashed" : ""}`}>
+                    <span className="flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 font-semibold"><span className={`h-2 w-2 rounded-full ${dot}`} />{t.label}</span><span className="flex items-center gap-0.5 text-xs opacity-70"><Users className="h-3 w-3" />{t.seats}</span></span>
+                    <span className="mt-0.5 block text-[11px] opacity-75">{info}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
           <div className="flex gap-2">
@@ -141,7 +166,7 @@ export function NewReservation({ date, tableId, walkin: walkin0, onClose }: { da
           </div>
           {showContact && (
             <div className="space-y-2 rounded-xl border bg-muted/40 p-3">
-              <Input placeholder="Nome" value={f.name} required={!f.walkin} onChange={(e) => setF({ ...f, name: e.target.value })} />
+              <Input placeholder="Nome" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
               <Input type="tel" placeholder="Telefone" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
               <Input type="email" placeholder="Email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
             </div>
@@ -157,4 +182,5 @@ export function NewReservation({ date, tableId, walkin: walkin0, onClose }: { da
     </Dialog>
   );
 }
+
 

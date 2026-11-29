@@ -6,6 +6,7 @@ import { Phone, Instagram, Star, Search, X, MapPin, Clock, ChevronLeft, Plus, Mo
 import type { CartLine } from "@/lib/orders";
 import { supabase } from "@/integrations/supabase/client";
 import type { Lang } from "@/lib/i18n";
+import { normalizeHoursEntries, normalizeHolidayHours, formatHoursEntry, DAY_NAMES } from "@/lib/venue-hours";
 import { ALLERGENS, DIETARY, FONTS, layoutOf, formatPrice, getRaterId, isMenuActive, labelOf, track, tr } from "@/lib/menu";
 import { TableOrdering } from "@/components/orders/TableOrdering";
 import { textStyle } from "@/lib/text-styles";
@@ -124,6 +125,7 @@ export function PublicMenu({ slug }: { slug: string }) {
 
   const { r } = data;
   const u = UI[lang];
+  const hoursEntries = normalizeHoursEntries(r.hours); const holiday = r.holiday_hours != null ? normalizeHolidayHours(r.holiday_hours) : null;
   const font = FONTS.find((f) => f.id === r.font)?.css ?? FONTS[0].css;
   const style = { "--m-primary": r.primary_color, "--m-bg": r.background_color, "--m-accent": r.accent_color, "--m-font": font } as React.CSSProperties;
   const ratingOf = (id: string) => data.ratings.find((x) => x.dish_id === id);
@@ -292,10 +294,10 @@ export function PublicMenu({ slug }: { slug: string }) {
         })}
         {ql && cats.every((c) => dishesOf(c.id).length === 0) && <p className="pt-10 text-center text-sm opacity-60">{u.none}</p>}
 
-        {(r.opening_hours || r.phone || r.email || r.address) && (
+        {(hoursEntries.length || holiday || r.opening_hours || r.phone || r.email || r.address) && (
           <footer className="mt-16 border-t border-[var(--m-primary)]/15 pt-6 text-sm opacity-80">
             {r.address && <p className="mb-1 flex items-center gap-2"><MapPin className="h-4 w-4" />{r.address}</p>}
-            {r.opening_hours && <p className="flex items-center gap-2"><Clock className="h-4 w-4" />{r.opening_hours}</p>}
+            {hoursEntries.length ? hoursEntries.map((e,i)=><p key={i} className="flex items-center gap-2"><Clock className="h-4 w-4" />{formatHoursEntry(e, DAY_NAMES[lang])}</p>) : r.opening_hours && <p className="flex items-center gap-2"><Clock className="h-4 w-4" />{r.opening_hours}</p>}{holiday && holiday.mode !== 'normal' && <p className="flex items-center gap-2"><Clock className="h-4 w-4" />{lang==='en'?'Public holidays':'Feriados'}: {holiday.mode==='closed'?(lang==='en'?'Closed':'Fechado'):`${holiday.open}–${holiday.close}`}</p>}
             {r.phone && <p className="mt-1">{r.phone}</p>}
             {r.email && <p className="mt-1">{r.email}</p>}
             <img

@@ -1,0 +1,100 @@
+[
+  {
+    "capability": "code",
+    "source": "uploaded update of existing Crumb app",
+    "outcome": "Merged 34 application source/test files; retained target dependency versions, credentials, generated clients and short-link protections; excluded generic Lovable favicon",
+    "status": "verified",
+    "next_action": "None for imported code update"
+  },
+  {
+    "capability": "schema",
+    "source": "uploaded update of existing Crumb app",
+    "outcome": "Added hours/holiday_hours and locked reschedule_reservation in current Cloud, preserving rows and permissions",
+    "status": "verified",
+    "next_action": "None for imported code update"
+  },
+  {
+    "capability": "records",
+    "source": "uploaded update of existing Crumb app",
+    "outcome": "preserve current project",
+    "status": "preserved",
+    "next_action": "No transfer: existing Cloud and integrations retained"
+  },
+  {
+    "capability": "auth identities",
+    "source": "uploaded update of existing Crumb app",
+    "outcome": "preserve current project",
+    "status": "preserved",
+    "next_action": "No transfer: existing Cloud and integrations retained"
+  },
+  {
+    "capability": "authorization",
+    "source": "uploaded update of existing Crumb app",
+    "outcome": "preserve current project",
+    "status": "preserved",
+    "next_action": "No transfer: existing Cloud and integrations retained"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "uploaded update of existing Crumb app",
+    "outcome": "preserve current project",
+    "status": "preserved",
+    "next_action": "No transfer: existing Cloud and integrations retained"
+  },
+  {
+    "capability": "external providers",
+    "source": "uploaded update of existing Crumb app",
+    "outcome": "preserve current project",
+    "status": "preserved",
+    "next_action": "No transfer: existing Cloud and integrations retained"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "uploaded update of existing Crumb app",
+    "outcome": "preserve current project",
+    "status": "preserved",
+    "next_action": "No transfer: existing Cloud and integrations retained"
+  },
+  {
+    "capability": "callbacks",
+    "source": "uploaded update of existing Crumb app",
+    "outcome": "preserve current project",
+    "status": "preserved",
+    "next_action": "No transfer: existing Cloud and integrations retained"
+  },
+  {
+    "capability": "webhooks",
+    "source": "uploaded update of existing Crumb app",
+    "outcome": "preserve current project",
+    "status": "preserved",
+    "next_action": "No transfer: existing Cloud and integrations retained"
+  },
+  {
+    "capability": "schedules",
+    "source": "uploaded update of existing Crumb app",
+    "outcome": "preserve current project",
+    "status": "preserved",
+    "next_action": "No transfer: existing Cloud and integrations retained"
+  },
+  {
+    "capability": "secrets",
+    "source": "uploaded update of existing Crumb app",
+    "outcome": "preserve current project",
+    "status": "preserved",
+    "next_action": "No transfer: existing Cloud and integrations retained"
+  },
+  {
+    "capability": "cutover",
+    "source": "uploaded update of existing Crumb app",
+    "outcome": "preserve current project",
+    "status": "preserved",
+    "next_action": "No transfer: existing Cloud and integrations retained"
+  },
+  {
+    "capability": "verification",
+    "source": "uploaded update of existing Crumb app",
+    "outcome": "105 tests pass; authenticated wizard manual/AI hours, reservation create/read/update, collision denial and widget persistence verified; desktop/mobile and dark mode checked; temporary test venues removed",
+    "status": "verified",
+    "next_action": "None for imported code update"
+  }
+]

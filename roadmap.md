@@ -72,3 +72,5 @@
 - [x] Verificar horários reais, edição/gravação dos três ajustes e ausência de deslocação horizontal no modelo único
 - [x] Adicionar botão para voltar a mostrar todos os itens escondidos no editor do menu
 - [x] Substituir botões ovais por retângulos de cantos arredondados em toda a aplicação, sem alterar interruptores
+- [ ] Ajustar reservas ao ecrã móvel sem scroll vertical, com horários paginados, letra menor e animações; verificar página pública e pré-visualização
+- [ ] Permitir escolher a cor da letra das reservas no editor e aplicar na página pública

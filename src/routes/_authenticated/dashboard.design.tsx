@@ -1,13 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { Palette as PaletteIcon, LayoutTemplate, Droplet, Type, ImageIcon, TextCursorInput, Check, RotateCcw, Upload, X, Smartphone, UtensilsCrossed, CalendarDays, Loader2, Ban, Search, Phone, Plus } from "lucide-react";
+import { Palette as PaletteIcon, LayoutTemplate, Droplet, Type, ImageIcon, TextCursorInput, Check, RotateCcw, Upload, X, Smartphone, UtensilsCrossed, CalendarDays, Loader2, Ban } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PageTitle } from "@/components/dash/ui";
+import { MenuLayoutView } from "@/components/menu/MenuLayouts";
+import { PublicMenuBody, UI } from "@/components/menu/PublicMenuBody";
+import { normalizeHolidayHours, normalizeHoursEntries } from "@/lib/venue-hours";
 import { supabase } from "@/integrations/supabase/client";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type Lang } from "@/lib/i18n";
 import { useRestaurant } from "@/lib/restaurant";
-import { FONTS, LAYOUT_LABEL, TEMPLATES, layoutOf, uploadImage } from "@/lib/menu";
+import { FONTS, LAYOUT_LABEL, TEMPLATES, isMenuActive, layoutOf, tr, uploadImage, type MenuLayout } from "@/lib/menu";
 import { BOOKING_SECTIONS, MENU_SECTIONS, TEXT_SECTIONS, textStyle, type TextStyles, type TextStyle } from "@/lib/text-styles";
 
 export const Route = createFileRoute("/_authenticated/dashboard/design")({ head: () => ({ meta: [{ title: "Aparência — Crumb" }, { name: "description", content: "Personalize a aparência do seu menu digital." }, { property: "og:title", content: "Aparência — Crumb" }, { property: "og:description", content: "Personalize a aparência do seu menu digital." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }), component: Design });
@@ -18,6 +21,23 @@ function Design() {
   const { t, lang } = useI18n();
   const pt = lang === "pt";
   const { restaurant: r, refresh } = useRestaurant();
+  const { data: pv } = useQuery({
+    queryKey: ["design-menu-preview", r.id],
+    queryFn: async () => {
+      const [menus, cats, dishes, ratings] = await Promise.all([
+        supabase.from("menus").select("*").eq("restaurant_id", r.id).order("position"),
+        supabase.from("categories").select("*").eq("restaurant_id", r.id).order("position"),
+        supabase.from("dishes").select("*").eq("restaurant_id", r.id).eq("archived", false).order("position"),
+        supabase.rpc("dish_rating_summary", { _restaurant_id: r.id }),
+      ]);
+      return {
+        menus: (menus.data ?? []) as Row[],
+        cats: (cats.data ?? []) as Row[],
+        dishes: (dishes.data ?? []) as Row[],
+        ratings: ((ratings.data ?? []) as { dish_id: string; avg_stars: number }[]),
+      };
+    },
+  });
   const [target, setTarget] = useState<"menu" | "reservas">("menu");
   const initM = useMemo(() => ({ primary_color: r.primary_color, background_color: r.background_color, accent_color: r.accent_color, font: r.font, template: r.template, logo_url: r.logo_url ?? "", cover_url: r.cover_url ?? "", cover_color: r.cover_color ?? "", text_styles: (r.text_styles ?? {}) as TextStyles }), [r]);
   const initB = useMemo(() => ({ ...initM, ...((r as { booking_design?: object }).booking_design ?? {}) } as typeof initM), [r, initM]);
@@ -59,19 +79,17 @@ function Design() {
 
   return (
     <div>
-      <PageTitle icon={PaletteIcon} title={t("design.title")} action={
-        <div className="flex items-center gap-2">
-          {dirty && <Button variant="ghost" size="sm" onClick={() => setF(init)} className="gap-1.5 text-muted-foreground"><RotateCcw className="h-3.5 w-3.5" />{pt ? "Descartar" : "Discard"}</Button>}
-          <Button size="sm" onClick={save} disabled={!!busy || !dirty} className="gap-1.5">{busy === "save" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}{t("common.save")}</Button>
-        </div>} />
-
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-xl border bg-card p-1 shadow-sm" role="tablist">
           {([["menu", UtensilsCrossed, pt ? "Menu digital" : "Digital menu"], ["reservas", CalendarDays, pt ? "Página de reservas" : "Booking page"]] as const).map(([id, Ic, l]) => (
             <button key={id} role="tab" aria-selected={target === id} onClick={() => setTarget(id)} className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all ${target === id ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}><Ic className="h-4 w-4" />{l}</button>
           ))}
         </div>
-        {dirty && <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />{pt ? "Alterações por guardar" : "Unsaved changes"}</span>}
+        <div className="flex flex-wrap items-center gap-2">
+          {dirty && <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />{pt ? "Alterações por guardar" : "Unsaved changes"}</span>}
+          {dirty && <Button variant="ghost" size="sm" onClick={() => setF(init)} className="gap-1.5 text-muted-foreground"><RotateCcw className="h-3.5 w-3.5" />{pt ? "Descartar" : "Discard"}</Button>}
+          <Button size="sm" onClick={save} disabled={!!busy || !dirty} className="gap-1.5">{busy === "save" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}{t("common.save")}</Button>
+        </div>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[200px_1fr_300px]">
@@ -217,9 +235,9 @@ function Design() {
         <aside className="lg:sticky lg:top-6 lg:h-fit">
           <p className="mb-2 flex items-center justify-center gap-1.5 text-xs text-muted-foreground"><Smartphone className="h-3.5 w-3.5" />{pt ? "Pré-visualização em tempo real" : "Live preview"}</p>
           <div className="mx-auto w-full max-w-[280px] rounded-[2.2rem] border-[6px] border-foreground/85 bg-foreground/85 shadow-xl">
-            <div className="relative h-[520px] overflow-y-auto rounded-[1.7rem] transition-colors duration-300" style={{ background: f.background_color, color: f.primary_color, fontFamily: FONTS.find((x) => x.id === f.font)?.css }}>
+            <div className="menu-preview-box relative h-[520px] overflow-y-auto rounded-[1.7rem] transition-colors duration-300" style={{ background: f.background_color, color: f.primary_color, fontFamily: FONTS.find((x) => x.id === f.font)?.css, "--m-primary": f.primary_color, "--m-bg": f.background_color, "--m-accent": f.accent_color, "--m-font": FONTS.find((x) => x.id === f.font)?.css } as React.CSSProperties}>
               <div className="absolute left-1/2 top-1.5 z-10 h-4 w-16 -translate-x-1/2 rounded-full bg-foreground/85" />
-              {target === "reservas" ? <BookingPreview f={f} name={r.name} pt={pt} /> : <MenuPreview f={f} name={r.name} pt={pt} />}
+              {target === "reservas" ? <BookingPreview f={f} name={r.name} pt={pt} /> : <LivePreview f={f} r={r} pt={pt} data={pv} />}
             </div>
           </div>
         </aside>
@@ -228,59 +246,77 @@ function Design() {
   );
 }
 
-type F = { primary_color: string; background_color: string; accent_color: string; logo_url: string; cover_url: string; cover_color: string; text_styles: TextStyles };
+type F = { primary_color: string; background_color: string; accent_color: string; logo_url: string; cover_url: string; cover_color: string; text_styles: TextStyles; font?: string; template?: string };
+
+type Row = any;
+type PreviewData = { menus: Row[]; cats: Row[]; dishes: Row[]; ratings: { dish_id: string; avg_stars: number }[] };
+
+/** Sample content used only when the venue has no dishes yet, so the models stay visible. */
+const SAMPLE_CATS: Row[] = [
+  { id: "c1", name: "Entradas", name_i18n: { en: "Starters" } },
+  { id: "c2", name: "Pratos", name_i18n: { en: "Mains" } },
+  { id: "c3", name: "Sobremesas", name_i18n: { en: "Desserts" } },
+];
+
+const SAMPLE_DISHES: Row[] = [
+  { id: "s1", category_id: "c1", name: "Bruschetta", name_i18n: { en: "Bruschetta" }, description: "Tomate, manjericão e azeite", description_i18n: { en: "Tomato, basil, olive oil" }, price: 7.5, available: true, image_url: "", featured: true },
+  { id: "s2", category_id: "c1", name: "Burrata", name_i18n: { en: "Burrata" }, description: "Rúcula e pesto", description_i18n: { en: "Rocket and pesto" }, price: 11, promo_price: 9.5, available: true, image_url: "", featured: true },
+  { id: "s3", category_id: "c2", name: "Polvo à Lagareiro", name_i18n: { en: "Octopus" }, description: "Batata a murro e grelos", description_i18n: { en: "Crushed potatoes and greens" }, price: 14.5, available: true, image_url: "", featured: true },
+  { id: "s4", category_id: "c1", name: "Croquetes", name_i18n: { en: "Croquettes" }, description: "Com mostarda", description_i18n: { en: "With mustard" }, price: 5, available: false, image_url: "" },
+  { id: "s5", category_id: "c2", name: "Arroz de marisco", name_i18n: { en: "Seafood rice" }, description: "Para duas pessoas", description_i18n: { en: "For two people" }, price: 16.5, available: true, image_url: "" },
+  { id: "s6", category_id: "c3", name: "Pastel de nata", name_i18n: { en: "Custard tart" }, description: "Com canela", description_i18n: { en: "With cinnamon" }, price: 2.5, available: true, image_url: "" },
+];
+
+/**
+ * The dashboard preview renders the same components the public menu renders,
+ * with the venue's real categories and dishes and the unsaved design draft.
+ */
+function LivePreview({ f, r, pt, data }: { f: F; r: Row; pt: boolean; data?: PreviewData }) {
+  const [q, setQ] = useState("");
+  const [sel, setSel] = useState<string | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [menuId, setMenuId] = useState<string | null>(null);
+  const lang: Lang = pt ? "pt" : "en";
+  const u = UI[lang];
+  const rr = { ...r, ...f } as Row;
+  const src: PreviewData = data && data.dishes.length ? data : { menus: [], cats: SAMPLE_CATS, dishes: SAMPLE_DISHES, ratings: [] };
+  const activeMenu = src.menus.find((m) => m.id === menuId) ?? src.menus.find((m) => isMenuActive(m)) ?? src.menus[0] ?? null;
+  const cats = src.cats.filter((c) => c.menu_id === activeMenu?.id);
+  const ql = q.trim().toLowerCase();
+  const dishesOf = (cid: string) =>
+    src.dishes.filter((d) => d.category_id === cid && (!ql || tr(d.name, d.name_i18n, lang).toLowerCase().includes(ql) || tr(d.description, d.description_i18n, lang).toLowerCase().includes(ql)));
+  const featured = src.dishes.filter((d) => d.featured && cats.some((c) => c.id === d.category_id));
+  const ratingOf = (id: string) => src.ratings.find((x) => x.dish_id === id);
+  const layout = layoutOf(f.template);
+  if (layout === "classic") {
+    return (
+      <PublicMenuBody
+        r={rr} lang={lang} u={u}
+        menus={src.menus} activeMenu={activeMenu} setMenuId={setMenuId}
+        cats={cats} dishesOf={dishesOf} featured={featured}
+        q={q} setQ={setQ} ql={ql}
+        searchOpen={searchOpen} setSearchOpen={setSearchOpen}
+        sel={sel} setSel={setSel}
+        qtyOf={() => 0} addDish={() => {}} openDish={() => {}} ratingOf={ratingOf}
+        hoursEntries={normalizeHoursEntries(rr.hours)} holiday={rr.holiday_hours != null ? normalizeHolidayHours(rr.holiday_hours) : null}
+        heroH={140} changeLang={() => {}} onTrack={() => {}}
+      />
+    );
+  }
+  return (
+    <MenuLayoutView
+      layout={layout as Exclude<MenuLayout, "classic">}
+      r={rr} lang={lang} cats={cats} featured={featured} dishesOf={dishesOf}
+      q={q} setQ={setQ} qtyOf={() => 0} add={() => {}} remove={() => {}} open={() => {}} ratingOf={ratingOf}
+      langSwitch={null} contacts={null} menuTabs={null} u={u}
+    />
+  );
+}
 
 function Cover({ f, name }: { f: F; name: string }) {
   return (
     <div className="flex h-32 items-center justify-center bg-cover bg-center transition-all" style={{ backgroundImage: f.cover_url ? `url(${f.cover_url})` : undefined, backgroundColor: f.cover_url ? undefined : f.cover_color || undefined }}>
       {f.logo_url ? <img src={f.logo_url} alt="" className="h-16 w-auto max-w-[70%] object-contain" /> : <p className="px-4 pt-4 text-center text-2xl" style={textStyle(f.text_styles, "name")}>{name}</p>}
-    </div>
-  );
-}
-
-function MenuPreview({ f, name, pt }: { f: F; name: string; pt: boolean }) {
-  const s = (id: Parameters<typeof textStyle>[1]) => textStyle(f.text_styles, id);
-  const P = f.primary_color, B = f.background_color, A = f.accent_color;
-  const line = (o: number) => `color-mix(in srgb, ${P} ${o}%, transparent)`;
-  const cats = pt ? ["Entradas", "Pratos", "Sobremesas"] : ["Starters", "Mains", "Desserts"];
-  const dishes = pt ? [["Bruschetta", "Tomate, manjericão e azeite"], ["Burrata", "Rúcula e pesto"], ["Polvo", "Batata a murro"], ["Croquetes", "Com mostarda"]] : [["Bruschetta", "Tomato, basil, olive oil"], ["Burrata", "Rocket and pesto"], ["Octopus", "Crushed potatoes"], ["Croquettes", "With mustard"]];
-  return (
-    <div>
-      {f.logo_url ? <Cover f={f} name={name} /> : f.cover_url ? <img src={f.cover_url} alt="" className="h-28 w-full object-cover" /> : f.cover_color ? <div className="h-14" style={{ background: f.cover_color }} /> : <div className="h-6" />}
-      <div className="px-4 pt-3">
-        <div className={`flex items-start gap-2 ${f.logo_url ? "justify-end" : "justify-between"}`}>
-          {!f.logo_url && <p className="text-2xl leading-tight" style={s("name")}>{name}</p>}
-          <span className="shrink-0 pt-1 text-[10px] font-semibold">PT <span className="opacity-40">|</span> <span className="opacity-50">EN</span></span>
-        </div>
-        <div className="mt-3 flex gap-1.5" style={s("menus")}>
-          <span className="rounded-full border px-2.5 py-0.5 text-[10px]" style={{ background: P, borderColor: P, color: B }}>{pt ? "Almoço" : "Lunch"}</span>
-          <span className="rounded-full border px-2.5 py-0.5 text-[10px]" style={{ borderColor: line(30) }}>{pt ? "Jantar" : "Dinner"}</span>
-        </div>
-      </div>
-      <div className="sticky top-0 z-[5] mt-3 flex items-center gap-2 border-y px-2 py-1.5 backdrop-blur" style={{ borderColor: line(15), background: `color-mix(in srgb, ${B} 95%, transparent)` }}>
-        <Search className="h-3.5 w-3.5 shrink-0" />
-        <div className="flex min-w-0 flex-1 gap-3 overflow-hidden text-[9px] font-semibold uppercase tracking-wider" style={s("nav")}>{cats.map((c) => <span key={c} className="opacity-70">{c}</span>)}</div>
-        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border" style={{ borderColor: line(30) }}><CalendarDays className="h-3 w-3" /></span>
-        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border" style={{ borderColor: line(30) }}><Phone className="h-3 w-3" /></span>
-      </div>
-      <div className="px-4 pb-6">
-        <p className="pt-4 text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ color: A, ...s("featured") }}>{pt ? "Recomendados" : "Recommended"}</p>
-        <div className="mt-2 flex gap-2 overflow-hidden">{dishes.slice(0, 3).map(([n]) => <div key={n} className="w-24 shrink-0"><div className="aspect-[4/3] w-full rounded" style={{ background: line(10) }} /><p className="mt-1 text-[11px] font-semibold leading-tight">{n}</p></div>)}</div>
-        <p className="pt-5 text-lg" style={s("category")}>{cats[0]}</p>
-        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5">
-          {dishes.map(([n, d], i) => (
-            <div key={n}>
-              <div className="grid aspect-square w-full place-items-center rounded text-2xl" style={{ background: line(6) }}><span className="opacity-40">{n.charAt(0)}</span></div>
-              <p className="mt-1.5 text-xs font-semibold leading-snug" style={s("dish")}>{n}</p>
-              <p className="mt-0.5 line-clamp-2 text-[10px] opacity-70" style={s("description")}>{d}</p>
-              <div className="mt-1 flex items-center justify-between text-xs" style={s("price")}>
-                {i === 1 ? <span><span className="font-semibold" style={{ color: A }}>9,50</span> <span className="text-[10px] line-through opacity-50">11,00</span></span> : <span>{7 + i},50</span>}
-                <span className="grid h-5 w-5 place-items-center rounded-full" style={{ background: A, color: B }}><Plus className="h-3 w-3" /></span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

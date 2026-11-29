@@ -61,3 +61,6 @@
 - [x] Trocar a ordem do texto e do interruptor em Disponível/Destaque e adicionar ícone antes de «Disponível»
 - [x] «Disponível» e «Destaque» um ao lado do outro
 - [x] Eliminar os halos azuis por baixo dos menus suspensos, listas, janelas, doca e cartões
+- [x] Página Design: eliminar título «Design e marca», o ícone e o espaço ocupado; guardar/descartar movidos para a barra
+- [ ] Pré-visualização da página Design: mostrar corretamente os diferentes modelos prontos
+- [x] Pré-visualização da página Design: ser igual ao menu público (mesmos componentes, pratos reais do espaço)

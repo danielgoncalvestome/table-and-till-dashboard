@@ -345,7 +345,7 @@ html.panel [data-ui="button"],
 html.panel
   button:not([role="switch"]):not([role="checkbox"]):not([role="radio"]):not(
     [data-surface="tile"]
-  ):not([aria-roledescription]) {
+  ):not([aria-roledescription]):not(.menu-preview-box *) {
   background: transparent;
   background-image: none;
   color: var(--foreground);
@@ -367,7 +367,7 @@ html.panel button.text-destructive {
   html.panel
     button:not([role="switch"]):not([role="checkbox"]):not([role="radio"]):not(
       [data-surface="tile"]
-    ):not([data-selection="plain"]):hover:not(:disabled) {
+    ):not([data-selection="plain"]):not(.menu-preview-box *):hover:not(:disabled) {
     background: var(--panel-hover);
   }
 }
@@ -1517,8 +1517,8 @@ html.panel.dark .venue-onboarding { --venue-action: oklch(0.96 0.006 255); --ven
 
 /* Buttons are unfilled in every shell and state. Native binary controls retain
    their own indicators; filling a selection requires explicit opt-in. */
-html.panel :where(button, [data-ui="button"], [role="button"]):where(:not([role="switch"]):not([role="checkbox"]):not([role="radio"])),
-html.panel :where(button, [data-ui="button"], [role="button"]):where(:not([role="switch"]):not([role="checkbox"]):not([role="radio"])):where(:hover, :active, :focus-visible) {
+html.panel :where(button, [data-ui="button"], [role="button"]):where(:not([role="switch"]):not([role="checkbox"]):not([role="radio"])):not(.menu-preview-box *),
+html.panel :where(button, [data-ui="button"], [role="button"]):where(:not([role="switch"]):not([role="checkbox"]):not([role="radio"])):not(.menu-preview-box *):where(:hover, :active, :focus-visible) {
   background: transparent !important;
   background-image: none !important;
   box-shadow: none !important;
@@ -1675,3 +1675,9 @@ html.panel .menu-optional > button { border-radius: 0; font-weight: 450; }
   .menu-toolbar > [role="tablist"] { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .menu-enter, .menu-optional-content { animation: none !important; } }
+
+/* Structural menu models size their wordmark to the container, so the 280px live preview matches the public menu. */
+.public-menu,
+html.panel .menu-preview-box {
+  container-type: inline-size;
+}

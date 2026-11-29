@@ -62,7 +62,7 @@ function Poster(p: LayoutProps) {
   return (
     <div className="mx-auto max-w-3xl px-3 pb-24 pt-6">
       <div className="flex justify-end">{p.langSwitch}</div>
-      <h1 className="mt-2 text-center uppercase leading-[0.85] text-[var(--m-accent)]" style={{ fontFamily: "var(--m-font)", fontSize: `min(${Math.max(9, 90 / Math.max(nm.length, 4))}vw, 7rem)`, ...textStyle(p.r.text_styles, "name") }}>{nm}</h1>
+      <h1 className="mt-2 text-center uppercase leading-[0.85] text-[var(--m-accent)]" style={{ fontFamily: "var(--m-font)", fontSize: `min(${Math.max(9, 90 / Math.max(nm.length, 4))}cqw, 7rem)`, ...textStyle(p.r.text_styles, "name") }}>{nm}</h1>
       <div className="mt-2 flex justify-between text-[11px] font-bold uppercase tracking-wide text-[var(--m-accent)]">
         <span>{p.r.city ?? ""}</span><span>{p.r.postal_code ?? ""}</span>
       </div>

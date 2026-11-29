@@ -1,5 +1,5 @@
 import { Settings as SettingsIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,13 +20,19 @@ export function RestaurantSettings({ embedded = false }: { embedded?: boolean } 
   const [f, setF] = useState({ name: r.name, description: r.description ?? "", descEn: (r.description_i18n as Record<string, string>)?.en ?? "", address: r.address ?? "", phone: r.phone ?? "", email: r.email ?? "", website: r.website ?? "", instagram_url: r.instagram_url ?? "", google_reviews_url: r.google_reviews_url ?? "", opening_hours: r.opening_hours ?? "", en: r.languages.includes("en") });
   const [week, setWeek] = useState(() => weekFromEntries(normalizeHoursEntries(r.hours), r.holiday_hours));
   const [weekOn, setWeekOn] = useState(() => normalizeHoursEntries(r.hours).length > 0 || r.holiday_hours != null);
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (!f.name.trim()) return;
+    const id = setTimeout(() => { void save(); }, 800);
+    return () => clearTimeout(id);
+  }, [f, week, weekOn]); // eslint-disable-line react-hooks/exhaustive-deps
+  async function save() {
     const { descEn, en, ...rest } = f;
     const { error } = await supabase.from("restaurants").update({ ...rest, description_i18n: descEn ? { en: descEn } : {}, languages: en ? ["pt", "en"] : ["pt"], ...(weekOn ? { hours: entriesFromWeek(week).length ? entriesFromWeek(week) : null, holiday_hours: week.holidays } : {}) }).eq("id", r.id);
     if (error) return toast.error(t("common.error"));
     await audit("restaurant.update", r.id);
-    toast.success(t("common.saved")); refresh();
+    refresh();
   }
   async function exportData() {
     const tables = ["menus", "categories", "dishes", "recommendations"] as const;
@@ -40,7 +46,7 @@ export function RestaurantSettings({ embedded = false }: { embedded?: boolean } 
   return (
     <div>
       {!embedded && <PageTitle icon={SettingsIcon} title={t("dash.settings")} />}
-      <form onSubmit={save}>
+      <form onSubmit={(e) => e.preventDefault()}>
         <Panel>
           <div className="grid gap-4 md:grid-cols-2">
             {fld("name", t("f.name"))}
@@ -54,7 +60,7 @@ export function RestaurantSettings({ embedded = false }: { embedded?: boolean } 
           </div>
           <div className="mt-4"><WeeklyHoursEditor value={week} onChange={setWeek} open={weekOn} onOpenChange={setWeekOn} /></div>
           <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" checked={f.en} onChange={(e) => setF({ ...f, en: e.target.checked })} />{t("f.languages")}: PT + EN</label>
-          <div className="mt-6 flex gap-2"><Button>{t("common.save")}</Button><Button type="button" variant="outline" onClick={exportData}>Export (RGPD)</Button></div>
+          <div className="mt-6 flex gap-2"><Button type="button" variant="outline" onClick={exportData}>Export (RGPD)</Button></div>
         </Panel>
       </form>
       <AccountSettings />

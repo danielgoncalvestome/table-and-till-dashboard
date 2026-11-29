@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { Check, Clock, FileText, Flame, ImagePlus, Languages, Leaf, Loader2, Plus, ShieldCheck, Sparkles, Star, Tag, Utensils } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useMenuEditorCopy } from "@/lib/i18n";
+import { MenuOptionalSection } from "./MenuOptionalSection";
 import { ALLERGENS, DIETARY, uploadImage } from "@/lib/menu";
 import { useCatalog } from "@/lib/use-catalog";
 import { ImageUploadField } from "@/components/dash/ImageUploadField";
@@ -21,11 +22,12 @@ export function DishDialog({ dish, cats, restaurantId, defaultCategoryId, open, 
   dish: Dish | null; cats: Cat[]; restaurantId: string; defaultCategoryId: string; open: boolean; onClose: () => void; onSaved: () => void;
 }) {
   const { t, lang } = useI18n();
+  const c = useMenuEditorCopy();
   const blank = { name: "", description: "", nameEn: "", descEn: "", price: "", promo: "", image_url: "", category_id: defaultCategoryId, allergens: [] as string[], allergens_verified: false, dietary: [] as string[], longDesc: "", longDescEn: "", ingredients: "", ingredientsEn: "", gallery: [] as string[], featured: false, available: true, prep: "", calories: "" };
   const [f, setF] = useState(blank);
   const [busy, setBusy] = useState(false);
   const [tag, setTag] = useState("");
-  const [showEn, setShowEn] = useState(false);
+
   const { data: catalog } = useCatalog(restaurantId);
   const [recs, setRecs] = useState<string[]>([]);
   const others = (catalog?.dishes ?? []).filter((d) => !d.archived && d.id !== dish?.id);
@@ -38,6 +40,7 @@ export function DishDialog({ dish, cats, restaurantId, defaultCategoryId, open, 
       setF({ name: dish.name, description: dish.description ?? "", nameEn: ni?.en ?? "", descEn: di?.en ?? "", price: String(dish.price), promo: dish.promo_price != null ? String(dish.promo_price) : "", image_url: dish.image_url ?? "", category_id: dish.category_id, allergens: dish.allergens, allergens_verified: dish.allergens_verified, dietary: dish.dietary, longDesc: dish.long_description ?? "", longDescEn: (dish.long_description_i18n as Record<string, string>)?.en ?? "", ingredients: dish.ingredients ?? "", ingredientsEn: (dish.ingredients_i18n as Record<string, string>)?.en ?? "", gallery: dish.gallery ?? [], featured: dish.featured, available: dish.available, prep: dish.prep_minutes?.toString() ?? "", calories: dish.calories?.toString() ?? "" });
     } else setF({ ...blank, category_id: defaultCategoryId });
     setRecs([]);
+    setTag("");
     if (dish) supabase.from("recommendations").select("recommended_dish_id").eq("dish_id", dish.id).then(({ data }) => setRecs((data ?? []).map((x) => x.recommended_dish_id)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, dish, defaultCategoryId]);
@@ -78,102 +81,56 @@ export function DishDialog({ dish, cats, restaurantId, defaultCategoryId, open, 
     onClose();
   }
 
-  return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto">
-        <DialogHeader><DialogTitle>{dish ? t("common.edit") : t("menu.newDish")}</DialogTitle></DialogHeader>
-        <form onSubmit={save} className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div><Label>{t("f.name")} *</Label><Input required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
-            <div><Label>{t("dish.category")}</Label>
-              <select className="h-9 w-full rounded-md border bg-card px-2 text-sm" value={f.category_id} onChange={(e) => setF({ ...f, category_id: e.target.value })}>
-                {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-            </div>
+  return <Dialog open={open} onOpenChange={o => !o && !busy && onClose()}>
+    <DialogContent className="dish-composer max-w-xl gap-0 overflow-hidden p-0" aria-describedby={undefined}>
+      <DialogHeader className="border-b px-6 py-5 text-left"><DialogTitle className="flex items-center gap-3"><Utensils className="size-5 text-muted-foreground" />{dish ? c.editDish : c.newDish}</DialogTitle></DialogHeader>
+      <form onSubmit={save} className="flex min-h-0 flex-col">
+        <div className="dish-composer-scroll space-y-5 overflow-y-auto px-6 py-5">
+          <div className="space-y-2"><Label htmlFor="dish-name">{c.dishName}</Label><Input id="dish-name" autoFocus required value={f.name} onChange={e => setF({...f,name:e.target.value})} className="dish-name-input" /></div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2"><Label htmlFor="dish-price">{c.price}</Label><Input id="dish-price" required inputMode="decimal" value={f.price} onChange={e => setF({...f,price:e.target.value})} /></div>
+            <div className="space-y-2"><Label htmlFor="dish-category">{t('dish.category')}</Label><select id="dish-category" className="h-10 w-full px-3 text-sm" value={f.category_id} onChange={e => setF({...f,category_id:e.target.value})}>{cats.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}</select></div>
           </div>
-          <div><Label>{t("f.description")}</Label><Textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div><Label>{t("dish.price")} *</Label><Input required inputMode="decimal" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></div>
-            <div><Label>{t("dish.promo")}</Label><Input inputMode="decimal" value={f.promo} onChange={(e) => setF({ ...f, promo: e.target.value })} /></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-y py-3">
+            <label className="flex items-center gap-2 text-sm"><Switch checked={f.available} onCheckedChange={available => setF({...f,available})} />{t('dish.available')}</label>
+            <label className="flex items-center gap-2 text-sm"><Star className="size-4 text-muted-foreground" /><span>{t('dish.featured')}</span><Switch checked={f.featured} onCheckedChange={featured => setF({...f,featured})} /></label>
           </div>
-          <div>
-            <Label>{t("dish.image")}</Label>
-            <div className="mt-1"><ImageUploadField value={f.image_url || undefined} accept="image/jpeg,image/png,image/webp" disabled={busy} onFile={(files) => onFile(files?.[0])} onRemove={() => setF({ ...f, image_url: "" })} /></div>
+          <div key={`${dish?.id ?? 'new'}-${open}`}>
+            <MenuOptionalSection title={c.photo} icon={ImagePlus} filled={!!f.image_url || !!f.gallery.length}>
+              <ImageUploadField value={f.image_url || undefined} accept="image/jpeg,image/png,image/webp" disabled={busy} onFile={files => onFile(files?.[0])} onRemove={() => setF({...f,image_url:''})} />
+              <div className="space-y-2"><Label>{c.gallery}</Label><div className="grid grid-cols-2 gap-2">
+                {f.gallery.map((g,i) => <ImageUploadField key={`${g}-${i}`} value={g} disabled={busy} onFile={files => {const file=files?.[0]; if(!file) return; void (async()=>{try{setBusy(true);const url=await uploadImage(restaurantId,file);setF(p=>({...p,gallery:p.gallery.map((x,j)=>j===i?url:x)}));}catch{toast.error(t('common.error'));}finally{setBusy(false);}})();}} onRemove={()=>setF(p=>({...p,gallery:p.gallery.filter((_,j)=>j!==i)}))} />)}
+                <ImageUploadField accept="image/jpeg,image/png,image/webp" multiple disabled={busy} onFile={onGallery} hint={c.extraImages} />
+              </div></div>
+            </MenuOptionalSection>
+            <MenuOptionalSection title={c.details} icon={FileText} filled={!!(f.description || f.longDesc || f.ingredients)}>
+              <div className="space-y-2"><Label htmlFor="dish-description">{t('f.description')}</Label><Textarea id="dish-description" rows={2} value={f.description} onChange={e=>setF({...f,description:e.target.value})} /></div>
+              <div className="space-y-2"><Label htmlFor="dish-long-description">{c.longDescription}</Label><Textarea id="dish-long-description" rows={3} value={f.longDesc} onChange={e=>setF({...f,longDesc:e.target.value})} /></div>
+              <div className="space-y-2"><Label htmlFor="dish-ingredients">{c.ingredients}</Label><Textarea id="dish-ingredients" rows={2} value={f.ingredients} onChange={e=>setF({...f,ingredients:e.target.value})} /></div>
+            </MenuOptionalSection>
+            <MenuOptionalSection title={t('dish.allergens')} icon={ShieldCheck} filled={!!f.allergens.length || f.allergens_verified}>
+              <div className="flex flex-wrap gap-2">{ALLERGENS.map(a=><Button type="button" variant="ghost" size="sm" key={a.id} data-selection="filled" aria-pressed={f.allergens.includes(a.id)} onClick={()=>toggle('allergens',a.id)} className="h-auto min-h-9 whitespace-normal text-left">{a[lang]}{f.allergens.includes(a.id)&&<Check className="size-3" />}</Button>)}</div>
+              <label className="flex items-start gap-3 border-t pt-4 text-xs leading-relaxed"><input type="checkbox" checked={f.allergens_verified} onChange={e=>setF({...f,allergens_verified:e.target.checked})} className="mt-0.5" />{t('dish.allergensVerified')}</label>
+            </MenuOptionalSection>
+            <MenuOptionalSection title={c.labels} icon={Leaf} filled={!!f.dietary.length}>
+              <div className="flex flex-wrap gap-2">{DIETARY.map(a=><Button type="button" variant="ghost" size="sm" key={a.id} data-selection="filled" aria-pressed={f.dietary.includes(a.id)} onClick={()=>toggle('dietary',a.id)}>{a[lang]}{f.dietary.includes(a.id)&&<Check className="size-3" />}</Button>)}{f.dietary.filter(x=>!DIETARY.some(d=>d.id===x)).map(x=><Button type="button" variant="ghost" size="sm" key={x} data-selection="filled" aria-pressed onClick={()=>toggle('dietary',x)}>{x} ×</Button>)}</div>
+              <div className="flex items-center gap-2"><Tag className="size-4 shrink-0 text-muted-foreground" /><Input aria-label={c.newLabel} value={tag} maxLength={30} placeholder={c.newLabel} onChange={e=>setTag(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();addTag();}}} /><Button type="button" variant="ghost" size="icon" title={t('common.add')} aria-label={t('common.add')} disabled={!tag.trim()} onClick={addTag}><Plus /></Button></div>
+            </MenuOptionalSection>
+            <MenuOptionalSection title={c.promotion} icon={Sparkles} filled={!!f.promo}><div className="space-y-2"><Label htmlFor="dish-promo">{c.promo}</Label><Input id="dish-promo" inputMode="decimal" value={f.promo} onChange={e=>setF({...f,promo:e.target.value})} /></div></MenuOptionalSection>
+            <MenuOptionalSection title={c.translations} icon={Languages} filled={!!(f.nameEn||f.descEn||f.longDescEn||f.ingredientsEn)}>
+              <div className="space-y-2"><Label htmlFor="dish-name-en">{t('dish.nameEn')}</Label><Input id="dish-name-en" value={f.nameEn} onChange={e=>setF({...f,nameEn:e.target.value})} /></div>
+              <div className="space-y-2"><Label htmlFor="dish-description-en">{t('dish.descEn')}</Label><Textarea id="dish-description-en" value={f.descEn} onChange={e=>setF({...f,descEn:e.target.value})} /></div>
+              <div className="space-y-2"><Label htmlFor="dish-long-en">{c.longDescription} · EN</Label><Textarea id="dish-long-en" value={f.longDescEn} onChange={e=>setF({...f,longDescEn:e.target.value})} /></div>
+              <div className="space-y-2"><Label htmlFor="dish-ingredients-en">{c.ingredients} · EN</Label><Input id="dish-ingredients-en" value={f.ingredientsEn} onChange={e=>setF({...f,ingredientsEn:e.target.value})} /></div>
+            </MenuOptionalSection>
+            <MenuOptionalSection title={c.recommendations} icon={Utensils} filled={!!recs.length}>
+              {others.length ? <div className="flex flex-wrap gap-2">{others.map(d=><Button type="button" variant="ghost" size="sm" data-selection="filled" aria-pressed={recs.includes(d.id)} key={d.id} onClick={()=>setRecs(p=>p.includes(d.id)?p.filter(x=>x!==d.id):[...p,d.id])} className="h-auto min-h-9 whitespace-normal text-left">{d.name}{recs.includes(d.id)&&<Check className="size-3" />}</Button>)}</div> : <p className="text-xs text-muted-foreground">{c.noRecommendations}</p>}
+            </MenuOptionalSection>
+            <MenuOptionalSection title={c.nutrition} icon={Flame} filled={!!(f.prep||f.calories)}><div className="grid grid-cols-2 gap-4"><div className="space-y-2"><Label htmlFor="dish-prep" className="flex items-center gap-1.5"><Clock className="size-3.5" />{t('dish.prep')}</Label><Input id="dish-prep" type="number" min={0} value={f.prep} onChange={e=>setF({...f,prep:e.target.value})} /></div><div className="space-y-2"><Label htmlFor="dish-calories">{t('dish.calories')}</Label><Input id="dish-calories" type="number" min={0} value={f.calories} onChange={e=>setF({...f,calories:e.target.value})} /></div></div></MenuOptionalSection>
           </div>
-          <div>
-            <Label>{lang === "pt" ? "Imagens secundárias (aparecem ao abrir o prato)" : "Secondary images (shown when the dish is opened)"}</Label>
-            <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {f.gallery.map((g, i) => (
-                <ImageUploadField key={g} value={g} disabled={busy} onFile={(files) => { const file = files?.[0]; if (!file) return; void (async () => { try { setBusy(true); const url = await uploadImage(restaurantId, file); setF((p) => ({ ...p, gallery: p.gallery.map((x, j) => (j === i ? url : x)) })); } catch { toast.error(t("common.error")); } finally { setBusy(false); } })(); }} onRemove={() => setF((p) => ({ ...p, gallery: p.gallery.filter((_, j) => j !== i) }))} />
-              ))}
-              <ImageUploadField accept="image/jpeg,image/png,image/webp" multiple disabled={busy} onFile={(files) => onGallery(files)} hint={lang === "pt" ? "Adicionar imagens" : "Add images"} />
-            </div>
-          </div>
-          <div><Label>{lang === "pt" ? "Descrição detalhada (página do prato)" : "Detailed description (dish page)"}</Label><Textarea rows={4} value={f.longDesc} onChange={(e) => setF({ ...f, longDesc: e.target.value })} /></div>
-          <div><Label>{lang === "pt" ? "Ingredientes (opcional)" : "Ingredients (optional)"}</Label><Textarea rows={2} placeholder={lang === "pt" ? "Ex.: bacalhau, batata, cebola, azeite" : "E.g. cod, potato, onion, olive oil"} value={f.ingredients} onChange={(e) => setF({ ...f, ingredients: e.target.value })} /></div>
-          <div className="rounded border">
-            <button type="button" onClick={() => setShowEn((v) => !v)} className="flex w-full items-center justify-between px-3 py-2.5 text-sm font-semibold">
-              {t("dish.translations")}
-              <ChevronDown className={`h-4 w-4 transition-transform ${showEn ? "rotate-180" : ""}`} />
-            </button>
-            {showEn && (
-              <div className="space-y-3 border-t p-3">
-                <div><Label>{t("dish.nameEn")}</Label><Input value={f.nameEn} onChange={(e) => setF({ ...f, nameEn: e.target.value })} /></div>
-                <div><Label>{t("dish.descEn")}</Label><Textarea value={f.descEn} onChange={(e) => setF({ ...f, descEn: e.target.value })} /></div>
-                <div><Label>{lang === "pt" ? "Descrição detalhada (EN)" : "Detailed description (EN)"}</Label><Textarea value={f.longDescEn} onChange={(e) => setF({ ...f, longDescEn: e.target.value })} /></div>
-                <div><Label>{lang === "pt" ? "Ingredientes (EN)" : "Ingredients (EN)"}</Label><Input value={f.ingredientsEn} onChange={(e) => setF({ ...f, ingredientsEn: e.target.value })} /></div>
-              </div>
-            )}
-          </div>
-          <fieldset className="rounded border p-3">
-            <legend className="px-1 text-sm font-semibold">{t("dish.allergens")}</legend>
-            <div className="flex flex-wrap gap-2">
-              {ALLERGENS.map((a) => (
-                <Button type="button" variant="outline" size="sm" key={a.id} data-selection="filled" aria-pressed={f.allergens.includes(a.id)} onClick={() => toggle("allergens", a.id)} className="rounded-full px-2.5 py-1 text-xs">{a[lang]}</Button>
-              ))}
-            </div>
-            <label className="mt-3 flex items-start gap-2 text-xs"><input type="checkbox" checked={f.allergens_verified} onChange={(e) => setF({ ...f, allergens_verified: e.target.checked })} />{t("dish.allergensVerified")}</label>
-          </fieldset>
-          <div>
-            <Label>{t("dish.dietary")}</Label>
-            <div className="mt-1 flex flex-wrap gap-2">
-              {DIETARY.map((a) => (
-                <Button type="button" variant="outline" size="sm" key={a.id} data-selection="filled" aria-pressed={f.dietary.includes(a.id)} onClick={() => toggle("dietary", a.id)} className="rounded-full px-2.5 py-1 text-xs">{a[lang]}</Button>
-              ))}
-              {f.dietary.filter((x) => !DIETARY.some((d) => d.id === x)).map((x) => (
-                <Button type="button" variant="outline" size="sm" key={x} data-selection="filled" aria-pressed={true} onClick={() => toggle("dietary", x)} className="rounded-full px-2.5 py-1 text-xs">{x} ×</Button>
-              ))}
-            </div>
-            <div className="mt-2 flex gap-2">
-              <Input value={tag} maxLength={30} placeholder={lang === "pt" ? "Nova etiqueta (ex.: Halal)" : "New label (e.g. Halal)"} onChange={(e) => setTag(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addTag(); } }} />
-              <Button type="button" variant="outline" onClick={addTag}>{lang === "pt" ? "Adicionar" : "Add"}</Button>
-            </div>
-          </div>
-          <div>
-            <Label>{lang === "pt" ? "Recomendações (combina bem com)" : "Recommendations (pairs well with)"}</Label>
-            <p className="text-xs text-muted-foreground">{lang === "pt" ? "Pratos sugeridos na página deste prato." : "Dishes suggested on this dish's page."}</p>
-            {others.length ? (
-              <div className="mt-2 flex flex-wrap gap-2">
-                {others.map((d) => (
-                  <button type="button" key={d.id} onClick={() => setRecs((p) => p.includes(d.id) ? p.filter((x) => x !== d.id) : [...p, d.id])} className={`rounded-full border px-2.5 py-1 text-xs ${recs.includes(d.id) ? "border-primary bg-primary text-primary-foreground" : ""}`}>{d.name}</button>
-                ))}
-              </div>
-            ) : <p className="mt-1 text-xs text-muted-foreground">{lang === "pt" ? "Adicione mais pratos para poder recomendá-los." : "Add more dishes to recommend them."}</p>}
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div><Label>{t("dish.prep")}</Label><Input type="number" min={0} value={f.prep} onChange={(e) => setF({ ...f, prep: e.target.value })} /></div>
-            <div><Label>{t("dish.calories")}</Label><Input type="number" min={0} value={f.calories} onChange={(e) => setF({ ...f, calories: e.target.value })} /></div>
-          </div>
-          <div className="flex gap-6">
-            <label className="flex items-center gap-2 text-sm"><Switch checked={f.featured} onCheckedChange={(v) => setF({ ...f, featured: v })} />{t("dish.featured")}</label>
-            <label className="flex items-center gap-2 text-sm"><Switch checked={f.available} onCheckedChange={(v) => setF({ ...f, available: v })} />{t("dish.available")}</label>
-          </div>
-          <div className="flex justify-end gap-2 border-t pt-4">
-            <Button type="button" variant="ghost" onClick={onClose}>{t("common.cancel")}</Button>
-            <Button disabled={busy}>{t("common.save")}</Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
+        </div>
+        <footer className="flex shrink-0 items-center justify-end gap-2 border-t px-6 py-4"><Button type="button" variant="ghost" disabled={busy} onClick={onClose}>{t('common.cancel')}</Button><Button type="submit" variant="ghost" disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Check />}{busy ? c.saving : dish ? t('common.save') : c.create}</Button></footer>
+      </form>
+    </DialogContent>
+  </Dialog>;
 }

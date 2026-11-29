@@ -6,7 +6,7 @@ export const RES_SECTIONS = [
   ["clients", "Clientes"],
   ["stats", "Estatísticas"],
   ["tables", "Mesas e zonas"],
-  ["settings", "Regras"],
+  ["confirmations", "Por confirmar"],
 ] as const;
 
 export type ResSection = (typeof RES_SECTIONS)[number][0];
@@ -15,6 +15,6 @@ export const isResSection = (value: unknown): value is ResSection =>
   RES_SECTIONS.some(([key]) => key === value);
 
 // "Mesas e zonas" is structural: only people who may edit the room see it.
-export function resSectionsFor(canEditRoom: boolean): readonly (typeof RES_SECTIONS)[number][] {
-  return RES_SECTIONS.filter(([key]) => key !== "tables" || canEditRoom);
+export function resSectionsFor(canEditRoom: boolean, manualConfirmation = true): readonly (typeof RES_SECTIONS)[number][] {
+  return RES_SECTIONS.filter(([key]) => (key !== "tables" || canEditRoom) && (key !== "confirmations" || manualConfirmation));
 }

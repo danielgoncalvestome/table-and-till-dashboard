@@ -1,5 +1,5 @@
 import { CalendarDays as CalendarDaysIcon } from "lucide-react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -17,13 +17,15 @@ import { FloorPlan } from "@/components/res/FloorPlan";
 import { useData, NewReservation } from "@/components/res/RoomShared";
 import { Maximize2, Armchair, ChevronLeft, ChevronRight, CalendarCheck, Gauge, Search, LayoutGrid, Rows3, Check, CheckCheck, Phone, Mail, Globe } from "lucide-react";
 import { Customers, ResStats, Waitlist } from "@/components/res/Panels";
+import { PendingReservations } from "@/components/res/PendingReservations";
 import { ReservationCalendar } from "@/components/res/ReservationCalendar";
 import { BLOCKING, RES_STATUSES, STATUS_LABEL, dayRange, hhmm, isLate, resError, todayStr, type ResStatus } from "@/lib/reservations";
 import { isResSection, type ResSection } from "@/lib/reservation-sections";
 
 export const Route = createFileRoute("/_authenticated/dashboard/reservations")({
   head: () => ({ meta: [{ title: "Reservas e mesas — Crumb" }, { name: "description", content: "Gira reservas, mesas e zonas do espaço." }, { property: "og:title", content: "Reservas e mesas — Crumb" }, { property: "og:description", content: "Gira reservas, mesas e zonas do espaço." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
-  validateSearch: (s: Record<string, unknown>): { nova?: 1; tab?: ResSection } => ({ ...(s.nova ? { nova: 1 as const } : {}), ...(isResSection(s.tab) ? { tab: s.tab } : {}) }),
+  validateSearch: (s: Record<string, unknown>): { nova?: 1; tab?: ResSection | "settings" } => ({ ...(s.nova ? { nova: 1 as const } : {}), ...(s.tab === "settings" ? { tab: "settings" as const } : isResSection(s.tab) ? { tab: s.tab } : {}) }),
+  beforeLoad: ({ search }) => { if (search.tab === "settings") throw redirect({ to: "/dashboard/manage", search: { s: "reservations", checkout: undefined }, replace: true }); },
   component: Reservations,
 });
 
@@ -36,7 +38,7 @@ function prettyDate(d: string) { return new Date(d + "T12:00:00").toLocaleDateSt
 
 function Reservations() {
   const search = Route.useSearch();
-  const tab: ResSection = search.tab ?? "list";
+  const tab: ResSection = isResSection(search.tab) ? search.tab : "list";
   const [date, setDate] = useState(todayStr());
   const [open, setOpen] = useState<{ tableId?: string } | null>(search.nova ? {} : null);
   const { restaurant: r, refresh } = useRestaurant();
@@ -49,7 +51,7 @@ function Reservations() {
   return (
     <div>
 
-      {canEditRoom && (tab === "tables" || tab === "settings") && (
+      {canEditRoom && tab === "tables" && (
         <div className="mb-5 flex justify-end">
           <div className="inline-flex shrink-0 rounded-xl border bg-card p-1 text-xs shadow-sm" role="group" aria-label="Modo">
             {[["simple", "Simples"], ["advanced", "Avançado"]].map(([k, l]) => <button key={k} onClick={() => setMode(k)} className={`rounded-lg px-3 py-1.5 font-medium transition-all ${r.res_mode === k ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>{l}</button>)}
@@ -61,7 +63,7 @@ function Reservations() {
       {tab === "clients" && <Customers />}
       {tab === "stats" && <ResStats />}
       {tab === "tables" && canEditRoom && <TablesConfig />}
-      {tab === "settings" && <Rules />}
+      {tab === "confirmations" && <PendingReservations />}
       {open && <NewReservation date={date} tableId={open.tableId} onClose={() => setOpen(null)} />}
     </div>
   );
@@ -114,26 +116,3 @@ function TablesConfig() {
   );
 }
 
-const DAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-function Rules() {
-  const { restaurant: r, refresh } = useRestaurant();
-  const [f, setF] = useState({ booking_enabled: r.booking_enabled, booking_open: r.booking_open.slice(0, 5), booking_close: r.booking_close.slice(0, 5), meal_minutes: r.meal_minutes, buffer_minutes: r.buffer_minutes, min_notice_minutes: r.min_notice_minutes, max_days_ahead: r.max_days_ahead, late_tolerance_minutes: r.late_tolerance_minutes, closed_days: r.closed_days, timezone: r.timezone });
-  const num = (k: keyof typeof f, label: string) => <div><Label>{label}</Label><Input type="number" min={0} value={f[k] as number} onChange={(e) => setF({ ...f, [k]: Number(e.target.value) })} /></div>;
-  return (
-    <Panel>
-      <form className="space-y-4" onSubmit={async (e) => { e.preventDefault(); const { error } = await supabase.from("restaurants").update(f).eq("id", r.id); if (error) return toast.error(error.message); toast.success("Guardado"); refresh(); }}>
-        <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={f.booking_enabled} onChange={(e) => setF({ ...f, booking_enabled: e.target.checked })} />Aceitar reservas online (botão no menu público)</label>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div><Label>Primeira reserva</Label><Input type="time" value={f.booking_open} onChange={(e) => setF({ ...f, booking_open: e.target.value })} /></div>
-          <div><Label>Última reserva</Label><Input type="time" value={f.booking_close} onChange={(e) => setF({ ...f, booking_close: e.target.value })} /></div>
-          {num("meal_minutes", "Duração da refeição (min)")}{num("buffer_minutes", "Intervalo entre clientes (min)")}
-          {num("min_notice_minutes", "Antecedência mínima (min)")}{num("max_days_ahead", "Antecedência máxima (dias)")}
-          {num("late_tolerance_minutes", "Tolerância de atraso (min)")}
-          <div><Label>Fuso horário</Label><Input value={f.timezone} onChange={(e) => setF({ ...f, timezone: e.target.value })} /></div>
-        </div>
-        <div><Label>Dias encerrados</Label><div className="mt-1 flex flex-wrap gap-1">{DAYS.map((d, i) => <Button variant="outline" size="sm" type="button" key={d} data-selection="filled" aria-pressed={f.closed_days.includes(i)} onClick={() => setF({ ...f, closed_days: f.closed_days.includes(i) ? f.closed_days.filter((x) => x !== i) : [...f.closed_days, i] })} className="rounded-full px-3 py-1 text-xs">{d}</Button>)}</div></div>
-        <Button>Guardar</Button>
-      </form>
-    </Panel>
-  );
-}

@@ -1,0 +1,57 @@
+import { useState } from 'react';
+import { CalendarDays, CalendarRange, Check, Clock, Globe, Hourglass, Loader2, ShieldCheck, X, type LucideIcon } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { useRestaurant } from '@/lib/restaurant';
+import { bookingRules } from '@/lib/booking-rules';
+import { useBookingCopy } from '@/lib/i18n';
+import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
+
+export function BookingSettings() {
+  const { restaurant: r, refresh } = useRestaurant();
+  const c = useBookingCopy();
+  const [f, setF] = useState(() => {
+    const b = bookingRules(r.booking_rules);
+    return { open: b.open ?? '', close: b.close ?? '', duration: b.duration?.toString() ?? '', buffer: b.buffer?.toString() ?? '', notice: b.notice?.toString() ?? '', advance: b.advance?.toString() ?? '', tolerance: b.tolerance?.toString() ?? '', timezone: b.timezone ?? '' };
+  });
+  const [days, setDays] = useState(() => bookingRules(r.booking_rules).closed_days ?? []);
+  const [online, setOnline] = useState(r.booking_enabled);
+  const [manual, setManual] = useState(r.booking_require_confirmation);
+  const [busy, setBusy] = useState(false);
+  const field = (key: keyof typeof f, label: string, icon: LucideIcon, type = 'number') => {
+    const Icon = icon;
+    return <div className="min-w-0"><label htmlFor={`rule-${key}`} className="mb-2 block text-xs font-medium text-muted-foreground">{label}</label><div className="relative"><Icon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input id={`rule-${key}`} type={type} min={key === 'duration' ? 1 : 0} step={type === 'number' ? 1 : undefined} value={f[key]} placeholder={c.optional} onChange={e => setF(v => ({ ...v, [key]: e.target.value }))} className="h-11 pl-10 pr-9" />{f[key] && <Button type="button" variant="ghost" size="icon" aria-label={`${c.remove}: ${label}`} className="absolute right-1 top-1/2 size-7 -translate-y-1/2" onClick={() => setF(v => ({ ...v, [key]: '' }))}><X className="size-3" /></Button>}</div></div>;
+  };
+  async function save(e: React.FormEvent) {
+    e.preventDefault(); if (busy) return;
+    if (f.open && f.close && f.open > f.close) return toast.error(c.hoursInvalid);
+    if (f.timezone.trim()) { try { new Intl.DateTimeFormat('pt-PT', { timeZone: f.timezone.trim() }); } catch { return toast.error(c.timezoneInvalid); } }
+    const rules: Record<string, Json> = {};
+    for (const key of ['open', 'close', 'timezone'] as const) if (f[key].trim()) rules[key] = f[key].trim();
+    for (const key of ['duration', 'buffer', 'notice', 'advance', 'tolerance'] as const) {
+      if (!f[key].trim()) continue;
+      const n = Number(f[key]);
+      if (!Number.isInteger(n) || n < 0 || n > 2147483647 || (key === 'duration' && n === 0)) return toast.error(c.invalid);
+      rules[key] = n;
+    }
+    if (days.length) rules['closed_days'] = days;
+    setBusy(true);
+    const { error } = await supabase.from('restaurants').update({ booking_rules: rules, booking_enabled: online, booking_require_confirmation: manual }).eq('id', r.id);
+    setBusy(false);
+    if (error) return toast.error(error.message.includes('invalid_timezone') ? c.timezoneInvalid : c.invalid);
+    refresh(); toast.success(c.saved);
+  }
+  return <form onSubmit={save} className="space-y-6">
+    <div className="divide-y rounded-xl border bg-card px-4">
+      {[{ id: 'booking-online', icon: Globe, label: c.online, value: online, change: setOnline }, { id: 'booking-manual', icon: ShieldCheck, label: c.manual, value: manual, change: setManual }].map(x => <div key={x.id} className="flex items-center gap-3 py-4"><x.icon className="size-5 shrink-0 text-muted-foreground" /><label htmlFor={x.id} className="flex-1 text-sm font-medium">{x.label}</label><Switch id={x.id} checked={x.value} onCheckedChange={x.change} /></div>)}
+    </div>
+    <section className="space-y-4 border-b pb-6"><h3 className="flex items-center gap-2 text-sm font-semibold"><Clock className="size-4 text-muted-foreground" />{c.hours}</h3><div className="grid gap-4 sm:grid-cols-2">{field('open', c.open, Clock, 'time')}{field('close', c.close, Clock, 'time')}{field('timezone', c.timezone, Globe, 'text')}</div></section>
+    <section className="space-y-4 border-b pb-6"><h3 className="flex items-center gap-2 text-sm font-semibold"><Hourglass className="size-4 text-muted-foreground" />{c.timing}</h3><div className="grid gap-4 sm:grid-cols-2">{field('duration', c.duration, Hourglass)}{field('buffer', c.buffer, Clock)}{field('tolerance', c.tolerance, Clock)}</div>{!f.duration && <p className="text-xs text-muted-foreground">{c.untilEnd}</p>}</section>
+    <section className="space-y-4 border-b pb-6"><h3 className="flex items-center gap-2 text-sm font-semibold"><CalendarRange className="size-4 text-muted-foreground" />{c.advance}</h3><div className="grid gap-4 sm:grid-cols-2">{field('notice', c.notice, Clock)}{field('advance', c.limit, CalendarRange)}</div></section>
+    <section className="space-y-3"><h3 className="flex items-center gap-2 text-sm font-semibold"><CalendarDays className="size-4 text-muted-foreground" />{c.closed}</h3><div className="flex flex-wrap gap-1.5">{c.days.map((day, i) => <Button key={day} type="button" variant="outline" data-selection="filled" aria-pressed={days.includes(i)} onClick={() => setDays(v => v.includes(i) ? v.filter(d => d !== i) : [...v, i])} className="min-w-12">{day}</Button>)}</div></section>
+    <footer className="flex justify-end border-t pt-4"><Button type="submit" disabled={busy}><>{busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}{busy ? c.saving : c.save}</></Button></footer>
+  </form>;
+}

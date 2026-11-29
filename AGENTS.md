@@ -58,3 +58,5 @@ use the editor.
 - Reservation calendar previews are advisory; moves use the locked reschedule_reservation RPC to recheck conflicts and table capacity. Why: concurrent edits must not create double bookings.
 - Weekly and holiday schedules use venue-hours helpers and stored JSON; free-text interpretation runs in an authenticated server function with RLS. Why: one schedule format and the existing access boundary.
 - Imported code updates retain local runtime dependencies, generated clients, secrets, migration history and reserved short-link slugs. Why: another account's setup must not overwrite this project's working connections.
+
+- Use booking_rules for optional constraints and locked review_reservation for pending online bookings. Why: no invented defaults or confirmation conflicts.

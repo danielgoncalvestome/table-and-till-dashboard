@@ -3,14 +3,14 @@ import { isResSection, resSectionsFor } from "@/lib/reservation-sections";
 
 describe("secções de reservas", () => {
   it("tem as sete secções por esta ordem", () => {
-    expect(resSectionsFor(true).map(([k, l]) => `${k}:${l}`)).toEqual([
-      "list:Reservas",
-      "agenda:Agenda",
-      "wait:Espera",
-      "clients:Clientes",
-      "stats:Estatísticas",
-      "tables:Mesas e zonas",
-      "settings:Regras",
+    expect(resSectionsFor(true).map(([k]) => k)).toEqual([
+      "list",
+      "agenda",
+      "wait",
+      "clients",
+      "stats",
+      "tables",
+      "confirmations",
     ]);
   });
 
@@ -21,8 +21,12 @@ describe("secções de reservas", () => {
       "wait",
       "clients",
       "stats",
-      "settings",
+      "confirmations",
     ]);
+  });
+
+  it("esconde confirmações quando a confirmação manual está desligada", () => {
+    expect(resSectionsFor(true, false).map(([key]) => key)).not.toContain("confirmations");
   });
 
   it("só aceita secções conhecidas", () => {

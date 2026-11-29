@@ -11,6 +11,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useRestaurant } from '@/lib/restaurant';
 import { useReservationFormCopy } from '@/lib/i18n';
 import { dayRange, hhmm, resError, todayStr } from '@/lib/reservations';
+import { reservationEnd } from "@/lib/booking-rules";
+import { useBookingCopy } from "@/lib/i18n";
 import { bookingTimes, recommendedTable, tableAvailability } from '@/lib/reservation-availability';
 import type { Tables } from '@/integrations/supabase/types';
 
@@ -20,6 +22,7 @@ const roundedTime = () => { const d = new Date(Math.ceil(Date.now() / 1800000) *
 
 export function NewReservationDialog({ date, tableId, walkin = false, onClose }: Props) {
   const c = useReservationFormCopy();
+  const bookingCopy = useBookingCopy();
   const { restaurant: r } = useRestaurant();
   const qc = useQueryClient();
   const [f, setF] = useState({ date, time: roundedTime(), party: 2, name: '', phone: '', email: '', notes: '', table: tableId ?? '', walkin });
@@ -65,8 +68,8 @@ export function NewReservationDialog({ date, tableId, walkin = false, onClose }:
   const reservations = availability.data?.reservations ?? [];
   const start = f.walkin ? now : Date.parse(`${f.date}T${f.time}:00`);
   const safeStart = Number.isFinite(start) ? start : now;
-  const end = safeStart + r.meal_minutes * 60000;
-  const states = useMemo(() => tableAvailability(tables, zones, reservations, safeStart, r.meal_minutes, r.buffer_minutes, f.party), [tables, zones, reservations, safeStart, r.meal_minutes, r.buffer_minutes, f.party]);
+  const end = reservationEnd(safeStart, r.meal_minutes, r.timezone);
+  const states = useMemo(() => tableAvailability(tables, zones, reservations, safeStart, r.meal_minutes, r.buffer_minutes, f.party, r.timezone), [tables, zones, reservations, safeStart, r.meal_minutes, r.buffer_minutes, f.party, r.timezone]);
   const scoped = states.filter(x => room === 'all' || (x.table.zone_id ?? 'none') === room);
   const best = recommendedTable(scoped, f.party);
   const chosen = states.find(x => x.table.id === f.table);
@@ -75,14 +78,14 @@ export function NewReservationDialog({ date, tableId, walkin = false, onClose }:
   const selectedProblem = f.table && (!chosen || !chosen.available);
   const times = useMemo(() => bookingTimes(r.booking_open, r.booking_close).map(time => {
     const t = Date.parse(`${actualDate}T${time}:00`);
-    const matches = tableAvailability(tables, zones, reservations, t, r.meal_minutes, r.buffer_minutes, f.party).filter(x => (room === 'all' || (x.table.zone_id ?? 'none') === room) && (!f.table || x.table.id === f.table));
+    const matches = tableAvailability(tables, zones, reservations, t, r.meal_minutes, r.buffer_minutes, f.party, r.timezone).filter(x => (room === 'all' || (x.table.zone_id ?? 'none') === room) && (!f.table || x.table.id === f.table));
     return { time, t, count: matches.filter(x => x.available).length, past: t < now && actualDate === todayStr(new Date(now)) };
-  }), [r.booking_open, r.booking_close, actualDate, tables, zones, reservations, r.meal_minutes, r.buffer_minutes, f.party, f.table, room, now]);
+  }), [r.booking_open, r.booking_close, actualDate, tables, zones, reservations, r.meal_minutes, r.buffer_minutes, f.party, f.table, room, now, r.timezone]);
   const suggestions = times.filter(x => x.count && !x.past && x.time !== f.time).sort((a, b) => Math.abs(a.t - safeStart) - Math.abs(b.t - safeStart)).slice(0, 3).sort((a, b) => a.t - b.t);
   const rooms = [{ id: 'all', name: c.allRooms }, ...zones.filter(z => z.active), ...(states.some(x => !x.table.zone_id) ? [{ id: 'none', name: c.noRoom }] : [])];
   function pickRoom(id: string) { setRoom(id); setF(v => ({ ...v, table: '' })); }
   function nextFree(table: Tables<'dining_tables'>) {
-    return times.find(x => x.t > safeStart && !x.past && tableAvailability([table], zones, reservations, x.t, r.meal_minutes, r.buffer_minutes, f.party).some(s => s.available));
+    return times.find(x => x.t > safeStart && !x.past && tableAvailability([table], zones, reservations, x.t, r.meal_minutes, r.buffer_minutes, f.party, r.timezone).some(s => s.available));
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -126,7 +129,7 @@ export function NewReservationDialog({ date, tableId, walkin = false, onClose }:
               {[false, true].map(w => <Button key={String(w)} type="button" variant="ghost" aria-pressed={f.walkin === w} className={`h-9 px-0 ${f.walkin === w ? 'font-bold text-foreground' : 'text-muted-foreground'}`} onClick={() => setF(v => ({ ...v, walkin: w }))}>{w ? <Armchair /> : <CalendarDays />}{w ? c.walkin : c.booking}{f.walkin === w && <Check className="text-st-free" />}</Button>)}
             </div>
             <div>
-              <div className="mb-2 flex items-center justify-between"><Label htmlFor="booking-party">{c.party}</Label><span className="text-xs text-muted-foreground"><Clock className="mr-1 inline size-3" />{r.meal_minutes} min</span></div>
+              <div className="mb-2 flex items-center justify-between"><Label htmlFor="booking-party">{c.party}</Label><span className="text-xs text-muted-foreground"><Clock className="mr-1 inline size-3" />{r.meal_minutes > 0 ? `${r.meal_minutes} min` : bookingCopy.noDuration}</span></div>
               <div className="flex items-center gap-2">
                 <div className="flex shrink-0 items-center gap-1 rounded-lg border p-1"><Button type="button" variant="ghost" size="icon" aria-label={c.fewer} disabled={f.party <= 1} onClick={() => setF(v => ({ ...v, party: v.party - 1 }))}><Minus /></Button><Input id="booking-party" type="number" min={1} max={50} value={f.party} onChange={e => setF(v => ({ ...v, party: Math.max(1, Math.min(50, Number(e.target.value) || 1)) }))} className="h-9 w-14 border-0 bg-transparent p-0 text-center text-xl font-semibold shadow-none" /><Button type="button" variant="ghost" size="icon" aria-label={c.more} disabled={f.party >= 50} onClick={() => setF(v => ({ ...v, party: v.party + 1 }))}><Plus /></Button></div>
                 <div className="flex min-w-0 flex-1 justify-between">{[2, 4, 6, 8].map(n => <Button key={n} type="button" variant="ghost" className={`h-9 min-w-0 flex-1 px-0 ${f.party === n ? 'font-bold' : 'text-muted-foreground'}`} aria-pressed={f.party === n} onClick={() => setF(v => ({ ...v, party: n }))}>{n}</Button>)}</div>

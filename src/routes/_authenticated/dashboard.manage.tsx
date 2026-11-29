@@ -1,15 +1,17 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Settings, Users, CreditCard, Store, LifeBuoy, Search, ChevronRight, Sparkles, type LucideIcon } from "lucide-react";
+import { CalendarCheck, Settings, Users, CreditCard, Store, LifeBuoy, Search, ChevronRight, Sparkles, type LucideIcon } from "lucide-react";
 import { useRestaurant } from "@/lib/restaurant";
 import { canAccess } from "@/lib/team-rules";
 import { Team } from "@/components/manage/Team";
 import { Subscription } from "@/components/manage/Subscription";
 import { RestaurantSettings } from "@/components/manage/RestaurantSettings";
+import { BookingSettings } from "@/components/manage/BookingSettings";
+import { useBookingCopy } from "@/lib/i18n";
 import { Help } from "@/components/manage/Help";
 
-type Key = "restaurant" | "team" | "subscription" | "help";
-const KEYS: Key[] = ["restaurant", "team", "subscription", "help"];
+type Key = "reservations" | "restaurant" | "team" | "subscription" | "help";
+const KEYS: Key[] = ["restaurant", "reservations", "team", "subscription", "help"];
 
 export const Route = createFileRoute("/_authenticated/dashboard/manage")({
   head: () => ({ meta: [{ title: "Definições — Crumb" }, { name: "description", content: "Espaço, equipa, subscrição e ajuda num só lugar." }, { property: "og:title", content: "Definições — Crumb" }, { property: "og:description", content: "Espaço, equipa, subscrição e ajuda num só lugar." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
@@ -19,17 +21,19 @@ export const Route = createFileRoute("/_authenticated/dashboard/manage")({
 
 const SECTIONS: { key: Key; icon: LucideIcon; title: string; desc: string; tags: string; perm?: "settings" | "team" | "subscription" }[] = [
   { key: "restaurant", icon: Store, title: "Empresa", desc: "Nome, contactos, horário, idiomas e conta", tags: "morada telefone email website instagram google horário descrição exportar password username", perm: "settings" },
+  { key: "reservations", icon: CalendarCheck, title: "Reservas", desc: "Regras e confirmação de reservas", tags: "reservas regras confirmação horários antecedência duração", perm: "settings" },
   { key: "team", icon: Users, title: "Equipa e locais", desc: "Funcionários, permissões e locais", tags: "membros permissões staff funcionário locais morada", perm: "team" },
   { key: "subscription", icon: CreditCard, title: "Subscrição", desc: "Plano, pagamentos e faturas", tags: "plano pagamento fatura trial experimental preço", perm: "subscription" },
   { key: "help", icon: LifeBuoy, title: "Ajuda", desc: "Perguntas frequentes e contacto", tags: "faq suporte contacto dúvidas", },
 ];
 
 function Manage() {
+  const bookingCopy = useBookingCopy();
   const { restaurant: r } = useRestaurant();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const [q, setQ] = useState("");
-  const allowed = SECTIONS.filter((s) => !s.perm || canAccess(r.role, r.permissions, s.perm));
+  const allowed = SECTIONS.map(s => s.key === "reservations" ? { ...s, title: bookingCopy.title, desc: bookingCopy.description } : s).filter((s) => !s.perm || canAccess(r.role, r.permissions, s.perm));
   const active = allowed.find((s) => s.key === search.s) ?? allowed[0];
   const filtered = useMemo(() => {
     const n = q.trim().toLowerCase();
@@ -85,6 +89,7 @@ function Manage() {
           </div>
           <div className="manage-body">
             {active.key === "restaurant" && <RestaurantSettings embedded />}
+            {active.key === "reservations" && <BookingSettings />}
             {active.key === "team" && <Team embedded />}
             {active.key === "subscription" && <Subscription embedded />}
             {active.key === "help" && <Help embedded />}

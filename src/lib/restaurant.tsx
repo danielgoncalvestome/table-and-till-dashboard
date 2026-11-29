@@ -1,6 +1,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { bookingRules, effectiveBookingRules } from "@/lib/booking-rules";
 import type { Database } from "@/integrations/supabase/types";
 
 export type Restaurant = Database["public"]["Tables"]["restaurants"]["Row"];
@@ -35,7 +36,9 @@ const RCtx = createContext<Ctx | null>(null);
 
 export function RestaurantProvider({ restaurant, children }: { restaurant: Restaurant & { role: string; permissions?: Record<string, boolean> }; children: ReactNode }) {
   const qc = useQueryClient();
-  return <RCtx.Provider value={{ restaurant, refresh: () => { qc.invalidateQueries({ queryKey: ["my-restaurants"] }); qc.invalidateQueries({ queryKey: ["admin-managed"] }); } }}>{children}</RCtx.Provider>;
+  const rules = bookingRules(restaurant.booking_rules);
+  const effective = { ...restaurant, ...effectiveBookingRules(restaurant.booking_rules), timezone: rules.timezone ?? restaurant.timezone };
+  return <RCtx.Provider value={{ restaurant: effective, refresh: () => { qc.invalidateQueries({ queryKey: ["my-restaurants"] }); qc.invalidateQueries({ queryKey: ["admin-managed"] }); } }}>{children}</RCtx.Provider>;
 }
 
 export function useRestaurant() {

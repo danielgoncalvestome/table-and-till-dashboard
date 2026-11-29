@@ -1,4 +1,7 @@
 # Roadmap
+- [x] Reunir regras opcionais em Definições → Reservas, sem preencher valores automaticamente; sem duração, até libertar ou terminar o dia
+- [x] Ativar confirmação manual por defeito e criar a vista de reservas pendentes
+- [x] Verificar regras vazias, criação pública, confirmação e persistência com sessão; libertação antes do fim do dia, confirmação automática, telemóvel e 114 testes
 - [x] Destacar «Lista de espera» enquanto a lista suspensa estiver aberta (abertura e fecho verificados com sessão)
 - [x] Integrar a versão ZIP atualizada: widgets, barra/Dock, criação de espaços, horários e calendário de reservas, preservando configuração e dados atuais
 - [x] Verificar 105 testes, páginas autenticadas, criação com horários manuais e IA, gravação/reagendamento com conflitos, widgets persistidos e ecrãs de computador/telemóvel

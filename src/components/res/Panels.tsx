@@ -26,7 +26,7 @@ export function Agenda({ date, setDate }: { date: string; setDate: (d: string) =
 
 function Timeline({ date }: { date: string }) {
   const { r, tables, res } = useResData(date);
-  const open = Number(r.booking_open.slice(0, 2)), close = Math.min(24, Number(r.booking_close.slice(0, 2)) + Math.ceil(r.meal_minutes / 60) + 1);
+  const open = r.booking_open ? Number(r.booking_open.slice(0, 2)) : 0, close = r.booking_close ? Math.min(24, Number(r.booking_close.slice(0, 2)) + Math.ceil(r.meal_minutes / 60) + 1) : 24;
   const hours = Array.from({ length: close - open }, (_, i) => open + i);
   const base = new Date(`${date}T00:00:00`).getTime() + open * 3600000, span = (close - open) * 3600000;
   const pct = (iso: string) => Math.max(0, Math.min(100, ((Date.parse(iso) - base) / span) * 100));

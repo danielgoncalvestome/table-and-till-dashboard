@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FONTS } from "@/lib/menu";
 import { textStyle } from "@/lib/text-styles";
+import { useBookingCopy } from "@/lib/i18n";
 import { resError, todayStr } from "@/lib/reservations";
 
 export const Route = createFileRoute("/r/$slug_/reservar")({
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/r/$slug_/reservar")({
 
 function Book() {
   const { slug } = Route.useParams();
+  const c = useBookingCopy();
   const { data: info, isLoading } = useQuery({ queryKey: ["book-info", slug], queryFn: async () => (await supabase.rpc("public_booking_info", { _slug: slug })).data?.[0] ?? null });
   const [step, setStep] = useState(1);
   const [party, setParty] = useState(2);
@@ -33,7 +35,9 @@ function Book() {
   const ts = d.text_styles;
   const btn = { background: d.accent_color || d.primary_color, ...textStyle(ts, "bk_button") };
   const fontCss = FONTS.find((x) => x.id === d.font)?.css;
-  const max = new Date(); max.setDate(max.getDate() + info.max_days_ahead);
+  const max = new Date();
+  if (info.max_days_ahead != null) max.setDate(max.getDate() + info.max_days_ahead);
+  const manual = (info.booking_design as Record<string, unknown> | null)?.["require_confirmation"] !== false;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr("");
@@ -62,7 +66,7 @@ function Book() {
                   <Button size="icon" variant="ghost" onClick={() => setParty(Math.min(30, party + 1))} aria-label="Mais"><Plus /></Button>
                 </div>
               </div>
-              <div><p className="mb-2 text-sm font-medium" style={textStyle(ts, "bk_label")}>Data</p><Input type="date" value={date} min={todayStr()} max={todayStr(max)} onChange={(e) => setDate(e.target.value)} /></div>
+              <div><p className="mb-2 text-sm font-medium" style={textStyle(ts, "bk_label")}>Data</p><Input type="date" value={date} min={todayStr()} max={info.max_days_ahead != null ? todayStr(max) : undefined} onChange={(e) => setDate(e.target.value)} /></div>
               <Button className="w-full" style={btn} onClick={() => { setTime(""); setStep(2); }}>Ver horários</Button>
             </div>
           )}
@@ -83,13 +87,14 @@ function Book() {
               <Input type="email" placeholder="Email (opcional)" maxLength={200} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
               <Textarea placeholder="Observações (alergias, aniversário…)" maxLength={500} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} />
               {err && <p className="text-sm text-destructive">{err}</p>}
-              <div className="flex gap-2"><Button type="button" variant="ghost" onClick={() => setStep(2)}>← Voltar</Button><Button className="flex-1" disabled={busy} style={btn}>Confirmar reserva</Button></div>
+              <div className="flex gap-2"><Button type="button" variant="ghost" onClick={() => setStep(2)}>← Voltar</Button><Button className="flex-1" disabled={busy} style={btn}>{manual ? c.request : c.confirm}</Button></div>
             </form>
           )}
           {step === 4 && (
             <div className="py-6 text-center">
               <CalendarCheck className="mx-auto h-12 w-12" style={{ color: d.accent_color || d.primary_color }} />
-              <h2 className="mt-4 text-2xl">Reserva confirmada</h2>
+              <h2 className="mt-4 text-2xl">{manual ? c.submitted : c.confirmed}</h2>
+              {manual && <p className="mt-2 text-sm text-muted-foreground">{c.waiting}</p>}
               <p className="mt-2 text-sm text-muted-foreground">{party} pessoas · {new Date(date).toLocaleDateString("pt-PT")} · {time}</p>
               <a href={`/r/${slug}`} className="mt-6 inline-block text-sm underline">Ver o menu</a>
             </div>

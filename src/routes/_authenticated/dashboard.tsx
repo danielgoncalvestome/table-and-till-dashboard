@@ -113,6 +113,7 @@ function DashboardLayout() {
         ? (await supabase.from("restaurants").select("*").eq("id", currentId).maybeSingle()).data
         : null,
   });
+  const { data: pendingCount } = useQuery({ queryKey: ["pending-reservations-count", currentId], enabled: !!currentId, refetchInterval: 15000, queryFn: async () => currentId ? (await supabase.from("reservations").select("id", { count: "exact", head: true }).eq("restaurant_id", currentId).eq("status", "pending")).count ?? 0 : 0 });
   const list = extra ? [...(mine ?? []), { role: "owner" as const, ...extra }] : mine;
 
   useEffect(() => {
@@ -401,7 +402,7 @@ function DashboardLayout() {
   const overview = path === "/dashboard" || path === "/dashboard/";
   const onRes = path === "/dashboard/reservations";
   const resTab: ResSection = isResSection(resSearch?.tab) ? resSearch.tab : "list";
-  const resSections = resSectionsFor(canAccess(current.role, perms, "room_edit"));
+  const resSections = resSectionsFor(canAccess(current.role, perms, "room_edit"), current.booking_require_confirmation || (pendingCount ?? 0) > 0);
   return (
     <RestaurantProvider restaurant={current}>
       <DashboardCustomizationProvider>

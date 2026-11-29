@@ -84,6 +84,7 @@ export function Floor({ date, onBook }: { date: string; onBook: (id: string) => 
 
 
 import { NewReservationDialog } from "./NewReservationDialog";
+import { reservationEnd } from "@/lib/booking-rules";
 import { walkInArrival } from "@/lib/walk-in";
 
 type BookingDialogProps = { date: string; tableId?: string; walkin?: boolean; onClose: () => void };
@@ -101,7 +102,7 @@ function SimpleWalkIn({ date, tableId, onClose }: { date: string; tableId?: stri
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(i); }, []);
-  const stayEnd = now + (r.meal_minutes ?? 90) * 60000;
+  const stayEnd = reservationEnd(now, r.meal_minutes, r.timezone);
   const live = tables.filter((t) => t.active).map((t) => {
     const mine = (res as Res[]).filter((x) => x.table_id === t.id && BLOCKING.includes(x.status as ResStatus)).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
     const current = mine.find((x) => x.status === "seated" || (Date.parse(x.starts_at) <= now && Date.parse(x.ends_at) > now));

@@ -908,6 +908,8 @@ export type Database = {
           booking_design: Json
           booking_enabled: boolean
           booking_open: string
+          booking_require_confirmation: boolean
+          booking_rules: Json
           buffer_minutes: number
           city: string | null
           closed_days: number[]
@@ -959,6 +961,8 @@ export type Database = {
           booking_design?: Json
           booking_enabled?: boolean
           booking_open?: string
+          booking_require_confirmation?: boolean
+          booking_rules?: Json
           buffer_minutes?: number
           city?: string | null
           closed_days?: number[]
@@ -1010,6 +1014,8 @@ export type Database = {
           booking_design?: Json
           booking_enabled?: boolean
           booking_open?: string
+          booking_require_confirmation?: boolean
+          booking_rules?: Json
           buffer_minutes?: number
           city?: string | null
           closed_days?: number[]
@@ -1447,6 +1453,14 @@ export type Database = {
           username: string
         }[]
       }
+      booking_allowed: {
+        Args: { _rules: Json; _start: string; _timezone: string }
+        Returns: boolean
+      }
+      booking_end: {
+        Args: { _rules: Json; _start: string; _timezone: string }
+        Returns: string
+      }
       can_edit_room: { Args: { _restaurant_id: string }; Returns: boolean }
       default_overview_layout: { Args: never; Returns: Json }
       dish_rating_summary: {
@@ -1559,6 +1573,10 @@ export type Database = {
         Returns: undefined
       }
       restaurant_billing_access: { Args: { _id: string }; Returns: boolean }
+      review_reservation: {
+        Args: { _accept: boolean; _id: string }
+        Returns: undefined
+      }
       set_room_mode: {
         Args: { _mode: string; _restaurant_id: string }
         Returns: undefined

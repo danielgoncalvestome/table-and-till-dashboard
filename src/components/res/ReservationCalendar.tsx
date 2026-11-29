@@ -91,17 +91,19 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
   const covers = live.reduce((a, x) => a + x.party, 0);
   const seats = shownTables.reduce((a, t) => a + t.seats, 0);
   const occ = seats ? Math.min(100, Math.round((covers / seats) * 100)) : 0;
-  const openH = Number(r.booking_open.slice(0, 2));
-  const closeH = Math.min(24, Number(r.booking_close.slice(0, 2)) + Math.ceil(r.meal_minutes / 60) + 1);
+  const openH = r.booking_open ? Number(r.booking_open.slice(0, 2)) : 0;
+  const closeH = r.booking_close ? Math.min(24, Number(r.booking_close.slice(0, 2)) + Math.ceil(r.meal_minutes / 60) + 1) : 24;
   const { slots, peak } = occupancySlots(dayRes, seats, d0(date).getTime(), openH, closeH);
   const conflicts = useMemo(() => findConflicts(res, tables, r.buffer_minutes), [res, tables, r.buffer_minutes]);
   const all = useMemo(() => { const m = new Map<string, Res>(); for (const x of [...monthRes, ...weekRes, ...remote, ...res]) m.set(x.id, x); return m; }, [monthRes, weekRes, remote, res]);
   const selected = selectedId ? all.get(selectedId) ?? null : null;
   const results = term ? [...all.values()].filter((x) => matchesSearch(x, term)).sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at)).slice(0, 8) : [];
 
-  const inv = () => { qc.invalidateQueries({ queryKey: ["reservations", r.id] }); qc.invalidateQueries({ queryKey: ["reservations-range", r.id] }); qc.invalidateQueries({ queryKey: ["res-search", r.id] }); };
+  const inv = () => { qc.invalidateQueries({ queryKey: ["pending-reservations", r.id] }); qc.invalidateQueries({ queryKey: ["reservations", r.id] }); qc.invalidateQueries({ queryKey: ["reservations-range", r.id] }); qc.invalidateQueries({ queryKey: ["res-search", r.id] }); };
   async function setStatus(id: string, status: string) {
-    const { error } = await supabase.from("reservations").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+    const { error } = status === "confirmed" && all.get(id)?.status === "pending"
+      ? await supabase.rpc("review_reservation", { _id: id, _accept: true })
+      : await supabase.from("reservations").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
     if (error) return toast.error(error.message);
     inv(); toast.success(STATUS_LABEL[status as ResStatus] ?? "Atualizada");
   }

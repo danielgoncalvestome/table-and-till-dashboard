@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Corrigir o contorno exterior dos interruptores e reduzir para 40×18; usos revistos em Definições, Pedidos, Menus, edição de pratos, widgets, administração e homepage; estados verificados com estilos do painel claro/escuro
 - [x] Reunir regras opcionais em Definições → Reservas, sem preencher valores automaticamente; sem duração, até libertar ou terminar o dia
 - [x] Ativar confirmação manual por defeito e criar a vista de reservas pendentes
 - [x] Verificar regras vazias, criação pública, confirmação e persistência com sessão; libertação antes do fim do dia, confirmação automática, telemóvel e 114 testes

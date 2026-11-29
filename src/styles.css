@@ -372,7 +372,7 @@ html.panel button.text-destructive {
   }
 }
 html.panel [data-ui="button"][data-size="icon"],
-html.panel button.rounded-full {
+html.panel button.rounded-full:not([role="switch"]) {
   border-radius: 50%;
 }
 html.panel [data-ui="button"]:active:not(:disabled) {

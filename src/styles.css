@@ -1633,6 +1633,16 @@ html.panel [role="dialog"].dish-composer { display: flex; flex-direction: column
 html.panel :is(.dish-composer, .menu-name-dialog) :is(input,textarea,select):focus-visible { outline: none; outline-offset: 0; border-color: var(--ring); box-shadow: inset 0 0 0 1px var(--ring); }
 html.panel .dish-composer :is(input,select) { min-height: 42px; }
 html.panel .dish-composer .dish-name-input { font-size: 18px; height: 46px; }
+html.panel .dish-essential-grid { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 20px; align-items: start; }
+html.panel .dish-price-category-grid { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; }
+html.panel .dish-primary-photo > button, html.panel .dish-primary-photo > div > img { height: 138px; }
+html.panel .dish-primary-photo > button { padding: 12px; border-width: 1px; background: var(--panel-field); }
+html.panel .dish-primary-photo > button > span { padding-inline: 0; font-size: 12px; }
+@media (max-width: 479px) {
+  html.panel .dish-essential-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  html.panel .dish-primary-photo { order: 1; }
+  html.panel .dish-primary-photo > button, html.panel .dish-primary-photo > div > img { height: 128px; }
+}
 html.panel .menu-optional > button { border-radius: 0; font-weight: 450; }
 @media (hover: hover) and (pointer: fine) {
   .menu-drag, .menu-row-actions { opacity: 0.4; transition: opacity 150ms ease; }

@@ -86,18 +86,25 @@ export function DishDialog({ dish, cats, restaurantId, defaultCategoryId, open, 
       <DialogHeader className="border-b px-6 py-5 text-left"><DialogTitle className="flex items-center gap-3"><Utensils className="size-5 text-muted-foreground" />{dish ? c.editDish : c.newDish}</DialogTitle></DialogHeader>
       <form onSubmit={save} className="flex min-h-0 flex-col">
         <div className="dish-composer-scroll space-y-5 overflow-y-auto px-6 py-5">
-          <div className="space-y-2"><Label htmlFor="dish-name">{c.dishName}</Label><Input id="dish-name" autoFocus required value={f.name} onChange={e => setF({...f,name:e.target.value})} className="dish-name-input" /></div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2"><Label htmlFor="dish-price">{c.price}</Label><Input id="dish-price" required inputMode="decimal" value={f.price} onChange={e => setF({...f,price:e.target.value})} /></div>
-            <div className="space-y-2"><Label htmlFor="dish-category">{t('dish.category')}</Label><select id="dish-category" className="h-10 w-full px-3 text-sm" value={f.category_id} onChange={e => setF({...f,category_id:e.target.value})}>{cats.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}</select></div>
+          <div className="dish-essential-grid">
+            <div className="dish-primary-photo min-w-0 space-y-2" role="group" aria-labelledby="dish-photo-label">
+              <Label id="dish-photo-label" className="text-xs text-muted-foreground">{c.mainPhoto}</Label>
+              <ImageUploadField value={f.image_url || undefined} accept="image/jpeg,image/png,image/webp" disabled={busy} onFile={files => onFile(files?.[0])} onRemove={() => setF({...f,image_url:''})} hint={c.optional} />
+            </div>
+            <div className="min-w-0 space-y-4">
+              <div className="space-y-2"><Label htmlFor="dish-name" className="text-xs text-muted-foreground">{c.dishName}</Label><Input id="dish-name" autoFocus required value={f.name} onChange={e => setF({...f,name:e.target.value})} className="dish-name-input" /></div>
+              <div className="dish-price-category-grid">
+                <div className="min-w-0 space-y-2"><Label htmlFor="dish-price" className="text-xs text-muted-foreground">{c.price}</Label><Input id="dish-price" required inputMode="decimal" value={f.price} onChange={e => setF({...f,price:e.target.value})} /></div>
+                <div className="min-w-0 space-y-2"><Label htmlFor="dish-category" className="text-xs text-muted-foreground">{t('dish.category')}</Label><select id="dish-category" className="h-10 w-full min-w-0 px-3 text-sm" value={f.category_id} onChange={e => setF({...f,category_id:e.target.value})}>{cats.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}</select></div>
+              </div>
+            </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 border-y py-3">
             <label className="flex items-center gap-2 text-sm"><Switch checked={f.available} onCheckedChange={available => setF({...f,available})} />{t('dish.available')}</label>
             <label className="flex items-center gap-2 text-sm"><Star className="size-4 text-muted-foreground" /><span>{t('dish.featured')}</span><Switch checked={f.featured} onCheckedChange={featured => setF({...f,featured})} /></label>
           </div>
           <div key={`${dish?.id ?? 'new'}-${open}`}>
-            <MenuOptionalSection title={c.photo} icon={ImagePlus} filled={!!f.image_url || !!f.gallery.length}>
-              <ImageUploadField value={f.image_url || undefined} accept="image/jpeg,image/png,image/webp" disabled={busy} onFile={files => onFile(files?.[0])} onRemove={() => setF({...f,image_url:''})} />
+            <MenuOptionalSection title={c.gallery} icon={ImagePlus} filled={!!f.gallery.length}>
               <div className="space-y-2"><Label>{c.gallery}</Label><div className="grid grid-cols-2 gap-2">
                 {f.gallery.map((g,i) => <ImageUploadField key={`${g}-${i}`} value={g} disabled={busy} onFile={files => {const file=files?.[0]; if(!file) return; void (async()=>{try{setBusy(true);const url=await uploadImage(restaurantId,file);setF(p=>({...p,gallery:p.gallery.map((x,j)=>j===i?url:x)}));}catch{toast.error(t('common.error'));}finally{setBusy(false);}})();}} onRemove={()=>setF(p=>({...p,gallery:p.gallery.filter((_,j)=>j!==i)}))} />)}
                 <ImageUploadField accept="image/jpeg,image/png,image/webp" multiple disabled={busy} onFile={onGallery} hint={c.extraImages} />

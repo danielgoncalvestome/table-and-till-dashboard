@@ -57,3 +57,6 @@
 - [x] Barra fina, tipografia Apple global e acabamento claro/escuro sem desfoque em listas
 - [x] Validar sessão real, movimento, personalização, computador e telemóvel
 - [x] Ligações públicas: substituir menutap.pt por crumb.pt em todos os textos e links (homepage, painel, administração, termos, privacidade, criação de espaço)
+- [x] Seletor de categoria moderno e minimalista, com fundo da cor da janela
+- [x] Trocar a ordem do texto e do interruptor em Disponível/Destaque e adicionar ícone antes de «Disponível»
+- [x] «Disponível» e «Destaque» um ao lado do outro

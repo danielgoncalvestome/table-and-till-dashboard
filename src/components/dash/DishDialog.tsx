@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Clock, FileText, Flame, ImagePlus, Languages, Leaf, Loader2, Plus, ShieldCheck, Sparkles, Star, Tag, Utensils } from "lucide-react";
+import { Check, CircleCheck, Clock, FileText, Flame, ImagePlus, Languages, Leaf, Loader2, Plus, ShieldCheck, Sparkles, Star, Tag, Utensils } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { useI18n, useMenuEditorCopy } from "@/lib/i18n";
@@ -95,10 +96,10 @@ export function DishDialog({ dish, cats, restaurantId, defaultCategoryId, open, 
               <div className="space-y-1.5"><Label htmlFor="dish-name" className="dish-field-label">{c.dishName}</Label><Input id="dish-name" autoFocus required value={f.name} onChange={e => setF({...f,name:e.target.value})} className="dish-name-input" /></div>
               <div className="dish-price-category-grid">
                 <div className="min-w-0 space-y-1.5"><Label htmlFor="dish-price" className="dish-field-label">{c.price}</Label><Input id="dish-price" required inputMode="decimal" value={f.price} onChange={e => setF({...f,price:e.target.value})} className="dish-compact-input" /></div>
-                <div className="min-w-0 space-y-1.5"><Label htmlFor="dish-category" className="dish-field-label">{t('dish.category')}</Label><select id="dish-category" className="dish-compact-select" value={f.category_id} onChange={e => setF({...f,category_id:e.target.value})}>{cats.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}</select></div>
+                <div className="min-w-0 space-y-1.5"><Label htmlFor="dish-category" className="dish-field-label">{t('dish.category')}</Label><Select value={f.category_id} onValueChange={category_id => setF({...f,category_id})}><SelectTrigger id="dish-category" data-selection="plain" className="dish-compact-select"><SelectValue placeholder={t('dish.category')} /></SelectTrigger><SelectContent className="dish-category-list" align="start" sideOffset={4}>{cats.map(cat => <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>)}</SelectContent></Select></div>
               </div>
               <div className="dish-availability-row">
-                <label className="dish-toggle-label"><Switch checked={f.available} onCheckedChange={available => setF({...f,available})} />{t('dish.available')}</label>
+                <label className="dish-toggle-label"><CircleCheck className="size-3.5 text-muted-foreground" /><span>{t('dish.available')}</span><Switch checked={f.available} onCheckedChange={available => setF({...f,available})} /></label>
                 <label className="dish-toggle-label"><Star className="size-3.5 text-muted-foreground" /><span>{t('dish.featured')}</span><Switch checked={f.featured} onCheckedChange={featured => setF({...f,featured})} /></label>
               </div>
             </div>

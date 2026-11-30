@@ -5,6 +5,7 @@ export type MenuDesign = {
   font: string; template: string; logo_url: string; cover_url: string;
   cover_color: string; text_styles: TextStyles;
   booking_background_url?: string; booking_card_style?: "glass" | "soft" | "square" | "outline";
+  booking_time_style?: "picker" | "slots";
 };
 export type DesignPair = { menu: MenuDesign; reservas: MenuDesign };
 export type DesignHistory = { past: DesignPair[]; current: DesignPair; future: DesignPair[] };

@@ -71,7 +71,7 @@ function DesignWorkspace({ r, refresh }: { r: Row; refresh: () => void }) {
     try {
       const menuChanged = JSON.stringify(snapshot.menu) !== JSON.stringify(baseline.menu);
       const bookingChanged = JSON.stringify(snapshot.reservas) !== JSON.stringify(baseline.reservas);
-      const { booking_background_url: _bookingBackground, booking_card_style: _bookingCard, ...menuPayload } = snapshot.menu;
+      const { booking_background_url: _bookingBackground, booking_card_style: _bookingCard, booking_time_style: _bookingTime, ...menuPayload } = snapshot.menu;
       const payload = {
         ...(menuChanged ? { ...menuPayload, logo_url: snapshot.menu.logo_url || null, cover_url: snapshot.menu.cover_url || null, cover_color: snapshot.menu.cover_color || null, text_styles: snapshot.menu.text_styles as never } : {}),
         ...(bookingChanged ? { booking_design: { ...(r.booking_design ?? {}), ...bookingAppearancePatch(snapshot.reservas) } as never } : {}),
@@ -169,5 +169,5 @@ function LivePreview({ f, r, pt, data }: { f: F; r: Row; pt: boolean; data?: Pre
 
 function BookingPreview({ f, name, simple }: { f: F; name: string; simple: boolean }) {
   const [party, setParty] = useState(2); const [date, setDate] = useState(todayStr()); const [time, setTime] = useState("20:00");
-  return <BookingAppearance f={f} name={name} onClose={() => {}}><BookingFirstStep preview party={party} date={date} minDate={todayStr()} partyMax={simple ? undefined : 30} onParty={setParty} onDate={setDate} onNext={() => {}} slots={["19:00", "19:30", "20:00", "20:30", "21:00", "21:30"]} selectedTime={time} onTime={setTime} /></BookingAppearance>;
+  return <BookingAppearance f={f} name={name} onClose={() => {}}><BookingFirstStep preview timeStyle={f.booking_time_style} party={party} date={date} minDate={todayStr()} partyMax={simple ? undefined : 30} onParty={setParty} onDate={setDate} onNext={() => {}} slots={["19:00", "19:30", "20:00", "20:30", "21:00", "21:30"]} selectedTime={time} onTime={setTime} /></BookingAppearance>;
 }

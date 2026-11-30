@@ -7,13 +7,16 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { useRestaurant } from '@/lib/restaurant';
 import { bookingRules } from '@/lib/booking-rules';
-import { useBookingCopy } from '@/lib/i18n';
+import { bookingAppearance } from '@/lib/booking-design';
+import { useBookingCopy, useBookingVisualCopy } from '@/lib/i18n';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 
 export function BookingSettings() {
   const { restaurant: r, refresh } = useRestaurant();
   const c = useBookingCopy();
+  const visual = useBookingVisualCopy();
+  const [showSlots, setShowSlots] = useState(bookingAppearance(r.booking_design).booking_time_style === 'slots');
   const [f, setF] = useState(() => {
     const b = bookingRules(r.booking_rules);
     return { open: b.open ?? '', close: b.close ?? '', duration: b.duration?.toString() ?? '', buffer: b.buffer?.toString() ?? '', notice: b.notice?.toString() ?? '', advance: b.advance?.toString() ?? '', tolerance: b.tolerance?.toString() ?? '', timezone: b.timezone ?? '' };
@@ -32,7 +35,7 @@ export function BookingSettings() {
     if (first.current) { first.current = false; return; }
     const id = setTimeout(() => { void save(); }, 700);
     return () => clearTimeout(id);
-  }, [f, online, manual, simple]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [f, online, manual, simple, showSlots]); // eslint-disable-line react-hooks/exhaustive-deps
   async function save() {
     if (f.open && f.close && f.open > f.close) return toast.error(c.hoursInvalid);
     if (f.timezone.trim()) { try { new Intl.DateTimeFormat('pt-PT', { timeZone: f.timezone.trim() }); } catch { return toast.error(c.timezoneInvalid); } }
@@ -45,7 +48,7 @@ export function BookingSettings() {
       rules[key] = n;
     }
     setBusy(true);
-    const { error } = await supabase.from('restaurants').update({ booking_rules: rules, booking_enabled: online, booking_require_confirmation: manual, booking_simple_mode: simple }).eq('id', r.id);
+    const { error } = await supabase.from('restaurants').update({ booking_rules: rules, booking_enabled: online, booking_require_confirmation: manual, booking_simple_mode: simple, booking_design: { ...((r.booking_design ?? {}) as Record<string, Json>), booking_time_style: showSlots ? 'slots' : 'picker' } }).eq('id', r.id);
     setBusy(false);
     if (error) return toast.error(error.message.includes('invalid_timezone') ? c.timezoneInvalid : c.invalid);
     refresh();
@@ -54,6 +57,7 @@ export function BookingSettings() {
     <div className="divide-y rounded-xl border bg-card px-4">
       {[{ id: 'booking-simple', icon: CalendarDays, label: c.simple, value: simple, change: (value: boolean) => value ? setSimpleWarning(true) : setSimple(false) }, { id: 'booking-online', icon: Globe, label: c.online, value: online, change: setOnline }, { id: 'booking-manual', icon: ShieldCheck, label: c.manual, value: manual, change: setManual }].map(x => <div key={x.id} className="flex items-center gap-3 py-4"><x.icon className="size-5 shrink-0 text-muted-foreground" /><label htmlFor={x.id} className="flex-1 text-sm font-medium">{x.label}</label><Switch id={x.id} checked={x.value} onCheckedChange={x.change} /></div>)}
     </div>
+    <div className="flex items-center gap-3 border-b pb-6"><Clock className="size-5 shrink-0 text-muted-foreground" /><label htmlFor="booking-slots" className="flex-1 text-sm font-medium">{visual.availableSlots}</label><Switch id="booking-slots" checked={showSlots} onCheckedChange={setShowSlots} /></div>
     <section className="space-y-4 border-b pb-6"><h3 className="flex items-center gap-2 text-sm font-semibold"><Clock className="size-4 text-muted-foreground" />{c.hours}</h3><div className="grid gap-4 sm:grid-cols-2">{field('open', c.open, Clock, 'time')}{field('close', c.close, Clock, 'time')}{field('timezone', c.timezone, Globe, 'text')}</div></section>
     {!simple && <section className="space-y-4 border-b pb-6"><h3 className="flex items-center gap-2 text-sm font-semibold"><Hourglass className="size-4 text-muted-foreground" />{c.timing}</h3><div className="grid gap-4 sm:grid-cols-2">{field('duration', c.duration, Hourglass)}{field('buffer', c.buffer, Clock)}{field('tolerance', c.tolerance, Clock)}</div>{!f.duration && <p className="text-xs text-muted-foreground">{c.untilEnd}</p>}</section>}
     <section className="space-y-4 border-b pb-6"><h3 className="flex items-center gap-2 text-sm font-semibold"><CalendarRange className="size-4 text-muted-foreground" />{c.advance}</h3><div className="grid gap-4 sm:grid-cols-2">{field('notice', c.notice, Clock)}{field('advance', c.limit, CalendarRange)}</div></section>

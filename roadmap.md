@@ -74,3 +74,6 @@
 - [x] Substituir botões ovais por retângulos de cantos arredondados em toda a aplicação, sem alterar interruptores
 - [ ] Ajustar reservas ao ecrã móvel sem scroll vertical, com horários paginados, letra menor e animações; verificar página pública e pré-visualização
 - [ ] Permitir escolher a cor da letra das reservas no editor e aplicar na página pública
+
+- [ ] Reservas: ícones com 2/3/4 pessoas, deslizar entre semanas, seletor de horas por defeito e opção de horários disponíveis nas definições
+- [ ] Aplicar a cor de fundo do espaço a toda a página e verificar todos os passos, teclado móvel e gravação real

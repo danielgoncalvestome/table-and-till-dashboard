@@ -58,6 +58,7 @@ function TimePicker({ times, selected, onChange }: { times: string[]; selected: 
   const minutes = times.filter(s => s.slice(0, 2) === hour);
   const hourIndex = hours.indexOf(hour);
   const minuteIndex = minutes.indexOf(active);
+  useEffect(() => { if (active && active !== selected) onChange(active); }, [active, selected, onChange]);
   return <div className="booking-time-picker" aria-label={c.selectTime}>
     {[{ label: c.hours, value: hour, index: hourIndex, length: hours.length, change: (delta: number) => { const next = hours[hourIndex + delta]; if (next) onChange(timeAtHour(times, next, active)); } },
       { label: c.minutes, value: active.slice(3, 5), index: minuteIndex, length: minutes.length, change: (delta: number) => { const next = minutes[minuteIndex + delta]; if (next) onChange(next); } }].map((column, i) => <div className="booking-time-column" key={column.label}>

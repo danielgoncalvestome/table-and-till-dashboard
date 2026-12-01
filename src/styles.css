@@ -1925,3 +1925,46 @@ html a.rounded-full {
 html.panel .booking-reference h1, html.panel .booking-reference h2 { font-family: inherit; font-weight: 500; letter-spacing: 0; }
 html.panel .booking-reference h1 { font-size: 14px; }
 html.panel .booking-reference h2 { font-size: 14px; }
+
+/* Liquid Glass surfaces: blur only on windows and overlays; scrolling cards keep the glass look without backdrop-filter. */
+html.panel {
+  --background: oklch(0.968 0.002 255);
+  --glass-surface: linear-gradient(145deg, oklch(1 0 0 / 0.85), oklch(1 0 0 / 0.7));
+  --glass-card: linear-gradient(145deg, oklch(1 0 0 / 0.92), oklch(0.995 0.001 255 / 0.8));
+  --glass-border: oklch(1 0 0 / 0.7);
+  --glass-edge: oklch(0.28 0.012 260 / 0.08);
+  --glass-highlight: inset 0 1px 0 oklch(1 0 0 / 0.8);
+  --shadow-glass: var(--glass-highlight), 0 0 0 1px var(--glass-edge), 0 18px 50px -20px oklch(0.25 0.01 260 / 0.22), 0 2px 6px oklch(0.25 0.01 260 / 0.04);
+  --shadow-glass-card: var(--glass-highlight), 0 0 0 1px var(--glass-edge), 0 10px 30px -18px oklch(0.25 0.01 260 / 0.18);
+  --panel-overlay: oklch(0.2 0.01 260 / 0.22);
+}
+html.panel.dark {
+  --glass-surface: linear-gradient(145deg, oklch(0.4 0.022 265 / 0.82), oklch(0.33 0.022 265 / 0.7));
+  --glass-card: linear-gradient(145deg, oklch(0.36 0.022 265 / 0.95), oklch(0.32 0.022 265 / 0.88));
+  --glass-border: oklch(1 0 0 / 0.1);
+  --glass-edge: oklch(0 0 0 / 0.25);
+  --glass-highlight: inset 0 1px 0 oklch(1 0 0 / 0.12);
+  --shadow-glass: var(--glass-highlight), 0 0 0 1px var(--glass-edge), 0 22px 56px -20px oklch(0 0 0 / 0.55);
+  --shadow-glass-card: var(--glass-highlight), 0 0 0 1px var(--glass-edge), 0 12px 30px -18px oklch(0 0 0 / 0.45);
+  --panel-overlay: oklch(0.1 0.01 265 / 0.25);
+}
+html.panel [data-ui="dialog-overlay"] { background: var(--panel-overlay); backdrop-filter: blur(4px); }
+html.panel :is([role="dialog"], [role="alertdialog"]):not(.booking-reference *) {
+  background: var(--glass-surface);
+  backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-glass);
+}
+html.panel :is([role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > [data-state="open"]) {
+  background: var(--glass-surface);
+  backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+}
+html.panel :is([data-slot="card"], .bg-card.border, .bg-card.rounded-xl, .bg-card.rounded-2xl):not(button):not(.public-menu *):not(.booking-reference *) {
+  background: var(--glass-card);
+  border-color: var(--glass-border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-glass-card);
+}

@@ -456,7 +456,7 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
         />
         {order ? (
           <>
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="min-h-0 flex-1 overflow-hidden">
               <div className="live-order-highlight">
                 <div className="mb-2 flex items-center gap-1.5">
                   <span
@@ -570,7 +570,7 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
           title={c.alerts}
           action={<span className="widget-counter">{d.alerts.length}</span>}
         />
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-hidden">
           {d.alerts.length ? (
             d.alerts.map((a, i) => (
               <Link key={i} to={a.to} className="operational-alert">
@@ -616,7 +616,7 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
     return (
       <div className="flex h-full min-h-0 flex-col">
         <WidgetTitle icon={Brain} title={c.intelligence} />
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-hidden">
           {d.intelligence.length ? (
             <ul className="space-y-3 text-xs">
               {d.intelligence.map((text, i) => (
@@ -636,7 +636,7 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
     return (
       <div className="flex h-full min-h-0 flex-col">
         <WidgetTitle icon={Utensils} title={c.popular} />
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-hidden">
           {d.popular.length ? (
             d.popular.map((x, i) => (
               <div className="mb-3" key={x.name}>
@@ -663,7 +663,7 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
     return (
       <div className="flex h-full min-h-0 flex-col">
         <WidgetTitle icon={Utensils} title={c.menu} />
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-hidden">
           <p className="mb-3 text-2xl font-semibold tabular-nums">
             {d.dishes.length}
             <span className="ml-2 text-xs font-normal text-muted-foreground">
@@ -696,7 +696,7 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
     return (
       <div className="flex h-full min-h-0 flex-col">
         <WidgetTitle icon={id === "allergens" ? AlertTriangle : Utensils} title={c[id]} />
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-hidden">
           {(id === "allergens" ? d.unverified : d.dishes).map((dish) => (
             <div key={dish.id} className="flex items-center gap-2 border-b py-2.5 text-xs">
               {dish.image_url && (
@@ -731,7 +731,7 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <WidgetTitle icon={CalendarDays} title={c[id]} />
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-hidden">
         {list.length ? (
           list.map((x) => (
             <div key={x.id} className="flex gap-2 border-b py-3">

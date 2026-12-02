@@ -1968,3 +1968,13 @@ html.panel :is([data-slot="card"], .bg-card.border, .bg-card.rounded-xl, .bg-car
   border-radius: 1rem;
   box-shadow: var(--shadow-glass-card);
 }
+
+/* Dashboard widgets never scroll: content adapts and clips to the widget size. */
+html.panel .workspace-grid .workspace-widget,
+html.panel .workspace-grid .workspace-widget * { scrollbar-width: none; }
+html.panel .workspace-grid .workspace-widget *::-webkit-scrollbar { display: none; }
+html.panel .workspace-grid .workspace-widget .overflow-y-auto,
+html.panel .workspace-grid .workspace-widget .overflow-auto { overflow: hidden; }
+@media (max-height: 820px) {
+  html.panel .workspace-grid .workspace-widget { font-size: clamp(11px, 1.6vh, 14px); padding: clamp(6px, 1vw, 12px); }
+}

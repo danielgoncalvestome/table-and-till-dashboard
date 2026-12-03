@@ -939,10 +939,10 @@ html.panel .panel-menubar .menubar-word.menubar-name { font-weight: 700 !importa
 /* Inactive section words in the bar are dimmed; the active one keeps the plain colour. */
 html.panel .panel-menubar .menubar-word.menubar-muted { color: var(--muted-foreground); }
 html.panel .panel-menubar :is(button, a).menubar-word:hover { color: var(--foreground); }
-@media (max-width: 639px) {
-  html.panel .dashboard-menubar { height: auto; min-height: 56px; padding-top: 4px; padding-bottom: 4px; }
-  html.panel .dashboard-menubar + .overview-main { height: calc(100dvh - 56px); }
-  html.panel .dashboard-menubar + .overview-main .widget-catalogue { top: 56px; }
+@media (max-width: 767px) {
+  html.panel .dashboard-menubar { height: 40px; min-height: 40px; padding-top: 4px; padding-bottom: 4px; }
+  html.panel .dashboard-menubar + .overview-main { height: calc(100dvh - 40px); }
+  html.panel .dashboard-menubar + .overview-main .widget-catalogue { top: 40px; }
 }
 html.panel .workspace-overview {
   height: 100dvh;
@@ -1341,15 +1341,38 @@ html.panel .summary-value {
   html.panel .overview-main {
     padding: 12px 8px 110px;
   }
+  html.panel .dock-wrap {
+    bottom: 6px;
+  }
   html.panel .dock-bar {
     --dock-icon-size: 30px;
     --dock-item-size: 34px;
     gap: 2px;
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 6px;
+    padding: 4px 5px 3px;
+    border-radius: 18px;
+  }
+  html.panel .dock-bar [data-ui="button"].dock-item {
+    height: calc(var(--dock-icon-size) + 4px) !important;
+    min-height: 0;
+  }
+  html.panel .dock-system-controls [data-ui="button"] {
+    min-height: 28px;
+  }
+  html.panel .dock-item > span:last-child {
+    width: 2px;
+    height: 2px;
+    margin-top: 0;
+  }
+  html.panel .dock-divider {
+    height: 22px;
+    margin-bottom: 2px;
   }
   html.panel .dock-system-controls {
+    height: 32px;
+    min-height: 32px;
+    bottom: calc(100% + 6px);
     opacity: 1;
   }
   html.panel .dock-item,
@@ -1358,7 +1381,7 @@ html.panel .summary-value {
   }
   html.panel .dock-config-panel {
     position: fixed;
-    bottom: 120px;
+    bottom: 104px;
     left: 12px;
     right: 12px;
     width: auto;
@@ -1444,33 +1467,78 @@ html.panel .kpi-capsule > svg circle:first-child {
 }
 @media (max-width: 767px) {
   html.panel .overview-main.with-dock {
-    padding-bottom: 150px;
+    padding-bottom: 104px;
   }
 }
 .mobile-kpis {
-  display: flex;
-  gap: 8px;
-  height: 86px;
-  margin-bottom: 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  height: 72px;
+  margin-bottom: 8px;
+  overflow: hidden;
 }
 .mobile-kpis > div {
-  flex: 0 0 155px;
+  min-width: 0;
   height: 100%;
 }
 html.panel .mobile-kpis .workspace-widget {
-  padding: 10px;
+  padding: 6px 3px;
+  overflow: hidden;
+  border-radius: 14px;
+}
+html.panel .mobile-kpis .workspace-widget:has(> .kpi-capsule) {
+  overflow: hidden;
+}
+html.panel .mobile-kpis .kpi-capsule {
+  min-height: 0;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+}
+html.panel .mobile-kpis .kpi-capsule > div {
+  width: 100%;
+  min-width: 0;
+  flex: 0 1 auto;
 }
 html.panel .mobile-kpis .kpi-symbol {
-  width: 30px;
-  height: 30px;
+  width: 22px;
+  height: 22px;
+}
+html.panel .mobile-kpis .kpi-symbol svg {
+  width: 13px;
+  height: 13px;
+}
+html.panel .mobile-kpis .occupancy-ring {
+  width: 26px;
+  height: 26px;
+}
+html.panel .mobile-kpis .occupancy-ring .kpi-symbol {
+  width: 20px;
+  height: 20px;
+}
+html.panel .mobile-kpis .kpi-value {
+  font-size: 15px;
+  line-height: 1.05;
+}
+html.panel .mobile-kpis .kpi-capsule p:last-child {
+  overflow: hidden;
+  font-size: 8px;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .mobile-kpis + .mobile-widget-rail {
-  height: calc(100% - 128px);
+  height: calc(100% - 112px);
 }
 html.panel .workspace-widget-people .kpi-capsule p:last-child {
   white-space: normal;
+}
+html.panel .mobile-kpis .workspace-widget-people .kpi-capsule p:last-child {
+  white-space: nowrap;
 }
 html.panel .quick-action-art {
   width: 75%;

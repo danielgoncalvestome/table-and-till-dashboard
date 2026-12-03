@@ -77,3 +77,9 @@
 
 - [x] Reservas: ícones com 2/3/4 pessoas, deslizar entre semanas, seletor de horas por defeito e opção de horários disponíveis nas definições
 - [x] Aplicar a cor de fundo do espaço a toda a página e verificar todos os passos, teclado móvel e gravação real
+
+## Vista móvel do painel
+- [x] Reduzir a dock móvel para 41 px e o afastamento inferior para 6 px
+- [x] Esconder o botão do menu lateral com a dock ativa e retirar logótipo/nome do espaço da barra móvel de 40 px
+- [x] Dispôr os cinco indicadores numa grelha compacta acima do carrossel, sem scroll horizontal
+- [x] Verificar em 402×725 e 320×568, alternância Dock/menu lateral e computador inalterado; espaço de teste removido

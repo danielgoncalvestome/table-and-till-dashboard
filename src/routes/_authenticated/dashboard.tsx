@@ -429,18 +429,20 @@ function DashboardLayout() {
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <header className="panel-menubar dashboard-menubar sticky top-0 z-40 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b px-2 sm:px-3">
-              <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-1.5 sm:flex">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className={`${iconBtn} row-span-2 shrink-0 !h-7 !w-7 md:hidden`}
-                  onClick={() => setMobileNav(true)}
-                  aria-label="Menu"
-                >
-                  <MenuIcon className="h-4 w-4" />
-                </Button>
-                <div className="flex min-w-0 items-center gap-2">
+            <header className="panel-menubar dashboard-menubar sticky top-0 z-40 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 border-b px-2 sm:gap-2 sm:px-3">
+              <div className="flex min-w-0 items-center gap-1.5">
+                {!mini && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className={`${iconBtn} shrink-0 !h-7 !w-7 md:hidden`}
+                    onClick={() => setMobileNav(true)}
+                    aria-label="Menu"
+                  >
+                    <MenuIcon className="h-4 w-4" />
+                  </Button>
+                )}
+                <div className="hidden min-w-0 items-center gap-2 md:flex">
                   <Link to="/dashboard" className="inline-flex shrink-0 items-center px-1" aria-label="Crumb">
                     <span role="img" aria-label="Crumb" className="grid h-5 w-5 shrink-0 place-items-center">
                       {logoUnavailable ? (

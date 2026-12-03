@@ -349,7 +349,7 @@ html.panel.dark {
 }
 .theme-bordeaux {
   --primary: var(--bordeaux);
-  --primary-foreground: oklch(0.98 0.005 250);
+  --primary-foreground: oklch(0.975 0.008 85);
   --secondary: oklch(0.93 0.025 15);
   --secondary-foreground: var(--bordeaux);
   --accent: oklch(0.9 0.04 15);
@@ -1980,21 +1980,21 @@ html.panel .booking-reference h2 { font-size: 14px; }
 
 /* Liquid Glass surfaces: blur only on windows and overlays; scrolling cards keep the glass look without backdrop-filter. */
 html.panel {
-  --background: oklch(0.975 0.005 250);
-  --glass-surface: oklch(0.978 0.007 250 / 0.82);
-  --glass-card: oklch(0.978 0.007 250 / 0.88);
-  --glass-border: oklch(1 0 0 / 0.55);
-  --glass-edge: oklch(0.28 0 0 / 0.045);
-  --glass-highlight: inset 0 1px 0 oklch(1 0 0 / 0.65);
+  --background: oklch(0.968 0.002 255);
+  --glass-surface: oklch(1 0 0 / 0.78);
+  --glass-card: oklch(1 0 0 / 0.86);
+  --glass-border: oklch(1 0 0 / 0.7);
+  --glass-edge: oklch(0.28 0.012 260 / 0.08);
+  --glass-highlight: inset 0 1px 0 oklch(1 0 0 / 0.8);
   --glass-radius: 22px;
   --shadow-glass: var(--glass-highlight), 0 0 0 1px var(--glass-edge), 0 10px 24px -18px oklch(0.2 0 0 / 0.14);
   --shadow-glass-card: var(--glass-highlight), 0 0 0 1px var(--glass-edge), 0 6px 14px -12px oklch(0.2 0 0 / 0.1);
   --panel-overlay: oklch(0.2 0.01 260 / 0.22);
 }
 html.panel.dark {
-  --glass-surface: oklch(0.34 0.008 265 / 0.88);
-  --glass-card: oklch(0.34 0.008 265 / 0.94);
-  --glass-border: oklch(1 0 0 / 0.085);
+  --glass-surface: oklch(0.37 0.022 265 / 0.78);
+  --glass-card: oklch(0.35 0.022 265 / 0.92);
+  --glass-border: oklch(1 0 0 / 0.1);
   --glass-edge: oklch(0 0 0 / 0.25);
   --glass-highlight: inset 0 1px 0 oklch(1 0 0 / 0.12);
   --shadow-glass: var(--glass-highlight), 0 0 0 1px var(--glass-edge), 0 10px 24px -18px oklch(0 0 0 / 0.32);
@@ -2024,7 +2024,7 @@ html.panel :is([data-slot="card"], .bg-card.border, .bg-card.rounded-xl, .bg-car
 
 /* Mobile side menu: same window family as the app's dialogs, but fully opaque so the page behind never shows through. */
 html.panel .panel-mobile-nav {
-  background: oklch(0.99 0.006 250 / 1);
+  background: oklch(1 0 0 / 1);
   border-right: 1px solid var(--glass-border);
   box-shadow: var(--shadow-glass);
 }
@@ -2090,8 +2090,8 @@ html.panel [role="dialog"].product-editor { height: min(860px, calc(100dvh - 32p
 }
 
 /* Liquid Glass v2: neutral off-white canvas and glass on every workspace card, widget and section (blur on cards is a trial; revert here if scrolling slows). */
-html.panel { --background: oklch(0.975 0.005 250); --workspace-widget: var(--glass-surface); --workspace-stroke: var(--glass-border); --workspace-shadow: var(--shadow-glass-card); }
-html.panel.dark { --background: oklch(0.2 0.012 255); }
+html.panel { --background: oklch(0.972 0 0); --workspace-widget: var(--glass-surface); --workspace-stroke: var(--glass-border); --workspace-shadow: var(--shadow-glass-card); }
+html.panel.dark { --background: oklch(0.2 0 0); }
 html.panel body, html.panel main.workspace-content { background: var(--background) !important; background-image: none !important; }
 html.panel [data-ui="dialog-overlay"] { background: var(--panel-overlay) !important; backdrop-filter: blur(16px); }
 html.panel .panel-mobile-scrim { background: var(--panel-overlay) !important; backdrop-filter: blur(4px); }

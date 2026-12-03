@@ -85,3 +85,4 @@
 - [x] Verificar em 402×725 e 320×568, alternância Dock/menu lateral e computador inalterado; espaço de teste removido
 - [x] Passar todos os brancos do painel para branco frio (superfícies de vidro, fundo, menu lateral móvel, tema bordeaux)
 - [x] Reduzir sombras exageradas (janelas, cartões, widgets, barra inferior)
+- [x] Repor os tons de cor de antes do branco quente (vidro neutro) mantendo as sombras reduzidas

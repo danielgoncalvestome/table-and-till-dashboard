@@ -146,3 +146,4 @@
 - [x] Zoom predefinido da planta menos afastado e grelha a cobrir as margens do ecrã
 - [x] Editor de planta: grelha sempre visível em todo o fundo
 - [x] Salas: tamanho anterior de 64% como novo 100%, com grelha a acompanhar o zoom (verificado a 80%, 100% e 125%)
+- [x] Notificações Liquid Glass no topo direito com entrada/saída vertical e desfoque local durante quatro segundos

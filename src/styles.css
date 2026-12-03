@@ -2103,3 +2103,18 @@ html.panel [role="dialog"].product-editor { height: min(860px, calc(100dvh - 32p
   .product-editor-nav { flex-direction: column; overflow: visible; padding: 16px 12px; border-bottom: 0; border-right: 1px solid var(--border); }
   .product-editor-preview { display: block; min-height: 0; padding: 16px 16px 16px 0; }
 }
+
+/* Liquid Glass v2: neutral off-white canvas and glass on every workspace card, widget and section (blur on cards is a trial; revert here if scrolling slows). */
+html.panel { --background: oklch(0.972 0 0); --workspace-widget: var(--glass-surface); --workspace-stroke: var(--glass-border); --workspace-shadow: var(--shadow-glass-card); }
+html.panel.dark { --background: oklch(0.2 0 0); }
+html.panel body, html.panel main.workspace-content { background: var(--background) !important; background-image: none !important; }
+html.panel [data-ui="dialog-overlay"], html.panel .panel-mobile-scrim { background: oklch(0 0 0 / 0.22) !important; backdrop-filter: blur(4px); }
+html.panel :is(.workspace-widget, [data-slot="card"], .bg-card.border, .bg-card.rounded-xl, .bg-card.rounded-2xl, .menu-dish-card, .res-cal, .menu-workbench section, main.workspace-content section.border):not(button):not(.public-menu *):not(.booking-reference *) {
+  background: var(--glass-surface);
+  backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-glass);
+}
+html.panel [data-ui="button"]:not([data-variant="default"]):not([data-variant="destructive"]):not(:hover):not([data-state="on"]):not([aria-pressed="true"]) { background-color: transparent; box-shadow: none; }
+html.panel [data-ui="button"]:hover { background-color: color-mix(in oklab, var(--foreground) 8%, transparent); }

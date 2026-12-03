@@ -513,9 +513,11 @@ function DashboardLayout() {
                   Não tem permissão para aceder a esta página. Peça ao proprietário do espaço.
                 </p>
               ) : (
-                <div key={path} className="page-fade">
-                  <Outlet />
-                </div>
+                overview ? <Outlet /> : (
+                  <div key={path} className="page-fade">
+                    <Outlet />
+                  </div>
+                )
               )}
             </main>
           </div>

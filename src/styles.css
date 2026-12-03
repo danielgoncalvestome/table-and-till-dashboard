@@ -2080,8 +2080,8 @@ html.panel .menu-dish-card .menu-dish-price:focus-visible { background: var(--pa
 .menu-dish-card .menu-row-actions { grid-area: actions; justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 4px; }
 
 /* Global transitions */
-@keyframes page-fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.page-fade { animation: page-fade-in 260ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes page-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.page-fade { animation: page-fade-in 220ms ease-out; }
 [data-radix-popper-content-wrapper] > [data-state="open"], [role="menu"][data-state="open"], [role="listbox"][data-state="open"] { animation: menu-reveal 160ms ease-out; }
 [data-radix-popper-content-wrapper] > [data-state="closed"], [role="menu"][data-state="closed"] { animation: menu-dismiss 120ms ease-in; }
 [role="tabpanel"][data-state="active"] { animation: menu-reveal 200ms ease-out; }

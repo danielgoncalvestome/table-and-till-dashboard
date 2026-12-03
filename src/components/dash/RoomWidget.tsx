@@ -25,7 +25,7 @@ import { useResData } from "@/components/res/data";
 import { TableOrdersList } from "@/components/res/TableOrderDialog";
 import { TableNextReservations } from "@/components/res/TableNextReservations";
 import { hhmm, tableState, todayStr } from "@/lib/reservations";
-import { useWorkspaceCopy } from "@/lib/i18n";
+import { useWorkspaceCopy, useRoomPageCopy } from "@/lib/i18n";
 import { canAccess } from "@/lib/team-rules";
 import { supabase } from "@/integrations/supabase/client";
 import { WorkspaceOperation } from "./WorkspaceOperations";
@@ -74,12 +74,14 @@ function Chairs({ table: t }: { table: Table }) {
     </>
   );
 }
-export function RoomWidget({ now, expanded = false }: { now: number; expanded?: boolean }) {
+export function RoomWidget({ now, expanded = false, date = todayStr(), page = false }: { now: number; expanded?: boolean; date?: string; page?: boolean }) {
   const c = useWorkspaceCopy();
-  const { r, zones, tables, res } = useResData(todayStr());
+  const pc = useRoomPageCopy();
+  const { r, zones, tables, res } = useResData(date);
   const qc = useQueryClient();
   const uid = useId().replace(/:/g, "");
-  const [zoneId, setZoneId] = useState("");
+  const [zoneId, setZoneId] = useState(page ? "all" : "");
+  const [filter, setFilter] = useState("all");
   const [zoom, setZoom] = useState(1);
   const [selected, setSelected] = useState<string | null>(null);
   const [full, setFull] = useState(false);
@@ -88,7 +90,7 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
   const [operation, setOperation] = useState<{ action: DockActionId; tableId: string } | null>(
     null,
   );
-  const zone = zones.find((z) => z.id === zoneId) ?? zones[0];
+  const zone = zoneId === "all" ? undefined : zones.find((z) => z.id === zoneId) ?? zones[0];
   const active = tables.filter((t) => t.active && (!zone || t.zone_id === zone.id));
   const samePosition =
     active.length > 1 && active.every((t) => t.x === active[0]?.x && t.y === active[0]?.y);
@@ -145,9 +147,9 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
     setOperation({ action: "new-reservation", tableId: pick.id });
   }
   return (
-    <div className="room-widget flex h-full min-h-0 flex-col">
+    <div className={`room-widget flex h-full min-h-0 flex-col ${page ? "room-page-widget" : ""}`}>
       <header className="widget-drag-handle flex shrink-0 items-center gap-1.5 pb-2">
-        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{zone?.name ?? c.floor}</h2>
+        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{zone?.name ?? (page ? c.allRooms : c.floor)}{page && <span className="ml-3 text-xs font-normal text-muted-foreground">{active.length} {pc.tables.toLowerCase()} · {active.reduce((sum, t) => sum + t.seats, 0)} {pc.capacity}</span>}</h2>
         <Button
           variant="ghost"
           size="icon"
@@ -158,7 +160,7 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
         >
           <Maximize2 className="h-3.5 w-3.5" />
         </Button>
-        <Button
+        {!page && <Button
           variant="ghost"
           size="icon"
           className="!h-7 !w-7"
@@ -169,14 +171,15 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
           }}
         >
           <MoreHorizontal className="h-4 w-4" />
-        </Button>
+        </Button>}
       </header>
-      {zones.length > 1 && (
+      {(page || zones.length > 1) && (
         <div
           className="room-tabs mb-2 flex shrink-0 gap-0.5 overflow-x-auto"
           role="tablist"
           aria-label={c.floor}
         >
+          {page && <Button role="tab" aria-selected={zoneId === "all"} variant="ghost" className="!h-7 shrink-0 px-2 text-[11px]" onClick={() => { setZoneId("all"); setZoom(1); }}>{pc.all}</Button>}
           {zones.map((z) => (
             <Button
               key={z.id}
@@ -195,6 +198,7 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
           ))}
         </div>
       )}
+      {page && <div className="room-status-filters" role="group" aria-label={c.tableStatus}>{(['all', 'free', 'reserved', 'seated'] as const).map(s => <Button key={s} variant="ghost" size="sm" aria-pressed={filter === s} onClick={() => setFilter(s)}>{s !== 'all' && <span className={`status-dot status-${s}`} />}{pc[s]}<span className="text-muted-foreground tabular-nums">{s === 'all' ? active.length : counts[s]}</span></Button>)}</div>}
       <div className="room-canvas relative min-h-0 flex-1 overflow-hidden rounded-xl">
         {active.length ? (
           <svg
@@ -226,6 +230,7 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
               {positioned.map((t) => {
                 const ts = tableState(t.id, res, r.late_tolerance_minutes, now),
                   s = ts.state === "late" ? "reserved" : ts.state;
+                if (page && filter !== 'all' && filter !== s) return null;
                 return (
                   <g
                     key={t.id}
@@ -267,7 +272,7 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
                     />
                     <text
                       x={t.w / 2}
-                      y={t.h / 2 + 6}
+                      y={t.h / 2 + (page ? -2 : 6)}
                       textAnchor="middle"
                       className="room-table-number"
                       fontSize={20}
@@ -275,6 +280,7 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
                     >
                       {t.label}
                     </text>
+                    {page && <text x={t.w / 2} y={t.h / 2 + 17} textAnchor="middle" className="room-table-number" fontSize={11}>{t.seats} {pc.capacity}</text>}
                     {s !== "free" && (
                       <g transform={`translate(${t.w / 2 - 9} -12)`}>
                         <rect width={18} height={18} rx={6} className="room-status-badge" />
@@ -454,6 +460,7 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
         <WorkspaceOperation
           key={`${operation.action}-${operation.tableId}`}
           action={operation.action}
+          date={date}
           initialTableId={operation.tableId}
           onClose={() => {
             setOperation(null);
@@ -467,7 +474,7 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
             <DialogHeader className="sr-only">
               <DialogTitle>{c.floor}</DialogTitle>
             </DialogHeader>
-            <RoomWidget expanded now={now} />
+            <RoomWidget expanded now={now} date={date} />
           </DialogContent>
         </Dialog>
       )}

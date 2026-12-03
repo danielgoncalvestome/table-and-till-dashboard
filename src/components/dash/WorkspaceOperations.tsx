@@ -26,14 +26,16 @@ export function WorkspaceOperation({
   action,
   initialTableId,
   onClose,
+  date = todayStr(),
 }: {
   action: DockActionId;
   initialTableId?: string;
+  date?: string;
   onClose: () => void;
 }) {
   const copy = useWorkspaceCopy();
   const { restaurant: r } = useRestaurant();
-  const { tables, res, zones } = useResData(todayStr());
+  const { tables, res, zones } = useResData(date);
   const { data: catalog } = useCatalog(r.id);
   const qc = useQueryClient();
   const [tableId, setTableId] = useState(initialTableId ?? "");
@@ -51,7 +53,7 @@ export function WorkspaceOperation({
   if (action === "new-reservation" || action === "seat")
     return (
       <NewReservation
-        date={todayStr()}
+        date={date}
         {...(tableId ? { tableId } : {})}
         walkin={action === "seat"}
         onClose={onClose}

@@ -1,4 +1,7 @@
 # Roadmap
+- [x] Reformular Salas com planta partilhada com o widget, informação rápida e ações em janelas
+- [x] Integrar criação/edição de mesas e zonas em janelas e encaminhar a página antiga
+- [x] Verificar ações, gravação/reabertura e adaptação móvel com a conta existente; elementos temporários removidos
 - [x] Pedido: eliminar a opção de imprimir e trocar «Avançar pedido» por um seletor de estado
 - [x] Mesa: abrir a mesma janelinha com seletor de estado (Livre/Ocupada/Reservada)
 - [x] Widget de pedidos: retirar ações inline e abrir opções numa janela ao carregar no pedido

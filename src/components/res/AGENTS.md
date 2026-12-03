@@ -1,0 +1,2 @@
+- The room page reuses RoomWidget for operational rendering and table actions; keep its optional date shared with WorkspaceOperation so selected-day bookings stay consistent.
+- RoomSetupDialog owns table/zone setup on the room page; legacy reservations table links redirect there to avoid duplicate editors.

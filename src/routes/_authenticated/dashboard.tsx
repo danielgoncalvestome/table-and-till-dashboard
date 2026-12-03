@@ -455,7 +455,7 @@ function DashboardLayout() {
                 </div>
                 {onRes ? (
                   <div className="flex min-w-0 flex-wrap items-center gap-5 overflow-x-auto sm:flex-nowrap sm:ml-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                    {resSections.map(([k, l]) => (
+                    {resSections.filter(([k]) => k !== "tables").map(([k, l]) => (
                       <Link
                         key={k}
                         to="/dashboard/reservations"

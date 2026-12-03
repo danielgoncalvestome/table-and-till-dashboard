@@ -2117,4 +2117,4 @@ html.panel :is(.workspace-widget, [data-slot="card"], .bg-card.border, .bg-card.
   box-shadow: var(--shadow-glass);
 }
 html.panel [data-ui="button"]:not([data-variant="default"]):not([data-variant="destructive"]):not(:hover):not([data-state="on"]):not([aria-pressed="true"]) { background-color: transparent; box-shadow: none; }
-html.panel [data-ui="button"]:hover { background-color: color-mix(in oklab, var(--foreground) 8%, transparent); }
+html.panel [data-ui="button"]:not([data-variant="default"]):not([data-variant="destructive"]):hover { background-color: color-mix(in oklab, var(--foreground) 8%, transparent); }

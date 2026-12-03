@@ -143,3 +143,5 @@
 - [x] Janelinha da mesa: ícones no topo para walk-in e nova reserva nesta mesa
 - [x] Janelinha da mesa: evitar que o botão «Fechar» fique por cima dos ícones do topo
 - [x] Janelinha da mesa: botão passa a «Reservas» e fica na mesma linha dos outros
+- [x] Zoom predefinido da planta menos afastado e grelha a cobrir as margens do ecrã
+- [x] Editor de planta: grelha sempre visível em todo o fundo

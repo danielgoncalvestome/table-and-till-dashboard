@@ -97,10 +97,23 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
   const positioned = active.map((t, i) =>
     samePosition ? { ...t, x: 50 + (i % 4) * 150, y: 50 + Math.floor(i / 4) * 140 } : t,
   );
-  const minX = Math.min(0, ...positioned.map((t) => t.x - 35)),
-    minY = Math.min(0, ...positioned.map((t) => t.y - 35));
-  const width = Math.max(320, ...positioned.map((t) => t.x + t.w + 40)) - minX,
-    height = Math.max(200, ...positioned.map((t) => t.y + t.h + 40)) - minY;
+  const minX = Math.min(...positioned.map((t) => t.x - 35)),
+    minY = Math.min(...positioned.map((t) => t.y - 35));
+  const width = Math.max(160, ...positioned.map((t) => t.x + t.w + 35)) - minX,
+    height = Math.max(120, ...positioned.map((t) => t.y + t.h + 35)) - minY;
+  // Vista por defeito (100%): a planta fica mais pequena, com margem à volta;
+  // a grelha ultrapassa a vista para cobrir sempre todo o ecrã.
+  const zf = page ? 1.6 : 1.35,
+    worldW = width * zf,
+    worldH = height * zf,
+    worldX = minX - (worldW - width) / 2,
+    worldY = minY - (worldH - height) / 2,
+    cx = minX + width / 2,
+    cy = minY + height / 2,
+    gridW = worldW * 4,
+    gridH = worldH * 4,
+    gridX = cx - gridW / 2,
+    gridY = cy - gridH / 2;
   const pick = tables.find((t) => t.id === selected);
   const state = pick ? tableState(pick.id, res, r.late_tolerance_minutes, now) : null;
   const counts = { free: 0, seated: 0, reserved: 0 };
@@ -203,17 +216,17 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
         {active.length ? (
           <svg
             className="h-full w-full"
-            viewBox={`${minX} ${minY} ${width} ${height}`}
+            viewBox={`${worldX} ${worldY} ${worldW} ${worldH}`}
             preserveAspectRatio="xMidYMid meet"
             aria-label={c.floor}
           >
             <defs>
-              <pattern id={`grid-${uid}`} width={30} height={30} patternUnits="userSpaceOnUse">
+              <pattern id={`grid-${uid}`} width={40} height={40} patternUnits="userSpaceOnUse">
                 <path
-                  d="M 30 0 L 0 0 0 30"
+                  d="M 40 0 L 0 0 0 40"
                   fill="none"
                   className="room-grid-line"
-                  strokeWidth={0.7}
+                  strokeWidth={1}
                 />
               </pattern>
               {(["free", "seated", "reserved"] as const).map((s) => (
@@ -223,9 +236,9 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
                 </linearGradient>
               ))}
             </defs>
-            <rect x={minX} y={minY} width={width} height={height} fill={`url(#grid-${uid})`} />
+            <rect x={gridX} y={gridY} width={gridW} height={gridH} fill={`url(#grid-${uid})`} />
             <g
-              transform={`translate(${width / 2} ${height / 2}) scale(${zoom}) translate(${-width / 2} ${-height / 2})`}
+              transform={`translate(${cx} ${cy}) scale(${zoom}) translate(${-cx} ${-cy})`}
             >
               {positioned.map((t) => {
                 const ts = tableState(t.id, res, r.late_tolerance_minutes, now),
@@ -436,8 +449,8 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
             size="icon"
             className="!h-6 !w-6"
             aria-label={c.zoomOut}
-            disabled={zoom <= 0.6}
-            onClick={() => setZoom((z) => Math.max(0.6, z - 0.2))}
+            disabled={zoom <= 0.5}
+            onClick={() => setZoom((z) => Math.max(0.5, z / 1.25))}
           >
             <Minus className="h-3 w-3" />
           </Button>
@@ -449,8 +462,8 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
             size="icon"
             className="!h-6 !w-6"
             aria-label={c.zoomIn}
-            disabled={zoom >= 1.8}
-            onClick={() => setZoom((z) => Math.min(1.8, z + 0.2))}
+            disabled={zoom >= 4}
+            onClick={() => setZoom((z) => Math.min(4, z * 1.25))}
           >
             <Plus className="h-3 w-3" />
           </Button>

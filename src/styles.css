@@ -779,7 +779,7 @@ html.panel {
   --workspace-shadow: inset 0 1px 0 oklch(1 0 0 / 0.8), 0 4px 18px -10px oklch(0.3 0 0 / 0.15);
   --workspace-stroke: oklch(1 0 0 / 0.8);
   --room-surface: oklch(0.9 0.012 230 / 0.5);
-  --room-grid: oklch(0.5 0.015 250 / 0.15);
+  --room-grid: oklch(0.5 0.015 250 / 0.26);
   --room-highlight: oklch(1 0 0 / 0.45);
   --dock-surface: color-mix(in oklab, var(--card) 64%, transparent);
   --dock-border: oklch(1 0 0 / 0.65);
@@ -792,7 +792,7 @@ html.panel.dark {
     inset 0 1px 0 oklch(1 0 0 / 0.09), 0 4px 18px -10px oklch(0.13 0 0 / 0.25);
   --workspace-stroke: oklch(0.92 0.01 255 / 0.13);
   --room-surface: oklch(0.24 0.016 220 / 0.35);
-  --room-grid: oklch(0.8 0.01 240 / 0.16);
+  --room-grid: oklch(0.8 0.01 240 / 0.24);
   --room-highlight: oklch(1 0 0 / 0.15);
   --dock-surface: oklch(0.42 0.02 250 / 0.7);
   --dock-border: oklch(1 0 0 / 0.16);

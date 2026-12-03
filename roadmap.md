@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Pedido: eliminar a opção de imprimir e trocar «Avançar pedido» por um seletor de estado
+- [x] Mesa: abrir a mesma janelinha com seletor de estado (Livre/Ocupada/Reservada)
 - [x] Widget de pedidos: retirar ações inline e abrir opções numa janela ao carregar no pedido
 - [x] Pedidos take-away apenas no menu geral, com ativação nas definições
 - [x] Filtro Take-away e dados de recolha nos pedidos, preservando pedidos das mesas

@@ -1,19 +1,24 @@
 import { useId, useState } from "react";
 import {
   CalendarDays,
-  Check,
   ChefHat,
   Maximize2,
   Minus,
   MoreHorizontal,
   Plus,
   Users,
-  X,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useResData } from "@/components/res/data";
 import { TableOrdersList } from "@/components/res/TableOrderDialog";
 import { hhmm, tableState, todayStr } from "@/lib/reservations";
@@ -108,6 +113,32 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
     setSelected(null);
   }
   const allowed = canAccess(r.role, r.permissions, "reservations");
+  const tableStateValue = state ? (state.seated ? "seated" : state.next ? "reserved" : "free") : "free";
+  function applyTableState(v: string) {
+    if (!pick || !state || v === tableStateValue) return;
+    const close = () => {
+      setSelected(null);
+      setShowOrders(false);
+    };
+    if (v === "free") {
+      if (state.seated) {
+        close();
+        setOperation({ action: "release", tableId: pick.id });
+      }
+      return;
+    }
+    if (v === "seated") {
+      if (state.next) {
+        void seatReservation();
+        return;
+      }
+      close();
+      setOperation({ action: "seat", tableId: pick.id });
+      return;
+    }
+    close();
+    setOperation({ action: "new-reservation", tableId: pick.id });
+  }
   return (
     <div className="room-widget flex h-full min-h-0 flex-col">
       <header className="widget-drag-handle flex shrink-0 items-center gap-1.5 pb-2">
@@ -268,81 +299,75 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
             {c.noTables}
           </div>
         )}
-        {pick && state && (
-          <div
-            className="room-table-popover absolute bottom-2 left-2 right-2 z-10 max-h-[85%] overflow-y-auto rounded-xl border bg-popover p-3 shadow-[var(--shadow-window)]"
-            role="dialog"
-            aria-label={`${c.table} ${pick.label}`}
-          >
-            <div className="flex items-center gap-2">
-              <span
-                className={`status-dot status-${state.state === "late" ? "reserved" : state.state}`}
-              />
-              <strong className="flex-1 text-sm">
-                {c.table} {pick.label}
-              </strong>
-              <span className="text-xs text-muted-foreground">
-                {pick.seats} <Users className="inline h-3 w-3" />
-              </span>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="!h-6 !w-6"
-                aria-label={c.close}
-                onClick={() => setSelected(null)}
-              >
-                <X className="h-3 w-3" />
-              </Button>
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {state.seated
-                ? `${state.seated.name} · ${c.freeing} ${hhmm(state.seated.ends_at)}`
-                : state.next
-                  ? `${state.next.name} · ${hhmm(state.next.starts_at)} · ${state.next.party} ${c.party.toLowerCase()}`
-                  : c.free}
-            </p>
-            <div className="mt-2 flex flex-wrap gap-1">
-              {allowed &&
-                (state.seated ? (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setOperation({ action: "release", tableId: pick.id })}
-                  >
-                    {c.release}
+        <Dialog
+          open={!!pick && !!state}
+          onOpenChange={(o) => {
+            if (!o) {
+              setSelected(null);
+              setShowOrders(false);
+            }
+          }}
+        >
+          <DialogContent className="max-w-sm">
+            {pick && state && (
+              <>
+                <DialogTitle className="flex items-center gap-2">
+                  <span
+                    className={`status-dot status-${state.state === "late" ? "reserved" : state.state}`}
+                  />
+                  <span className="flex-1">
+                    {c.table} {pick.label}
+                  </span>
+                  <span className="text-xs font-normal text-muted-foreground">
+                    {pick.seats} <Users className="inline h-3 w-3" />
+                  </span>
+                </DialogTitle>
+                <p className="text-xs text-muted-foreground">
+                  {state.seated
+                    ? `${state.seated.name} · ${c.freeing} ${hhmm(state.seated.ends_at)}`
+                    : state.next
+                      ? `${state.next.name} · ${hhmm(state.next.starts_at)} · ${state.next.party} ${c.party.toLowerCase()}`
+                      : c.free}
+                </p>
+                {allowed && (
+                  <Select value={tableStateValue} onValueChange={applyTableState}>
+                    <SelectTrigger className="h-8 w-44 text-xs" aria-label={c.tableStatus}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(["free", "seated", "reserved"] as const).map((s) => (
+                        <SelectItem key={s} value={s} className="text-xs">
+                          {c[s]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+                <div className="flex flex-wrap gap-2 border-t pt-3">
+                  {canAccess(r.role, r.permissions, "orders") && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        setSelected(null);
+                        setShowOrders(false);
+                        setOperation({ action: "new-order", tableId: pick.id });
+                      }}
+                    >
+                      <Plus className="h-3 w-3" />
+                      {c.orders}
+                    </Button>
+                  )}
+                  <Button size="sm" variant="ghost" onClick={() => setShowOrders(!showOrders)}>
+                    <ChefHat className="h-3 w-3" />
+                    {c.details}
                   </Button>
-                ) : state.next ? (
-                  <Button size="sm" variant="ghost" onClick={() => void seatReservation()}>
-                    <Check className="h-3 w-3" />
-                    {c.seat}
-                  </Button>
-                ) : (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setOperation({ action: "seat", tableId: pick.id })}
-                  >
-                    {c.seat}
-                  </Button>
-                ))}
-              {canAccess(r.role, r.permissions, "orders") && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setOperation({ action: "new-order", tableId: pick.id })}
-                >
-                  <Plus className="h-3 w-3" />
-                  {c.orders}
-                </Button>
-              )}
-              <Button size="sm" variant="ghost" onClick={() => setShowOrders(!showOrders)}>
-                <ChefHat className="h-3 w-3" />
-                {c.details}
-              </Button>
-            </div>
-            {showOrders && <TableOrdersList restaurantId={r.id} tableId={pick.id} />}
-          </div>
-        )}
+                </div>
+                {showOrders && <TableOrdersList restaurantId={r.id} tableId={pick.id} />}
+              </>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
       <footer className="flex shrink-0 flex-wrap items-center justify-between gap-1 pt-2">
         <div className="flex gap-2 text-[10px]">

@@ -1226,9 +1226,6 @@ html.panel .room-status-badge {
 html.panel .room-status-mark {
   stroke: var(--card);
 }
-html.panel .room-table-popover {
-  background: var(--popover);
-}
 html.panel .room-widget footer button {
   min-height: 24px;
 }
@@ -1289,9 +1286,6 @@ html.panel .summary-value {
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   line-height: 1.4;
-}
-.workspace-print-order {
-  display: none;
 }
 .mobile-widget-rail {
   height: calc(100% - 32px);
@@ -1444,12 +1438,6 @@ html.panel .summary-value {
     display: block;
     background: var(--card);
     border: none;
-  }
-  html.panel .workspace-widget-orders > *:not(.workspace-print-order) {
-    display: none;
-  }
-  html.panel .workspace-print-order {
-    display: block;
   }
 }
 html.panel .dock-item > svg {

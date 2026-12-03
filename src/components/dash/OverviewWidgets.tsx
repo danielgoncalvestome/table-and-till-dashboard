@@ -8,12 +8,10 @@ import {
   Bell,
   Brain,
   CalendarDays,
-  Check,
   CheckCircle2,
   ChefHat,
   Clock,
   Flame,
-  Printer,
   Users,
   Utensils,
 } from "lucide-react";
@@ -21,6 +19,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useResData } from "@/components/res/data";
 import { useRestaurant } from "@/lib/restaurant";
@@ -234,13 +239,10 @@ export function useOverviewData() {
       icon: Utensils,
       to: "/dashboard/menus",
     });
-  async function advance(id: string, status: string) {
-    const index = ORDER_STATUSES.indexOf(status as (typeof ORDER_STATUSES)[number]);
-    const next = ORDER_STATUSES[Math.min(index + 1, 3)];
-    if (!next) return;
+  async function setStatus(id: string, status: string) {
     const { error } = await supabase
       .from("table_orders")
-      .update({ status: next, updated_at: new Date().toISOString() })
+      .update({ status, updated_at: new Date().toISOString() })
       .eq("id", id);
     if (error) return toast.error(error.message);
     void ordersQuery.refetch();
@@ -297,7 +299,7 @@ export function useOverviewData() {
     alerts,
     unverified,
     unavailable,
-    advance,
+    setStatus,
     cancel,
     flag,
     availability,
@@ -505,28 +507,39 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
             <Dialog open={orderOptionsOpen} onOpenChange={setOrderOptionsOpen}>
               <DialogContent className="max-w-sm">
                 <DialogTitle>{orderLabel}</DialogTitle>
-                <p className="text-xs text-muted-foreground">{ORDER_STATUS_LABEL[d.lang][order.status as keyof typeof ORDER_STATUS_LABEL.pt]}</p>
                 {order.order_type === "takeaway" && <div className="text-sm"><p className="font-medium">{order.customer_name}</p><a className="text-muted-foreground" href={`tel:${order.customer_phone ?? ''}`}>{order.customer_phone}</a></div>}
                 <ul className="max-h-60 space-y-2 overflow-y-auto text-sm">{(order.items as CartLine[]).map((line, i) => <li key={i}>{line.qty} × {line.name}{line.note && <span className="block text-xs text-muted-foreground">{line.note}</span>}</li>)}</ul>
                 <p className="text-sm font-semibold">{formatPrice(Number(order.total))}</p>
-                <div className="flex flex-wrap gap-2 border-t pt-3">
-                  {canAccess(d.r.role, d.r.permissions, "orders") && <Button variant="secondary" size="sm" onClick={async () => { await d.advance(order.id, order.status); setOrderOptionsOpen(false); }}><Check />{c.advance}</Button>}
-                  <Button variant="ghost" size="sm" onClick={() => window.print()}><Printer />{c.print}</Button>
-                  {canAccess(d.r.role, d.r.permissions, "orders") && <Button variant="ghost" size="sm" className="text-destructive" onClick={async () => { await d.cancel(order.id); setOrderOptionsOpen(false); }}>{c.cancelOrder}</Button>}
-                </div>
+                {canAccess(d.r.role, d.r.permissions, "orders") && (
+                  <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+                    <Select
+                      value={order.status}
+                      onValueChange={(v) => {
+                        if (v === order.status) return;
+                        if (v === "cancelled") {
+                          void d.cancel(order.id);
+                          setOrderOptionsOpen(false);
+                          return;
+                        }
+                        void d.setStatus(order.id, v);
+                      }}
+                    >
+                      <SelectTrigger className="h-8 w-44 text-xs" aria-label={c.orderStatus}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {ORDER_STATUSES.map((s) => (
+                          <SelectItem key={s} value={s} className="text-xs">
+                            {ORDER_STATUS_LABEL[d.lang][s as keyof typeof ORDER_STATUS_LABEL.pt]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button variant="ghost" size="sm" className="text-destructive" onClick={async () => { await d.cancel(order.id); setOrderOptionsOpen(false); }}>{c.cancelOrder}</Button>
+                  </div>
+                )}
               </DialogContent>
             </Dialog>
-            <div className="workspace-print-order">
-              <h2>
-                {d.r.name} · {orderLabel}
-              </h2>
-              {(order.items as CartLine[]).map((line, i) => (
-                <p key={i}>
-                  {line.qty} × {line.name} {line.note}
-                </p>
-              ))}
-              <p>{formatPrice(Number(order.total))}</p>
-            </div>
           </>
         ) : (
           <Empty icon={ChefHat}>{c.noOrders}</Empty>

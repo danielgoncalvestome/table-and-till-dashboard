@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { availableTimes, shiftedWeek, timeAtHour } from './booking-picker';
+import { availableTimes, shiftedWeek, timeAtHour, configuredSuggestedTimes, suggestedAvailableTimes } from './booking-picker';
 
 describe('booking picker availability', () => {
+  it('only suggests configured times available for the selected party', () => {
+    const configured = ['19:00', '20:00', '21:00'];
+    expect(suggestedAvailableTimes(['19:00:00', '20:00:00', '21:00:00'], configured)).toEqual(['19:00:00', '20:00:00', '21:00:00']);
+    expect(suggestedAvailableTimes(['20:00:00'], configured)).toEqual(['20:00:00']);
+    expect(suggestedAvailableTimes(['22:00:00'], configured)).toEqual([]);
+  });
+  it('normalizes suggested times without duplicates or invalid values', () => {
+    expect(configuredSuggestedTimes(['21:00', '19:30', '21:00', '25:00', '19:99', null])).toEqual(['19:30', '21:00']);
+  });
   it('offers only the hours and minutes returned by availability for that day and party', () => {
     const slots = ['19:00:00', '19:30:00', '20:30:00'];
     expect(timeAtHour(slots, '20', '19:00:00')).toBe('20:30:00');

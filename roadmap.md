@@ -120,3 +120,14 @@
 - [x] Repor tipografia e upload de fundo; cartões Liquid Glass fixos independentes da cor da letra
 - [x] Afinar Liquid Glass segundo a imagem de referência enviada
 - [x] Aumentar sugestões de horário e substituir o campo por seletor compacto moderno
+
+## Sugestões de reservas e organização dos cartões
+- [x] Configurar horas sugeridas nas definições e filtrar pela disponibilidade por pessoas
+- [x] Distribuir títulos e seletores nos cartões de pessoas e horário
+- [x] Verificar persistência e filtragem sem criar contas
+- [x] Campo compacto de hora específica com validação de disponibilidade
+- [x] Título Data no cartão do calendário
+- [x] Posicionar os três títulos no topo dos cartões
+- [x] Horários em grelha de linhas/colunas e campo específico separado
+- [x] Remover botão de horário duplicado e simplificar campo específico em formato 24 horas
+- [x] Entrada rápida dos cartões em sequência de cima para baixo

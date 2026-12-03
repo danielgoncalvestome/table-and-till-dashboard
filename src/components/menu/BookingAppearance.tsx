@@ -1,14 +1,13 @@
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Clock, Loader2, Minus, Plus, Users, UtensilsCrossed, X } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, CalendarDays, Clock, Loader2, Minus, Plus, Users, UtensilsCrossed, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { FONTS } from "@/lib/menu";
 import { useI18n, useBookingVisualCopy } from "@/lib/i18n";
 import type { MenuDesign } from "@/lib/menu-design";
 import { bookingAppearance } from "@/lib/booking-design";
-import { availableTimes, shiftedWeek } from "@/lib/booking-picker";
+import { availableTimes, shiftedWeek, suggestedAvailableTimes } from "@/lib/booking-picker";
 
 export function BookingAppearance({ f, name, logoUrl, children, onClose, step = 1 }: { f: MenuDesign; name: string; logoUrl?: string | null; step?: number; simple?: boolean; children: ReactNode; onClose?: () => void }) {
   const c = useBookingVisualCopy(); const d = bookingAppearance(f);
@@ -47,23 +46,23 @@ export function BookingAppearance({ f, name, logoUrl, children, onClose, step = 
   </div>;
 }
 
-function TimePicker({ times, selected, onChange }: { times: string[]; selected: string; onChange: (time: string) => void }) {
+function TimePicker({ times, suggestedTimes, selected, onChange }: { times: string[]; suggestedTimes: string[]; selected: string; onChange: (time: string) => void }) {
   const c = useBookingVisualCopy();
-  const [open, setOpen] = useState(false);
-  const [page, setPage] = useState(0);
-  const active = times.includes(selected) ? selected : times[0] ?? '';
-  const suggestions = times.slice(0, 6);
-  const pages = Math.ceil(times.length / 6);
-  const currentPage = Math.min(page, Math.max(0, pages - 1));
-  useEffect(() => { if (active && active !== selected) onChange(active); }, [active, selected, onChange]);
+  const [specific, setSpecific] = useState(selected.slice(0, 5));
+  const [invalid, setInvalid] = useState(false);
+  useEffect(() => { if (selected) { setSpecific(selected.slice(0, 5)); setInvalid(false); } }, [selected]);
+  const active = times.includes(selected) ? selected : '';
+  const suggestions = suggestedTimes.slice(0, 6);
+
   return <div className="booking-compact-time" aria-label={c.selectTime}>
     <div className="booking-time-suggestions">{suggestions.map(time => <Button key={time} variant="ghost" aria-pressed={active === time} onClick={() => onChange(time)}>{time.slice(0, 5)}</Button>)}</div>
-    <Popover open={open} onOpenChange={setOpen}><PopoverTrigger asChild><Button variant="ghost" className="booking-time-trigger" aria-label={c.selectTime}><Clock size={13} /><span>{active.slice(0, 5)}</span><ChevronDown size={12} /></Button></PopoverTrigger><PopoverContent className="booking-time-menu" align="end"><div className="booking-time-menu-grid">{times.slice(currentPage * 6, currentPage * 6 + 6).map(t => <Button key={t} variant="ghost" aria-pressed={active === t} onClick={() => { onChange(t); setOpen(false); }}>{t.slice(0, 5)}</Button>)}</div>{pages > 1 && <nav><Button variant="ghost" size="icon" aria-label={c.previousTimes} disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}><ChevronLeft /></Button><span>{currentPage + 1} / {pages}</span><Button variant="ghost" size="icon" aria-label={c.nextTimes} disabled={currentPage >= pages - 1} onClick={() => setPage(currentPage + 1)}><ChevronRight /></Button></nav>}</PopoverContent></Popover>
+    <div className="booking-specific-time"><Clock size={14} /><Input type="text" inputMode="numeric" placeholder="HH:mm" maxLength={5} aria-label={c.specificTime} value={specific} aria-invalid={invalid} onChange={e => { const value = e.target.value; setSpecific(value); const match = times.find(t => t.slice(0, 5) === value); setInvalid(value.length === 5 && !match); if (match) onChange(match); else onChange(""); }} />{invalid && <span role="alert">{c.timeUnavailable}</span>}</div>
+
   </div>;
 }
 
-export function BookingFirstStep({ party, date, minDate, maxDate, partyMax, onParty, onDate, onNext, slots = [], loading = false, selectedTime = "", onTime = () => {}, manual = true, preview = false, timeStyle = 'picker' }: {
-  styles?: unknown; party: number; date: string; minDate: string; maxDate?: string; partyMax?: number;
+export function BookingFirstStep({ party, date, minDate, maxDate, partyMax, onParty, onDate, onNext, slots = [], loading = false, selectedTime = "", onTime = () => {}, manual = true, preview = false, timeStyle = 'picker', suggestedTimes = [] }: {
+  suggestedTimes?: string[]; styles?: unknown; party: number; date: string; minDate: string; maxDate?: string; partyMax?: number;
   onParty: (n: number) => void; onDate: (d: string) => void; onNext: () => void;
   slots?: string[]; loading?: boolean; selectedTime?: string; onTime?: (s: string) => void; manual?: boolean; preview?: boolean; timeStyle?: 'picker' | 'slots';
 }) {
@@ -97,6 +96,7 @@ export function BookingFirstStep({ party, date, minDate, maxDate, partyMax, onPa
       const dx = t.clientX - origin.x; const dy = t.clientY - origin.y;
       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) moveWeek(dx < 0 ? 7 : -7);
     }} onTouchCancel={() => { touch.current = null; }}>
+      <h2 className="booking-date-title"><CalendarDays size={16} />{c.date}</h2>
       <div className="booking-month"><Button variant="ghost" size="icon" aria-label={c.previous} title={c.previous} disabled={week <= minDate} onClick={() => moveWeek(-7)}><ChevronLeft /></Button><h2>{start.toLocaleDateString(lang === "pt" ? "pt-PT" : "en-GB", { month: "long", year: "numeric" })}</h2><Button variant="ghost" size="icon" aria-label={c.next} title={c.next} disabled={!!maxDate && !!lastDay && fmt(lastDay) >= maxDate} onClick={() => moveWeek(7)}><ChevronRight /></Button></div>
       <div className="booking-days" data-direction={direction} key={week}>{days.map((d) => { const value = fmt(d); return <div key={value}><span>{d.toLocaleDateString(lang === "pt" ? "pt-PT" : "en-GB", { weekday: "short" }).slice(0, 1).toUpperCase()}</span><Button variant="ghost" aria-label={d.toLocaleDateString(lang === "pt" ? "pt-PT" : "en-GB")} aria-pressed={date === value} disabled={value < minDate || (!!maxDate && value > maxDate)} onClick={() => onDate(value)}>{d.getDate()}</Button><i aria-hidden="true" /></div>; })}</div>
 
@@ -108,7 +108,7 @@ export function BookingFirstStep({ party, date, minDate, maxDate, partyMax, onPa
     </section>
     <section className="booking-surface booking-time-card">
       <h2><Clock size={16} />{c.time}</h2>
-      {loading ? <div className="booking-slot-state"><Loader2 className="animate-spin" size={18} />{c.loading}</div> : times.length ? timeStyle === 'picker' ? <TimePicker times={times} selected={selectedTime} onChange={onTime} /> : <div className="booking-slot-pages" key={`${date}-${currentPage}`}><div className="booking-slots">{visibleTimes.map((s) => <Button key={s} variant="ghost" aria-pressed={selectedTime === s} onClick={() => onTime(s)}>{s.slice(0, 5)}</Button>)}</div>{pageCount > 1 && <nav className="booking-slot-pagination"><Button variant="ghost" size="icon" aria-label={c.previousTimes} disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}><ChevronLeft /></Button><span aria-live="polite">{currentPage + 1} / {pageCount}</span><Button variant="ghost" size="icon" aria-label={c.nextTimes} disabled={currentPage === pageCount - 1} onClick={() => setPage(currentPage + 1)}><ChevronRight /></Button></nav>}</div> : <p className="booking-slot-state">{c.noSlots}</p>}
+      {loading ? <div className="booking-slot-state"><Loader2 className="animate-spin" size={18} />{c.loading}</div> : times.length ? timeStyle === 'picker' ? <TimePicker times={times} suggestedTimes={suggestedAvailableTimes(times, suggestedTimes)} selected={selectedTime} onChange={onTime} /> : <div className="booking-slot-pages" key={`${date}-${currentPage}`}><div className="booking-slots">{visibleTimes.map((s) => <Button key={s} variant="ghost" aria-pressed={selectedTime === s} onClick={() => onTime(s)}>{s.slice(0, 5)}</Button>)}</div>{pageCount > 1 && <nav className="booking-slot-pagination"><Button variant="ghost" size="icon" aria-label={c.previousTimes} disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}><ChevronLeft /></Button><span aria-live="polite">{currentPage + 1} / {pageCount}</span><Button variant="ghost" size="icon" aria-label={c.nextTimes} disabled={currentPage === pageCount - 1} onClick={() => setPage(currentPage + 1)}><ChevronRight /></Button></nav>}</div> : <p className="booking-slot-state">{c.noSlots}</p>}
     </section>
     <Button variant="ghost" className="booking-submit" onClick={onNext} disabled={!preview && (!times.includes(selectedTime) || loading || party < 1)}>{manual ? c.request : c.title}<ArrowRight size={17} /></Button>
   </>;

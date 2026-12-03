@@ -6,6 +6,7 @@ export type MenuDesign = {
   cover_color: string; text_styles: TextStyles;
   booking_background_url?: string; booking_card_style?: "glass" | "soft" | "square" | "outline";
   booking_time_style?: "picker" | "slots";
+  booking_suggested_times?: string[];
 };
 export type ContentPatch = { name?: string; description?: string | null; price?: number; promo_price?: number | null; image_url?: string | null; category_id?: string; position?: number; archived?: boolean; available?: boolean; name_i18n?: Record<string, string>; description_i18n?: Record<string, string> };
 export type DesignContent = { dishes: Record<string, ContentPatch>; categories: Record<string, Pick<ContentPatch, "name" | "position" | "name_i18n">>; created?: Record<string, Record<string, unknown>> };

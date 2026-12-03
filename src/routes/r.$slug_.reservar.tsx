@@ -29,7 +29,7 @@ function Book() {
   const [f, setF] = useState({ name: "", phone: "", email: "", notes: "" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const { data: slots, isFetching } = useQuery({ queryKey: ["slots", slug, date, party], enabled: !!info, queryFn: async () => (await supabase.rpc("public_slots", { _slug: slug, _date: date, _party: party })).data?.map((s) => s.slot) ?? [] });
+  const { data: slots, isFetching } = useQuery({ queryKey: ["slots", slug, date, party], enabled: !!info, refetchInterval: 15000, queryFn: async () => (await supabase.rpc("public_slots", { _slug: slug, _date: date, _party: party })).data?.map((s) => s.slot) ?? [] });
 
   if (isLoading) return <div className="grid min-h-screen place-items-center text-muted-foreground">A carregar…</div>;
   if (!info) return <div className="grid min-h-screen place-items-center p-6 text-center text-muted-foreground">As reservas online não estão disponíveis para este espaço.</div>;
@@ -49,7 +49,7 @@ function Book() {
 
   return (
     <BookingAppearance step={step} f={d} name={info.name} logoUrl={info.logo_url} onClose={() => { window.location.href = `/r/${slug}`; }}>
-          {step < 3 && <BookingFirstStep timeStyle={d.booking_time_style} party={party} date={date} minDate={todayStr()} maxDate={info.max_days_ahead != null ? todayStr(max) : undefined} partyMax={simple ? undefined : 30} onParty={(n) => { setParty(n); setTime(""); }} onDate={(value) => { setDate(value); setTime(""); }} slots={slots ?? []} loading={isFetching} selectedTime={time} onTime={setTime} manual={manual} onNext={() => { if (!validBookingParty(party, simple, 30) || !time || !slots?.includes(time)) return; setStep(3); }} />}
+          {step < 3 && <BookingFirstStep suggestedTimes={d.booking_suggested_times} timeStyle={d.booking_time_style} party={party} date={date} minDate={todayStr()} maxDate={info.max_days_ahead != null ? todayStr(max) : undefined} partyMax={simple ? undefined : 30} onParty={(n) => { setParty(n); setTime(""); }} onDate={(value) => { setDate(value); setTime(""); }} slots={slots ?? []} loading={isFetching} selectedTime={time} onTime={setTime} manual={manual} onNext={() => { if (!validBookingParty(party, simple, 30) || !time || !slots?.includes(time)) return; setStep(3); }} />}
           {(step === 3 || step === 5) && (
             <form key={step} onSubmit={submit} className="booking-surface booking-details-form">
               <p className="booking-summary">{party} {visual.people.toLowerCase()} · {new Date(`${date}T12:00:00`).toLocaleDateString("pt-PT")} · {time.slice(0, 5)}</p>

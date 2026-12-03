@@ -101,9 +101,9 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
     minY = Math.min(...positioned.map((t) => t.y - 35));
   const width = Math.max(160, ...positioned.map((t) => t.x + t.w + 35)) - minX,
     height = Math.max(120, ...positioned.map((t) => t.y + t.h + 35)) - minY;
-  // Vista por defeito (100%): a planta fica mais pequena, com margem à volta;
-  // a grelha ultrapassa a vista para cobrir sempre todo o ecrã.
-  const zf = page ? 1.6 : 1.35,
+  // Na página Salas, o anterior 64% é o novo 100%; widget mantém a escala.
+  // A grelha ultrapassa a vista para cobrir sempre todo o ecrã.
+  const zf = page ? 1.6 / 0.64 : 1.35,
     worldW = width * zf,
     worldH = height * zf,
     worldX = minX - (worldW - width) / 2,
@@ -221,7 +221,13 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
             aria-label={c.floor}
           >
             <defs>
-              <pattern id={`grid-${uid}`} width={40} height={40} patternUnits="userSpaceOnUse">
+              <pattern
+                id={`grid-${uid}`}
+                width={40}
+                height={40}
+                patternUnits="userSpaceOnUse"
+                patternTransform={`translate(${cx} ${cy}) scale(${zoom}) translate(${-cx} ${-cy})`}
+              >
                 <path
                   d="M 40 0 L 0 0 0 40"
                   fill="none"

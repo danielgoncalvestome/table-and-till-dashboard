@@ -7,7 +7,9 @@ export type MenuDesign = {
   booking_background_url?: string; booking_card_style?: "glass" | "soft" | "square" | "outline";
   booking_time_style?: "picker" | "slots";
 };
-export type DesignPair = { menu: MenuDesign; reservas: MenuDesign };
+export type ContentPatch = { name?: string; description?: string | null; price?: number; promo_price?: number | null; image_url?: string | null; category_id?: string; position?: number; archived?: boolean; available?: boolean; name_i18n?: Record<string, string>; description_i18n?: Record<string, string> };
+export type DesignContent = { dishes: Record<string, ContentPatch>; categories: Record<string, Pick<ContentPatch, "name" | "position" | "name_i18n">>; created?: Record<string, Record<string, unknown>> };
+export type DesignPair = { menu: MenuDesign; reservas: MenuDesign; content?: DesignContent };
 export type DesignHistory = { past: DesignPair[]; current: DesignPair; future: DesignPair[] };
 
 export function revealMenuItems(styles: TextStyles): TextStyles {

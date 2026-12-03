@@ -1,22 +1,27 @@
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DishDetail } from "@/components/menu/DishDetail";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { CalendarDays, Check, Eye, Loader2, Pencil, Redo2, RotateCcw, Undo2, UtensilsCrossed } from "lucide-react";
+import { CalendarDays, Check, Eye, Loader2, Pencil, Redo2, RotateCcw, Undo2, UtensilsCrossed, Globe, Palette, FileText, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MenuContacts, MenuLanguageSwitch, MenuTabs } from "@/components/menu/MenuPublicControls";
 import { MenuLayoutView } from "@/components/menu/MenuLayouts";
 import { PublicMenuBody, UI } from "@/components/menu/PublicMenuBody";
+import { DishDialog } from "@/components/dash/DishDialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import type { EditorContentActions } from "@/components/menu/MenuContentInspector";
 import { MenuVisualEditor } from "@/components/menu/MenuVisualEditor";
 import { BookingAppearance, BookingFirstStep } from "@/components/menu/BookingAppearance";
 import { BookingDesignEditor } from "@/components/menu/BookingDesignEditor";
 import { bookingAppearance, bookingAppearancePatch } from "@/lib/booking-design";
 import { normalizeHolidayHours, normalizeHoursEntries } from "@/lib/venue-hours";
 import { supabase } from "@/integrations/supabase/client";
-import { useI18n, useVisualDesignCopy, type Lang } from "@/lib/i18n";
+import { useI18n, useVisualDesignCopy, useCreativeEditorCopy, useProductDetailCopy, type Lang } from "@/lib/i18n";
 import { useRestaurant } from "@/lib/restaurant";
 import { isMenuActive, layoutOf, tr, uploadImage, type MenuLayout } from "@/lib/menu";
-import { recordDesign, undoDesign, redoDesign, type DesignHistory, type MenuDesign } from "@/lib/menu-design";
+import { recordDesign, undoDesign, redoDesign, type ContentPatch, type DesignContent, type DesignPair, type DesignHistory, type MenuDesign } from "@/lib/menu-design";
 import { todayStr } from "@/lib/reservations";
 
 export const Route = createFileRoute("/_authenticated/dashboard/design")({ head: () => ({ meta: [{ title: "Editor visual do menu — Crumb" }, { name: "description", content: "Personalize o seu menu digital diretamente na pré-visualização." }, { property: "og:title", content: "Editor visual do menu — Crumb" }, { property: "og:description", content: "Edite cores, textos, imagens e disposição do seu menu digital." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }), component: Design });
@@ -27,19 +32,27 @@ function Design() {
 }
 
 function DesignWorkspace({ r, refresh }: { r: Row; refresh: () => void }) {
-  const { lang } = useI18n(); const c = useVisualDesignCopy();
-  const [target, setTarget] = useState<"menu" | "reservas">("menu");
+  const { lang } = useI18n(); const c = useVisualDesignCopy(); const ec = useCreativeEditorCopy(); const dc = useProductDetailCopy();
+  const [detailProduct, setDetailProduct] = useState<string>("");
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const initialCatalog = useRef<PreviewData | null>(null);
+  const savingRef = useRef(false);
+  const [saveError, setSaveError] = useState(false);
+  const [mode, setMode] = useState<"design" | "content">("design");
+  const [productDialog, setProductDialog] = useState<string | null | undefined>(undefined);
+  const [archiveId, setArchiveId] = useState<string | null>(null);
+  const [target, setTarget] = useState<"menu" | "reservas" | "detail">("menu");
   const [editing, setEditing] = useState(true);
-  const initial = useMemo(() => {
+  const initial = useMemo<DesignPair>(() => {
     const menu: MenuDesign = { primary_color: r.primary_color, background_color: r.background_color, accent_color: r.accent_color, font: r.font, template: r.template, logo_url: r.logo_url ?? "", cover_url: r.cover_url ?? "", cover_color: r.cover_color ?? "", text_styles: r.text_styles ?? {} };
-    return { menu, reservas: bookingAppearance(r.booking_design) };
+    return { menu, reservas: bookingAppearance(r.booking_design), content: { dishes: {}, categories: {} } };
   }, []);
   const [baseline, setBaseline] = useState(initial);
   const [history, setHistory] = useState<DesignHistory>({ past: [], current: initial, future: [] });
   const lastEdit = useRef(0);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const f = history.current[target];
+  const f = history.current[target === "detail" ? "menu" : target];
   const dirty = JSON.stringify(history.current) !== JSON.stringify(baseline);
   const { data: pv, isLoading, isError, refetch } = useQuery({
     queryKey: ["design-menu-preview", r.id],
@@ -51,23 +64,62 @@ function DesignWorkspace({ r, refresh }: { r: Row; refresh: () => void }) {
         supabase.rpc("dish_rating_summary", { _restaurant_id: r.id }),
       ]);
       if (menus.error || cats.error || dishes.error) throw new Error("Menu unavailable");
-      return { menus: (menus.data ?? []) as Row[], cats: (cats.data ?? []) as Row[], dishes: (dishes.data ?? []) as Row[], ratings: (ratings.data ?? []) as { dish_id: string; avg_stars: number }[] };
+      const result = { menus: (menus.data ?? []) as Row[], cats: (cats.data ?? []) as Row[], dishes: (dishes.data ?? []) as Row[], ratings: (ratings.data ?? []) as { dish_id: string; avg_stars: number }[] };
+      initialCatalog.current ??= result; return result;
     },
   });
+  useEffect(() => { if (pv) initialCatalog.current ??= pv; }, [pv]);
   const change = (next: MenuDesign) => {
     const now = Date.now(); const coalesce = now - lastEdit.current < 450; lastEdit.current = now;
-    setHistory((h) => recordDesign(h, { ...h.current, [target]: next }, coalesce));
+    setSaveError(false); setHistory((h) => recordDesign(h, { ...h.current, [target === "detail" ? "menu" : target]: next }, coalesce));
   };
-  const undo = () => { lastEdit.current = 0; setHistory(undoDesign); };
-  const redo = () => { lastEdit.current = 0; setHistory(redoDesign); };
+  const undo = () => { setSaveError(false); lastEdit.current = 0; setHistory(undoDesign); };
+  const redo = () => { setSaveError(false); lastEdit.current = 0; setHistory(redoDesign); };
   async function upload(file: File) {
     setUploading(true);
     try { return await uploadImage(r.id, file); }
     catch { toast.error(c.savedError); return ""; }
     finally { setUploading(false); }
   }
-  async function save() {
-    setBusy(true); const snapshot = history.current;
+  const content = history.current.content ?? { dishes: {}, categories: {} };
+  const catalog: PreviewData = {
+    menus: pv?.menus ?? [], ratings: pv?.ratings ?? [],
+    cats: (pv?.cats ?? []).map((row) => ({ ...row, ...content.categories[row.id] })).sort((a, b) => a.position - b.position),
+    dishes: [...(pv?.dishes ?? []).filter((row) => !content.created?.[row.id]), ...Object.values(content.created ?? {})].map((row) => ({ ...row, ...content.dishes[row.id] })).filter((row) => !row.archived).sort((a, b) => a.position - b.position),
+  };
+  function changeContent(kind: "dishes" | "categories", id: string, part: ContentPatch) {
+    setSaveError(false); const now = Date.now(); const coalesce = now - lastEdit.current < 450; lastEdit.current = now;
+    setHistory((h) => { const current = h.current.content ?? { dishes: {}, categories: {} }; return recordDesign(h, { ...h.current, content: { ...current, [kind]: { ...current[kind], [id]: { ...current[kind][id], ...part } } } }, coalesce); });
+  }
+  const actions: EditorContentActions = {
+    products: catalog.dishes, categories: catalog.cats,
+    onProduct: (id, part) => changeContent("dishes", id, part), onCategory: (id, part) => changeContent("categories", id, part),
+    onEdit: (id) => { void save().then((ok) => { if (ok) setProductDialog(id ?? null); }); },
+    onArchive: setArchiveId,
+    onDuplicate: (id) => {
+      const source = catalog.dishes.find((x) => x.id === id); if (!source) return;
+      const { id: _id, created_at: _created, updated_at: _updated, ...row } = source;
+      const uuid = crypto.randomUUID(); const clone = { ...row, id: uuid, restaurant_id: r.id, name: `${source.name} · ${ec.copied}`, position: source.position + .5, archived: false };
+      lastEdit.current = 0; setSaveError(false);
+      setHistory((h) => { const current = h.current.content ?? { dishes: {}, categories: {} }; return recordDesign(h, { ...h.current, content: { ...current, created: { ...current.created, [uuid]: clone } } }); });
+    },
+    onReorder: (kind, sourceId, targetId) => {
+      const rows = kind === "product" ? catalog.dishes : catalog.cats; const source = rows.find((x) => x.id === sourceId), target = rows.find((x) => x.id === targetId);
+      if (!source || !target || sourceId === targetId) return;
+      const kindKey = kind === "product" ? "dishes" : "categories";
+      const group = rows.filter((x) => kind === "product" ? x.category_id === target.category_id : x.menu_id === target.menu_id).filter((x) => x.id !== sourceId);
+      group.splice(group.findIndex((x) => x.id === targetId), 0, source);
+      lastEdit.current = 0; setSaveError(false);
+      setHistory((h) => { const current = h.current.content ?? { dishes: {}, categories: {} }; const patches = { ...current[kindKey] };
+        group.forEach((row, index) => { patches[row.id] = { ...patches[row.id], position: index, ...(kind === "product" && row.id === sourceId ? { category_id: target.category_id } : {}) }; });
+        return recordDesign(h, { ...h.current, content: { ...current, [kindKey]: patches } });
+      });
+    },
+  };
+  async function save(notify = false): Promise<boolean> {
+    if (savingRef.current) return false;
+    if (!dirty) return true;
+    savingRef.current = true; setBusy(true); const snapshot = history.current;
     try {
       const menuChanged = JSON.stringify(snapshot.menu) !== JSON.stringify(baseline.menu);
       const bookingChanged = JSON.stringify(snapshot.reservas) !== JSON.stringify(baseline.reservas);
@@ -76,28 +128,85 @@ function DesignWorkspace({ r, refresh }: { r: Row; refresh: () => void }) {
         ...(menuChanged ? { ...menuPayload, logo_url: snapshot.menu.logo_url || null, cover_url: snapshot.menu.cover_url || null, cover_color: snapshot.menu.cover_color || null, text_styles: snapshot.menu.text_styles as never } : {}),
         ...(bookingChanged ? { booking_design: { ...(r.booking_design ?? {}), ...bookingAppearancePatch(snapshot.reservas) } as never } : {}),
       };
-      const { error } = await supabase.from("restaurants").update(payload).eq("id", r.id);
-      if (error) throw error;
-      setBaseline(snapshot); toast.success(c.saved); refresh();
-    } catch { toast.error(c.savedError); }
-    finally { setBusy(false); }
+      const next: DesignContent = snapshot.content ?? { dishes: {}, categories: {} }, prev: DesignContent = baseline.content ?? { dishes: {}, categories: {} };
+      for (const kind of ["categories", "dishes"] as const) {
+        for (const id of new Set([...Object.keys(prev[kind]), ...Object.keys(next[kind])])) {
+          if (next.created?.[id] || prev.created?.[id] || JSON.stringify(next[kind][id]) === JSON.stringify(prev[kind][id])) continue;
+          const original = (kind === "dishes" ? initialCatalog.current?.dishes : initialCatalog.current?.cats)?.find((row) => row.id === id);
+          if (!original) throw new Error("Missing original item");
+          const values: Row = {};
+          const nextPatch: ContentPatch = next[kind][id] ?? {};
+          for (const key of new Set([...Object.keys(prev[kind][id] ?? {}), ...Object.keys(nextPatch)])) values[key] = key in nextPatch ? nextPatch[key as keyof ContentPatch] : original[key];
+          if (values.name !== undefined && !values.name.trim()) throw new Error("Empty name");
+          const result = await supabase.from(kind).update(values).eq("restaurant_id", r.id).eq("id", id).select("id").single();
+          if (result.error) throw result.error;
+        }
+      }
+      for (const id of new Set([...Object.keys(prev.created ?? {}), ...Object.keys(next.created ?? {})])) {
+        const row = next.created?.[id];
+        const before = prev.created?.[id];
+        if (JSON.stringify(row) === JSON.stringify(before) && JSON.stringify(next.dishes[id]) === JSON.stringify(prev.dishes[id])) continue;
+        const result = row
+          ? await supabase.from("dishes").upsert({ ...row, ...next.dishes[id], archived: next.dishes[id]?.archived ?? false } as never).select("id").single()
+          : await supabase.from("dishes").update({ archived: true }).eq("restaurant_id", r.id).eq("id", id).select("id").single();
+        if (result.error) throw result.error;
+      }
+      if (menuChanged || bookingChanged) {
+        const { error } = await supabase.from("restaurants").update(payload).eq("id", r.id).select("id").single(); if (error) throw error;
+      }
+      setBaseline(snapshot); setSaveError(false); if (notify) toast.success(c.saved); refresh();
+      return true;
+    } catch { setSaveError(true); if (notify) toast.error(c.savedError); return false; }
+    finally { savingRef.current = false; setBusy(false); }
   }
-  return <div className="design-workspace">
+  useEffect(() => {
+    if (!dirty || busy || uploading || saveError) return;
+    const timer = window.setTimeout(() => { void save(); }, 1400);
+    return () => window.clearTimeout(timer);
+  }, [history.current, baseline, busy, uploading, saveError]);
+  useEffect(() => {
+    const node = workspaceRef.current; if (!node) return;
+    const update = () => { const top = node.getBoundingClientRect().top; const dock = document.querySelector(".dock-bar")?.getBoundingClientRect(); const bottom = dock && dock.top > top ? window.innerHeight - dock.top + 12 : 20; node.style.setProperty("--design-height", `${Math.max(180, window.innerHeight - top - bottom)}px`); };
+    const ro = new ResizeObserver(update); if (node.parentElement) ro.observe(node.parentElement); window.addEventListener("resize", update); update();
+    return () => { ro.disconnect(); window.removeEventListener("resize", update); };
+  }, []);
+  useEffect(() => {
+    const keydown = (event: KeyboardEvent) => {
+      const node = event.target as HTMLElement; if (node.closest("input, textarea, [contenteditable='true']")) return;
+      if (!(event.metaKey || event.ctrlKey)) return;
+      if (event.key.toLowerCase() === "z") { event.preventDefault(); setSaveError(false); event.shiftKey ? redo() : undo(); }
+      if (event.key.toLowerCase() === "s") { event.preventDefault(); void save(true); }
+    }; window.addEventListener("keydown", keydown); return () => window.removeEventListener("keydown", keydown);
+  }, [history.current, baseline]);
+  async function publishMenu() {
+    if (busy || uploading || !(await save(true))) return;
+    setBusy(true);
+    try { const { error } = await supabase.from("restaurants").update({ published: true }).eq("id", r.id).select("id").single(); if (error) throw error; refresh(); toast.success(ec.published); }
+    catch { toast.error(c.savedError); } finally { setBusy(false); }
+  }
+  return <div ref={workspaceRef} className="design-workspace creative-workspace">
     <header className="design-toolbar">
       <div className="flex min-w-0 flex-wrap items-center gap-1">
-        {([["menu", UtensilsCrossed, c.menu], ["reservas", CalendarDays, c.booking]] as const).map(([id, Icon, label]) => <Button key={id} variant="ghost" size="sm" aria-pressed={target === id} onClick={() => { setTarget(id); lastEdit.current = 0; }}><Icon /><span>{label}</span></Button>)}
+        {([["menu", UtensilsCrossed, c.menu], ["reservas", CalendarDays, c.booking], ["detail", ImageIcon, dc.detail]] as const).map(([id, Icon, label]) => <Button key={id} variant="ghost" size="sm" aria-pressed={target === id} onClick={() => { setTarget(id); lastEdit.current = 0; }}><Icon /><span>{label}</span></Button>)}
         <span className="mx-1 h-4 border-l" />
-        <Button variant="ghost" size="icon" title={editing ? c.preview : c.edit} aria-label={editing ? c.preview : c.edit} aria-pressed={!editing} onClick={() => setEditing(!editing)}>{editing ? <Eye /> : <Pencil />}</Button>
+        <div className="creative-mode-switch">
+          <Button variant="ghost" size="sm" aria-pressed={editing && mode === "design"} onClick={() => { setEditing(true); setMode("design"); }}><Palette /><span>{ec.design}</span></Button>
+          {target !== "reservas" && <Button variant="ghost" size="sm" aria-pressed={editing && mode === "content"} onClick={() => { setEditing(true); setMode("content"); }}><FileText /><span>{ec.content}</span></Button>}
+          <Button variant="ghost" size="sm" aria-pressed={!editing} onClick={() => setEditing(false)}><Eye /><span>{ec.preview}</span></Button>
+        </div>
       </div>
       <div className="flex items-center gap-1">
-        <span className="design-save-state" aria-live="polite">{dirty ? c.unsaved : c.saved}</span>
+        <span className="design-save-state" aria-live="polite">{busy ? ec.saving : saveError ? ec.failed : dirty ? ec.unsaved : ec.saved}</span>
         <Button variant="ghost" size="icon" title={c.undo} aria-label={c.undo} disabled={!history.past.length || busy} onClick={undo}><Undo2 /></Button>
         <Button variant="ghost" size="icon" title={c.redo} aria-label={c.redo} disabled={!history.future.length || busy} onClick={redo}><Redo2 /></Button>
         <Button variant="ghost" size="icon" title={c.discard} aria-label={c.discard} disabled={!dirty || busy} onClick={() => { lastEdit.current = 0; setHistory((h) => recordDesign(h, baseline)); }}><RotateCcw /></Button>
-        <Button size="sm" disabled={!dirty || busy || uploading} onClick={save}>{busy ? <Loader2 className="animate-spin" /> : <Check />}{busy ? c.saving : c.save}</Button>
+        <Button size="sm" disabled={!dirty || busy || uploading} onClick={() => void save(true)}>{busy ? <Loader2 className="animate-spin" /> : <Check />}{saveError ? ec.retry : c.save}</Button>
+        <Button variant="outline" size="sm" className="creative-publish" disabled={busy || uploading} onClick={() => void publishMenu()}><Globe /><span>{r.published ? ec.published : ec.publish}</span></Button>
       </div>
     </header>
-    {target === "reservas" ? <BookingDesignEditor f={f} onChange={change} onUpload={upload} uploading={uploading} editing={editing}><BookingPreview f={f} name={r.name} simple={r.booking_simple_mode === true} /></BookingDesignEditor> : isError ? <div className="grid min-h-96 place-content-center gap-3 text-center"><p className="text-sm text-muted-foreground">{c.loadError}</p><Button variant="ghost" onClick={() => void refetch()}>{c.retry}</Button></div> : isLoading ? <div className="grid min-h-96 place-items-center"><Loader2 className="animate-spin text-muted-foreground" aria-label={c.loading} /></div> : <MenuVisualEditor key={target} f={f} onChange={change} editing={editing} onUpload={upload} uploading={uploading}><LivePreview f={f} r={r} pt={lang === "pt"} data={pv} /></MenuVisualEditor>}
+    {target === "reservas" ? <BookingDesignEditor f={f} onChange={change} onUpload={upload} uploading={uploading} editing={editing}><BookingPreview f={f} name={r.name} simple={r.booking_simple_mode === true} /></BookingDesignEditor> : isError ? <div className="grid min-h-96 place-content-center gap-3 text-center"><p className="text-sm text-muted-foreground">{c.loadError}</p><Button variant="ghost" onClick={() => void refetch()}>{c.retry}</Button></div> : isLoading ? <div className="grid min-h-96 place-items-center"><Loader2 className="animate-spin text-muted-foreground" aria-label={c.loading} /></div> : <MenuVisualEditor key={target} surface={target === "detail" ? "detail" : "menu"} f={f} onChange={change} editing={editing} onUpload={upload} uploading={uploading} mode={mode} content={actions}>{target === "detail" ? <DetailPreview f={f} r={r} lang={lang} data={catalog} selected={detailProduct} onSelect={setDetailProduct} /> : <LivePreview f={f} r={r} pt={lang === "pt"} data={catalog} />}</MenuVisualEditor>}
+    {productDialog !== undefined && <DishDialog dish={productDialog ? catalog.dishes.find((row) => row.id === productDialog) ?? null : null} cats={catalog.cats} restaurantId={r.id} defaultCategoryId={catalog.cats[0]?.id ?? ""} open onClose={() => setProductDialog(undefined)} onSaved={() => { initialCatalog.current = null; const empty = { dishes: {}, categories: {} }; setHistory((h) => ({ past: [], current: { ...h.current, content: empty }, future: [] })); setBaseline((b) => ({ ...b, content: empty })); void refetch(); }} />}
+    <AlertDialog open={archiveId !== null} onOpenChange={(open) => { if (!open) setArchiveId(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{ec.confirmArchive}</AlertDialogTitle><AlertDialogDescription>{ec.archiveNote}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{ec.cancel}</AlertDialogCancel><AlertDialogAction onClick={() => { if (archiveId) changeContent("dishes", archiveId, { archived: true }); setArchiveId(null); }}>{ec.archive}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </div>;
 }
 
@@ -105,43 +214,33 @@ type F = MenuDesign;
 type Row = any;
 type PreviewData = { menus: Row[]; cats: Row[]; dishes: Row[]; ratings: { dish_id: string; avg_stars: number }[] };
 
-/** Sample content used only when the venue has no dishes yet, so the models stay visible. */
-const SAMPLE_CATS: Row[] = [
-  { id: "c1", name: "Entradas", name_i18n: { en: "Starters" } },
-  { id: "c2", name: "Produtos", name_i18n: { en: "Mains" } },
-  { id: "c3", name: "Sobremesas", name_i18n: { en: "Desserts" } },
-];
-
-const SAMPLE_DISHES: Row[] = [
-  { id: "s1", category_id: "c1", name: "Bruschetta", name_i18n: { en: "Bruschetta" }, description: "Tomate, manjericão e azeite", description_i18n: { en: "Tomato, basil, olive oil" }, price: 7.5, available: true, image_url: "", featured: true },
-  { id: "s2", category_id: "c1", name: "Burrata", name_i18n: { en: "Burrata" }, description: "Rúcula e pesto", description_i18n: { en: "Rocket and pesto" }, price: 11, promo_price: 9.5, available: true, image_url: "", featured: true },
-  { id: "s3", category_id: "c2", name: "Polvo à Lagareiro", name_i18n: { en: "Octopus" }, description: "Batata a murro e grelos", description_i18n: { en: "Crushed potatoes and greens" }, price: 14.5, available: true, image_url: "", featured: true },
-  { id: "s4", category_id: "c1", name: "Croquetes", name_i18n: { en: "Croquettes" }, description: "Com mostarda", description_i18n: { en: "With mustard" }, price: 5, available: false, image_url: "" },
-  { id: "s5", category_id: "c2", name: "Arroz de marisco", name_i18n: { en: "Seafood rice" }, description: "Para duas pessoas", description_i18n: { en: "For two people" }, price: 16.5, available: true, image_url: "" },
-  { id: "s6", category_id: "c3", name: "Pastel de nata", name_i18n: { en: "Custard tart" }, description: "Com canela", description_i18n: { en: "With cinnamon" }, price: 2.5, available: true, image_url: "" },
-];
-
 /**
  * The dashboard preview renders the same components the public menu renders,
  * with the venue's real categories and dishes and the unsaved design draft.
  */
 function LivePreview({ f, r, pt, data }: { f: F; r: Row; pt: boolean; data?: PreviewData }) {
   const [q, setQ] = useState("");
+  const [open, setOpen] = useState<Row | null>(null);
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [sel, setSel] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuId, setMenuId] = useState<string | null>(null);
   const lang: Lang = pt ? "pt" : "en";
   const u = UI[lang];
   const rr = { ...r, ...f } as Row;
-  const src: PreviewData = data && data.dishes.length ? data : { menus: [], cats: SAMPLE_CATS, dishes: SAMPLE_DISHES, ratings: [] };
+  const src: PreviewData = data ?? { menus: [], cats: [], dishes: [], ratings: [] };
   const activeMenu = src.menus.find((m) => m.id === menuId) ?? src.menus.find((m) => isMenuActive(m)) ?? src.menus[0] ?? null;
-  const cats = src.cats.filter((c) => c.menu_id === activeMenu?.id);
+  const cats = src.cats.filter((c) => !activeMenu || c.menu_id === activeMenu.id);
   const ql = q.trim().toLowerCase();
   const dishesOf = (cid: string) =>
     src.dishes.filter((d) => d.category_id === cid && (!ql || tr(d.name, d.name_i18n, lang).toLowerCase().includes(ql) || tr(d.description, d.description_i18n, lang).toLowerCase().includes(ql)));
   const featured = src.dishes.filter((d) => d.featured && cats.some((c) => c.id === d.category_id));
   const ratingOf = (id: string) => src.ratings.find((x) => x.dish_id === id);
   const layout = layoutOf(f.template);
+  const qtyOf = (id: string) => quantities[id] ?? 0;
+  const add = (dish: Row) => { if (dish.available) setQuantities((p) => ({ ...p, [dish.id]: (p[dish.id] ?? 0) + 1 })); };
+  const remove = (dish: Row) => setQuantities((p) => ({ ...p, [dish.id]: Math.max(0, (p[dish.id] ?? 0) - 1) }));
+  if (open) return <DishDetail key={open.id} dish={open} data={{ r: rr, dishes: src.dishes, ratings: src.ratings, recs: [] }} lang={lang} onClose={() => setOpen(null)} onOpen={setOpen} onRated={() => {}} preview />;
   if (layout === "classic") {
     return (
       <PublicMenuBody
@@ -151,7 +250,7 @@ function LivePreview({ f, r, pt, data }: { f: F; r: Row; pt: boolean; data?: Pre
         q={q} setQ={setQ} ql={ql}
         searchOpen={searchOpen} setSearchOpen={setSearchOpen}
         sel={sel} setSel={setSel}
-        qtyOf={() => 0} addDish={() => {}} openDish={() => {}} ratingOf={ratingOf}
+        qtyOf={qtyOf} addDish={add} openDish={setOpen} ratingOf={ratingOf}
         hoursEntries={normalizeHoursEntries(rr.hours)} holiday={rr.holiday_hours != null ? normalizeHolidayHours(rr.holiday_hours) : null}
         heroH={140} changeLang={() => {}} onTrack={() => {}}
       />
@@ -161,7 +260,7 @@ function LivePreview({ f, r, pt, data }: { f: F; r: Row; pt: boolean; data?: Pre
     <MenuLayoutView
       layout={layout as Exclude<MenuLayout, "classic">}
       r={rr} lang={lang} cats={cats} featured={featured} dishesOf={dishesOf}
-      q={q} setQ={setQ} qtyOf={() => 0} add={() => {}} remove={() => {}} open={() => {}} ratingOf={ratingOf}
+      q={q} setQ={setQ} qtyOf={qtyOf} add={add} remove={remove} open={setOpen} ratingOf={ratingOf}
       langSwitch={<MenuLanguageSwitch r={rr} lang={lang} onChange={() => {}} />} contacts={<MenuContacts r={rr} lang={lang} />} menuTabs={<MenuTabs r={rr} menus={src.menus} lang={lang} activeId={activeMenu?.id} onChange={setMenuId} />} u={u}
     />
   );
@@ -170,4 +269,11 @@ function LivePreview({ f, r, pt, data }: { f: F; r: Row; pt: boolean; data?: Pre
 function BookingPreview({ f, name, simple }: { f: F; name: string; simple: boolean }) {
   const [party, setParty] = useState(2); const [date, setDate] = useState(todayStr()); const [time, setTime] = useState("20:00");
   return <BookingAppearance f={f} name={name} onClose={() => {}}><BookingFirstStep preview timeStyle={f.booking_time_style} party={party} date={date} minDate={todayStr()} partyMax={simple ? undefined : 30} onParty={setParty} onDate={setDate} onNext={() => {}} slots={["19:00", "19:30", "20:00", "20:30", "21:00", "21:30"]} selectedTime={time} onTime={setTime} /></BookingAppearance>;
+}
+
+function DetailPreview({ f, r, lang, data, selected, onSelect }: { f: F; r: Row; lang: Lang; data: PreviewData; selected: string; onSelect: (id: string) => void }) {
+  const c = useProductDetailCopy();
+  const product = data.dishes.find((p) => p.id === selected) ?? data.dishes[0];
+  if (!product) return <p className="p-6 text-sm">{c.noProducts}</p>;
+  return <><div className="detail-product-picker"><Select value={product.id} onValueChange={onSelect}><SelectTrigger aria-label={c.product}><SelectValue /></SelectTrigger><SelectContent>{data.dishes.map((p) => <SelectItem key={p.id} value={p.id}>{tr(p.name, p.name_i18n, lang)}</SelectItem>)}</SelectContent></Select></div><DishDetail key={product.id} dish={product} data={{ r: { ...r, ...f }, dishes: data.dishes, ratings: data.ratings, recs: [] }} lang={lang} preview onClose={() => {}} onOpen={(p) => onSelect(p.id)} onRated={() => {}} /></>;
 }

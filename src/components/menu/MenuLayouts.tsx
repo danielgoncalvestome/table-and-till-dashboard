@@ -7,6 +7,7 @@ import { formatPrice, tr, type MenuLayout } from "@/lib/menu";
 import { mediaStyle, mediaUrl, menuText, textStyle } from "@/lib/text-styles";
 
 import { MenuBrandMedia } from "./MenuBrandMedia";
+import { MenuExtraElements } from "./MenuExtraElements";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Dish = any;
@@ -28,7 +29,7 @@ const desc = (d: any, lang: Lang) => tr(d.description, d.description_i18n, lang)
 
 export function MenuLayoutView(p: LayoutProps) {
   const body = p.layout === "poster" ? <Poster {...p} /> : p.layout === "app" ? <AppList {...p} /> : p.layout === "editorial" ? <Editorial {...p} /> : <Magazine {...p} />;
-  return <MenuCanvas styles={p.r.text_styles}><div data-menu-edit="page" style={textStyle(p.r.text_styles, "page")}><MenuBrandMedia r={p.r} />{body}</div></MenuCanvas>;
+  return <MenuCanvas styles={p.r.text_styles}><div data-menu-edit="page" style={textStyle(p.r.text_styles, "page")}><MenuExtraElements r={p.r} lang={p.lang} placement="top" /><MenuBrandMedia r={p.r} />{body}<MenuExtraElements r={p.r} lang={p.lang} placement="bottom" /></div></MenuCanvas>;
 }
 
 function Img({ d, lang, className, r }: { d: Dish; lang: Lang; className: string; r: any }) {
@@ -76,7 +77,7 @@ function Poster(p: LayoutProps) {
         ))}
       </div>
       <SearchBar p={p} className="mt-2 border border-[var(--m-primary)]/10 bg-white/60 px-3 py-2" />
-      <div className="mt-2 grid grid-cols-3 gap-1">
+      <div data-menu-edit={active ? `section:${active}` : undefined} style={active ? textStyle(p.r.text_styles, `section:${active}`) : undefined}><div data-menu-products className="mt-2 grid grid-cols-3 gap-1">
         {list.map((d) => (
           <div key={d.id} data-menu-edit={`card:${d.id}`} style={textStyle(p.r.text_styles, `card:${d.id}`)} className={`flex flex-col bg-white/60 ${!d.available ? "opacity-50" : ""}`}>
             <button onClick={() => p.open(d)} className="bg-[var(--m-accent)]"><Img r={p.r} d={d} lang={p.lang} className="aspect-square w-full" /></button>
@@ -86,6 +87,7 @@ function Poster(p: LayoutProps) {
             </div>
           </div>
         ))}
+      </div>
       </div>
       {!list.length && <p className="pt-10 text-center text-sm opacity-60">{p.u.none}</p>}
       <div className="mt-8 flex justify-center gap-2">{p.contacts}</div>
@@ -127,9 +129,9 @@ function AppList(p: LayoutProps) {
         const list = p.dishesOf(c.id);
         if (!list.length) return null;
         return (
-          <section key={c.id} className="pt-7">
+          <section key={c.id} data-menu-edit={`section:${c.id}`} style={textStyle(p.r.text_styles, `section:${c.id}`)} className="pt-7">
             <MenuElement key={`category:${c.id}`} id={`category:${c.id}`} styles={p.r.text_styles}><h2 className="text-xl font-semibold" data-menu-edit={`category:${c.id}`} style={{ fontFamily: "var(--m-font)", ...textStyle(p.r.text_styles, `category:${c.id}`) }}>{menuText(p.r.text_styles, `category:${c.id}`, tr(c.name, c.name_i18n, p.lang))}</h2></MenuElement>
-            <div className="mt-3 space-y-3">
+            <div data-menu-products className="mt-3 space-y-3">
               {list.map((d) => (
                 <div key={d.id} data-menu-edit={`card:${d.id}`} style={textStyle(p.r.text_styles, `card:${d.id}`)} className={`relative flex gap-3 rounded-2xl bg-white p-2.5 shadow-[0_2px_10px_rgb(0_0_0/0.05)] ${!d.available ? "opacity-50" : ""}`}>
                   <button onClick={() => p.open(d)} className="shrink-0"><Img r={p.r} d={d} lang={p.lang} className="h-24 w-24 rounded-xl" /></button>
@@ -170,9 +172,9 @@ function Editorial(p: LayoutProps) {
         const list = p.dishesOf(c.id);
         if (!list.length) return null;
         return (
-          <section key={c.id} id={`c-${c.id}`} className="scroll-mt-6 pt-12">
+          <section key={c.id} id={`c-${c.id}`} data-menu-edit={`section:${c.id}`} style={textStyle(p.r.text_styles, `section:${c.id}`)} className="scroll-mt-6 pt-12">
             <MenuElement key={`category:${c.id}`} id={`category:${c.id}`} styles={p.r.text_styles}><h2 className="text-2xl text-[var(--m-accent)]" data-menu-edit={`category:${c.id}`} style={{ fontFamily: "var(--m-font)", ...textStyle(p.r.text_styles, `category:${c.id}`) }}>~ {menuText(p.r.text_styles, `category:${c.id}`, tr(c.name, c.name_i18n, p.lang))} ~</h2></MenuElement>
-            <div className="mt-6 space-y-5 text-left">
+            <div data-menu-products className="mt-6 space-y-5 text-left">
               {list.map((d) => (
                 <div key={d.id} data-menu-edit={`card:${d.id}`} style={textStyle(p.r.text_styles, `card:${d.id}`)} className={!d.available ? "opacity-45" : ""}>
                   <div className="flex items-baseline gap-2">
@@ -212,7 +214,7 @@ function Magazine(p: LayoutProps) {
         </div>
         <SearchBar p={p} className="mt-3 rounded-full border border-[var(--m-primary)]/15 px-4 py-2" />
       </div>
-      <div className="mt-4 space-y-4 px-3">
+      <div data-menu-edit={active ? `section:${active}` : undefined} style={active ? textStyle(p.r.text_styles, `section:${active}`) : undefined}><div data-menu-products className="mt-4 space-y-4 px-3">
         {list.map((d) => {
           const rt = p.ratingOf(d.id);
           return (
@@ -234,6 +236,7 @@ function Magazine(p: LayoutProps) {
             </article>
           );
         })}
+        </div>
         {!list.length && <p className="pt-10 text-center text-sm opacity-60">{p.u.none}</p>}
       </div>
       <div className="mt-10 flex justify-center gap-2">{p.contacts}</div>

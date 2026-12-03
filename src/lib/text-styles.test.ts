@@ -8,6 +8,7 @@ describe("menu element visibility and free movement", () => {
     expect(canHideMenuElement("nav:starter")).toBe(true);
     expect(canHideMenuElement("dish:1")).toBe(false);
     expect(canHideMenuElement("card:1")).toBe(false);
+    expect(canHideMenuElement("detail_page")).toBe(false);
     expect(textStyle({ "card:1": { hidden: true } }, "card:1").display).not.toBe("none");
     expect(textStyle({ name: { hidden: true } }, "name").display).toBe("none");
   });

@@ -39,6 +39,16 @@ export const MENU_KINDS = [
 ] as const;
 
 export const FONTS = [
+  { id: "system", label: "Sistema · SF Pro", css: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" },
+  { id: "bodoni", label: "Bodoni Moda", css: "'Bodoni Moda', Georgia, serif" },
+  { id: "dm-sans", label: "DM Sans", css: "'DM Sans', system-ui, sans-serif" },
+  { id: "jakarta", label: "Plus Jakarta Sans", css: "'Plus Jakarta Sans', system-ui, sans-serif" },
+  { id: "caveat", label: "Caveat", css: "'Caveat', cursive" },
+  { id: "dancing", label: "Dancing Script", css: "'Dancing Script', cursive" },
+  { id: "abril", label: "Abril Fatface", css: "'Abril Fatface', Georgia, serif" },
+  { id: "bebas", label: "Bebas Neue", css: "'Bebas Neue', sans-serif" },
+  { id: "mono", label: "IBM Plex Mono", css: "'IBM Plex Mono', monospace" },
+  { id: "quicksand", label: "Quicksand", css: "'Quicksand', system-ui, sans-serif" },
   { id: "serif", label: "Fraunces", css: "'Fraunces', Georgia, serif" },
   { id: "classic", label: "Cormorant", css: "'Cormorant Garamond', Georgia, serif" },
   { id: "playfair", label: "Playfair", css: "'Playfair Display', Georgia, serif" },

@@ -1,0 +1,3 @@
+- Keep custom menu elements and product-detail styling in the existing text_styles JSON and render them through shared public/editor components; this preserves storage and visual fidelity without a second menu model.
+- Keep editor zoom on react-zoom-pan-pinch and element gestures on react-rnd; divide pointer measurements by canvas scale so saved dimensions remain independent of zoom.
+- Keep menu and content edits in one reversible history and autosave changed rows through the existing RLS client; previews must not submit orders or ratings.

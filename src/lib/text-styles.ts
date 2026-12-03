@@ -9,6 +9,10 @@ export type TextStyle = {
   opacity?: number; spacing?: number; imageUrl?: string; fit?: "cover" | "contain";
   focalX?: number; focalY?: number;
   hidden?: boolean; collapsed?: boolean;
+  productLayout?: "grid2" | "grid3" | "horizontal" | "large" | "compact";
+  gap?: number; borderWidth?: number; borderColor?: string; aspect?: "square" | "landscape" | "portrait" | "auto";
+  element?: "text" | "image" | "button" | "notice" | "hours" | "contacts" | "divider" | "booking";
+  href?: string; order?: number; placement?: "top" | "bottom"; icon?: "arrow" | "phone" | "instagram" | "calendar";
 };
 export type TextStyles = Record<string, TextStyle | undefined>;
 
@@ -43,7 +47,7 @@ export function mediaUrl(styles: unknown, id: string, fallback: string | null | 
 const bounded = (n: number, min: number, max: number) => Math.min(max, Math.max(min, Number.isFinite(n) ? n : min));
 
 export function canHideMenuElement(id: string): boolean {
-  return !["dish", "card", "page"].includes(id.split(":")[0]);
+  return !["dish", "card", "page", "detail_page"].includes(id.split(":")[0]);
 }
 
 export function menuOffset(n: number | undefined): number {
@@ -66,6 +70,8 @@ export function textStyle(styles: unknown, id: string): CSSProperties {
   if (s.x || s.y) { out.transform = `translate(var(--menu-safe-x, ${menuOffset(s.x)}px), ${menuOffset(s.y)}px)`; out.position = "relative"; out.zIndex = 2; }
   if (s.width !== undefined) { out.width = `${bounded(s.width, 10, 100)}%`; out.maxWidth = "100%"; out.display = "inline-block"; }
   if (s.radius !== undefined) out.borderRadius = bounded(s.radius, 0, 80);
+  if (s.height !== undefined && ["section", "card"].includes(id.split(":")[0])) out.minHeight = bounded(s.height, 24, 700);
+  if (s.borderWidth !== undefined) { out.borderWidth = bounded(s.borderWidth, 0, 8); out.borderStyle = "solid"; out.borderColor = s.borderColor ?? "currentColor"; }
   if (s.opacity !== undefined) out.opacity = bounded(s.opacity, 0.1, 1);
   if (s.spacing !== undefined) out.padding = bounded(s.spacing, 0, 64);
   if (s.hidden && canHideMenuElement(id)) out.display = "none";
@@ -78,6 +84,7 @@ export function mediaStyle(styles: unknown, id: string): CSSProperties {
     ...textStyle(styles, id),
     ...(s.height !== undefined ? { height: bounded(s.height, 24, 700), aspectRatio: "auto" } : {}),
     ...(s.fit ? { objectFit: s.fit, backgroundSize: s.fit } : {}),
+    ...(s.aspect && s.aspect !== "auto" ? { aspectRatio: ({ square: "1", landscape: "4 / 3", portrait: "3 / 4" })[s.aspect] } : {}),
     objectPosition: `${s.focalX ?? 50}% ${s.focalY ?? 50}%`,
     backgroundPosition: `${s.focalX ?? 50}% ${s.focalY ?? 50}%`,
   };

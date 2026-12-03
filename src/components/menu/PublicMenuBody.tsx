@@ -1,12 +1,14 @@
+import { Button } from "@/components/ui/button";
 import { MenuCanvas } from "./MenuCanvas";
 import { MenuElement } from "./MenuElement";
-import { CalendarDays, Clock, Instagram, MapPin, MoreHorizontal, Phone, Plus, Search, Star, X } from "lucide-react";
+import { CalendarDays, Clock, Instagram, MapPin, Phone, Plus, Search, Star, X } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import { formatPrice, tr } from "@/lib/menu";
 import { DAY_NAMES, formatHoursEntry } from "@/lib/venue-hours";
 import { mediaStyle, mediaUrl, menuText, textStyle } from "@/lib/text-styles";
 import { MenuLanguageSwitch, MenuContacts } from "./MenuPublicControls";
 import { MenuBrandMedia } from "./MenuBrandMedia";
+import { MenuExtraElements } from "./MenuExtraElements";
 import logoDark from "@/assets/crumb-mark.png.asset.json";
 import logoLight from "@/assets/crumb-mark-light.png.asset.json";
 
@@ -64,6 +66,7 @@ export function PublicMenuBody(p: {
   const { r, lang, u } = p;
   return (
     <MenuCanvas styles={r.text_styles}><div data-menu-edit="page" style={textStyle(r.text_styles, "page")}>
+      <MenuExtraElements r={r} lang={lang} placement="top" />
       <MenuBrandMedia r={r} height={p.heroH} />
       <header>
         <div className="mx-auto max-w-4xl px-5 pt-5">
@@ -121,30 +124,30 @@ export function PublicMenuBody(p: {
           const list = p.dishesOf(c.id);
           if (p.ql && list.length === 0) return null;
           return (
-            <section key={c.id} id={`c-${c.id}`} className="scroll-mt-14 pt-8">
+            <section key={c.id} id={`c-${c.id}`} data-menu-edit={`section:${c.id}`} style={textStyle(r.text_styles, `section:${c.id}`)} className="scroll-mt-14 pt-8">
               <MenuElement key={`category:${c.id}`} id={`category:${c.id}`} styles={r.text_styles}><h2 className="text-2xl" data-menu-edit={`category:${c.id}`} style={{ fontFamily: "var(--m-font)", ...textStyle(r.text_styles, `category:${c.id}`) }}>{menuText(r.text_styles, `category:${c.id}`, tr(c.name, c.name_i18n, lang))}</h2></MenuElement>
-              <div className="mt-4 grid grid-cols-2 gap-x-5 gap-y-8">
+              <div data-menu-products className="mt-4 grid grid-cols-2 gap-x-5 gap-y-8">
                 {list.map((d) => {
                   const rt = p.ratingOf(d.id);
                   return (
                     <div key={d.id} data-menu-edit={`card:${d.id}`} style={textStyle(r.text_styles, `card:${d.id}`)} className={`text-left ${!d.available ? "opacity-50" : ""}`}>
-                      <div className="relative cursor-pointer" onClick={() => p.setSel(p.sel === d.id ? null : d.id)}>
                       <div className="relative">
+                      <Button variant="ghost" className="public-product-photo" onClick={() => p.openDish(d)} aria-label={`${lang === "pt" ? "Detalhes" : "Details"} ${d.name}`}>
+                      <span className="relative block w-full">
                       {mediaUrl(r.text_styles, `image:${d.id}`, d.image_url) ? <MenuElement key={`image:${d.id}`} id={`image:${d.id}`} styles={r.text_styles}><img data-menu-edit={`image:${d.id}`} style={mediaStyle(r.text_styles, `image:${d.id}`)} src={mediaUrl(r.text_styles, `image:${d.id}`, d.image_url)} alt={tr(d.name, d.name_i18n, lang)} loading="lazy" className="aspect-square w-full rounded object-cover" /></MenuElement> : <MenuElement key={`image:${d.id}`} id={`image:${d.id}`} styles={r.text_styles}><div data-menu-edit={`image:${d.id}`} style={{ fontFamily: "var(--m-font)", ...mediaStyle(r.text_styles, `image:${d.id}`) }} className="grid aspect-square w-full place-items-center rounded bg-[var(--m-primary)]/[0.06] text-3xl opacity-40">{d.name.charAt(0)}</div></MenuElement>}
                       {p.qtyOf(d.id) > 0 && <span key={p.qtyOf(d.id)} className="absolute right-1.5 top-1.5 z-[2] grid h-6 min-w-6 animate-in zoom-in-50 place-items-center rounded-full bg-[var(--m-accent)] px-1.5 text-[11px] font-bold text-[var(--m-bg)] shadow duration-300">{p.qtyOf(d.id)}</span>}
-                      </div>
+                      </span>
+                      </Button>
                       <p className="mt-2 text-sm font-semibold leading-snug" data-menu-edit={`dish:${d.id}`} style={textStyle(r.text_styles, `dish:${d.id}`)}>{menuText(r.text_styles, `dish:${d.id}`, tr(d.name, d.name_i18n, lang))}</p>
-                      <div aria-hidden={p.sel !== d.id} className={`absolute -inset-1 z-[1] flex items-center justify-center gap-3 rounded-md transition-all duration-300 ease-out ${p.sel === d.id ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0"}`} style={{ backgroundColor: `color-mix(in srgb, var(--m-accent) 45%, transparent)` }}>
-                        {d.available && <button type="button" aria-label={`Adicionar ${d.name}`} onClick={(e) => { e.stopPropagation(); p.addDish(d); }} className="grid h-11 w-11 place-items-center rounded-full bg-[var(--m-bg)] text-[var(--m-primary)] shadow-lg transition-transform active:scale-90"><Plus className="h-5 w-5" /></button>}
-                        <button type="button" aria-label={`Detalhes ${d.name}`} onClick={(e) => { e.stopPropagation(); p.setSel(null); p.openDish(d); }} className="grid h-11 w-11 place-items-center rounded-full bg-[var(--m-bg)] text-[var(--m-primary)] shadow-lg transition-transform active:scale-90"><MoreHorizontal className="h-5 w-5" /></button>
-                      </div>
+
                       </div>
                       {d.description && <MenuElement key={`description:${d.id}`} id={`description:${d.id}`} styles={r.text_styles}><p className="mt-0.5 line-clamp-2 text-xs opacity-70" data-menu-edit={`description:${d.id}`} style={textStyle(r.text_styles, `description:${d.id}`)}>{menuText(r.text_styles, `description:${d.id}`, tr(d.description, d.description_i18n, lang))}</p></MenuElement>}
                       <div className="mt-1 flex items-center justify-between gap-2 text-sm">
                         <MenuElement key={`price:${d.id}`} id={`price:${d.id}`} styles={r.text_styles}><span data-menu-edit={`price:${d.id}`} style={textStyle(r.text_styles, `price:${d.id}`)}>
                           {d.promo_price != null ? (<><span className="font-semibold text-[var(--m-accent)]">{noEuro(formatPrice(d.promo_price, lang))}</span> <s className="text-xs opacity-50">{noEuro(formatPrice(d.price, lang))}</s></>) : noEuro(formatPrice(d.price, lang))}
                         </span></MenuElement>
-                        {!d.available ? <span className="text-[10px] font-semibold uppercase">{u.sold}</span> : rt ? <span className="flex items-center gap-0.5 text-xs opacity-80"><Star className="h-3 w-3 fill-star text-star" />{Number(rt.avg_stars).toFixed(1)}</span> : null}
+                        <span className="public-product-actions">{d.available && <Button variant="ghost" size="icon" className="public-product-add" aria-label={`${lang === "pt" ? "Adicionar" : "Add"} ${d.name}`} onClick={() => p.addDish(d)}><Plus size={16} /></Button>}
+                        {!d.available ? <span className="text-[10px] font-semibold uppercase">{u.sold}</span> : rt ? <span className="flex items-center gap-0.5 text-xs opacity-80"><Star className="h-3 w-3 fill-star text-star" />{Number(rt.avg_stars).toFixed(1)}</span> : null}</span>
                       </div>
                     </div>
                   );
@@ -170,6 +173,7 @@ export function PublicMenuBody(p: {
           </footer></MenuElement>
         )}
       </main>
+      <MenuExtraElements r={r} lang={lang} placement="bottom" />
     </div></MenuCanvas>
   );
 }

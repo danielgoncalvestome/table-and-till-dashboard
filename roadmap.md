@@ -99,5 +99,14 @@
 - [x] Barra quase preta no modo claro, mais fina nos dois modos
 - [x] Nome do espaço eliminado da barra de cima
 - [x] Barra: logótipo ligeiramente mais pequeno
-- [ ] Barra: mais espaçamento entre as palavras
 - [x] Barra: mais espaçamento entre as palavras
+
+## Editor visual — documento de 3 dezembro
+- [x] Primeiro modelo: remover sobreposição, adicionar + na legenda e abrir detalhe pela imagem; detalhe personalizável com separador no topo
+- [x] Mais tipos de letra e catálogo de caixas de texto, imagens, widgets e botões adicionáveis ao menu
+- [x] Aproximar composição da imagem enviada: estrutura à esquerda, pré-visualização central e ajustes à direita
+- [x] Reformular ferramentas, modos Design/Conteúdo/Pré-visualização e inspetor contextual recolhível
+- [x] Pré-visualização grande, arredondada, com sombra subtil, zoom/deslocação e scroll interior sem barra; página contida no ecrã
+- [x] Edição direta, grelha/guias, camadas e disposição dos produtos partilhada com o menu público
+- [x] Guardar automaticamente, preservar desfazer/refazer, produtos e publicação existentes
+- [x] Verificar editor com sessão existente, gravação/reabertura, remoção do elemento temporário e tamanhos 390/1154/1440; sem criar utilizadores

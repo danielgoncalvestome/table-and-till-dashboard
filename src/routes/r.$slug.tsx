@@ -1,3 +1,4 @@
+import { sanitizeGroups } from "@/lib/modifiers";
 import { CalendarDays } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -246,6 +247,12 @@ function DishDetail({ dish: d, data, lang, onOpen, onRated, onClose }: { dish: D
             {d.calories && <span className="rounded-full border border-[var(--m-primary)]/25 px-2 py-0.5 text-[11px]">{d.calories} kcal</span>}
           </div>
         )}
+        {sanitizeGroups(d.modifiers).map((g) => (
+          <div key={g.id} className="mt-6">
+            <p className="text-xs font-semibold uppercase tracking-wider opacity-70">{g.name}{g.required ? " *" : ""}{g.multi ? ` · ${lang === "pt" ? "até" : "up to"} ${g.max}` : ""}</p>
+            <div className="mt-2 flex flex-wrap gap-1.5">{g.options.map((o) => <span key={o.id} className="rounded-md border border-[var(--m-primary)]/25 px-2 py-0.5 text-xs">{o.name}{o.price > 0 ? ` +${noEuro(formatPrice(o.price, lang))}` : ""}</span>)}</div>
+          </div>
+        ))}
         <div className="mt-6">
           <p className="text-xs font-semibold uppercase tracking-wider opacity-70">{u.allergens}</p>
           {d.allergens_verified ? (

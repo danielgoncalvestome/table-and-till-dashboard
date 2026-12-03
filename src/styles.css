@@ -2088,3 +2088,18 @@ html.panel .menu-dish-card .menu-dish-price:focus-visible { background: var(--pa
 [data-sonner-toast] { transition: opacity 200ms ease, transform 200ms ease; }
 html.panel :is(button, a, [role="switch"], input, textarea) { transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, opacity 160ms ease, box-shadow 160ms ease; }
 @media (prefers-reduced-motion: reduce) { .page-fade, .menu-dish-card, [role="tabpanel"], [data-radix-popper-content-wrapper] > * { animation: none !important; } }
+
+/* Product editor (3 colunas) */
+html.panel [role="dialog"].product-editor { height: min(860px, calc(100dvh - 32px)); }
+.product-editor-grid { display: grid; grid-template-columns: minmax(0,1fr); overflow: hidden; }
+.product-editor-nav { display: flex; gap: 4px; overflow-x: auto; padding: 8px 12px; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+.product-nav-item { display: flex; align-items: center; gap: 10px; flex-shrink: 0; padding: 8px 12px; border-radius: 10px; font-size: 13px; color: var(--muted-foreground); transition: background-color 160ms ease, color 160ms ease; }
+.product-nav-item:hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); color: var(--foreground); }
+.product-nav-item[aria-current="page"] { background: color-mix(in oklab, var(--primary) 12%, transparent); color: var(--foreground); font-weight: 500; }
+.product-editor-main { min-height: 0; overscroll-behavior: contain; scrollbar-width: thin; }
+.product-editor-preview { display: none; }
+@media (min-width: 1024px) {
+  .product-editor-grid { grid-template-columns: 210px minmax(0,1fr) 330px; }
+  .product-editor-nav { flex-direction: column; overflow: visible; padding: 16px 12px; border-bottom: 0; border-right: 1px solid var(--border); }
+  .product-editor-preview { display: block; min-height: 0; padding: 16px 16px 16px 0; }
+}

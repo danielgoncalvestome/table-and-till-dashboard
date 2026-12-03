@@ -57,6 +57,7 @@ use the editor.
 - Widget catalogue previews reuse live widgets; click/drop share minimum sizes and grid fitting, and `framed` controls the background. Why: previews and saved placements stay consistent.
 - Reservation calendar previews are advisory; moves use the locked reschedule_reservation RPC to recheck conflicts and table capacity. Why: concurrent edits must not create double bookings.
 - Weekly and holiday schedules use venue-hours helpers and stored JSON; free-text interpretation runs in an authenticated server function with RLS. Why: one schedule format and the existing access boundary.
-- Imported code updates retain local runtime dependencies, generated clients, secrets, migration history and reserved short-link slugs. Why: another account's setup must not overwrite this project's working connections.
+- Imported code keeps local deps, generated clients, secrets, migrations and reserved slugs. Why: don't overwrite this project's connections.
 
 - Use booking_rules and locked booking/review RPCs; explicit time-only mode bypasses tables in shared forms and RPCs. Why: no invented defaults, table limits in simple mode, or confirmation conflicts.
+- Modifiers/combos: dishes.modifiers/combo jsonb via lib/modifiers sanitizers; templates in modifier_templates. Why: reuse dishes model.

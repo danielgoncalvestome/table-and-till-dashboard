@@ -96,3 +96,5 @@
 - [x] Remover fundo branco atrás dos cartões do calendário de reservas
 - [x] Barra de cima mais fina e escura no modo claro
 - [x] Modo escuro mantém a barra cinzenta de antes
+- [x] Barra quase preta no modo claro, mais fina nos dois modos
+- [x] Nome do espaço eliminado da barra de cima

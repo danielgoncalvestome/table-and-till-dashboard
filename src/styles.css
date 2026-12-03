@@ -905,10 +905,10 @@ html.panel .dock-bar .dock-action-plus-icon {
 html.panel .panel-menubar {
   --bar-fg: oklch(0.965 0.006 255);
   --bar-muted: oklch(0.755 0.018 255);
-  height: 26px;
-  min-height: 26px;
-  background: color-mix(in oklab, oklch(0.235 0.022 265 / 0.94) 90%, transparent);
-  border-color: oklch(0.92 0.015 255 / 0.12);
+  height: 22px;
+  min-height: 22px;
+  background: color-mix(in oklab, oklch(0.165 0.03 265 / 0.97) 92%, transparent);
+  border-color: oklch(0.92 0.015 255 / 0.1);
   color: var(--bar-fg);
   backdrop-filter: blur(16px) saturate(140%);
 }
@@ -920,10 +920,10 @@ html.panel.dark .panel-menubar {
   border-color: var(--panel-hairline);
 }
 html.panel .panel-menubar :is(button) {
-  min-height: 20px;
-  height: 22px !important;
-  border-radius: 6px;
-  font-size: 12px;
+  min-height: 16px;
+  height: 18px !important;
+  border-radius: 5px;
+  font-size: 11px;
   color: var(--bar-fg) !important;
 }
 html.panel .panel-menubar :is(button).text-muted-foreground { color: var(--bar-muted) !important; }
@@ -952,9 +952,9 @@ html.panel .panel-menubar .menubar-word.menubar-name { font-weight: 700 !importa
 html.panel .panel-menubar .menubar-word.menubar-muted { color: oklch(0.755 0.018 255); }
 html.panel .panel-menubar :is(button, a).menubar-word:hover { color: oklch(0.965 0.006 255); }
 @media (max-width: 767px) {
-  html.panel .dashboard-menubar { height: 34px; min-height: 34px; padding-top: 4px; padding-bottom: 4px; }
-  html.panel .dashboard-menubar + .overview-main { height: calc(100dvh - 34px); }
-  html.panel .dashboard-menubar + .overview-main .widget-catalogue { top: 34px; }
+  html.panel .dashboard-menubar { height: 28px; min-height: 28px; padding-top: 2px; padding-bottom: 2px; }
+  html.panel .dashboard-menubar + .overview-main { height: calc(100dvh - 28px); }
+  html.panel .dashboard-menubar + .overview-main .widget-catalogue { top: 28px; }
 }
 html.panel .workspace-overview {
   height: 100dvh;
@@ -962,7 +962,7 @@ html.panel .workspace-overview {
   overflow: hidden;
 }
 html.panel .overview-main {
-  height: calc(100dvh - 26px);
+  height: calc(100dvh - 22px);
   max-width: none;
   overflow: hidden;
   padding: 28px 28px 104px;

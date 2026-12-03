@@ -452,9 +452,6 @@ function DashboardLayout() {
                       )}
                     </span>
                   </Link>
-                  <span className="menubar-word menubar-name min-w-0 truncate" title={current.name}>
-                    {current.name}
-                  </span>
                 </div>
                 {onRes ? (
                   <div className="flex min-w-0 flex-wrap items-center gap-3 overflow-x-auto sm:flex-nowrap sm:ml-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

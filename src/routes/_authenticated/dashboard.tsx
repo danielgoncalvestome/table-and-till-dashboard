@@ -417,12 +417,12 @@ function DashboardLayout() {
           {mini && dock}
           {mobileNav && (
             <div className="fixed inset-0 z-50 flex md:hidden">
-              <div className="w-72 max-w-[85vw] border-r border-sidebar-border shadow-xl">
+              <div className="panel-mobile-nav w-72 max-w-[85vw]">
                 {sidebar(true)}
               </div>
               <Button
                 variant="ghost"
-                className="!h-full flex-1 !rounded-none !bg-foreground/20"
+                className="panel-mobile-scrim !h-full flex-1 !rounded-none"
                 aria-label="Fechar menu"
                 onClick={() => setMobileNav(false)}
               />

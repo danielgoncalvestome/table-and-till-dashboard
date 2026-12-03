@@ -2037,6 +2037,23 @@ html.panel :is([data-slot="card"], .bg-card.border, .bg-card.rounded-xl, .bg-car
   box-shadow: var(--shadow-glass-card);
 }
 
+/* Mobile side menu: same window family as the app's dialogs, but fully opaque so the page behind never shows through. */
+html.panel .panel-mobile-nav {
+  background: linear-gradient(145deg, oklch(1 0 0 / 1), oklch(0.985 0.003 255 / 1));
+  border-right: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+}
+html.panel.dark .panel-mobile-nav {
+  background: linear-gradient(145deg, oklch(0.4 0.022 265 / 1), oklch(0.33 0.022 265 / 1));
+}
+html.panel .panel-mobile-nav .panel-sidebar {
+  background: transparent;
+}
+html.panel .panel-mobile-scrim {
+  background: var(--panel-overlay) !important;
+  backdrop-filter: blur(4px);
+}
+
 /* Dashboard widgets never scroll: content adapts and clips to the widget size. */
 html.panel .workspace-grid .workspace-widget,
 html.panel .workspace-grid .workspace-widget * { scrollbar-width: none; }

@@ -444,17 +444,17 @@ function DashboardLayout() {
                 )}
                 <div className="hidden min-w-0 items-center gap-2 md:flex">
                   <Link to="/dashboard" className="inline-flex shrink-0 items-center px-1" aria-label="Crumb">
-                    <span role="img" aria-label="Crumb" className="grid h-5 w-5 shrink-0 place-items-center">
+                    <span role="img" aria-label="Crumb" className="grid h-[18px] w-[18px] shrink-0 place-items-center">
                       {logoUnavailable ? (
                         <span className="text-lg font-bold leading-none">C</span>
                       ) : (
-                        <img src={crumbIconLight.url} alt="" className="h-[18px] w-[18px] object-contain" onError={() => setLogoUnavailable(true)} />
+                        <img src={crumbIconLight.url} alt="" className="h-[15px] w-[15px] object-contain" onError={() => setLogoUnavailable(true)} />
                       )}
                     </span>
                   </Link>
                 </div>
                 {onRes ? (
-                  <div className="flex min-w-0 flex-wrap items-center gap-3 overflow-x-auto sm:flex-nowrap sm:ml-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  <div className="flex min-w-0 flex-wrap items-center gap-5 overflow-x-auto sm:flex-nowrap sm:ml-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     {resSections.map(([k, l]) => (
                       <Link
                         key={k}
@@ -468,7 +468,7 @@ function DashboardLayout() {
                     ))}
                   </div>
                 ) : (
-                  <div className="flex min-w-0 items-center gap-3 sm:ml-3">
+                  <div className="flex min-w-0 items-center gap-5 sm:ml-3">
                     <span className="menubar-word min-w-0 truncate">{active?.label ?? t("dash.overview")}</span>
                     {overview && <DashboardEditControl />}
                   </div>

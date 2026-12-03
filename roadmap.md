@@ -98,3 +98,6 @@
 - [x] Modo escuro mantém a barra cinzenta de antes
 - [x] Barra quase preta no modo claro, mais fina nos dois modos
 - [x] Nome do espaço eliminado da barra de cima
+- [x] Barra: logótipo ligeiramente mais pequeno
+- [ ] Barra: mais espaçamento entre as palavras
+- [x] Barra: mais espaçamento entre as palavras

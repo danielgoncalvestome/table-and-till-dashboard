@@ -9,6 +9,7 @@ import {
   Brain,
   CalendarDays,
   CheckCircle2,
+  ChevronRight,
   ChefHat,
   Clock,
   Flame,
@@ -506,7 +507,11 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
             </div>
             <Dialog open={orderOptionsOpen} onOpenChange={setOrderOptionsOpen}>
               <DialogContent className="max-w-sm">
-                <DialogTitle>{orderLabel}</DialogTitle>
+                <div className="flex items-center gap-2 pr-8">
+                  <DialogTitle className="min-w-0 truncate">{orderLabel}</DialogTitle>
+                  <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{ORDER_STATUS_LABEL[d.lang][order.status as keyof typeof ORDER_STATUS_LABEL.pt] ?? order.status}</span>
+                  {(() => { const i = ORDER_STATUSES.indexOf(order.status as (typeof ORDER_STATUSES)[number]); const next = i >= 0 && i < ORDER_STATUSES.length - 2 ? ORDER_STATUSES[i + 1] : null; return next && canAccess(d.r.role, d.r.permissions, "orders") ? <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" aria-label={ORDER_STATUS_LABEL[d.lang][next as keyof typeof ORDER_STATUS_LABEL.pt]} title={ORDER_STATUS_LABEL[d.lang][next as keyof typeof ORDER_STATUS_LABEL.pt]} onClick={() => void d.setStatus(order.id, next)}><ChevronRight className="h-4 w-4" /></Button> : null; })()}
+                </div>
                 {order.order_type === "takeaway" && <div className="text-sm"><p className="font-medium">{order.customer_name}</p><a className="text-muted-foreground" href={`tel:${order.customer_phone ?? ''}`}>{order.customer_phone}</a></div>}
                 <ul className="max-h-60 space-y-2 overflow-y-auto text-sm">{(order.items as CartLine[]).map((line, i) => <li key={i}>{line.qty} × {line.name}{line.note && <span className="block text-xs text-muted-foreground">{line.note}</span>}</li>)}</ul>
                 <p className="text-sm font-semibold">{formatPrice(Number(order.total))}</p>

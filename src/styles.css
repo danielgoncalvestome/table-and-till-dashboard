@@ -1981,31 +1981,32 @@ html.panel .booking-reference h2 { font-size: 14px; }
 /* Liquid Glass surfaces: blur only on windows and overlays; scrolling cards keep the glass look without backdrop-filter. */
 html.panel {
   --background: oklch(0.968 0.002 255);
-  --glass-surface: oklch(1 0 0 / 0.78);
-  --glass-card: oklch(1 0 0 / 0.86);
-  --glass-border: oklch(1 0 0 / 0.7);
-  --glass-edge: oklch(0.28 0.012 260 / 0.08);
-  --glass-highlight: inset 0 1px 0 oklch(1 0 0 / 0.8);
-  --shadow-glass: var(--glass-highlight), 0 0 0 1px var(--glass-edge), 0 18px 50px -20px oklch(0.25 0.01 260 / 0.22), 0 2px 6px oklch(0.25 0.01 260 / 0.04);
-  --shadow-glass-card: var(--glass-highlight), 0 0 0 1px var(--glass-edge), 0 10px 30px -18px oklch(0.25 0.01 260 / 0.18);
+  --glass-surface: oklch(0.974 0.008 85 / 0.84);
+  --glass-card: oklch(0.974 0.008 85 / 0.9);
+  --glass-border: oklch(1 0 0 / 0.55);
+  --glass-edge: oklch(0.28 0 0 / 0.045);
+  --glass-highlight: inset 0 1px 0 oklch(1 0 0 / 0.65);
+  --glass-radius: 22px;
+  --shadow-glass: var(--glass-highlight), 0 0 0 1px var(--glass-edge), 0 24px 64px -24px oklch(0.2 0 0 / 0.3), 0 6px 18px -8px oklch(0.2 0 0 / 0.12);
+  --shadow-glass-card: var(--glass-highlight), 0 0 0 1px var(--glass-edge), 0 12px 36px -20px oklch(0.2 0 0 / 0.2);
   --panel-overlay: oklch(0.2 0.01 260 / 0.22);
 }
 html.panel.dark {
-  --glass-surface: oklch(0.37 0.022 265 / 0.78);
-  --glass-card: oklch(0.35 0.022 265 / 0.92);
-  --glass-border: oklch(1 0 0 / 0.1);
+  --glass-surface: oklch(0.34 0.008 265 / 0.88);
+  --glass-card: oklch(0.34 0.008 265 / 0.94);
+  --glass-border: oklch(1 0 0 / 0.085);
   --glass-edge: oklch(0 0 0 / 0.25);
   --glass-highlight: inset 0 1px 0 oklch(1 0 0 / 0.12);
   --shadow-glass: var(--glass-highlight), 0 0 0 1px var(--glass-edge), 0 22px 56px -20px oklch(0 0 0 / 0.55);
   --shadow-glass-card: var(--glass-highlight), 0 0 0 1px var(--glass-edge), 0 12px 30px -18px oklch(0 0 0 / 0.45);
   --panel-overlay: oklch(0.1 0.01 265 / 0.25);
 }
-html.panel [data-ui="dialog-overlay"] { background: var(--panel-overlay); backdrop-filter: blur(4px); }
+html.panel [data-ui="dialog-overlay"] { background: var(--panel-overlay); backdrop-filter: blur(16px); }
 html.panel :is([role="dialog"], [role="alertdialog"]):not(.booking-reference *) {
   background: var(--glass-surface);
   backdrop-filter: blur(24px) saturate(140%);
   border: 1px solid var(--glass-border);
-  border-radius: 1rem;
+  border-radius: var(--glass-radius);
   box-shadow: var(--shadow-glass);
 }
 html.panel :is([role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > [data-state="open"]) {
@@ -2017,7 +2018,7 @@ html.panel :is([role="menu"], [role="listbox"], [data-radix-popper-content-wrapp
 html.panel :is([data-slot="card"], .bg-card.border, .bg-card.rounded-xl, .bg-card.rounded-2xl):not(button):not(.public-menu *):not(.booking-reference *) {
   background: var(--glass-card);
   border-color: var(--glass-border);
-  border-radius: 1rem;
+  border-radius: var(--glass-radius);
   box-shadow: var(--shadow-glass-card);
 }
 
@@ -2092,13 +2093,17 @@ html.panel [role="dialog"].product-editor { height: min(860px, calc(100dvh - 32p
 html.panel { --background: oklch(0.972 0 0); --workspace-widget: var(--glass-surface); --workspace-stroke: var(--glass-border); --workspace-shadow: var(--shadow-glass-card); }
 html.panel.dark { --background: oklch(0.2 0 0); }
 html.panel body, html.panel main.workspace-content { background: var(--background) !important; background-image: none !important; }
-html.panel [data-ui="dialog-overlay"], html.panel .panel-mobile-scrim { background: oklch(0 0 0 / 0.22) !important; backdrop-filter: blur(4px); }
+html.panel [data-ui="dialog-overlay"] { background: var(--panel-overlay) !important; backdrop-filter: blur(16px); }
+html.panel .panel-mobile-scrim { background: var(--panel-overlay) !important; backdrop-filter: blur(4px); }
 html.panel :is(.workspace-widget, [data-slot="card"], .bg-card.border, .bg-card.rounded-xl, .bg-card.rounded-2xl, .menu-dish-card, .res-cal, .menu-workbench section, main.workspace-content section.border):not(button):not(.public-menu *):not(.booking-reference *) {
   background: var(--glass-surface);
   backdrop-filter: blur(24px) saturate(140%);
   border: 1px solid var(--glass-border);
-  border-radius: 1rem;
+  border-radius: var(--glass-radius);
   box-shadow: var(--shadow-glass);
 }
+html.panel [data-ui="dialog-close"] { display: grid; place-items: center; width: 28px; height: 28px; color: var(--muted-foreground); background: transparent; opacity: 0.8; }
+html.panel [data-ui="dialog-close"]:hover { color: var(--foreground); background: var(--panel-hover); opacity: 1; }
+html.panel [data-ui="dialog-close"] svg { stroke-width: 1.5; }
 html.panel [data-ui="button"]:not([data-variant="default"]):not([data-variant="destructive"]):not(:hover):not([data-state="on"]):not([aria-pressed="true"]) { background-color: transparent; box-shadow: none; }
 html.panel [data-ui="button"]:not([data-variant="default"]):not([data-variant="destructive"]):hover { background-color: color-mix(in oklab, var(--foreground) 8%, transparent); }

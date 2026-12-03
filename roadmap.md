@@ -110,3 +110,13 @@
 - [x] Edição direta, grelha/guias, camadas e disposição dos produtos partilhada com o menu público
 - [x] Guardar automaticamente, preservar desfazer/refazer, produtos e publicação existentes
 - [x] Verificar editor com sessão existente, gravação/reabertura, remoção do elemento temporário e tamanhos 390/1154/1440; sem criar utilizadores
+
+## Reservas — seletores e adaptação ao ecrã
+- [x] Remover outra data, animar semanas por gesto/scroll e destacar setas
+- [x] Simplificar pessoas e horário, corrigir ação e adaptar cartões ao ecrã
+- [x] Limitar aparência aos ajustes finais: tipografia, cor de letra e fundo (cor/imagem); verificar pré-visualização e página pública
+- [x] Usar logótipo do espaço no cabeçalho e predefinir fundo cinza-claro/letra preta
+- [x] Horário: seletor único pequeno e sugestões minimalistas de horas disponíveis
+- [x] Repor tipografia e upload de fundo; cartões Liquid Glass fixos independentes da cor da letra
+- [x] Afinar Liquid Glass segundo a imagem de referência enviada
+- [x] Aumentar sugestões de horário e substituir o campo por seletor compacto moderno

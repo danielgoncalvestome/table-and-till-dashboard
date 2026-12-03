@@ -48,7 +48,7 @@ function Book() {
   }
 
   return (
-    <BookingAppearance step={step} f={d} name={info.name} onClose={() => { window.location.href = `/r/${slug}`; }}>
+    <BookingAppearance step={step} f={d} name={info.name} logoUrl={info.logo_url} onClose={() => { window.location.href = `/r/${slug}`; }}>
           {step < 3 && <BookingFirstStep timeStyle={d.booking_time_style} party={party} date={date} minDate={todayStr()} maxDate={info.max_days_ahead != null ? todayStr(max) : undefined} partyMax={simple ? undefined : 30} onParty={(n) => { setParty(n); setTime(""); }} onDate={(value) => { setDate(value); setTime(""); }} slots={slots ?? []} loading={isFetching} selectedTime={time} onTime={setTime} manual={manual} onNext={() => { if (!validBookingParty(party, simple, 30) || !time || !slots?.includes(time)) return; setStep(3); }} />}
           {(step === 3 || step === 5) && (
             <form key={step} onSubmit={submit} className="booking-surface booking-details-form">

@@ -83,3 +83,5 @@
 - [x] Esconder o botão do menu lateral com a dock ativa e retirar logótipo/nome do espaço da barra móvel de 40 px
 - [x] Dispôr os cinco indicadores numa grelha compacta acima do carrossel, sem scroll horizontal
 - [x] Verificar em 402×725 e 320×568, alternância Dock/menu lateral e computador inalterado; espaço de teste removido
+- [x] Passar todos os brancos do painel para branco frio (superfícies de vidro, fundo, menu lateral móvel, tema bordeaux)
+- [x] Reduzir sombras exageradas (janelas, cartões, widgets, barra inferior)

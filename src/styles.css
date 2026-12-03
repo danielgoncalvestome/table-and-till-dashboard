@@ -2063,3 +2063,28 @@ html.panel .workspace-grid .workspace-widget .overflow-auto { overflow: hidden; 
 @media (max-height: 820px) {
   html.panel .workspace-grid .workspace-widget { font-size: clamp(11px, 1.6vh, 14px); padding: clamp(6px, 1vw, 12px); }
 }
+
+/* Product view: cards */
+.menu-view-toggle [data-active="true"] { background: var(--background); color: var(--foreground); box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 12%, transparent); }
+.menu-view-toggle [data-active="false"] { color: var(--muted-foreground); }
+.menu-dish-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; padding-top: 14px; }
+.menu-dish-card { position: relative; display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "img img" "name name" "price switch" "actions actions"; gap: 8px 10px; padding: 10px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); transition: transform 200ms ease, box-shadow 200ms ease; animation: menu-reveal 220ms ease-out both; }
+.menu-dish-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px -12px color-mix(in oklab, var(--foreground) 25%, transparent); }
+.menu-dish-card > .menu-drag { position: absolute; top: 16px; left: 16px; z-index: 1; padding: 4px; border-radius: 8px; background: color-mix(in oklab, var(--background) 85%, transparent); }
+html.panel .menu-dish-card .menu-dish-image { grid-area: img; width: 100%; height: auto; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px; }
+.menu-dish-card .menu-dish-image > img, .menu-dish-card .menu-dish-image > span { width: 100%; height: 100%; border-radius: 10px; }
+html.panel .menu-dish-card .menu-dish-name { grid-area: name; display: flex; }
+html.panel .menu-dish-card .menu-dish-price { grid-area: price; width: 90px; border-color: transparent; background: transparent; padding-inline: 4px; text-align: left; font-weight: 600; }
+html.panel .menu-dish-card .menu-dish-price:focus-visible { background: var(--panel-field); }
+.menu-dish-card > [role="switch"] { grid-area: switch; align-self: center; }
+.menu-dish-card .menu-row-actions { grid-area: actions; justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 4px; }
+
+/* Global transitions */
+@keyframes page-fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.page-fade { animation: page-fade-in 260ms cubic-bezier(.2,.7,.2,1) both; }
+[data-radix-popper-content-wrapper] > [data-state="open"], [role="menu"][data-state="open"], [role="listbox"][data-state="open"] { animation: menu-reveal 160ms ease-out; }
+[data-radix-popper-content-wrapper] > [data-state="closed"], [role="menu"][data-state="closed"] { animation: menu-dismiss 120ms ease-in; }
+[role="tabpanel"][data-state="active"] { animation: menu-reveal 200ms ease-out; }
+[data-sonner-toast] { transition: opacity 200ms ease, transform 200ms ease; }
+html.panel :is(button, a, [role="switch"], input, textarea) { transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, opacity 160ms ease, box-shadow 160ms ease; }
+@media (prefers-reduced-motion: reduce) { .page-fade, .menu-dish-card, [role="tabpanel"], [data-radix-popper-content-wrapper] > * { animation: none !important; } }

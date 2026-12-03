@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { ArrowDown, ArrowUp, Copy, Archive, ArchiveRestore, BookOpen, ChevronDown, GripVertical, Languages, Loader2, MoreHorizontal, Pencil, Plus, Search, Star, Trash2, Utensils, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, Archive, ArchiveRestore, BookOpen, ChevronDown, GripVertical, LayoutGrid, Languages, List, Loader2, MoreHorizontal, Pencil, Plus, Search, Star, Trash2, Utensils, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -38,6 +38,9 @@ function Menus() {
   const [closedCats, setClosedCats] = useState<string[]>([]);
   const [nameEdit, setNameEdit] = useState<NameEdit | null>(null);
   const [busy, setBusy] = useState(false);
+  const [view, setView] = useState<'list' | 'cards'>('list');
+  useEffect(() => { const v = localStorage.getItem('crumb.menuView'); if (v === 'cards' || v === 'list') setView(v); }, []);
+  const changeView = (v: 'list' | 'cards') => { setView(v); localStorage.setItem('crumb.menuView', v); };
   const reload = () => qc.invalidateQueries({ queryKey: ['catalog', r.id] });
   useEffect(() => { if (data && (!menuId || !data.menus.some(m => m.id === menuId))) setMenuId(data.menus[0]?.id ?? null); }, [data, menuId]);
   if (isLoading || !data) return <div className="flex items-center gap-2 py-10 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{t('common.loading')}</div>;
@@ -83,6 +86,10 @@ function Menus() {
       <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" role="tablist" aria-label={t('dash.menus')}>
         {data.menus.map(m => <Button key={m.id} role="tab" variant="ghost" aria-selected={m.id === menuId} onClick={() => { setMenuId(m.id); setSearch(''); }} className="h-9 shrink-0 gap-2 px-3"><BookOpen className="size-4 text-muted-foreground" />{m.name}{!m.published && <span className="size-1.5 rounded-full bg-muted-foreground" />}</Button>)}
       </div>
+      <div className="menu-view-toggle flex items-center rounded-lg bg-muted p-0.5" role="group">
+        <Button variant="ghost" size="icon" className="size-8" aria-label={c.viewList} title={c.viewList} aria-pressed={view === 'list'} data-active={view === 'list'} onClick={() => changeView('list')}><List /></Button>
+        <Button variant="ghost" size="icon" className="size-8" aria-label={c.viewCards} title={c.viewCards} aria-pressed={view === 'cards'} data-active={view === 'cards'} onClick={() => changeView('cards')}><LayoutGrid /></Button>
+      </div>
       <Button variant="ghost" size="icon" title={t('menu.new')} aria-label={t('menu.new')} onClick={() => startName('menus')}><Plus /></Button>
       <Button variant="ghost" size="icon" title={c.search} aria-label={c.search} aria-expanded={searchOpen} onClick={() => { setSearchOpen(!searchOpen); setSearch(''); }}><Search /></Button>
       <Button variant="ghost" size="icon" title={c.archived} aria-label={c.archived} aria-pressed={showArchived} onClick={() => setShowArchived(!showArchived)} className={showArchived ? 'text-foreground' : 'text-muted-foreground'}><Archive /></Button>
@@ -114,7 +121,7 @@ function Menus() {
               </div>
             </header>
             <CollapsibleContent className="menu-optional-content">
-              {dishes.length ? <ul className="divide-y">{dishes.map((d, dishIndex) => <li key={d.id} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (drag) void reorder(cat.id,drag,d.id); setDrag(null); }} className={`menu-dish-row group ${d.archived ? 'opacity-50' : ''} ${drag === d.id ? 'bg-muted' : ''}`}>
+              {dishes.length ? <ul key={view} className={view === 'cards' ? 'menu-dish-grid menu-enter' : 'divide-y menu-enter'}>{dishes.map((d, dishIndex) => <li key={d.id} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (drag) void reorder(cat.id,drag,d.id); setDrag(null); }} className={`${view === 'cards' ? 'menu-dish-card' : 'menu-dish-row'} group ${d.archived ? 'opacity-50' : ''} ${drag === d.id ? 'bg-muted' : ''}`}>
                 <span draggable onDragStart={e => { e.dataTransfer.setData('text/plain',d.id); setDrag(d.id); }} onDragEnd={() => setDrag(null)} title={c.reorder} className="menu-drag cursor-grab text-muted-foreground"><GripVertical className="size-4" /></span>
                 <Button variant="ghost" className="menu-dish-image h-auto p-0" aria-label={`${t('common.edit')}: ${d.name}`} onClick={() => setEdit({dish:d,cat:cat.id})}>{d.image_url ? <img src={d.image_url} alt={d.name} loading="lazy" className="size-14 rounded-lg object-cover" /> : <span className="grid size-14 place-items-center rounded-lg bg-muted"><Utensils className="size-5 text-muted-foreground" /></span>}</Button>
                 <Button variant="ghost" className="menu-dish-name h-auto min-w-0 items-start justify-start whitespace-normal px-0 text-left" onClick={() => setEdit({dish:d,cat:cat.id})}><span className="min-w-0"><span className="flex items-center gap-2 text-sm font-semibold">{d.name}{d.featured && <Star className="size-3.5 shrink-0 text-star" />}</span><span className="mt-1 block line-clamp-1 text-xs font-normal text-muted-foreground">{d.description || (d.archived ? t('dish.archived') : '')}</span>{d.promo_price != null && <span className="block text-xs text-st-free">{formatPrice(d.promo_price,lang)}</span>}</span></Button>

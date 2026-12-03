@@ -94,3 +94,5 @@
 - [x] Substituir todos os logótipos pelos novos enviados
 - [x] Símbolo gráfico como marca principal; wordmark «crumb» só em poucos sítios
 - [x] Remover fundo branco atrás dos cartões do calendário de reservas
+- [x] Barra de cima mais fina e escura no modo claro
+- [x] Modo escuro mantém a barra cinzenta de antes

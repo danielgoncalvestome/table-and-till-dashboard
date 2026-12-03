@@ -448,7 +448,7 @@ function DashboardLayout() {
                       {logoUnavailable ? (
                         <span className="text-lg font-bold leading-none">C</span>
                       ) : (
-                        <img src={dark ? crumbIconLight.url : crumbIcon.url} alt="" className="h-[18px] w-[18px] object-contain" onError={() => setLogoUnavailable(true)} />
+                        <img src={crumbIconLight.url} alt="" className="h-[18px] w-[18px] object-contain" onError={() => setLogoUnavailable(true)} />
                       )}
                     </span>
                   </Link>

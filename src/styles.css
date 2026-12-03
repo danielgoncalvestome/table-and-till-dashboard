@@ -903,16 +903,35 @@ html.panel .dock-bar .dock-action-plus-icon {
   }
 }
 html.panel .panel-menubar {
-  height: 32px;
-  background: color-mix(in oklab, var(--panel-glass) 88%, transparent);
-  border-color: var(--panel-hairline);
+  --bar-fg: oklch(0.965 0.006 255);
+  --bar-muted: oklch(0.755 0.018 255);
+  height: 26px;
+  min-height: 26px;
+  background: color-mix(in oklab, oklch(0.235 0.022 265 / 0.94) 90%, transparent);
+  border-color: oklch(0.92 0.015 255 / 0.12);
+  color: var(--bar-fg);
   backdrop-filter: blur(16px) saturate(140%);
 }
-html.panel .panel-menubar :is(button, a) {
-  min-height: 26px;
+/* Dark mode keeps the bar's original grey finish. */
+html.panel.dark .panel-menubar {
+  --bar-fg: var(--foreground);
+  --bar-muted: var(--muted-foreground);
+  background: color-mix(in oklab, var(--panel-glass) 88%, transparent);
+  border-color: var(--panel-hairline);
+}
+html.panel .panel-menubar :is(button) {
+  min-height: 20px;
+  height: 22px !important;
   border-radius: 6px;
   font-size: 12px;
+  color: var(--bar-fg) !important;
 }
+html.panel .panel-menubar :is(button).text-muted-foreground { color: var(--bar-muted) !important; }
+html.panel .panel-menubar .menubar-word {
+  color: var(--bar-fg);
+}
+html.panel .panel-menubar .menubar-word.menubar-muted { color: var(--bar-muted); }
+html.panel .panel-menubar .text-muted-foreground { color: var(--bar-muted) !important; }
 /* Words that act as buttons in the workspace bar share the restaurant name's typography. */
 html.panel .panel-menubar .menubar-word,
 html.panel .panel-menubar :is(button, a).menubar-word {
@@ -924,18 +943,18 @@ html.panel .panel-menubar :is(button, a).menubar-word {
   line-height: 16px;
   font-weight: 500 !important;
   letter-spacing: 0;
-  color: var(--foreground);
+  color: var(--bar-fg);
   background: transparent;
   box-shadow: none;
 }
 html.panel .panel-menubar .menubar-word.menubar-name { font-weight: 700 !important; }
 /* Inactive section words in the bar are dimmed; the active one keeps the plain colour. */
-html.panel .panel-menubar .menubar-word.menubar-muted { color: var(--muted-foreground); }
-html.panel .panel-menubar :is(button, a).menubar-word:hover { color: var(--foreground); }
+html.panel .panel-menubar .menubar-word.menubar-muted { color: oklch(0.755 0.018 255); }
+html.panel .panel-menubar :is(button, a).menubar-word:hover { color: oklch(0.965 0.006 255); }
 @media (max-width: 767px) {
-  html.panel .dashboard-menubar { height: 40px; min-height: 40px; padding-top: 4px; padding-bottom: 4px; }
-  html.panel .dashboard-menubar + .overview-main { height: calc(100dvh - 40px); }
-  html.panel .dashboard-menubar + .overview-main .widget-catalogue { top: 40px; }
+  html.panel .dashboard-menubar { height: 34px; min-height: 34px; padding-top: 4px; padding-bottom: 4px; }
+  html.panel .dashboard-menubar + .overview-main { height: calc(100dvh - 34px); }
+  html.panel .dashboard-menubar + .overview-main .widget-catalogue { top: 34px; }
 }
 html.panel .workspace-overview {
   height: 100dvh;
@@ -943,7 +962,7 @@ html.panel .workspace-overview {
   overflow: hidden;
 }
 html.panel .overview-main {
-  height: calc(100dvh - 32px);
+  height: calc(100dvh - 26px);
   max-width: none;
   overflow: hidden;
   padding: 28px 28px 104px;

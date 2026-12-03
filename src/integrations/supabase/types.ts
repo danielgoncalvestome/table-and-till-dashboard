@@ -1403,6 +1403,99 @@ export type Database = {
         }
         Relationships: []
       }
+      venue_alert_reads: {
+        Row: {
+          alert_id: string
+          read_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alert_id: string
+          read_at?: string
+          user_id?: string
+        }
+        Update: {
+          alert_id?: string
+          read_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "venue_alert_reads_alert_id_fkey"
+            columns: ["alert_id"]
+            isOneToOne: false
+            referencedRelation: "venue_alerts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      venue_alerts: {
+        Row: {
+          cancelled: boolean
+          created_at: string
+          created_by: string
+          id: string
+          message: string
+          restaurant_id: string
+          scheduled_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancelled?: boolean
+          created_at?: string
+          created_by?: string
+          id?: string
+          message: string
+          restaurant_id: string
+          scheduled_at: string
+        }
+        Update: {
+          cancelled?: boolean
+          created_at?: string
+          created_by?: string
+          id?: string
+          message?: string
+          restaurant_id?: string
+          scheduled_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "venue_alerts_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      venue_notification_preferences: {
+        Row: {
+          intelligence_enabled: boolean
+          restaurant_id: string
+          statistics_enabled: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          intelligence_enabled?: boolean
+          restaurant_id: string
+          statistics_enabled?: boolean
+        }
+        Update: {
+          intelligence_enabled?: boolean
+          restaurant_id?: string
+          statistics_enabled?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "venue_notification_preferences_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: true
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       waitlist: {
         Row: {
           created_at: string
@@ -1549,6 +1642,7 @@ export type Database = {
         Returns: string
       }
       can_edit_room: { Args: { _restaurant_id: string }; Returns: boolean }
+      claim_venue_alert: { Args: { _alert_id: string }; Returns: boolean }
       default_overview_layout: {
         Args: Record<PropertyKey, never>
         Returns: Json

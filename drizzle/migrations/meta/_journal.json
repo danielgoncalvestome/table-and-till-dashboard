@@ -246,6 +246,13 @@
       "when": 1796320579806,
       "tag": "0034_takeaway_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796323031391,
+      "tag": "0035_venue_scheduled_notifications",
+      "breakpoints": true
     }
   ]
 }

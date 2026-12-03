@@ -57,6 +57,7 @@ import { canAccess, type Permission } from "@/lib/team-rules";
 import { isResSection, resSectionsFor, type ResSection } from "@/lib/reservation-sections";
 import { useLocation } from "@tanstack/react-router";
 import { SystemControls } from "@/components/dash/SystemControls";
+import { NotificationProvider } from "@/components/dash/NotificationProvider";
 import { DashboardCustomizationProvider } from "@/components/dash/DashboardCustomization";
 import {
   DashboardEditControl,
@@ -405,6 +406,7 @@ function DashboardLayout() {
   const resSections = resSectionsFor(canAccess(current.role, perms, "room_edit"), current.booking_require_confirmation || (pendingCount ?? 0) > 0, current.booking_simple_mode);
   return (
     <RestaurantProvider restaurant={current}>
+      <NotificationProvider key={current.id}>
       <DashboardCustomizationProvider>
         <div
           className={`workspace-shell flex min-h-screen bg-background ${overview ? "workspace-overview" : ""}`}
@@ -521,6 +523,7 @@ function DashboardLayout() {
         </div>
         <AnnouncementPopup />
       </DashboardCustomizationProvider>
+      </NotificationProvider>
     </RestaurantProvider>
   );
 }

@@ -169,6 +169,7 @@ export function useOverviewData() {
     return [...totals.values()].sort((a, b) => b.qty - a.qty).slice(0, 5);
   }, [dailyOrders]);
   const alerts: {
+    id: string;
     title: string;
     detail: string;
     tone: string;
@@ -180,6 +181,7 @@ export function useOverviewData() {
     .slice(0, 3)
     .forEach((x) =>
       alerts.push({
+        id: `upcoming:${x.id}`,
         title: `${c.coming} ${Math.max(1, Math.round((Date.parse(x.starts_at) - now) / 60000))} min`,
         detail: `${x.table_id ? `${c.table} ${tables.find((t) => t.id === x.table_id)?.label ?? "—"}` : x.name} · ${x.party} ${c.party.toLowerCase()}`,
         tone: "reserved",
@@ -192,6 +194,7 @@ export function useOverviewData() {
     .slice(0, 2)
     .forEach((x) =>
       alerts.push({
+        id: `late-reservation:${x.id}`,
         title: c.lateReservation,
         detail: `${x.name} · ${hhmm(x.starts_at)}`,
         tone: "seated",
@@ -204,6 +207,7 @@ export function useOverviewData() {
     .slice(0, 2)
     .forEach((o) =>
       alerts.push({
+        id: `late-order:${o.id}`,
         title: c.lateOrder,
         detail: `${c.table} ${o.table_label} · ${Math.round((now - Date.parse(o.created_at)) / 60000)} min`,
         tone: "seated",
@@ -213,6 +217,7 @@ export function useOverviewData() {
     );
   if (wait.length)
     alerts.push({
+      id: `waitlist:${wait.map((x) => x.id).sort().join(",")}`,
       title: `${wait.length} ${c.waiting}`,
       detail: wait
         .map((x) => x.name)
@@ -225,6 +230,7 @@ export function useOverviewData() {
   const unverified = dishes.filter((d) => !d.allergens_verified);
   if (unverified.length)
     alerts.push({
+      id: `allergens:${unverified.map((x) => x.id).sort().join(",")}`,
       title: c.allergens,
       detail: `${unverified.length} ${c.allergensPending}`,
       tone: "reserved",
@@ -234,6 +240,7 @@ export function useOverviewData() {
   const unavailable = dishes.filter((d) => !d.available);
   if (unavailable.length)
     alerts.push({
+      id: `unavailable:${unavailable.map((x) => x.id).sort().join(",")}`,
       title: c.availability,
       detail: `${unavailable.length} ${c.unavailable}`,
       tone: "neutral",
@@ -288,6 +295,7 @@ export function useOverviewData() {
     seated,
     completed,
     openOrders,
+    allOrders: ordersQuery.data ?? [],
     ticket,
     duration,
     hours,
@@ -296,6 +304,7 @@ export function useOverviewData() {
     maxPeople,
     upcoming,
     intelligence,
+    menuSummary: s,
     popular,
     alerts,
     unverified,

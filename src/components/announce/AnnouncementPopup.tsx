@@ -1,14 +1,16 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import { Megaphone } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 /** Shows each targeted announcement once per user, then records it as read. */
 export function AnnouncementPopup() {
   const qc = useQueryClient();
+  const shown = useRef(new Set<string>());
   const { data } = useQuery({
     queryKey: ["announcement-unread"],
+    refetchInterval: 60000,
     queryFn: async () => {
       const { data: u } = await supabase.auth.getUser();
       const uid = u.user?.id;
@@ -22,21 +24,16 @@ export function AnnouncementPopup() {
       return next ? { a: next, uid } : null;
     },
   });
-  if (!data) return null;
-  const { a, uid } = data;
-  async function close() {
-    await supabase.from("announcement_reads").insert({ announcement_id: a.id, user_id: uid });
-    qc.invalidateQueries({ queryKey: ["announcement-unread"] });
-  }
-  return (
-    <Dialog open onOpenChange={(o) => !o && close()}>
-      <DialogContent className="max-w-md rounded-2xl">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><Megaphone className="h-5 w-5" /></div>
-        <DialogTitle className="text-xl">{a.title}</DialogTitle>
-        {a.subtitle && <p className="-mt-2 text-sm font-medium text-muted-foreground">{a.subtitle}</p>}
-        {a.body ? <DialogDescription className="whitespace-pre-line text-sm leading-relaxed text-foreground/80">{a.body}</DialogDescription> : <DialogDescription className="sr-only">{a.title}</DialogDescription>}
-        <Button onClick={close} className="mt-2 w-full">OK</Button>
-      </DialogContent>
-    </Dialog>
-  );
+  useEffect(() => {
+    if (!data || shown.current.has(data.a.id)) return;
+    shown.current.add(data.a.id);
+    const { a, uid } = data;
+    toast(a.title, { id: `announcement:${a.id}`, description: [a.subtitle, a.body].filter(Boolean).join("\n"), icon: <Megaphone className="h-4 w-4" /> });
+    const timer = setTimeout(async () => {
+      const { error } = await supabase.from("announcement_reads").upsert({ announcement_id: a.id, user_id: uid });
+      if (!error) void qc.invalidateQueries({ queryKey: ["announcement-unread"] });
+    }, 4350);
+    return () => clearTimeout(timer);
+  }, [data, qc]);
+  return null;
 }

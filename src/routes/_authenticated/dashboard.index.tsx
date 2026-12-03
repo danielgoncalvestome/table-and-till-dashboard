@@ -4,7 +4,8 @@ import GridLayout, { type Layout } from "react-grid-layout";
 import { Grip, Square, SquareDashed, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDashboardCustomization } from "@/components/dash/DashboardCustomization";
-import { OverviewWidget, useOverviewData } from "@/components/dash/OverviewWidgets";
+import { OverviewWidget } from "@/components/dash/OverviewWidgets";
+import { useNotifications } from "@/components/dash/NotificationProvider";
 import { OVERVIEW_COLUMNS, OVERVIEW_ROWS, WIDGET_MIN_SIZE, isFramed, type SectionId } from "@/lib/overview-layout";
 import { WidgetCatalogue } from "@/components/dash/WidgetCatalogue";
 import { useWorkspaceCopy } from "@/lib/i18n";
@@ -34,7 +35,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
 function Overview() {
   const { layout, editing, catalogueOpen, saveLayout, patchWidget, addWidget, draggingWidget, setDraggingWidget } = useDashboardCustomization();
   const c = useWorkspaceCopy();
-  const data = useOverviewData();
+  const { overview: data } = useNotifications();
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [mobilePage, setMobilePage] = useState(0);

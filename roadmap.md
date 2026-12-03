@@ -147,3 +147,7 @@
 - [x] Editor de planta: grelha sempre visível em todo o fundo
 - [x] Salas: tamanho anterior de 64% como novo 100%, com grelha a acompanhar o zoom (verificado a 80%, 100% e 125%)
 - [x] Notificações Liquid Glass no topo direito com entrada/saída vertical e desfoque local durante quatro segundos
+- [ ] Reunir alertas operacionais e notificações existentes em todas as páginas do painel
+- [ ] Sugestões ocasionais de Menu Intelligence e estatísticas, desativáveis nas definições
+- [ ] Criar alertas agendados para toda a equipa, com ícone junto ao ecrã inteiro
+- [ ] Verificar gravação, entrega dos alertas e isolamento entre espaços

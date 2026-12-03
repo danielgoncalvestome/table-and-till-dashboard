@@ -13,6 +13,17 @@ export function orderOptions(v: unknown): OrderOptions {
 export function cartTotal(lines: { price: number; qty: number }[]) {
   return Math.round(lines.reduce((a, l) => a + l.price * l.qty, 0) * 100) / 100;
 }
+/** Presence of a table parameter always excludes take-away, including invalid/empty tokens. */
+export function canUseTakeaway(search: string, enabled: boolean) {
+  return enabled && !new URLSearchParams(search).has("t");
+}
+export type OrderSource = "all" | "table" | "takeaway";
+export function matchesOrderSource(order: { order_type: string }, source: OrderSource) {
+  return source === "all" || order.order_type === source;
+}
+export function orderGroupKey(order: { id: string; table_id: string | null; order_type: string }) {
+  return order.order_type === "takeaway" ? `takeaway:${order.id}` : order.table_id ?? "none";
+}
 /** Warn admin when the active table count no longer matches the submitted plan or the devices sent. */
 export type DeviceWarning = { kind: "plan_changed" | "device_mismatch"; text: string };
 export function deviceWarningItems(activeTables: number, submitted: number | null | undefined, devices: number): DeviceWarning[] {

@@ -13,7 +13,6 @@ import {
   ChefHat,
   Clock,
   Flame,
-  MoreHorizontal,
   Printer,
   Users,
   Utensils,
@@ -21,12 +20,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useResData } from "@/components/res/data";
 import { useRestaurant } from "@/lib/restaurant";
@@ -374,7 +368,9 @@ function Capsule({
 export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
   const c = d.c;
   const [selectedOrder, setSelectedOrder] = useState<string | null>(null);
+  const [orderOptionsOpen, setOrderOptionsOpen] = useState(false);
   const order = d.openOrders.find((o) => o.id === selectedOrder) ?? d.openOrders[0];
+  const orderLabel = order?.order_type === "takeaway" ? "Take-away" : `${c.table} ${order?.table_label ?? ""}`;
   if (id === "floor") return <RoomWidget now={d.now} />;
   if (id === "occupancy")
     return (
@@ -457,13 +453,13 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
         {order ? (
           <>
             <div className="min-h-0 flex-1 overflow-hidden">
-              <div className="live-order-highlight">
+              <Button variant="ghost" className="live-order-highlight !h-auto w-full flex-col items-stretch !whitespace-normal text-left" onClick={() => { setSelectedOrder(order.id); setOrderOptionsOpen(true); }} aria-label={`${c.options} · ${orderLabel}`}>
                 <div className="mb-2 flex items-center gap-1.5">
                   <span
                     className={`status-dot status-${order.status === "new" ? "seated" : order.status === "ready" ? "free" : "reserved"}`}
                   />
                   <strong className="min-w-0 flex-1 truncate text-sm">
-                    {c.table} {order.table_label}
+                    {orderLabel}
                   </strong>
                   <span className="text-[10px] text-muted-foreground">
                     {Math.max(0, Math.floor((d.now - Date.parse(order.created_at)) / 60000))} min
@@ -482,7 +478,7 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
                 <p className="mt-2 text-xs font-semibold text-muted-foreground">
                   {formatPrice(Number(order.total))}
                 </p>
-              </div>
+              </Button>
               <div className="mt-1 divide-y">
                 {d.openOrders
                   .filter((o) => o.id !== order.id)
@@ -491,13 +487,13 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
                       variant="ghost"
                       key={o.id}
                       className="!h-auto w-full justify-start gap-2 px-1 py-2.5"
-                      onClick={() => setSelectedOrder(o.id)}
+                      onClick={() => { setSelectedOrder(o.id); setOrderOptionsOpen(true); }}
                     >
                       <span
                         className={`status-dot status-${o.status === "new" ? "seated" : o.status === "ready" ? "free" : "reserved"}`}
                       />
                       <span className="flex-1 text-left text-xs font-semibold">
-                        {c.table} {o.table_label}
+                        {o.order_type === "takeaway" ? "Take-away" : `${c.table} ${o.table_label}`}
                       </span>
                       <span className="text-[10px] text-muted-foreground">
                         {Math.floor((d.now - Date.parse(o.created_at)) / 60000)} min
@@ -506,48 +502,23 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
                   ))}
               </div>
             </div>
-            <div className="mt-2 flex shrink-0 justify-around border-t pt-2">
-              {canAccess(d.r.role, d.r.permissions, "orders") && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  title={c.advance}
-                  aria-label={c.advance}
-                  onClick={() => void d.advance(order.id, order.status)}
-                >
-                  <Check className="h-5 w-5" />
-                </Button>
-              )}
-              <Button
-                variant="ghost"
-                size="icon"
-                title={c.print}
-                aria-label={c.print}
-                onClick={() => window.print()}
-              >
-                <Printer className="h-4 w-4" />
-              </Button>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" title={c.options} aria-label={c.options}>
-                    <MoreHorizontal className="h-5 w-5" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem disabled>
-                    {ORDER_STATUS_LABEL[d.lang][order.status as keyof typeof ORDER_STATUS_LABEL.pt]}
-                  </DropdownMenuItem>
-                  {canAccess(d.r.role, d.r.permissions, "orders") && (
-                    <DropdownMenuItem onClick={() => void d.cancel(order.id)}>
-                      {c.cancelOrder}
-                    </DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
+            <Dialog open={orderOptionsOpen} onOpenChange={setOrderOptionsOpen}>
+              <DialogContent className="max-w-sm">
+                <DialogTitle>{orderLabel}</DialogTitle>
+                <p className="text-xs text-muted-foreground">{ORDER_STATUS_LABEL[d.lang][order.status as keyof typeof ORDER_STATUS_LABEL.pt]}</p>
+                {order.order_type === "takeaway" && <div className="text-sm"><p className="font-medium">{order.customer_name}</p><a className="text-muted-foreground" href={`tel:${order.customer_phone ?? ''}`}>{order.customer_phone}</a></div>}
+                <ul className="max-h-60 space-y-2 overflow-y-auto text-sm">{(order.items as CartLine[]).map((line, i) => <li key={i}>{line.qty} × {line.name}{line.note && <span className="block text-xs text-muted-foreground">{line.note}</span>}</li>)}</ul>
+                <p className="text-sm font-semibold">{formatPrice(Number(order.total))}</p>
+                <div className="flex flex-wrap gap-2 border-t pt-3">
+                  {canAccess(d.r.role, d.r.permissions, "orders") && <Button variant="secondary" size="sm" onClick={async () => { await d.advance(order.id, order.status); setOrderOptionsOpen(false); }}><Check />{c.advance}</Button>}
+                  <Button variant="ghost" size="sm" onClick={() => window.print()}><Printer />{c.print}</Button>
+                  {canAccess(d.r.role, d.r.permissions, "orders") && <Button variant="ghost" size="sm" className="text-destructive" onClick={async () => { await d.cancel(order.id); setOrderOptionsOpen(false); }}>{c.cancelOrder}</Button>}
+                </div>
+              </DialogContent>
+            </Dialog>
             <div className="workspace-print-order">
               <h2>
-                {d.r.name} · {c.table} {order.table_label}
+                {d.r.name} · {orderLabel}
               </h2>
               {(order.items as CartLine[]).map((line, i) => (
                 <p key={i}>

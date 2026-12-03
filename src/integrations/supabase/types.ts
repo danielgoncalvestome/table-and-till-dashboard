@@ -1006,6 +1006,7 @@ export type Database = {
           res_mode: string
           slug: string
           status: Database["public"]["Enums"]["restaurant_status"]
+          takeaway_enabled: boolean
           template: string
           text_styles: NonNullable<Json>
           timezone: string
@@ -1061,6 +1062,7 @@ export type Database = {
           res_mode?: string
           slug: string
           status?: Database["public"]["Enums"]["restaurant_status"]
+          takeaway_enabled?: boolean
           template?: string
           text_styles?: NonNullable<Json>
           timezone?: string
@@ -1115,6 +1117,7 @@ export type Database = {
           res_mode?: string
           slug?: string
           status?: Database["public"]["Enums"]["restaurant_status"]
+          takeaway_enabled?: boolean
           template?: string
           text_styles?: NonNullable<Json>
           timezone?: string
@@ -1318,38 +1321,50 @@ export type Database = {
         Row: {
           cleared: boolean
           created_at: string
+          customer_name: string | null
+          customer_phone: string | null
           id: string
           items: NonNullable<Json>
+          order_type: string
           restaurant_id: string
           status: string
           table_id: string | null
           table_label: string
           total: number
+          tracking_token: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           cleared?: boolean
           created_at?: string
+          customer_name?: string | null
+          customer_phone?: string | null
           id?: string
           items?: NonNullable<Json>
+          order_type?: string
           restaurant_id: string
           status?: string
           table_id?: string | null
           table_label?: string
           total?: number
+          tracking_token?: string | null
           updated_at?: string
         }
         Update: {
           cleared?: boolean
           created_at?: string
+          customer_name?: string | null
+          customer_phone?: string | null
           id?: string
           items?: NonNullable<Json>
+          order_type?: string
           restaurant_id?: string
           status?: string
           table_id?: string | null
           table_label?: string
           total?: number
+          tracking_token?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1614,6 +1629,16 @@ export type Database = {
         Args: { _items: Json; _token: string }
         Returns: string
       }
+      public_place_takeaway: {
+        Args: {
+          _items: Json
+          _name: string
+          _phone: string
+          _slug: string
+          _tracking: string
+        }
+        Returns: string
+      }
       public_slots: {
         Args: { _date: string; _party: number; _slug: string }
         Returns: {
@@ -1635,6 +1660,16 @@ export type Database = {
           created_at: string
           id: string
           items: Json
+          status: string
+          total: number
+        }[]
+      }
+      public_takeaway_info: { Args: { _slug: string }; Returns: boolean }
+      public_takeaway_status: {
+        Args: { _tracking: string }
+        Returns: {
+          created_at: string
+          id: string
           status: string
           total: number
         }[]

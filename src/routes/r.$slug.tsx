@@ -169,7 +169,7 @@ export function PublicMenu({ slug }: { slug: string }) {
         />
       )}
 
-      <TableOrdering cart={cart} setCart={setCart} lang={lang} style={style} />
+      <TableOrdering slug={slug} options={r.order_options} cart={cart} setCart={setCart} lang={lang} style={style} />
       {open && (
         <div style={style} className="fixed inset-0 z-50 overflow-y-auto bg-[var(--m-bg)] text-[var(--m-primary)]" role="dialog" aria-modal="true">
           <DishDetail key={open.id} dish={open} data={data} lang={lang} onClose={() => setOpen(null)} onOpen={(d) => { track(r.id, "rec_click", { dish_id: d.id, lang }); openDish(d); }} onRated={() => qc.invalidateQueries({ queryKey: ["public-menu", slug] })} />

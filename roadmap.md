@@ -1,4 +1,8 @@
 # Roadmap
+- [x] Widget de pedidos: retirar ações inline e abrir opções numa janela ao carregar no pedido
+- [x] Pedidos take-away apenas no menu geral, com ativação nas definições
+- [x] Filtro Take-away e dados de recolha nos pedidos, preservando pedidos das mesas
+- [x] Verificar envio, persistência, desativação e isolamento dos links das mesas
 - [x] Reformular página Menus com lista minimalista, ações com ícones e sem painel de definições do menu
 - [x] Reformular criação/edição de pratos com campos essenciais visíveis, opcionais recolhidos e transições suaves
 - [x] Encolher e afincar os campos nome/preço/categoria e retirar da fotografia principal a etiqueta «Opcional» e a frase de ajuda

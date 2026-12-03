@@ -4,6 +4,16 @@
 @import "react-grid-layout/css/styles.css";
 @import "react-resizable/css/styles.css";
 
+.public-menu {
+  --order-overlay: oklch(0 0 0 / .35);
+  --order-hover: color-mix(in srgb, var(--m-primary) 8%, var(--m-bg));
+}
+.public-order-dialog { width: min(512px, calc(100vw - 24px)) !important; max-width: 512px !important; background: var(--m-bg); color: var(--m-primary); font-family: var(--m-font); }
+.public-order-dialog .public-order-input { background: transparent; color: var(--m-primary); border-color: color-mix(in srgb, var(--m-primary) 20%, transparent); }
+.public-order-trigger, .public-order-dialog .public-order-submit { background: var(--m-primary); color: var(--m-bg); box-shadow: var(--shadow-control); }
+.public-order-trigger:hover, .public-order-dialog .public-order-submit:hover { background: var(--m-primary); color: var(--m-bg); opacity: .9; }
+.public-order-dialog button[data-variant="ghost"]:not(.public-order-submit):hover { background: var(--order-hover); color: var(--m-primary); }
+
 /* Visual menu editor: restrained workspace chrome, an unframed live canvas. */
 html.panel .design-workspace { min-width: 0; }
 html.panel .design-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 0 0 12px; border-bottom: 1px solid var(--border); }

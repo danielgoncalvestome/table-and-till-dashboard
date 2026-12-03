@@ -239,6 +239,13 @@
       "when": 1796317257782,
       "tag": "0033_produto_wording_in_order_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796320579806,
+      "tag": "0034_takeaway_orders",
+      "breakpoints": true
     }
   ]
 }

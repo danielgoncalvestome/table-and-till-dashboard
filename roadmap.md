@@ -137,3 +137,6 @@
 - [x] Horários em grelha de linhas/colunas e campo específico separado
 - [x] Remover botão de horário duplicado e simplificar campo específico em formato 24 horas
 - [x] Entrada rápida dos cartões em sequência de cima para baixo
+- [x] Janelinha da mesa: ícones no topo para walk-in e nova reserva nesta mesa
+- [x] Janelinha da mesa: evitar que o botão «Fechar» fique por cima dos ícones do topo
+- [x] Janelinha da mesa: botão passa a «Reservas» e fica na mesma linha dos outros

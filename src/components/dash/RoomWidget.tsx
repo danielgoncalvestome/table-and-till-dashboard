@@ -1,7 +1,9 @@
 import { useId, useState } from "react";
 import {
   CalendarDays,
+  CalendarPlus,
   ChefHat,
+  DoorOpen,
   Maximize2,
   Minus,
   MoreHorizontal,
@@ -21,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import { useResData } from "@/components/res/data";
 import { TableOrdersList } from "@/components/res/TableOrderDialog";
+import { TableNextReservations } from "@/components/res/TableNextReservations";
 import { hhmm, tableState, todayStr } from "@/lib/reservations";
 import { useWorkspaceCopy } from "@/lib/i18n";
 import { canAccess } from "@/lib/team-rules";
@@ -81,6 +84,7 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
   const [selected, setSelected] = useState<string | null>(null);
   const [full, setFull] = useState(false);
   const [showOrders, setShowOrders] = useState(false);
+  const [showNext, setShowNext] = useState(false);
   const [operation, setOperation] = useState<{ action: DockActionId; tableId: string } | null>(
     null,
   );
@@ -119,6 +123,7 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
     const close = () => {
       setSelected(null);
       setShowOrders(false);
+      setShowNext(false);
     };
     if (v === "free") {
       if (state.seated) {
@@ -232,6 +237,7 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
                     onClick={() => {
                       setSelected(t.id);
                       setShowOrders(false);
+                      setShowNext(false);
                     }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
@@ -305,13 +311,14 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
             if (!o) {
               setSelected(null);
               setShowOrders(false);
+              setShowNext(false);
             }
           }}
         >
           <DialogContent className="max-w-sm">
             {pick && state && (
               <>
-                <DialogTitle className="flex items-center gap-2">
+                <DialogTitle className="flex items-center gap-2 pr-10">
                   <span
                     className={`status-dot status-${state.state === "late" ? "reserved" : state.state}`}
                   />
@@ -321,6 +328,40 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
                   <span className="text-xs font-normal text-muted-foreground">
                     {pick.seats} <Users className="inline h-3 w-3" />
                   </span>
+                  {allowed && (
+                    <span className="flex items-center gap-0.5">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="!h-6 !w-6"
+                        title={c.seat}
+                        aria-label={c.seat}
+                        onClick={() => {
+                          setSelected(null);
+                          setShowOrders(false);
+                          setShowNext(false);
+                          setOperation({ action: "seat", tableId: pick.id });
+                        }}
+                      >
+                        <DoorOpen className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="!h-6 !w-6"
+                        title={c.newReservation}
+                        aria-label={c.newReservation}
+                        onClick={() => {
+                          setSelected(null);
+                          setShowOrders(false);
+                          setShowNext(false);
+                          setOperation({ action: "new-reservation", tableId: pick.id });
+                        }}
+                      >
+                        <CalendarPlus className="h-3.5 w-3.5" />
+                      </Button>
+                    </span>
+                  )}
                 </DialogTitle>
                 <p className="text-xs text-muted-foreground">
                   {state.seated
@@ -362,8 +403,13 @@ export function RoomWidget({ now, expanded = false }: { now: number; expanded?: 
                     <ChefHat className="h-3 w-3" />
                     {c.details}
                   </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setShowNext(!showNext)}>
+                    <CalendarDays className="h-3 w-3" />
+                    {c.reservations}
+                  </Button>
                 </div>
                 {showOrders && <TableOrdersList restaurantId={r.id} tableId={pick.id} />}
+                {showNext && <TableNextReservations tableId={pick.id} />}
               </>
             )}
           </DialogContent>

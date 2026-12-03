@@ -11,7 +11,7 @@ import { formatPrice } from "@/lib/menu";
 import { supabase } from "@/integrations/supabase/client";
 import { PageTitle, Panel, Stat } from "@/components/dash/ui";
 
-const META = "Matriz de engenharia de menu: popularidade, preço, avaliações e oportunidades por prato.";
+const META = "Matriz de engenharia de menu: popularidade, preço, avaliações e oportunidades por produto.";
 export const Route = createFileRoute("/_authenticated/dashboard/intelligence")({
   head: () => ({ meta: [{ title: "Menu Intelligence — Crumb" }, { name: "description", content: META }, { property: "og:title", content: "Menu Intelligence — Crumb" }, { property: "og:description", content: META }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: Intelligence,
@@ -76,13 +76,13 @@ function Intelligence() {
 
   return (
     <div className="space-y-6">
-      <PageTitle icon={Brain} title="Menu Intelligence" sub="Descubra que pratos brilham, quais precisam de atenção e onde está o próximo euro."
+      <PageTitle icon={Brain} title="Menu Intelligence" sub="Descubra que produtos brilham, quais precisam de atenção e onde está o próximo euro."
         action={<div className="flex rounded-full border bg-card p-1 shadow-sm">{[7, 30, 90].map((d) => (
           <button key={d} onClick={() => setDays(d)} className={`rounded-full px-3 py-1 text-xs font-medium transition ${days === d ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{d} dias</button>))}</div>} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat icon={Brain} label="Saúde do menu" value={`${health}/100`} />
-        <Stat icon={Eye} label="Pratos vistos" value={totViews} />
+        <Stat icon={Eye} label="Produtos vistos" value={totViews} />
         <Stat icon={ShoppingBag} label="Unidades pedidas" value={totOrders} />
         <Stat icon={Star} label="Avaliação média" value={avgRating ? avgRating.toFixed(1) : "—"} />
       </div>
@@ -98,7 +98,7 @@ function Intelligence() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2"><Panel title="Matriz do menu">
-          <p className="mb-2 text-xs text-muted-foreground">Cada bolha é um prato: à direita mais procura, acima preço mais alto, maior = mais vendido. Clique numa bolha para ver detalhes.</p>
+          <p className="mb-2 text-xs text-muted-foreground">Cada bolha é um produto: à direita mais procura, acima preço mais alto, maior = mais vendido. Clique numa bolha para ver detalhes.</p>
           <div className="h-80">{rows.length ? (
             <ResponsiveContainer width="100%" height="100%"><ScatterChart margin={{ top: 10, right: 10, bottom: 10, left: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -112,10 +112,10 @@ function Intelligence() {
               <Scatter data={focus ? rows.filter((x) => x.quad === focus) : rows} onClick={(d) => setSel((d as unknown as { id: string }).id)} className="cursor-pointer">
                 {(focus ? rows.filter((x) => x.quad === focus) : rows).map((x) => <Cell key={x.id} fill={QUAD[x.quad].color} fillOpacity={sel && sel !== x.id ? 0.35 : 0.85} />)}
               </Scatter>
-            </ScatterChart></ResponsiveContainer>) : <p className="grid h-full place-items-center text-sm text-muted-foreground">Ainda não há pratos.</p>}</div>
+            </ScatterChart></ResponsiveContainer>) : <p className="grid h-full place-items-center text-sm text-muted-foreground">Ainda não há produtos.</p>}</div>
         </Panel></div>
 
-        <Panel title={pick ? "Detalhe do prato" : "Oportunidades"}>
+        <Panel title={pick ? "Detalhe do produto" : "Oportunidades"}>
           {pick ? (
             <div className="space-y-3">
               {pick.img ? <img src={pick.img} alt={pick.name} className="h-32 w-full rounded-xl object-cover" /> : <div className="grid h-32 place-items-center rounded-xl bg-muted text-muted-foreground"><ImageIcon className="h-6 w-6" /></div>}
@@ -137,10 +137,10 @@ function Intelligence() {
         </Panel>
       </div>
 
-      <Panel title="Desempenho por prato">
+      <Panel title="Desempenho por produto">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <div className="relative"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Procurar prato…" className="h-9 rounded-lg border bg-background pl-8 pr-3 text-sm" /></div>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Procurar produto…" className="h-9 rounded-lg border bg-background pl-8 pr-3 text-sm" /></div>
           <div className="flex flex-wrap gap-1">{([["score", "Pontuação"], ["views", "Vistas"], ["orders", "Pedidos"], ["price", "Preço"], ["rating", "Avaliação"]] as const).map(([k, l]) => (
             <button key={k} onClick={() => setSort(k)} className={`rounded-full px-3 py-1 text-xs ${sort === k ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}>{l}</button>))}</div>
           {focus && <button onClick={() => setFocus(null)} className="ml-auto rounded-full border px-3 py-1 text-xs">Filtro: {QUAD[focus].label} ✕</button>}
@@ -154,7 +154,7 @@ function Intelligence() {
             <span className="hidden w-14 text-right text-xs md:block"><Star className="mr-1 inline h-3 w-3" />{x.rating ? x.rating.avg.toFixed(1) : "—"}</span>
             <span className="w-24"><span className="block h-1.5 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full" style={{ width: `${x.score}%`, background: QUAD[x.quad].color }} /></span><span className="text-[11px] text-muted-foreground">{x.score}</span></span>
           </button>))}
-          {!shown.length && <p className="py-6 text-center text-sm text-muted-foreground">Nenhum prato encontrado.</p>}
+          {!shown.length && <p className="py-6 text-center text-sm text-muted-foreground">Nenhum produto encontrado.</p>}
         </div>
       </Panel>
     </div>

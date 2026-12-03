@@ -232,6 +232,13 @@
       "when": 1796315881707,
       "tag": "0032_dish_modifiers_combos",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796317257782,
+      "tag": "0033_produto_wording_in_order_functions",
+      "breakpoints": true
     }
   ]
 }

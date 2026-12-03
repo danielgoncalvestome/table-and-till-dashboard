@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { canHideMenuElement, menuOffset, resolvedStyle, textStyle } from "./text-styles";
 
 describe("menu element visibility and free movement", () => {
-  it("allows hiding optional items but never dish blocks or names", () => {
+  it("allows hiding optional items but never item blocks or names", () => {
     expect(canHideMenuElement("name")).toBe(true);
     expect(canHideMenuElement("cover")).toBe(true);
     expect(canHideMenuElement("nav:starter")).toBe(true);

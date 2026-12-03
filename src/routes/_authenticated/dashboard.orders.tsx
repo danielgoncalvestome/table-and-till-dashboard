@@ -108,7 +108,7 @@ function Orders() {
   const toggles: [keyof typeof opt, string, string][] = [
     ["statuses", "Estados do pedido", "Mostra botões em cada pedido para o marcar como Novo, Em preparação, Pronto, Entregue ou Cancelado."],
     ["sound", "Alerta sonoro", "Toca um som neste dispositivo sempre que entra um pedido novo."],
-    ["notes", "Notas por prato", "Permite ao cliente escrever uma observação em cada prato (ex.: sem cebola) e mostra-a no pedido."],
+    ["notes", "Notas por produto", "Permite ao cliente escrever uma observação em cada produto (ex.: sem cebola) e mostra-a no pedido."],
     ["bill", "Conta da mesa", "Mostra o total acumulado dos pedidos de cada mesa, para fechar a conta."],
   ];
 

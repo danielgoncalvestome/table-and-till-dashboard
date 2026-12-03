@@ -63,7 +63,7 @@ export const WIDGET_TITLES: Record<SectionId, string> = {
   summary: "Resumo do dia",
   curve: "Ocupação (hoje)",
   intelligence: "Menu Intelligence",
-  popular: "Pratos mais pedidos",
+  popular: "Produtos mais pedidos",
   allergens: "Alergénios",
   availability: "Disponibilidade",
   menu: "Controlo do menu",

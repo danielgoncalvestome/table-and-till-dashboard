@@ -21,7 +21,7 @@ import { formatPrice } from '@/lib/menu';
 
 type Dish = Database['public']['Tables']['dishes']['Row'];
 type NameEdit = { kind: 'menus' | 'categories'; id?: string; name: string; en: string };
-export const Route = createFileRoute('/_authenticated/dashboard/menus')({ head: () => ({ meta: [{ title: 'Menus e pratos — Crumb' }, { name: 'description', content: 'Gira os menus, pratos e preços do espaço.' }, { property: 'og:title', content: 'Menus e pratos — Crumb' }, { property: 'og:description', content: 'Gira os menus, pratos e preços do espaço.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }), component: Menus });
+export const Route = createFileRoute('/_authenticated/dashboard/menus')({ head: () => ({ meta: [{ title: 'Menus e produtos — Crumb' }, { name: 'description', content: 'Gira os menus, produtos e preços do espaço.' }, { property: 'og:title', content: 'Menus e produtos — Crumb' }, { property: 'og:description', content: 'Gira os menus, produtos e preços do espaço.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }), component: Menus });
 
 function Menus() {
   const { t, lang } = useI18n();

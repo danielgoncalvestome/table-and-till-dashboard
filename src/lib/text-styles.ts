@@ -17,7 +17,7 @@ export const TEXT_SECTIONS = [
   { id: "menus", pt: "Menus (separadores)", en: "Menus (tabs)" },
   { id: "nav", pt: "Barra de categorias", en: "Category bar" },
   { id: "category", pt: "Títulos das categorias", en: "Category titles" },
-  { id: "dish", pt: "Nomes dos pratos", en: "Dish names" },
+  { id: "dish", pt: "Nomes dos produtos", en: "Item names" },
   { id: "description", pt: "Descrições", en: "Descriptions" },
   { id: "price", pt: "Preços", en: "Prices" },
   { id: "featured", pt: "Título «Recomendados»", en: "“Recommended” title" },

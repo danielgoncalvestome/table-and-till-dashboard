@@ -15,7 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "@/lib/i18n";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
-import logoLight from "@/assets/crumb-logo-light.png.asset.json";
+import logoLight from "@/assets/crumb-mark-light.png.asset.json";
 
 function NotFoundComponent() {
   return (
@@ -25,7 +25,7 @@ function NotFoundComponent() {
         <h2 className="mt-4 text-xl font-semibold text-foreground">Página não encontrada</h2>
         <div className="mt-6">
           <Link to="/" search={{ p: undefined }} className="inline-flex items-center justify-center rounded-md bg-primary px-6 py-4">
-            <img src={logoLight.url} alt="Crumb" className="h-12 w-auto" />
+            <img src={logoLight.url} alt="Crumb" className="h-10 w-auto" />
           </Link>
         </div>
       </div>

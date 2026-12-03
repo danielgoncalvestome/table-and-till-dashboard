@@ -88,7 +88,7 @@ type Cat = { dishes: { id: string; name: string; image_url: string | null }[]; c
 export function menuInsights(s: MenuSummary, cat: Cat, pt = true): string[] {
   const out: string[] = [];
   const dn = (id: string) => cat.dishes.find((d) => d.id === id)?.name ?? "—";
-  if (s.topDishes[0]) out.push(pt ? `“${dn(s.topDishes[0][0])}” é o prato mais consultado (${s.topDishes[0][1]} visualizações).` : `“${dn(s.topDishes[0][0])}” is the most viewed dish (${s.topDishes[0][1]} views).`);
+  if (s.topDishes[0]) out.push(pt ? `“${dn(s.topDishes[0][0])}” é o produto mais consultado (${s.topDishes[0][1]} visualizações).` : `“${dn(s.topDishes[0][0])}” is the most viewed item (${s.topDishes[0][1]} views).`);
   const viewed = new Set(s.topCats.map(([k]) => k));
   const unexplored = cat.cats.filter((c) => !viewed.has(c.id));
   if (s.views > 0 && unexplored.length) out.push(pt ? `Categorias pouco exploradas: ${unexplored.map((c) => c.name).join(", ")}. Considere destacá-las.` : `Least explored categories: ${unexplored.map((c) => c.name).join(", ")}. Consider featuring them.`);
@@ -96,7 +96,7 @@ export function menuInsights(s: MenuSummary, cat: Cat, pt = true): string[] {
   if (s.recClicks[0]) out.push(pt ? `A recomendação mais clicada é “${dn(s.recClicks[0][0])}”.` : `Most clicked recommendation: “${dn(s.recClicks[0][0])}”.`);
   if (s.searches[0]) out.push(pt ? `Pesquisa mais feita: “${s.searches[0][0]}”.` : `Top search: “${s.searches[0][0]}”.`);
   const noPhoto = s.topDishes.slice(0, 5).filter(([id]) => !cat.dishes.find((d) => d.id === id)?.image_url);
-  if (noPhoto.length) out.push(pt ? `Pratos populares sem fotografia: ${noPhoto.map(([id]) => dn(id)).join(", ")}.` : `Popular dishes without a photo: ${noPhoto.map(([id]) => dn(id)).join(", ")}.`);
+  if (noPhoto.length) out.push(pt ? `Produtos populares sem fotografia: ${noPhoto.map(([id]) => dn(id)).join(", ")}.` : `Popular items without a photo: ${noPhoto.map(([id]) => dn(id)).join(", ")}.`);
   return out;
 }
 

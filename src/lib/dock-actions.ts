@@ -64,7 +64,7 @@ export const DOCK_ACTIONS: DockAction[] = [
   },
   {
     id: "new-dish",
-    label: "Adicionar prato",
+    label: "Adicionar produto",
     icon: UtensilsCrossed,
     color: "var(--dock-menu)",
     plus: true,

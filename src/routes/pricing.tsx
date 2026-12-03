@@ -26,7 +26,7 @@ const STR = {
     recommended: "Mais completo",
     includes: "Tudo o que está incluído",
     includesSub: "Em qualquer plano, sem extras escondidos.",
-    menuFeatures: ["Menu digital completo", "Menus, categorias e pratos ilimitados", "Tradução para inglês", "Alergénios e etiquetas alimentares", "Análise, estatística e Menu Intelligence", "Personalização completa do design"],
+    menuFeatures: ["Menu digital completo", "Menus, categorias e produtos ilimitados", "Tradução para inglês", "Alergénios e etiquetas alimentares", "Análise, estatística e Menu Intelligence", "Personalização completa do design"],
     resFeatures: ["Menu Digital", "Planta da sala editável", "Reservas online e cliente à porta", "Pedidos interativos, em tempo real", "Pedido feito a partir da mesa ou do menu digital", "4 dispositivos + 1 dispositivo por mesa"],
     faqTitle: "Perguntas frequentes",
     faq: [
@@ -40,7 +40,7 @@ const STR = {
     recommended: "Most complete",
     includes: "Everything that's included",
     includesSub: "In every plan, no hidden extras.",
-    menuFeatures: ["Full digital menu", "Unlimited menus, categories and dishes", "English translation", "Allergens and dietary labels", "Analytics and Menu Intelligence", "Full design customisation"],
+    menuFeatures: ["Full digital menu", "Unlimited menus, categories and items", "English translation", "Allergens and dietary labels", "Analytics and Menu Intelligence", "Full design customisation"],
     resFeatures: ["Everything in the Digital Menu plan", "Drag-and-drop floor plan editor", "Online bookings and walk-ins", "Live card-based orders", "Ordering from the table", "1 compatible device per table"],
     faqTitle: "Frequently asked questions",
     faq: [

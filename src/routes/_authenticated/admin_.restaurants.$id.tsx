@@ -115,13 +115,13 @@ function AdminRestaurant() {
         <div className="min-w-0 flex-1"><h1 className="truncate text-lg font-bold tracking-tight">{r.name}</h1><p className="truncate text-xs text-muted-foreground">/r/{r.slug} · {r.published ? "publicado" : "não publicado"}</p></div>
         <div className="flex shrink-0 gap-1">
           <Button size="icon" variant="outline" className="h-8 w-8" title="Ver menu" asChild><a href={`https://crumb.pt/r/${r.slug}`} target="_blank" rel="noreferrer"><ExternalLink /></a></Button>
-          <Button size="icon" variant="outline" className="h-8 w-8" title="Gerir menus e pratos" onClick={manage}><LayoutDashboard /></Button>
+          <Button size="icon" variant="outline" className="h-8 w-8" title="Gerir menus e produtos" onClick={manage}><LayoutDashboard /></Button>
           <Button size="icon" variant="outline" className="h-8 w-8 text-destructive" title="Eliminar" onClick={remove}><Trash2 /></Button>
         </div>
       </header>
 
       <div className="grid grid-cols-5 divide-x rounded-2xl border bg-card py-2 shadow-[var(--shadow-card)]">
-        {[["Visitas 30d", counts?.views], ["Pratos", counts?.dishes], ["Membros", counts?.members], ["Subscrito há", subSince], ["Receita total", revenue]].map(([l, v]) => (
+        {[["Visitas 30d", counts?.views], ["Produtos", counts?.dishes], ["Membros", counts?.members], ["Subscrito há", subSince], ["Receita total", revenue]].map(([l, v]) => (
           <div key={l as string} className="min-w-0 px-1 text-center"><p className="text-base font-bold tabular-nums sm:text-lg">{v ?? "—"}</p><p className="truncate text-[10px] text-muted-foreground sm:text-xs">{l}</p></div>
         ))}
       </div>

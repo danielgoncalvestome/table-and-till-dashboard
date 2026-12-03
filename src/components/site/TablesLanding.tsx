@@ -191,7 +191,7 @@ function OrdersDemo() {
 }
 
 /* ---------- Order from table ---------- */
-const DISHES = [["Entradas", "Pão & azeitonas", 2.5], ["Entradas", "Queijo da Serra", 8], ["Pratos", "Bacalhau à Brás", 14.5], ["Pratos", "Polvo à lagareiro", 18], ["Sobremesas", "Pastel de nata", 1.6]] as const;
+const DISHES = [["Entradas", "Pão & azeitonas", 2.5], ["Entradas", "Queijo da Serra", 8], ["Produtos", "Bacalhau à Brás", 14.5], ["Produtos", "Polvo à lagareiro", 18], ["Sobremesas", "Pastel de nata", 1.6]] as const;
 function TableOrderDemo() {
   const [q, setQ] = useState<number[]>([1, 0, 2, 0, 2]);
   const [sent, setSent] = useState(false);
@@ -295,7 +295,7 @@ const FEATURES: [typeof Clock, string, string][] = [
   [DoorOpen, "Cliente à porta", "Sente quem chega sem reserva em dois toques."],
   [ChefHat, "Pedidos com cartões", "Novo, em preparação, pronto, entregue — com notas e tempos."],
   [Send, "Pedido pelo menu digital ou mesa", "A equipa faz o pedido a partir da mesa ocupada ou o cliente pede pelo Menu."],
-  [Brain, "Menu Intelligence", "Descubra estrelas, enigmas e pratos a rever."],
+  [Brain, "Menu Intelligence", "Descubra estrelas, enigmas e produtos a rever."],
   [Gauge, "Dashboard personalizável", "Arraste e redimensione os cartões à sua medida."],
   [Users, "Equipa e permissões", "Convide colaboradores e decida quem edita a sala."],
   [QrCode, "Menu digital incluído", "Menu por QR code e NFC, sempre atualizado."],
@@ -324,9 +324,9 @@ function PlatformSections() {
       <section className="mx-auto max-w-6xl space-y-24 px-5 py-24">
         <Reveal className="mx-auto max-w-2xl text-center"><p className="eyebrow text-primary">A plataforma completa</p><h2 className="mt-3 text-3xl md:text-5xl">Da porta à cozinha. Da mesa aos números.</h2><p className="mt-4 text-muted-foreground">Experimente os exemplos abaixo — são interativos.</p></Reveal>
         <Showcase eyebrow="Editor de planta" icon={MapIcon} title="Desenhe a sua sala em minutos." text="Arraste mesas, escolha a forma e os lugares, e organize várias salas e esplanadas. A planta fica igual ao seu espaço real." points={["Mesas redondas e retangulares", "Várias salas e zonas", "Permissão própria para editar a sala"]} demo={<FloorEditorDemo />} />
-        <Showcase flip eyebrow="Pedidos" icon={ChefHat} title="Cada pedido, um cartão claro." text="Os pedidos chegam em cartões com o estado, os pratos, as notas e há quanto tempo entraram. Um toque avança para o passo seguinte." points={["Novo → Em preparação → Pronto → Entregue", "Filtro por estado no topo", "Modo ecrã inteiro para a cozinha"]} demo={<OrdersDemo />} />
-        <Showcase eyebrow="Pedido pela mesa" icon={Send} title="Toque na mesa. Faça o pedido." text="Com a mesa ocupada, a equipa abre um menu simples por categorias, junta os pratos e envia diretamente para os pedidos." points={["Pratos e preços sempre do menu", "Ver os pedidos de cada mesa", "Total da mesa em tempo real"]} demo={<TableOrderDemo />} />
-        <Showcase flip eyebrow="Menu Intelligence" icon={Brain} title="Saiba o que cada prato vale." text="Cruzamos popularidade e rentabilidade para mostrar onde está cada prato e o que fazer a seguir." points={["Matriz de engenharia de menu", "Períodos de 7, 30 e 90 dias", "Oportunidades sugeridas"]} demo={<IntelligenceDemo />} />
+        <Showcase flip eyebrow="Pedidos" icon={ChefHat} title="Cada pedido, um cartão claro." text="Os pedidos chegam em cartões com o estado, os produtos, as notas e há quanto tempo entraram. Um toque avança para o passo seguinte." points={["Novo → Em preparação → Pronto → Entregue", "Filtro por estado no topo", "Modo ecrã inteiro para a cozinha"]} demo={<OrdersDemo />} />
+        <Showcase eyebrow="Pedido pela mesa" icon={Send} title="Toque na mesa. Faça o pedido." text="Com a mesa ocupada, a equipa abre um menu simples por categorias, junta os produtos e envia diretamente para os pedidos." points={["Produtos e preços sempre do menu", "Ver os pedidos de cada mesa", "Total da mesa em tempo real"]} demo={<TableOrderDemo />} />
+        <Showcase flip eyebrow="Menu Intelligence" icon={Brain} title="Saiba o que cada produto vale." text="Cruzamos popularidade e rentabilidade para mostrar onde está cada produto e o que fazer a seguir." points={["Matriz de engenharia de menu", "Períodos de 7, 30 e 90 dias", "Oportunidades sugeridas"]} demo={<IntelligenceDemo />} />
         <Showcase eyebrow="Dashboard" icon={Gauge} title="O seu dia, num relance." text="Reservas, pessoas, ocupação e pedidos em cartões que pode arrastar e redimensionar à sua medida." points={["Ações rápidas", "Mesas que ficam livres em breve", "Disposição guardada por espaço"]} demo={<DashboardDemo />} />
       </section>
 

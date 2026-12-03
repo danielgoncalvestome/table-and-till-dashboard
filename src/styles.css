@@ -689,33 +689,34 @@ html.panel .dash-card {
 .crumb-morph {
   transition: width 600ms cubic-bezier(0.65, 0, 0.35, 1) 250ms;
 }
-.crumb-morph-c {
-  transform-origin: 50% 50%;
-  transition: transform 600ms cubic-bezier(0.65, 0, 0.35, 1) 250ms;
-}
-.crumb-morph-rumb {
+.crumb-morph-wordmark {
   transition:
     opacity 300ms ease,
-    clip-path 350ms ease,
     transform 350ms ease;
-  clip-path: inset(0 0 0 0);
 }
-.crumb-morph[data-state="icon"] .crumb-morph-c {
-  transform: rotate(90deg);
+.crumb-morph-mark {
+  transform-origin: 50% 50%;
+  transition:
+    opacity 300ms ease,
+    transform 500ms cubic-bezier(0.65, 0, 0.35, 1);
 }
-.crumb-morph[data-state="icon"] .crumb-morph-rumb {
+.crumb-morph[data-state="icon"] .crumb-morph-wordmark {
   opacity: 0;
-  clip-path: inset(0 100% 0 0);
-  transform: translateX(-8%);
+  transform: translateX(-6%);
+}
+.crumb-morph[data-state="icon"] .crumb-morph-mark {
+  opacity: 1;
+  transform: scale(1);
 }
 .crumb-morph[data-state="full"] {
   transition-delay: 0ms;
 }
-.crumb-morph[data-state="full"] .crumb-morph-c {
-  transition-delay: 0ms;
-}
-.crumb-morph[data-state="full"] .crumb-morph-rumb {
+.crumb-morph[data-state="full"] .crumb-morph-wordmark {
   transition-delay: 600ms;
+}
+.crumb-morph[data-state="full"] .crumb-morph-mark {
+  opacity: 0;
+  transform: scale(0.82);
 }
 @media (prefers-reduced-motion: reduce) {
   .crumb-morph,
@@ -2095,7 +2096,7 @@ html.panel.dark { --background: oklch(0.2 0 0); }
 html.panel body, html.panel main.workspace-content { background: var(--background) !important; background-image: none !important; }
 html.panel [data-ui="dialog-overlay"] { background: var(--panel-overlay) !important; backdrop-filter: blur(16px); }
 html.panel .panel-mobile-scrim { background: var(--panel-overlay) !important; backdrop-filter: blur(4px); }
-html.panel :is(.workspace-widget, [data-slot="card"], .bg-card.border, .bg-card.rounded-xl, .bg-card.rounded-2xl, .menu-dish-card, .res-cal, .menu-workbench section, main.workspace-content section.border):not(button):not(.public-menu *):not(.booking-reference *) {
+html.panel :is(.workspace-widget, [data-slot="card"], .bg-card.border, .bg-card.rounded-xl, .bg-card.rounded-2xl, .menu-dish-card, .menu-workbench section, main.workspace-content section.border):not(button):not(.public-menu *):not(.booking-reference *) {
   background: var(--glass-surface);
   backdrop-filter: blur(24px) saturate(140%);
   border: 1px solid var(--glass-border);

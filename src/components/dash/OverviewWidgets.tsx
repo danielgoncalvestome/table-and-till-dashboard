@@ -667,7 +667,7 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
           <p className="mb-3 text-2xl font-semibold tabular-nums">
             {d.dishes.length}
             <span className="ml-2 text-xs font-normal text-muted-foreground">
-              {d.lang === "pt" ? "pratos" : "dishes"}
+              {d.lang === "pt" ? "produtos" : "items"}
             </span>
           </p>
           {(

@@ -104,17 +104,17 @@ export const createImportedMenu = createServerFn({ method: "POST" })
     if (me || !menu) throw new Error("Falha ao criar menu");
     let dishes = 0;
     for (const [ci, cat] of data.menu.categories.entries()) {
-      const { data: c, error: ce } = await supabaseAdmin.from("categories").insert({ restaurant_id: data.restaurantId, menu_id: menu.id, name: cat.name.trim().slice(0, 80) || "Pratos", position: ci }).select("id").single();
+      const { data: c, error: ce } = await supabaseAdmin.from("categories").insert({ restaurant_id: data.restaurantId, menu_id: menu.id, name: cat.name.trim().slice(0, 80) || "Produtos", position: ci }).select("id").single();
       if (ce || !c) throw new Error("Falha ao criar categoria");
       for (const [di, d] of cat.dishes.entries()) {
         const imgs = [];
         for (const i of d.images.filter((i) => i >= 0 && i < data.images.length)) imgs.push(await upload(i));
         const { error: de } = await supabaseAdmin.from("dishes").insert({
-          restaurant_id: data.restaurantId, category_id: c.id, name: d.name.trim().slice(0, 120) || "Prato",
+          restaurant_id: data.restaurantId, category_id: c.id, name: d.name.trim().slice(0, 120) || "Produto",
           description: d.description?.trim() || null, price: Math.max(0, Number(d.price) || 0), position: di,
           image_url: imgs[0] ?? null, gallery: imgs.slice(1),
         });
-        if (de) throw new Error("Falha ao criar prato");
+        if (de) throw new Error("Falha ao criar produto");
         dishes++;
       }
     }

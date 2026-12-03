@@ -7,8 +7,8 @@ import { formatPrice } from "@/lib/menu";
 import { ORDER_STATUS_LABEL, orderOptions, cartTotal, type CartLine } from "@/lib/orders";
 
 const T = {
-  pt: { title: "O meu pedido", order: "Pedir", note: "Nota (ex.: sem cebola)", emptyCart: "Toque num prato e em + para o adicionar.", sent: "Pedido enviado!", table: "Mesa", sentTitle: "Já pedido", bill: "Conta", noTable: "Mostre esta lista ao empregado para fazer o pedido.", remove: "Remover" },
-  en: { title: "My order", order: "Order", note: "Note (e.g. no onion)", emptyCart: "Tap a dish and + to add it.", sent: "Order sent!", table: "Table", sentTitle: "Already ordered", bill: "Bill", noTable: "Show this list to your waiter to order.", remove: "Remove" },
+  pt: { title: "O meu pedido", order: "Pedir", note: "Nota (ex.: sem cebola)", emptyCart: "Toque num produto e em + para o adicionar.", sent: "Pedido enviado!", table: "Mesa", sentTitle: "Já pedido", bill: "Conta", noTable: "Mostre esta lista ao empregado para fazer o pedido.", remove: "Remover" },
+  en: { title: "My order", order: "Order", note: "Note (e.g. no onion)", emptyCart: "Tap an item and + to add it.", sent: "Order sent!", table: "Table", sentTitle: "Already ordered", bill: "Bill", noTable: "Show this list to your waiter to order.", remove: "Remove" },
 };
 
 /** Order list for the public menu. Always visible; sending to the kitchen only works on a table link (?t=token) with live orders on. */

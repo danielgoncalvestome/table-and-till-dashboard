@@ -2,7 +2,9 @@ import { homeRoute } from "@/lib/home-route";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Eye, EyeOff, UtensilsCrossed } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
+import markDark from "@/assets/crumb-mark.png.asset.json";
+import markLight from "@/assets/crumb-mark-light.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -116,7 +118,8 @@ function AuthPage() {
       <div className="w-full max-w-sm overflow-hidden rounded-[1.5rem] border border-border bg-card text-card-foreground shadow-[var(--shadow-window)]">
         <div className="px-7 pb-6 pt-6">
           <Link to="/" aria-label="Crumb" className="flex h-11 w-11 items-center justify-center mx-auto rounded-2xl bg-muted text-foreground">
-            <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
+            <img src={markDark.url} alt="" className="h-6 w-6 object-contain dark:hidden" />
+            <img src={markLight.url} alt="" className="hidden h-6 w-6 object-contain dark:block" />
           </Link>
           <h1 className="mt-4 text-center text-2xl font-semibold">{title}</h1>
           {info ? (

@@ -7,8 +7,8 @@ import { DAY_NAMES, formatHoursEntry } from "@/lib/venue-hours";
 import { mediaStyle, mediaUrl, menuText, textStyle } from "@/lib/text-styles";
 import { MenuLanguageSwitch, MenuContacts } from "./MenuPublicControls";
 import { MenuBrandMedia } from "./MenuBrandMedia";
-import logoDark from "@/assets/crumb-logo.png.asset.json";
-import logoLight from "@/assets/crumb-logo-light.png.asset.json";
+import logoDark from "@/assets/crumb-mark.png.asset.json";
+import logoLight from "@/assets/crumb-mark-light.png.asset.json";
 
 type Row = any;
 

@@ -35,7 +35,7 @@ export const MENU_KINDS = [
   { id: "drinks", pt: "Bebidas", en: "Drinks" },
   { id: "happy_hour", pt: "Happy hour", en: "Happy hour" },
   { id: "seasonal", pt: "Sazonal", en: "Seasonal" },
-  { id: "specials", pt: "Pratos do dia", en: "Daily specials" },
+  { id: "specials", pt: "Produtos do dia", en: "Daily specials" },
 ] as const;
 
 export const FONTS = [

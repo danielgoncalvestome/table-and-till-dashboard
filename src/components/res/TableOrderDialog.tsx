@@ -48,9 +48,9 @@ export function TableOrderDialog({ restaurantId, table, onClose }: { restaurantI
     <Dialog open={!!table} onOpenChange={(o) => !o && close()}>
       <DialogContent className="flex max-h-[85vh] max-w-lg flex-col gap-3">
         <DialogHeader><DialogTitle>Novo pedido · Mesa {table?.label}</DialogTitle></DialogHeader>
-        <div className="relative"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Procurar prato" className="pl-8" /></div>
+        <div className="relative"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Procurar produto" className="pl-8" /></div>
         <div className="-mx-1 flex-1 space-y-4 overflow-y-auto px-1">
-          {!groups.length && <p className="py-6 text-center text-sm text-muted-foreground">Sem pratos.</p>}
+          {!groups.length && <p className="py-6 text-center text-sm text-muted-foreground">Sem produtos.</p>}
           {groups.map(({ c, items }) => (
             <div key={c.id}>
               <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{c.name}</p>

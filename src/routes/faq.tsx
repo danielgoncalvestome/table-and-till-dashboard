@@ -27,13 +27,13 @@ type Cat = { id: string; icon: LucideIcon; pt: string; en: string; qa: { pt: QA[
 const CATS: Cat[] = [
   { id: "start", icon: Rocket, pt: "Começar", en: "Getting started", qa: {
     pt: [
-      ["Quanto tempo demora a configurar?", "A maioria dos espaços publica o primeiro menu em menos de 30 minutos: crie a conta, adicione categorias e pratos e publique."],
+      ["Quanto tempo demora a configurar?", "A maioria dos espaços publica o primeiro menu em menos de 30 minutos: crie a conta, adicione categorias e produtos e publique."],
       ["Posso entrar com a conta Google?", "Sim. Pode entrar com Google, com email ou com nome de utilizador e palavra-passe."],
       ["Posso gerir vários espaços?", "Sim. Cada espaço tem o seu menu, equipa e subscrição, e troca entre eles no menu lateral do painel."],
       ["Funciona no telemóvel?", "Sim. O painel, o controlo da sala e os pedidos estão otimizados para telemóvel e tablet, e pode adicionar o Crumb ao ecrã principal do iPhone."],
     ],
     en: [
-      ["How long does setup take?", "Most venues publish their first menu in under 30 minutes: create an account, add categories and dishes and publish."],
+      ["How long does setup take?", "Most venues publish their first menu in under 30 minutes: create an account, add categories and items and publish."],
       ["Can I sign in with Google?", "Yes. Sign in with Google, email, or username and password."],
       ["Can I manage several venues?", "Yes. Each venue has its own menu, team and subscription; switch between them in the dashboard sidebar."],
       ["Does it work on mobile?", "Yes. The dashboard, room control and orders are optimised for phones and tablets, and you can add Crumb to your iPhone home screen."],
@@ -41,18 +41,18 @@ const CATS: Cat[] = [
   { id: "menu", icon: QrCode, pt: "Menu digital", en: "Digital menu", qa: {
     pt: [
       ["Preciso de mudar alguma coisa quando altero o menu?", "Não. Os dispositivos NFC apontam para um link em nuvem permanente; todas as alterações aparecem no mesmo endereço."],
-      ["Posso editar preços ou esgotar pratos durante o serviço?", "Sim. A mudança fica visível de imediato para os clientes."],
-      ["Posso ter vários menus?", "Sim — por exemplo almoço, jantar e bebidas — e reordenar categorias e pratos quando quiser."],
-      ["Os clientes podem filtrar alergénios?", "Sim. Cada prato pode ter alergénios e dietas, e o cliente filtra o menu de acordo."],
-      ["Em que idiomas funciona?", "Português e inglês. Os pratos podem ser traduzidos um a um; se faltar uma tradução, mostramos o original."],
+      ["Posso editar preços ou esgotar produtos durante o serviço?", "Sim. A mudança fica visível de imediato para os clientes."],
+      ["Posso ter vários menus?", "Sim — por exemplo almoço, jantar e bebidas — e reordenar categorias e produtos quando quiser."],
+      ["Os clientes podem filtrar alergénios?", "Sim. Cada produto pode ter alergénios e dietas, e o cliente filtra o menu de acordo."],
+      ["Em que idiomas funciona?", "Português e inglês. Os produtos podem ser traduzidos um a um; se faltar uma tradução, mostramos o original."],
       ["Posso personalizar o aspeto do menu?", "Sim. Em Design escolhe cores, logótipo, fotografias e estilo para o menu ficar com a cara do espaço."],
     ],
     en: [
       ["Do I need to reprint the QR code when I change the menu?", "No. The QR code and NFC tag point to a permanent link; every change appears at the same address."],
-      ["Can I edit prices or mark dishes sold out during service?", "Yes. Changes are visible to guests immediately."],
-      ["Can I have several menus?", "Yes — for example lunch, dinner and drinks — and reorder categories and dishes anytime."],
-      ["Can guests filter allergens?", "Yes. Each dish can list allergens and diets, and guests filter the menu accordingly."],
-      ["Which languages are supported?", "Portuguese and English. Dishes can be translated one by one; if a translation is missing, the original is shown."],
+      ["Can I edit prices or mark items sold out during service?", "Yes. Changes are visible to guests immediately."],
+      ["Can I have several menus?", "Yes — for example lunch, dinner and drinks — and reorder categories and items anytime."],
+      ["Can guests filter allergens?", "Yes. Each item can list allergens and diets, and guests filter the menu accordingly."],
+      ["Which languages are supported?", "Portuguese and English. Items can be translated one by one; if a translation is missing, the original is shown."],
       ["Can I customise the menu's look?", "Yes. In Design pick colours, logo, photos and style to match your venue."],
     ] } },
   { id: "res", icon: CalendarDays, pt: "Reservas e sala", en: "Bookings & room", qa: {
@@ -85,14 +85,14 @@ const CATS: Cat[] = [
     ] } },
   { id: "intel", icon: Brain, pt: "Menu Intelligence", en: "Menu Intelligence", qa: {
     pt: [
-      ["O que é o Menu Intelligence?", "Uma análise que cruza popularidade e margem de cada prato e os divide em Estrelas, Populares, Oportunidades e A rever."],
-      ["Que sugestões dá?", "Para cada prato indica o que fazer: rever o preço, destacar no menu, melhorar a descrição ou retirar."],
-      ["Que estatísticas tenho?", "Visitas ao menu, pratos mais vistos, reservas e pedidos, por 7, 30 ou 90 dias, num dashboard que pode arrastar e redimensionar."],
+      ["O que é o Menu Intelligence?", "Uma análise que cruza popularidade e margem de cada produto e os divide em Estrelas, Populares, Oportunidades e A rever."],
+      ["Que sugestões dá?", "Para cada produto indica o que fazer: rever o preço, destacar no menu, melhorar a descrição ou retirar."],
+      ["Que estatísticas tenho?", "Visitas ao menu, produtos mais vistos, reservas e pedidos, por 7, 30 ou 90 dias, num dashboard que pode arrastar e redimensionar."],
     ],
     en: [
-      ["What is Menu Intelligence?", "An analysis crossing each dish's popularity and margin, sorting them into Stars, Popular, Opportunities and Review."],
-      ["What suggestions does it give?", "For each dish it says what to do: adjust price, highlight it, improve the description or remove it."],
-      ["What stats do I get?", "Menu visits, most viewed dishes, bookings and orders over 7, 30 or 90 days, in a dashboard you can drag and resize."],
+      ["What is Menu Intelligence?", "An analysis crossing each item's popularity and margin, sorting them into Stars, Popular, Opportunities and Review."],
+      ["What suggestions does it give?", "For each item it says what to do: adjust price, highlight it, improve the description or remove it."],
+      ["What stats do I get?", "Menu visits, most viewed items, bookings and orders over 7, 30 or 90 days, in a dashboard you can drag and resize."],
     ] } },
   { id: "team", icon: Users, pt: "Equipa", en: "Team", qa: {
     pt: [

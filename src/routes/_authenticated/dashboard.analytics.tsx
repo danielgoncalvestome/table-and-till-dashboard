@@ -52,7 +52,7 @@ function Analytics() {
   const cn = (id: string) => cat.cats.find((d) => d.id === id)?.name ?? "—";
   const mi = menuInsights(s, cat, pt);
   const ri = reservationInsights(rs, pt);
-  const oi: string[] = os.count ? [pt ? `${os.count} pedido(s) pelo menu, valor médio ${formatPrice(os.avg)}.` : `${os.count} menu order(s), average ${formatPrice(os.avg)}.`, ...(os.topItems[0] ? [pt ? `Prato mais pedido: “${os.topItems[0][0]}” (${os.topItems[0][1]}×).` : `Most ordered: “${os.topItems[0][0]}” (${os.topItems[0][1]}×).`] : [])] : [];
+  const oi: string[] = os.count ? [pt ? `${os.count} pedido(s) pelo menu, valor médio ${formatPrice(os.avg)}.` : `${os.count} menu order(s), average ${formatPrice(os.avg)}.`, ...(os.topItems[0] ? [pt ? `Produto mais pedido: “${os.topItems[0][0]}” (${os.topItems[0][1]}×).` : `Most ordered: “${os.topItems[0][0]}” (${os.topItems[0][1]}×).`] : [])] : [];
   const insights = [...mi, ...ri, ...oi];
   const totalImpr = s.recImpr.reduce((a, [, v]) => a + v, 0);
   const totalClicks = s.recClicks.reduce((a, [, v]) => a + v, 0);
@@ -122,7 +122,7 @@ function Analytics() {
     bars(t("ov.langs"), s.langs.map(([k, v]) => [k.toUpperCase(), v]));
     bars(t("an.sources"), s.sources);
     bars(pt ? "Reservas por dia da semana (pessoas)" : "Bookings by weekday (guests)", rs.days.map((v, i) => [WEEKDAYS[lang][i], v]));
-    bars(pt ? "Pratos mais pedidos" : "Most ordered dishes", os.topItems.slice(0, 10));
+    bars(pt ? "Produtos mais pedidos" : "Most ordered items", os.topItems.slice(0, 10));
     bars(t("an.ratings"), (ratings ?? []).map((x) => [`${dn(x.dish_id)} · ${Number(x.avg_stars).toFixed(1)}/5`, Number(x.total)] as [string, number]).sort((a, b) => b[1] - a[1]));
     const n = doc.getNumberOfPages();
     for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setFontSize(8); doc.setTextColor(140, 140, 140); doc.text(`Crumb · ${p}/${n}`, W - M, 292, { align: "right" }); }
@@ -188,7 +188,7 @@ function Analytics() {
         <div className="grid gap-4 md:grid-cols-2">
           <Card title={pt ? "Valor por dia" : "Value per day"}><Chart><BarChart data={daily} margin={{ left: -16 }}><XAxis dataKey="day" {...axis} minTickGap={16} /><YAxis {...axis} /><Tooltip {...tip} formatter={(v: number) => formatPrice(v)} /><Bar dataKey="valor" name={pt ? "Valor" : "Value"} fill="var(--chart-1)" radius={[6, 6, 0, 0]} /></BarChart></Chart></Card>
           <Card title={pt ? "Pedidos por hora" : "Orders by hour"}><Chart><BarChart data={hourData} margin={{ left: -24 }}><XAxis dataKey="h" {...axis} interval={0} minTickGap={0} /><YAxis {...axis} allowDecimals={false} /><Tooltip {...tip} /><Bar dataKey="pedidos" name={pt ? "Pedidos" : "Orders"} fill="var(--chart-2)" radius={[6, 6, 0, 0]} /></BarChart></Chart></Card>
-          <Card title={pt ? "Pratos mais pedidos" : "Most ordered dishes"}><BarList items={os.topItems.slice(0, 8)} empty={pt ? "Ainda sem pedidos." : "No orders yet."} /></Card>
+          <Card title={pt ? "Produtos mais pedidos" : "Most ordered items"}><BarList items={os.topItems.slice(0, 8)} empty={pt ? "Ainda sem pedidos." : "No orders yet."} /></Card>
           <Card title={pt ? "Resumo" : "Summary"}><div className="grid grid-cols-2 gap-3 text-center"><Mini label={pt ? "Pedidos" : "Orders"} value={os.count} /><Mini label={pt ? "Valor total" : "Total"} value={formatPrice(os.revenue)} /><Mini label={pt ? "Valor médio" : "Average"} value={formatPrice(os.avg)} /><Mini label={pt ? "Cancelados" : "Cancelled"} value={os.cancelled} /></div></Card>
         </div>
       )}

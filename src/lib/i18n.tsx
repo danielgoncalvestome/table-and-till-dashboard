@@ -178,7 +178,7 @@ const pt = {
   "dash.unpublish": "Despublicar",
   "ov.views": "Visualizações (30 dias)",
   "ov.sessions": "Sessões únicas",
-  "ov.topDishes": "Pratos mais vistos",
+  "ov.topDishes": "Produtos mais vistos",
   "ov.topCats": "Categorias populares",
   "ov.langs": "Idiomas",
   "ov.activity": "Atividade recente",
@@ -218,7 +218,7 @@ const pt = {
   "menu.newDish": "Novo",
   "menu.noMenus": "Crie o seu primeiro menu.",
   "menu.noCats": "Adicione uma categoria (ex.: Entradas).",
-  "menu.noDishes": "Sem pratos nesta categoria.",
+  "menu.noDishes": "Sem produtos nesta categoria.",
   "menu.schedule": "Horário de apresentação",
   "menu.allDay": "Todo o dia",
   "menu.days": "Dias",
@@ -242,7 +242,7 @@ const pt = {
   "dish.archived": "Arquivado",
   "dish.category": "Categoria",
   "rec.title": "Recomendações",
-  "rec.sub": "Associe pratos que combinam. São mostrados no detalhe de cada prato.",
+  "rec.sub": "Associe produtos que combinam. São mostrados no detalhe de cada produto.",
   "rec.dish": "Quando o cliente vê",
   "rec.suggest": "Sugerir",
   "rec.label": "Etiqueta",
@@ -513,7 +513,7 @@ const en: Record<Key, string> = {
   "common.empty": "Nothing here yet.",
   "common.demo": "Demo",
   "dash.overview": "Overview",
-  "dash.menus": "Menus & dishes",
+  "dash.menus": "Menus & items",
   "dash.recs": "Recommendations",
   "dash.analytics": "Analytics",
   "dash.design": "Design",
@@ -533,7 +533,7 @@ const en: Record<Key, string> = {
   "dash.unpublish": "Unpublish",
   "ov.views": "Views (30 days)",
   "ov.sessions": "Unique sessions",
-  "ov.topDishes": "Most viewed dishes",
+  "ov.topDishes": "Most viewed items",
   "ov.topCats": "Popular categories",
   "ov.langs": "Languages",
   "ov.activity": "Recent activity",
@@ -573,7 +573,7 @@ const en: Record<Key, string> = {
   "menu.newDish": "New",
   "menu.noMenus": "Create your first menu.",
   "menu.noCats": "Add a category (e.g. Starters).",
-  "menu.noDishes": "No dishes in this category.",
+  "menu.noDishes": "No items in this category.",
   "menu.schedule": "Display schedule",
   "menu.allDay": "All day",
   "menu.days": "Days",
@@ -596,7 +596,7 @@ const en: Record<Key, string> = {
   "dish.archived": "Archived",
   "dish.category": "Category",
   "rec.title": "Recommendations",
-  "rec.sub": "Pair dishes that go well together. Shown on each dish's detail.",
+  "rec.sub": "Pair items that go well together. Shown on each item's detail.",
   "rec.dish": "When a guest views",
   "rec.suggest": "Suggest",
   "rec.label": "Label",
@@ -776,7 +776,7 @@ export const WORKSPACE_COPY = {
     summary: "Resumo do dia",
     curve: "Ocupação (hoje)",
     intelligence: "Menu Intelligence",
-    popular: "Pratos mais pedidos",
+    popular: "Produtos mais pedidos",
     allergens: "Alergénios",
     availability: "Disponibilidade",
     menu: "Controlo do menu",
@@ -818,7 +818,7 @@ export const WORKSPACE_COPY = {
     newReservation: "Nova reserva",
     seat: "Sentar clientes",
     release: "Libertar mesa",
-    newDish: "Adicionar prato",
+    newDish: "Adicionar produto",
     waitlist: "Adicionar à espera",
     selectTable: "Escolher mesa",
     clear: "Libertar mesa e limpar pedidos",
@@ -828,7 +828,7 @@ export const WORKSPACE_COPY = {
     phone: "Telefone",
     party: "Pessoas",
     confirmRelease: "Confirma que quer concluir o serviço desta mesa?",
-    allergensPending: "pratos por confirmar",
+    allergensPending: "produtos por confirmar",
     unavailable: "indisponíveis",
     available: "Disponível",
     published: "Menu publicado",
@@ -856,7 +856,7 @@ export const WORKSPACE_COPY = {
     move: "Mover widget",
     sizes: "Tamanho",
     active: "Ativo",
-    noCats: "Crie uma categoria antes de adicionar pratos.",
+    noCats: "Crie uma categoria antes de adicionar produtos.",
     configureWidgets: "Personalizar widgets",
     details: "Detalhes",
     noPeak: "Sem reservas previstas",
@@ -882,7 +882,7 @@ export const WORKSPACE_COPY = {
     summary: "Daily summary",
     curve: "Occupancy (today)",
     intelligence: "Menu Intelligence",
-    popular: "Most ordered dishes",
+    popular: "Most ordered items",
     allergens: "Allergens",
     availability: "Availability",
     menu: "Menu control",
@@ -924,7 +924,7 @@ export const WORKSPACE_COPY = {
     newReservation: "New reservation",
     seat: "Seat guests",
     release: "Release table",
-    newDish: "Add dish",
+    newDish: "Add item",
     waitlist: "Add to waitlist",
     selectTable: "Select a table",
     clear: "Release table and clear orders",
@@ -934,7 +934,7 @@ export const WORKSPACE_COPY = {
     phone: "Phone",
     party: "Guests",
     confirmRelease: "Confirm that service is complete for this table?",
-    allergensPending: "dishes to verify",
+    allergensPending: "items to verify",
     unavailable: "unavailable",
     available: "Available",
     published: "Menu published",
@@ -962,7 +962,7 @@ export const WORKSPACE_COPY = {
     move: "Move widget",
     sizes: "Size",
     active: "Active",
-    noCats: "Create a category before adding dishes.",
+    noCats: "Create a category before adding items.",
     configureWidgets: "Customize widgets",
     details: "Details",
     noPeak: "No expected reservations",
@@ -981,10 +981,10 @@ export const useWorkspaceCopy = () => WORKSPACE_COPY[useI18n().lang];
 
 export const VENUE_COPY = {
  pt: {
-  register: 'Registo de espaços', name: 'Espaço', username: 'Utilizador', address: 'Morada', postal: 'Cód. postal', city: 'Cidade', tableLinks: 'Links das mesas', menuLink: 'Menu', tables: 'Mesas', devices: 'NFC', created: 'Criado', ends: 'Fim do período', active: 'Ativa', revenue: 'Receita total', notes: 'Observações', actions: 'Ações', search: 'Procurar espaço, utilizador ou cidade…', fullscreen: 'Ecrã inteiro', exit: 'Sair do ecrã inteiro', review: 'Precisa de revisão', reviewed: 'Marcar como visto', all: 'Todos', marked: 'Por rever', generate: 'Criar links em falta', copied: 'Copiado', saved: 'Guardado', error: 'Não foi possível guardar', noRows: 'Nenhum espaço encontrado.', missing: 'Sem link', general: 'Copiar link do menu', copyTable: 'Copiar link da mesa', noEnd: 'Sem prazo', shared: 'Mensalidades da conta divididas igualmente pelos espaços associados', revenueHint: 'Mensalidades efetivamente pagas em EUR, em modo real, desde sempre. Não inclui atribuições manuais nem pagamentos de teste.', revenueUnavailable: 'Histórico de pagamentos indisponível', loading: 'A carregar…', refresh: 'Atualizar', linksCreated: 'links criados', noMissing: 'Todas as mesas já têm link', deviceHint: 'Número de dispositivos existentes, preenchido pela administração', intro: 'Novo espaço', identity: 'Identidade', location: 'Localização', connections: 'Contactos e ligações', finish: 'Tudo pronto', stepName: 'Como se chama o seu espaço?', stepLocation: 'Onde fica o seu espaço?', stepConnections: 'Mantenha os seus clientes por perto.', stepFinish: 'O seu espaço começa aqui.', next: 'Continuar', back: 'Voltar', create: 'Criar espaço', creating: 'A criar…', menuName: 'Nome do primeiro menu', createMenu: 'Criar primeiro menu', createDish: 'Adicionar primeiro prato', openPanel: 'Abrir painel', openMenus: 'Abrir menus', ready: 'Espaço criado', optional: 'Opcional', addressRequired: 'Preencha a morada, o código postal e a cidade.', postalInvalid: 'Introduza o código postal no formato XXXX-XXX.', identityRequired: 'Preencha o nome do espaço.', retryMenu: 'O espaço foi criado. Pode criar o menu abaixo.', linksInvalid: 'Use uma ligação completa, começada por https://.', menuCreated: 'Menu criado', category: 'Categoria', createdMenu: 'Primeiro menu', newSpace: 'Novo espaço', devicesInvalid: 'Introduza um número inteiro igual ou superior a zero.', slugTaken: 'Este endereço já está em uso. Escolha outro.', noSubscription: 'Sem subscrição ativa', pending: 'Ainda não iniciado', signOut: 'Terminar sessão', onlyActive: 'Subscrição ativa', anySub: 'Todas as subscrições', dblEdit: 'Duplo clique para editar',
+  register: 'Registo de espaços', name: 'Espaço', username: 'Utilizador', address: 'Morada', postal: 'Cód. postal', city: 'Cidade', tableLinks: 'Links das mesas', menuLink: 'Menu', tables: 'Mesas', devices: 'NFC', created: 'Criado', ends: 'Fim do período', active: 'Ativa', revenue: 'Receita total', notes: 'Observações', actions: 'Ações', search: 'Procurar espaço, utilizador ou cidade…', fullscreen: 'Ecrã inteiro', exit: 'Sair do ecrã inteiro', review: 'Precisa de revisão', reviewed: 'Marcar como visto', all: 'Todos', marked: 'Por rever', generate: 'Criar links em falta', copied: 'Copiado', saved: 'Guardado', error: 'Não foi possível guardar', noRows: 'Nenhum espaço encontrado.', missing: 'Sem link', general: 'Copiar link do menu', copyTable: 'Copiar link da mesa', noEnd: 'Sem prazo', shared: 'Mensalidades da conta divididas igualmente pelos espaços associados', revenueHint: 'Mensalidades efetivamente pagas em EUR, em modo real, desde sempre. Não inclui atribuições manuais nem pagamentos de teste.', revenueUnavailable: 'Histórico de pagamentos indisponível', loading: 'A carregar…', refresh: 'Atualizar', linksCreated: 'links criados', noMissing: 'Todas as mesas já têm link', deviceHint: 'Número de dispositivos existentes, preenchido pela administração', intro: 'Novo espaço', identity: 'Identidade', location: 'Localização', connections: 'Contactos e ligações', finish: 'Tudo pronto', stepName: 'Como se chama o seu espaço?', stepLocation: 'Onde fica o seu espaço?', stepConnections: 'Mantenha os seus clientes por perto.', stepFinish: 'O seu espaço começa aqui.', next: 'Continuar', back: 'Voltar', create: 'Criar espaço', creating: 'A criar…', menuName: 'Nome do primeiro menu', createMenu: 'Criar primeiro menu', createDish: 'Adicionar primeiro produto', openPanel: 'Abrir painel', openMenus: 'Abrir menus', ready: 'Espaço criado', optional: 'Opcional', addressRequired: 'Preencha a morada, o código postal e a cidade.', postalInvalid: 'Introduza o código postal no formato XXXX-XXX.', identityRequired: 'Preencha o nome do espaço.', retryMenu: 'O espaço foi criado. Pode criar o menu abaixo.', linksInvalid: 'Use uma ligação completa, começada por https://.', menuCreated: 'Menu criado', category: 'Categoria', createdMenu: 'Primeiro menu', newSpace: 'Novo espaço', devicesInvalid: 'Introduza um número inteiro igual ou superior a zero.', slugTaken: 'Este endereço já está em uso. Escolha outro.', noSubscription: 'Sem subscrição ativa', pending: 'Ainda não iniciado', signOut: 'Terminar sessão', onlyActive: 'Subscrição ativa', anySub: 'Todas as subscrições', dblEdit: 'Duplo clique para editar',
  },
  en: {
-  register: 'Venue register', name: 'Venue', username: 'Username', address: 'Address', postal: 'Postcode', city: 'City', tableLinks: 'Table links', menuLink: 'Menu', tables: 'Tables', devices: 'NFC', created: 'Created', ends: 'Period end', active: 'Active', revenue: 'Total revenue', notes: 'Notes', actions: 'Actions', search: 'Search venue, username or city…', fullscreen: 'Full screen', exit: 'Exit full screen', review: 'Needs review', reviewed: 'Mark as reviewed', all: 'All', marked: 'To review', generate: 'Create missing links', copied: 'Copied', saved: 'Saved', error: 'Could not save', noRows: 'No venues found.', missing: 'No link', general: 'Copy menu link', copyTable: 'Copy table link', noEnd: 'No expiry', shared: 'Account subscription payments split equally across associated venues', revenueHint: 'All-time actually paid live EUR subscription payments. Excludes manual assignments and test payments.', revenueUnavailable: 'Payment history unavailable', loading: 'Loading…', refresh: 'Refresh', linksCreated: 'links created', noMissing: 'All tables already have a link', deviceHint: 'Existing devices, entered by the administrator', intro: 'New venue', identity: 'Identity', location: 'Location', connections: 'Contacts and links', finish: 'Ready to go', stepName: 'What is your venue called?', stepLocation: 'Where is your venue?', stepConnections: 'Keep your customers close.', stepFinish: 'Your venue starts here.', next: 'Continue', back: 'Back', create: 'Create venue', creating: 'Creating…', menuName: 'First menu name', createMenu: 'Create first menu', createDish: 'Add first dish', openPanel: 'Open dashboard', openMenus: 'Open menus', ready: 'Venue created', optional: 'Optional', addressRequired: 'Enter the address, postcode and city.', postalInvalid: 'Enter the postcode in the XXXX-XXX format.', identityRequired: 'Enter the venue name.', retryMenu: 'Your venue was created. You can create a menu below.', linksInvalid: 'Use a complete link starting with https://.', menuCreated: 'Menu created', category: 'Category', createdMenu: 'First menu', newSpace: 'New venue', devicesInvalid: 'Enter a whole number equal to or greater than zero.', slugTaken: 'This address is already in use. Choose another.', noSubscription: 'No active subscription', pending: 'Not started yet', signOut: 'Sign out', onlyActive: 'Active subscription', anySub: 'All subscriptions', dblEdit: 'Double-click to edit',
+  register: 'Venue register', name: 'Venue', username: 'Username', address: 'Address', postal: 'Postcode', city: 'City', tableLinks: 'Table links', menuLink: 'Menu', tables: 'Tables', devices: 'NFC', created: 'Created', ends: 'Period end', active: 'Active', revenue: 'Total revenue', notes: 'Notes', actions: 'Actions', search: 'Search venue, username or city…', fullscreen: 'Full screen', exit: 'Exit full screen', review: 'Needs review', reviewed: 'Mark as reviewed', all: 'All', marked: 'To review', generate: 'Create missing links', copied: 'Copied', saved: 'Saved', error: 'Could not save', noRows: 'No venues found.', missing: 'No link', general: 'Copy menu link', copyTable: 'Copy table link', noEnd: 'No expiry', shared: 'Account subscription payments split equally across associated venues', revenueHint: 'All-time actually paid live EUR subscription payments. Excludes manual assignments and test payments.', revenueUnavailable: 'Payment history unavailable', loading: 'Loading…', refresh: 'Refresh', linksCreated: 'links created', noMissing: 'All tables already have a link', deviceHint: 'Existing devices, entered by the administrator', intro: 'New venue', identity: 'Identity', location: 'Location', connections: 'Contacts and links', finish: 'Ready to go', stepName: 'What is your venue called?', stepLocation: 'Where is your venue?', stepConnections: 'Keep your customers close.', stepFinish: 'Your venue starts here.', next: 'Continue', back: 'Back', create: 'Create venue', creating: 'Creating…', menuName: 'First menu name', createMenu: 'Create first menu', createDish: 'Add first item', openPanel: 'Open dashboard', openMenus: 'Open menus', ready: 'Venue created', optional: 'Optional', addressRequired: 'Enter the address, postcode and city.', postalInvalid: 'Enter the postcode in the XXXX-XXX format.', identityRequired: 'Enter the venue name.', retryMenu: 'Your venue was created. You can create a menu below.', linksInvalid: 'Use a complete link starting with https://.', menuCreated: 'Menu created', category: 'Category', createdMenu: 'First menu', newSpace: 'New venue', devicesInvalid: 'Enter a whole number equal to or greater than zero.', slugTaken: 'This address is already in use. Choose another.', noSubscription: 'No active subscription', pending: 'Not started yet', signOut: 'Sign out', onlyActive: 'Active subscription', anySub: 'All subscriptions', dblEdit: 'Double-click to edit',
  }
 } as const;
 export const useVenueCopy = () => VENUE_COPY[useI18n().lang];
@@ -1012,21 +1012,21 @@ export const useBookingCopy = () => BOOKING_COPY[useI18n().lang];
 export const MENU_EDITOR_COPY = {
   pt: {
     mainPhoto: 'Fotografia principal',
-    newDish: 'Novo prato', editDish: 'Editar prato', search: 'Procurar pratos…', options: 'Mais ações', rename: 'Alterar nome', renameMenu: 'Nome do menu', renameCategory: 'Nome da categoria', moveUp: 'Mover para cima', moveDown: 'Mover para baixo', reorder: 'Reordenar prato', optional: 'Opcional', details: 'Descrição e ingredientes', gallery: 'Galeria', extraImages: 'Adicionar fotografias', longDescription: 'Descrição detalhada', ingredients: 'Ingredientes', recommendations: 'Combina bem com', noRecommendations: 'Ainda não existem outros pratos.', nutrition: 'Preparação e nutrição', visibility: 'Disponibilidade e destaque', promotion: 'Promoção', labels: 'Etiquetas', newLabel: 'Nova etiqueta', translations: 'Traduções', dishName: 'Nome do prato', categoryName: 'Nome da categoria', menuName: 'Nome do menu', dishes: 'pratos', noResults: 'Nenhum prato encontrado.', viewCards: 'Vista em cartões', viewList: 'Vista em lista', saving: 'A guardar…', create: 'Criar prato', createMenu: 'Criar menu', createCategory: 'Criar categoria', menuActions: 'Ações do menu', categoryActions: 'Ações da categoria', archived: 'Mostrar arquivados', verified: 'Verificado', deleteMenu: 'Eliminar menu', deleteCategory: 'Eliminar categoria', nameEn: 'Nome em inglês', categoryTranslation: 'Tradução da categoria', selected: 'Selecionados', photo: 'Fotografia e galeria', content: 'Detalhes preenchidos', price: 'Preço', promo: 'Preço promocional', noMenus: 'Ainda não existem menus', noCats: 'Ainda não existem categorias',
+    newDish: 'Novo produto', editDish: 'Editar produto', search: 'Procurar produtos…', options: 'Mais ações', rename: 'Alterar nome', renameMenu: 'Nome do menu', renameCategory: 'Nome da categoria', moveUp: 'Mover para cima', moveDown: 'Mover para baixo', reorder: 'Reordenar produto', optional: 'Opcional', details: 'Descrição e ingredientes', gallery: 'Galeria', extraImages: 'Adicionar fotografias', longDescription: 'Descrição detalhada', ingredients: 'Ingredientes', recommendations: 'Combina bem com', noRecommendations: 'Ainda não existem outros produtos.', nutrition: 'Preparação e nutrição', visibility: 'Disponibilidade e destaque', promotion: 'Promoção', labels: 'Etiquetas', newLabel: 'Nova etiqueta', translations: 'Traduções', dishName: 'Nome do produto', categoryName: 'Nome da categoria', menuName: 'Nome do menu', dishes: 'produtos', noResults: 'Nenhum produto encontrado.', viewCards: 'Vista em cartões', viewList: 'Vista em lista', saving: 'A guardar…', create: 'Criar produto', createMenu: 'Criar menu', createCategory: 'Criar categoria', menuActions: 'Ações do menu', categoryActions: 'Ações da categoria', archived: 'Mostrar arquivados', verified: 'Verificado', deleteMenu: 'Eliminar menu', deleteCategory: 'Eliminar categoria', nameEn: 'Nome em inglês', categoryTranslation: 'Tradução da categoria', selected: 'Selecionados', photo: 'Fotografia e galeria', content: 'Detalhes preenchidos', price: 'Preço', promo: 'Preço promocional', noMenus: 'Ainda não existem menus', noCats: 'Ainda não existem categorias',
   },
   en: {
     mainPhoto: 'Main photo',
-    newDish: 'New dish', editDish: 'Edit dish', search: 'Search dishes…', options: 'More actions', rename: 'Rename', renameMenu: 'Menu name', renameCategory: 'Category name', moveUp: 'Move up', moveDown: 'Move down', reorder: 'Reorder dish', optional: 'Optional', details: 'Description and ingredients', gallery: 'Gallery', extraImages: 'Add photos', longDescription: 'Detailed description', ingredients: 'Ingredients', recommendations: 'Pairs well with', noRecommendations: 'No other dishes yet.', nutrition: 'Preparation and nutrition', visibility: 'Availability and feature', promotion: 'Promotion', labels: 'Labels', newLabel: 'New label', translations: 'Translations', dishName: 'Dish name', categoryName: 'Category name', menuName: 'Menu name', dishes: 'dishes', noResults: 'No dishes found.', viewCards: 'Card view', viewList: 'List view', saving: 'Saving…', create: 'Create dish', createMenu: 'Create menu', createCategory: 'Create category', menuActions: 'Menu actions', categoryActions: 'Category actions', archived: 'Show archived', verified: 'Verified', deleteMenu: 'Delete menu', deleteCategory: 'Delete category', nameEn: 'English name', categoryTranslation: 'Category translation', selected: 'Selected', photo: 'Photo and gallery', content: 'Details added', price: 'Price', promo: 'Promotional price', noMenus: 'No menus yet', noCats: 'No categories yet',
+    newDish: 'New item', editDish: 'Edit item', search: 'Search items…', options: 'More actions', rename: 'Rename', renameMenu: 'Menu name', renameCategory: 'Category name', moveUp: 'Move up', moveDown: 'Move down', reorder: 'Reorder item', optional: 'Optional', details: 'Description and ingredients', gallery: 'Gallery', extraImages: 'Add photos', longDescription: 'Detailed description', ingredients: 'Ingredients', recommendations: 'Pairs well with', noRecommendations: 'No other items yet.', nutrition: 'Preparation and nutrition', visibility: 'Availability and feature', promotion: 'Promotion', labels: 'Labels', newLabel: 'New label', translations: 'Translations', dishName: 'Item name', categoryName: 'Category name', menuName: 'Menu name', dishes: 'items', noResults: 'No items found.', viewCards: 'Card view', viewList: 'List view', saving: 'Saving…', create: 'Create item', createMenu: 'Create menu', createCategory: 'Create category', menuActions: 'Menu actions', categoryActions: 'Category actions', archived: 'Show archived', verified: 'Verified', deleteMenu: 'Delete menu', deleteCategory: 'Delete category', nameEn: 'English name', categoryTranslation: 'Category translation', selected: 'Selected', photo: 'Photo and gallery', content: 'Details added', price: 'Price', promo: 'Promotional price', noMenus: 'No menus yet', noCats: 'No categories yet',
   },
 } as const;
 export const useMenuEditorCopy = () => MENU_EDITOR_COPY[useI18n().lang];
 
 export const VISUAL_DESIGN_COPY = {
   pt: {
-    hide: 'Esconder', show: 'Mostrar', collapse: 'Recolher', contacts: 'Contactos', languages: 'Idiomas', search: 'Pesquisa', footer: 'Informações do espaço', menu: 'Menu digital', booking: 'Reservas', edit: 'Editar', preview: 'Pré-visualizar', phone: 'Telemóvel', desktop: 'Computador', undo: 'Desfazer', redo: 'Refazer', save: 'Guardar', discard: 'Descartar', unsaved: 'Por guardar', saved: 'Guardado', saving: 'A guardar…', models: 'Modelos', colours: 'Cores', type: 'Tipografia', images: 'Imagens', page: 'Página', elements: 'Elementos', selection: 'Seleção', all: 'Todos deste tipo', only: 'Só este elemento', text: 'Texto', font: 'Tipo de letra', size: 'Tamanho', colour: 'Cor', background: 'Fundo', accent: 'Destaque', primary: 'Texto e títulos', width: 'Largura', height: 'Altura', position: 'Posição', horizontal: 'Horizontal', vertical: 'Vertical', spacing: 'Espaçamento', opacity: 'Opacidade', radius: 'Cantos', lineHeight: 'Entrelinhas', bold: 'Negrito', italic: 'Itálico', upper: 'Maiúsculas', left: 'Alinhar à esquerda', center: 'Centrar', right: 'Alinhar à direita', reset: 'Repor original', replace: 'Substituir imagem', remove: 'Remover imagem', logo: 'Logótipo', cover: 'Capa', photo: 'Fotografia do prato', fit: 'Enquadramento', crop: 'Preencher', contain: 'Ajustar', focalX: 'Enquadramento horizontal', focalY: 'Enquadramento vertical', palette: 'Paletas', close: 'Fechar ajustes', move: 'Mover elemento', resize: 'Redimensionar elemento', details: 'Editar detalhe', default: 'Original', loadError: 'Não foi possível carregar o menu.', retry: 'Tentar novamente', sample: 'Menu de exemplo', description: 'Apresentação do espaço', price: 'Preço', card: 'Bloco do prato', menuTabs: 'Menus', category: 'Categoria', nav: 'Categorias', dish: 'Nome do prato', featured: 'Recomendados', bk_title: 'Título da reserva', bk_label: 'Pergunta', bk_button: 'Botão', name: 'Nome do espaço', loading: 'A carregar…', savedError: 'Não foi possível guardar. As alterações continuam disponíveis.', coverColour: 'Cor da capa', clear: 'Sem cor',
+    hide: 'Esconder', show: 'Mostrar', collapse: 'Recolher', contacts: 'Contactos', languages: 'Idiomas', search: 'Pesquisa', footer: 'Informações do espaço', menu: 'Menu digital', booking: 'Reservas', edit: 'Editar', preview: 'Pré-visualizar', phone: 'Telemóvel', desktop: 'Computador', undo: 'Desfazer', redo: 'Refazer', save: 'Guardar', discard: 'Descartar', unsaved: 'Por guardar', saved: 'Guardado', saving: 'A guardar…', models: 'Modelos', colours: 'Cores', type: 'Tipografia', images: 'Imagens', page: 'Página', elements: 'Elementos', selection: 'Seleção', all: 'Todos deste tipo', only: 'Só este elemento', text: 'Texto', font: 'Tipo de letra', size: 'Tamanho', colour: 'Cor', background: 'Fundo', accent: 'Destaque', primary: 'Texto e títulos', width: 'Largura', height: 'Altura', position: 'Posição', horizontal: 'Horizontal', vertical: 'Vertical', spacing: 'Espaçamento', opacity: 'Opacidade', radius: 'Cantos', lineHeight: 'Entrelinhas', bold: 'Negrito', italic: 'Itálico', upper: 'Maiúsculas', left: 'Alinhar à esquerda', center: 'Centrar', right: 'Alinhar à direita', reset: 'Repor original', replace: 'Substituir imagem', remove: 'Remover imagem', logo: 'Logótipo', cover: 'Capa', photo: 'Fotografia do produto', fit: 'Enquadramento', crop: 'Preencher', contain: 'Ajustar', focalX: 'Enquadramento horizontal', focalY: 'Enquadramento vertical', palette: 'Paletas', close: 'Fechar ajustes', move: 'Mover elemento', resize: 'Redimensionar elemento', details: 'Editar detalhe', default: 'Original', loadError: 'Não foi possível carregar o menu.', retry: 'Tentar novamente', sample: 'Menu de exemplo', description: 'Apresentação do espaço', price: 'Preço', card: 'Bloco do produto', menuTabs: 'Menus', category: 'Categoria', nav: 'Categorias', dish: 'Nome do produto', featured: 'Recomendados', bk_title: 'Título da reserva', bk_label: 'Pergunta', bk_button: 'Botão', name: 'Nome do espaço', loading: 'A carregar…', savedError: 'Não foi possível guardar. As alterações continuam disponíveis.', coverColour: 'Cor da capa', clear: 'Sem cor',
   },
   en: {
-    hide: 'Hide', show: 'Show', collapse: 'Collapse', contacts: 'Contacts', languages: 'Languages', search: 'Search', footer: 'Venue information', menu: 'Digital menu', booking: 'Bookings', edit: 'Edit', preview: 'Preview', phone: 'Phone', desktop: 'Desktop', undo: 'Undo', redo: 'Redo', save: 'Save', discard: 'Discard', unsaved: 'Unsaved', saved: 'Saved', saving: 'Saving…', models: 'Layouts', colours: 'Colours', type: 'Typography', images: 'Images', page: 'Page', elements: 'Elements', selection: 'Selection', all: 'All of this type', only: 'This element only', text: 'Text', font: 'Font', size: 'Size', colour: 'Colour', background: 'Background', accent: 'Accent', primary: 'Text and headings', width: 'Width', height: 'Height', position: 'Position', horizontal: 'Horizontal', vertical: 'Vertical', spacing: 'Spacing', opacity: 'Opacity', radius: 'Corners', lineHeight: 'Line height', bold: 'Bold', italic: 'Italic', upper: 'Uppercase', left: 'Align left', center: 'Align centre', right: 'Align right', reset: 'Reset to original', replace: 'Replace image', remove: 'Remove image', logo: 'Logo', cover: 'Cover', photo: 'Dish photograph', fit: 'Image fit', crop: 'Fill', contain: 'Fit', focalX: 'Horizontal focal point', focalY: 'Vertical focal point', palette: 'Palettes', close: 'Close adjustments', move: 'Move element', resize: 'Resize element', details: 'Edit detail', default: 'Original', loadError: 'Could not load the menu.', retry: 'Try again', sample: 'Sample menu', description: 'Venue introduction', price: 'Price', card: 'Dish block', menuTabs: 'Menus', category: 'Category', nav: 'Categories', dish: 'Dish name', featured: 'Recommended', bk_title: 'Booking title', bk_label: 'Question', bk_button: 'Button', name: 'Venue name', loading: 'Loading…', savedError: 'Could not save. Your changes are still available.', coverColour: 'Cover colour', clear: 'No colour',
+    hide: 'Hide', show: 'Show', collapse: 'Collapse', contacts: 'Contacts', languages: 'Languages', search: 'Search', footer: 'Venue information', menu: 'Digital menu', booking: 'Bookings', edit: 'Edit', preview: 'Preview', phone: 'Phone', desktop: 'Desktop', undo: 'Undo', redo: 'Redo', save: 'Save', discard: 'Discard', unsaved: 'Unsaved', saved: 'Saved', saving: 'Saving…', models: 'Layouts', colours: 'Colours', type: 'Typography', images: 'Images', page: 'Page', elements: 'Elements', selection: 'Selection', all: 'All of this type', only: 'This element only', text: 'Text', font: 'Font', size: 'Size', colour: 'Colour', background: 'Background', accent: 'Accent', primary: 'Text and headings', width: 'Width', height: 'Height', position: 'Position', horizontal: 'Horizontal', vertical: 'Vertical', spacing: 'Spacing', opacity: 'Opacity', radius: 'Corners', lineHeight: 'Line height', bold: 'Bold', italic: 'Italic', upper: 'Uppercase', left: 'Align left', center: 'Align centre', right: 'Align right', reset: 'Reset to original', replace: 'Replace image', remove: 'Remove image', logo: 'Logo', cover: 'Cover', photo: 'Item photograph', fit: 'Image fit', crop: 'Fill', contain: 'Fit', focalX: 'Horizontal focal point', focalY: 'Vertical focal point', palette: 'Palettes', close: 'Close adjustments', move: 'Move element', resize: 'Resize element', details: 'Edit detail', default: 'Original', loadError: 'Could not load the menu.', retry: 'Try again', sample: 'Sample menu', description: 'Venue introduction', price: 'Price', card: 'Item block', menuTabs: 'Menus', category: 'Category', nav: 'Categories', dish: 'Item name', featured: 'Recommended', bk_title: 'Booking title', bk_label: 'Question', bk_button: 'Button', name: 'Venue name', loading: 'Loading…', savedError: 'Could not save. Your changes are still available.', coverColour: 'Cover colour', clear: 'No colour',
   },
 } as const;
 export const useVisualDesignCopy = () => VISUAL_DESIGN_COPY[useI18n().lang];

@@ -108,7 +108,7 @@ type PreviewData = { menus: Row[]; cats: Row[]; dishes: Row[]; ratings: { dish_i
 /** Sample content used only when the venue has no dishes yet, so the models stay visible. */
 const SAMPLE_CATS: Row[] = [
   { id: "c1", name: "Entradas", name_i18n: { en: "Starters" } },
-  { id: "c2", name: "Pratos", name_i18n: { en: "Mains" } },
+  { id: "c2", name: "Produtos", name_i18n: { en: "Mains" } },
   { id: "c3", name: "Sobremesas", name_i18n: { en: "Desserts" } },
 ];
 

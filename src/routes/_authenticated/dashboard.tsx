@@ -46,8 +46,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { NewVenueWizard } from "@/components/dash/NewVenueWizard";
 import { AnnouncementPopup } from "@/components/announce/AnnouncementPopup";
 import { Logo } from "@/components/site/SiteLayout";
-import crumbIcon from "@/assets/crumb-c.png.asset.json";
-import crumbIconLight from "@/assets/crumb-c-light.png.asset.json";
+import crumbIcon from "@/assets/crumb-mark.png.asset.json";
+import crumbIconLight from "@/assets/crumb-mark-light.png.asset.json";
 import { LangSwitch, useI18n } from "@/lib/i18n";
 import { RestaurantProvider, audit, useIsAdmin, useMyRestaurants } from "@/lib/restaurant";
 import { supabase } from "@/integrations/supabase/client";
@@ -448,7 +448,7 @@ function DashboardLayout() {
                       {logoUnavailable ? (
                         <span className="text-lg font-bold leading-none">C</span>
                       ) : (
-                        <img src={dark ? crumbIconLight.url : crumbIcon.url} alt="" className="h-[18px] w-5 object-contain" onError={() => setLogoUnavailable(true)} />
+                        <img src={dark ? crumbIconLight.url : crumbIcon.url} alt="" className="h-[18px] w-[18px] object-contain" onError={() => setLogoUnavailable(true)} />
                       )}
                     </span>
                   </Link>

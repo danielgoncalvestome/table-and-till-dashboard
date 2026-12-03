@@ -86,3 +86,11 @@
 - [x] Passar todos os brancos do painel para branco frio (superfícies de vidro, fundo, menu lateral móvel, tema bordeaux)
 - [x] Reduzir sombras exageradas (janelas, cartões, widgets, barra inferior)
 - [x] Repor os tons de cor de antes do branco quente (vidro neutro) mantendo as sombras reduzidas
+
+## Atual (3 dez 2026)
+- [x] «prato» -> «produto» em toda a app, exceto homepage
+- [x] «dish» -> «item» nos textos visíveis em inglês, exceto homepage
+- [x] Mensagem de erro e categoria de demonstração na base de dados
+- [x] Substituir todos os logótipos pelos novos enviados
+- [x] Símbolo gráfico como marca principal; wordmark «crumb» só em poucos sítios
+- [x] Remover fundo branco atrás dos cartões do calendário de reservas

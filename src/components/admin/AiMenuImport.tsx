@@ -41,7 +41,7 @@ export function AiMenuImport({ restaurants }: { restaurants: { id: string; name:
     setBusy("save");
     try {
       const r = await create({ data: { restaurantId: rid, menu, images } });
-      toast.success(`Menu criado com ${r.dishes} pratos`);
+      toast.success(`Menu criado com ${r.dishes} produtos`);
       setImages([]); setMenu(null); qc.invalidateQueries();
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(""); }
   }
@@ -52,7 +52,7 @@ export function AiMenuImport({ restaurants }: { restaurants: { id: string; name:
     <div className="space-y-4">
       <div className="rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)] sm:p-5">
         <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold"><Sparkles className="h-4 w-4 text-primary" />Gerar menu com IA</h2>
-        <p className="mb-4 text-xs text-muted-foreground">Envia fotos do menu (com preços) e fotos dos pratos. A IA segue os preços tabelados e junta as fotos do mesmo prato como imagens secundárias.</p>
+        <p className="mb-4 text-xs text-muted-foreground">Envia fotos do menu (com preços) e fotos dos produtos. A IA segue os preços tabelados e junta as fotos do mesmo produto como imagens secundárias.</p>
         <Label htmlFor="ai-rest">Espaço</Label>
         <select id="ai-rest" value={rid} onChange={(e) => setRid(e.target.value)} className="mt-1 mb-4 h-10 w-full rounded-md border bg-background px-3 text-sm">
           <option value="">Escolher espaço…</option>
@@ -77,7 +77,7 @@ export function AiMenuImport({ restaurants }: { restaurants: { id: string; name:
       {menu && <div className="rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)] sm:p-5">
         <div className="mb-3 flex flex-wrap items-end gap-3">
           <div className="min-w-0 flex-1"><Label>Nome do menu</Label><Input value={menu.menuName} onChange={(e) => upd((m) => { m.menuName = e.target.value; })} /></div>
-          <span className="text-xs text-muted-foreground">{menu.categories.length} categorias · {total} pratos</span>
+          <span className="text-xs text-muted-foreground">{menu.categories.length} categorias · {total} produtos</span>
         </div>
         <div className="space-y-4">
           {menu.categories.map((c, ci) => <div key={ci} className="rounded-xl border p-3">
@@ -92,7 +92,7 @@ export function AiMenuImport({ restaurants }: { restaurants: { id: string; name:
                   <Input value={d.description} placeholder="Descrição" className="text-xs" onChange={(e) => upd((m) => { m.categories[ci].dishes[di].description = e.target.value; })} />
                 </div>
                 <Input type="number" step="0.01" min="0" className="w-24" aria-label="Preço" value={d.price} onChange={(e) => upd((m) => { m.categories[ci].dishes[di].price = Number(e.target.value); })} />
-                <button aria-label="Remover prato" onClick={() => upd((m) => { m.categories[ci].dishes.splice(di, 1); })} className="mt-2 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                <button aria-label="Remover produto" onClick={() => upd((m) => { m.categories[ci].dishes.splice(di, 1); })} className="mt-2 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
               </li>)}
             </ul>
           </div>)}

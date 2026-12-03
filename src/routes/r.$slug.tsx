@@ -14,8 +14,6 @@ import { mediaUrl, menuText, textStyle } from "@/lib/text-styles";
 import { MenuContacts, MenuLanguageSwitch, MenuTabs } from "@/components/menu/MenuPublicControls";
 import { MenuLayoutView } from "@/components/menu/MenuLayouts";
 import { GoogleG, PublicMenuBody, UI, noEuro } from "@/components/menu/PublicMenuBody";
-import logoDark from "@/assets/crumb-logo.png.asset.json";
-import logoLight from "@/assets/crumb-logo-light.png.asset.json";
 
 const HERO_H = 140;
 

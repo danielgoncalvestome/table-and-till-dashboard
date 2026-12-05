@@ -56,7 +56,7 @@ function Menus() {
     const row = { name: nameEdit.name.trim(), name_i18n: nameEdit.en ? { en: nameEdit.en } : {} };
     const result = nameEdit.id ? await supabase.from(nameEdit.kind).update(row).eq('id', nameEdit.id).select('id').single() : nameEdit.kind === 'menus' ? await supabase.from('menus').insert({ ...row, restaurant_id: r.id, position: data?.menus.length ?? 0 }).select('id').single() : await supabase.from('categories').insert({ ...row, restaurant_id: r.id, menu_id: menuId ?? '', position: cats.length }).select('id').single();
     setBusy(false);
-    if (result.error) return toast.error(t('common.error'));
+    if (result.error) { toast.error(t('common.error')); return; }
     if (nameEdit.kind === 'menus' && !nameEdit.id) setMenuId(result.data.id);
     setNameEdit(null); await reload();
   }
@@ -84,7 +84,7 @@ function Menus() {
   return <div className="menu-workbench">
     <header className="menu-toolbar flex flex-wrap items-center gap-2 border-b pb-4">
       <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" role="tablist" aria-label={t('dash.menus')}>
-        {data.menus.map(m => <Button key={m.id} role="tab" variant="ghost" aria-selected={m.id === menuId} onClick={() => { setMenuId(m.id); setSearch(''); }} className="h-9 shrink-0 gap-2 px-3"><BookOpen className="size-4 text-muted-foreground" />{m.name}{!m.published && <span className="size-1.5 rounded-full bg-muted-foreground" />}</Button>)}
+        {data.menus.map(m => <span key={m.id} role="presentation" className="menu-tab-pill" data-active={m.id === menuId}><Button role="tab" variant="ghost" aria-selected={m.id === menuId} onClick={() => { setMenuId(m.id); setSearch(''); }} className="h-9 shrink-0 gap-2 px-3"><BookOpen className="size-4 text-muted-foreground" />{m.name}{!m.published && <span className="size-1.5 rounded-full bg-muted-foreground" />}</Button></span>)}
       </div>
       <div className="menu-view-toggle flex items-center rounded-lg bg-muted p-0.5" role="group">
         <Button variant="ghost" size="icon" className="size-8" aria-label={c.viewList} title={c.viewList} aria-pressed={view === 'list'} data-active={view === 'list'} onClick={() => changeView('list')}><List /></Button>
@@ -110,14 +110,14 @@ function Menus() {
           if (query && !dishes.length) return null;
           return <Collapsible key={cat.id} open={!!query || !closedCats.includes(cat.id)} onOpenChange={open => setClosedCats(v => open ? v.filter(id => id !== cat.id) : [...v, cat.id])} className="menu-category">
             <header className="flex items-center gap-1 border-b pb-2">
-              <CollapsibleTrigger asChild><Button variant="ghost" className="h-auto min-h-10 min-w-0 justify-start gap-2 px-0 text-left"><ChevronDown className={`size-4 shrink-0 text-muted-foreground transition-transform ${closedCats.includes(cat.id) && !query ? '-rotate-90' : ''}`} /><h2 className="min-w-0 break-words text-base">{cat.name}</h2><span className="text-xs font-normal tabular-nums text-muted-foreground">{dishes.length}</span></Button></CollapsibleTrigger>
+              <CollapsibleTrigger asChild><Button variant="ghost" className="h-auto min-h-10 min-w-0 justify-start gap-2 px-0 text-left"><ChevronDown className={`size-4 shrink-0 text-muted-foreground transition-transform ${closedCats.includes(cat.id) && !query ? '-rotate-90' : ''}`} /><h2 className={`min-w-0 break-words text-base ${cat.name.trim() ? '' : 'font-normal italic text-muted-foreground'}`}>{cat.name.trim() || c.unnamedCategory}</h2><span className="text-xs font-normal tabular-nums text-muted-foreground">{dishes.length}</span></Button></CollapsibleTrigger>
               <div className="ml-auto flex shrink-0 items-center">
-                <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" title={c.categoryActions} aria-label={`${c.categoryActions}: ${cat.name}`}><MoreHorizontal /></Button></DropdownMenuTrigger><DropdownMenuContent align="end">
+                <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" title={c.categoryActions} aria-label={`${c.categoryActions}: ${cat.name.trim() || c.unnamedCategory}`}><MoreHorizontal /></Button></DropdownMenuTrigger><DropdownMenuContent align="end">
                   <DropdownMenuItem onSelect={() => setNameEdit({ kind: 'categories', id: cat.id, name: cat.name, en: (cat.name_i18n as Record<string,string>)?.['en'] ?? '' })}><Pencil />{c.rename}</DropdownMenuItem>
                   <DropdownMenuItem disabled={index === 0} onSelect={() => void moveCat(index,-1)}><ArrowUp />{c.moveUp}</DropdownMenuItem><DropdownMenuItem disabled={index === cats.length-1} onSelect={() => void moveCat(index,1)}><ArrowDown />{c.moveDown}</DropdownMenuItem>
                   <DropdownMenuSeparator /><DropdownMenuItem className="text-destructive" onSelect={() => confirm(t('common.confirmDelete')) && void run(supabase.from('categories').delete().eq('id',cat.id))}><Trash2 />{c.deleteCategory}</DropdownMenuItem>
                 </DropdownMenuContent></DropdownMenu>
-                <Button variant="ghost" size="sm" aria-label={`${c.newDish}: ${cat.name}`} onClick={() => setEdit({ dish:null,cat:cat.id })}><Plus /><span className="hidden sm:inline">{c.newDish}</span></Button>
+                <Button variant="ghost" size="sm" aria-label={`${c.newDish}: ${cat.name.trim() || c.unnamedCategory}`} onClick={() => setEdit({ dish:null,cat:cat.id })}><Plus /><span className="hidden sm:inline">{c.newDish}</span></Button>
               </div>
             </header>
             <CollapsibleContent className="menu-optional-content">

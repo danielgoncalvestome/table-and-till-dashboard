@@ -42,7 +42,10 @@ export function RoomSetupDialog({ initial, onClose }: { initial: Kind | 'manage'
   async function save(remove = false) {
     if (!allowed || !editing || busy) return;
     if (!remove && !form.name.trim()) return;
-    if (!remove && kind === 'table' && (!Number.isInteger(form.min) || !Number.isInteger(form.seats) || !Number.isInteger(form.max) || form.min < 1 || form.min > form.seats || form.seats > form.max)) return toast.error(c.invalid);
+    if (!remove && kind === 'table' && (!Number.isInteger(form.min) || !Number.isInteger(form.seats) || !Number.isInteger(form.max) || form.min < 1 || form.min > form.seats || form.seats > form.max)) {
+      toast.error(c.invalid);
+      return;
+    }
     setBusy(true);
     let error;
     if (kind === 'zone') {
@@ -55,7 +58,10 @@ export function RoomSetupDialog({ initial, onClose }: { initial: Kind | 'manage'
       error = result.error;
     }
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     await Promise.all([qc.invalidateQueries({ queryKey: ['tables', r.id] }), qc.invalidateQueries({ queryKey: ['zones', r.id] })]);
     toast.success(c.saved);
     setEditing(null); setDeleting(false);

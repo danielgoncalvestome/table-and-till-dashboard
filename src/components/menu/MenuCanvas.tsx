@@ -13,7 +13,7 @@ export function MenuCanvas({ styles, children }: { styles: unknown; children: Re
       const bounds = root.getBoundingClientRect();
       const scale = root.offsetWidth ? bounds.width / root.offsetWidth : 1;
       for (const node of root.querySelectorAll<HTMLElement>("[data-menu-edit]")) {
-        const s = resolvedStyle(styles, node.dataset.menuEdit ?? "");
+        const s = resolvedStyle(styles, node.dataset["menuEdit"] ?? "");
         if (!s.x && !s.y) { node.style.removeProperty("--menu-safe-x"); continue; }
         const box = node.getBoundingClientRect();
         const transform = getComputedStyle(node).transform;

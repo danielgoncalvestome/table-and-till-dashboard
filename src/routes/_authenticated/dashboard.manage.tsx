@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Bell, CalendarCheck, ShoppingBag, Settings, Users, CreditCard, Store, LifeBuoy, Search, ChevronRight, Sparkles, type LucideIcon } from "lucide-react";
+import { Bell, CalendarCheck, ShoppingBag, Users, CreditCard, Store, LifeBuoy, Search, ChevronRight, Sparkles, type LucideIcon } from "lucide-react";
 import { useRestaurant } from "@/lib/restaurant";
 import { canAccess } from "@/lib/team-rules";
 import { Team } from "@/components/manage/Team";
@@ -17,7 +17,7 @@ const KEYS: Key[] = ["restaurant", "reservations", "orders", "notifications", "t
 
 export const Route = createFileRoute("/_authenticated/dashboard/manage")({
   head: () => ({ meta: [{ title: "Definições — Crumb" }, { name: "description", content: "Espaço, equipa, subscrição e ajuda num só lugar." }, { property: "og:title", content: "Definições — Crumb" }, { property: "og:description", content: "Espaço, equipa, subscrição e ajuda num só lugar." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
-  validateSearch: (s: Record<string, unknown>) => ({ s: KEYS.includes(s.s as Key) ? (s.s as Key) : undefined, checkout: s.checkout === "success" ? ("success" as const) : undefined }),
+  validateSearch: (s: Record<string, unknown>) => ({ ...(KEYS.includes(s["s"] as Key) ? { s: s["s"] as Key } : {}), ...(s["checkout"] === "success" ? { checkout: "success" as const } : {}) }),
   component: Manage,
 });
 
@@ -45,26 +45,16 @@ function Manage() {
     const n = q.trim().toLowerCase();
     return n ? allowed.filter((s) => `${s.title} ${s.desc} ${s.tags}`.toLowerCase().includes(n)) : allowed;
   }, [q, allowed]);
-  const go = (k: Key) => navigate({ search: { s: k, checkout: undefined }, replace: true });
+  const go = (k: Key) => navigate({ search: { s: k }, replace: true });
 
   return (
     <div className="mx-auto max-w-6xl">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-[var(--shadow-tile)]"><Settings className="h-5 w-5" /></span>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Definições</h1>
-            <p className="text-sm text-muted-foreground">Tudo o que gere o {r.name}, num só lugar.</p>
-          </div>
-        </div>
-        <label className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Procurar definição…" className="h-10 w-full rounded-xl border bg-card pl-9 pr-3 text-sm shadow-[var(--shadow-card)] outline-none transition focus:ring-2 focus:ring-primary/30" />
-        </label>
-      </header>
-
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
         <aside className="lg:sticky lg:top-20 lg:self-start">
+          <label className="relative mb-3 block w-full">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Procurar definição…" className="h-10 w-full rounded-xl border bg-card pl-9 pr-3 text-sm shadow-[var(--shadow-card)] outline-none transition focus:ring-2 focus:ring-primary/30" />
+          </label>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
             {filtered.map((s) => {
               const on = s.key === active?.key;

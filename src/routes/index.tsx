@@ -10,7 +10,7 @@ import { TablesLanding } from "@/components/site/TablesLanding";
 
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): { p?: "reservas" } =>
-    s.p === "reservas" ? { p: "reservas" } : {},
+    s["p"] === "reservas" ? { p: "reservas" } : {},
   head: () => ({
     meta: [
       { title: "Crumb — Menus digitais com QR code e NFC para qualquer espaço" },
@@ -108,7 +108,7 @@ function HomeSwitch({ active }: { active: "menu" | "reservas" }) {
         <button
           role="tab"
           aria-selected={active === "menu"}
-          onClick={() => navigate({ to: "/", search: { p: undefined }, replace: true })}
+          onClick={() => navigate({ to: "/", search: {}, replace: true })}
           className={`${base} ${active === "menu" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
         >
           Menu digital
@@ -186,10 +186,10 @@ function Index() {
             <p className="mt-4 max-w-2xl text-muted-foreground">{c.featD}</p>
           </Reveal>
           <div className="mt-10 grid gap-6 lg:grid-cols-3">
-            <Reveal className="lg:col-span-2"><AllergenDemo tags={c.feats[2][2]} diet={c.feats[3][2]} /></Reveal>
-            <Reveal className="delay-100"><AvailabilityDemo dishes={c.feats[1][2]} /></Reveal>
+            <Reveal className="lg:col-span-2"><AllergenDemo tags={c.feats[2]?.[2] ?? []} diet={c.feats[3]?.[2] ?? []} /></Reveal>
+            <Reveal className="delay-100"><AvailabilityDemo dishes={c.feats[1]?.[2] ?? []} /></Reveal>
             <Reveal><LangDemo /></Reveal>
-            <Reveal className="lg:col-span-2 delay-100"><MenusDemo cats={c.feats[0][2]} /></Reveal>
+            <Reveal className="lg:col-span-2 delay-100"><MenusDemo cats={c.feats[0]?.[2] ?? []} /></Reveal>
           </div>
           <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {c.feats.map(([t, d], i) => {
@@ -307,7 +307,7 @@ function Index() {
 /* ---------- motion helpers & interactive demos ---------- */
 function useInView<T extends HTMLElement>() {
   const ref = useRef<T>(null); const [on, setOn] = useState(false);
-  useEffect(() => { const el = ref.current; if (!el) return; const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); o.disconnect(); } }, { threshold: 0.15 }); o.observe(el); return () => o.disconnect(); }, []);
+  useEffect(() => { const el = ref.current; if (!el) return; const o = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { setOn(true); o.disconnect(); } }, { threshold: 0.15 }); o.observe(el); return () => o.disconnect(); }, []);
   return [ref, on] as const;
 }
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -356,7 +356,7 @@ function Steps({ steps }: { steps: string[][] }) {
   return (
     <div ref={ref} className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {steps.map(([t, d], i) => {
-        const I = STEP_ICONS[i];
+        const I = STEP_ICONS[i] ?? Sparkles;
         return (
           <div key={t} style={{ transitionDelay: `${i * 90}ms` }} className={`group rounded-xl border bg-card p-6 transition-all duration-700 hover:-translate-y-1 hover:shadow-lg ${on ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
             <div className="flex items-center justify-between"><p className="font-mono text-sm text-primary">0{i + 1}</p><I className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-primary" /></div>
@@ -439,8 +439,8 @@ function MenusDemo({ cats }: { cats: string[] }) {
           <li key={c} className="flex items-center gap-3 rounded-md border bg-card px-3 py-2 text-sm transition-all">
             <span className="font-mono text-xs text-muted-foreground">{i + 1}</span>{c} <span className="text-xs text-muted-foreground">· {menus[m]}</span>
             <span className="ml-auto flex gap-1">
-              <button aria-label="Subir" disabled={!i} onClick={() => { const n = [...order]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; setOrder(n); }} className="rounded p-1 hover:bg-muted disabled:opacity-30"><ChevronUp className="h-4 w-4" /></button>
-              <button aria-label="Descer" disabled={i === order.length - 1} onClick={() => { const n = [...order]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; setOrder(n); }} className="rounded p-1 hover:bg-muted disabled:opacity-30"><ChevronDown className="h-4 w-4" /></button>
+              <button aria-label="Subir" disabled={!i} onClick={() => { const n = [...order]; const current = n[i], previous = n[i - 1]; if (current !== undefined && previous !== undefined) { n[i - 1] = current; n[i] = previous; setOrder(n); } }} className="rounded p-1 hover:bg-muted disabled:opacity-30"><ChevronUp className="h-4 w-4" /></button>
+              <button aria-label="Descer" disabled={i === order.length - 1} onClick={() => { const n = [...order]; const current = n[i], next = n[i + 1]; if (current !== undefined && next !== undefined) { n[i + 1] = current; n[i] = next; setOrder(n); } }} className="rounded p-1 hover:bg-muted disabled:opacity-30"><ChevronDown className="h-4 w-4" /></button>
             </span>
           </li>
         ))}
@@ -507,6 +507,7 @@ function IntelSection() {
   const [ref, on] = useInView<HTMLDivElement>();
   const dish = INTEL_DISHES[sel];
   const dim = (q: number) => quad !== null && quad !== q;
+  if (!dish) return null;
   return (
     <section className="mx-auto max-w-6xl px-5 py-20">
       <Reveal>

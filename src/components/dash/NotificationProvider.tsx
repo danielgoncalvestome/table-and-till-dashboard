@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { BarChart3, Bell, Brain, CalendarDays, ChefHat } from "lucide-react";
@@ -12,24 +12,17 @@ import { canAccess } from "@/lib/team-rules";
 import { hhmm } from "@/lib/reservations";
 import { formatPrice } from "@/lib/menu";
 import { ORDER_STATUS_LABEL } from "@/lib/orders";
-import { insightAllowed } from "@/lib/notification-rules";
+import { insightAllowed, notificationGroup, sortPinned } from "@/lib/notification-rules";
+import { useVenueNotificationPreferences } from "@/lib/notification-preferences";
+import { eventOption, feedbackOption, notificationEnabled, optionEnabled, type NotificationOption } from "@/lib/notification-options";
+export { useVenueNotificationPreferences } from "@/lib/notification-preferences";
 
 type Destination = "/dashboard/orders" | "/dashboard/reservations" | "/dashboard/menus" | "/dashboard/intelligence" | "/dashboard/analytics";
-type Entry = { id: string; title: string; detail: string; icon?: typeof Bell; to?: Destination; claim?: () => Promise<boolean>; enabled?: () => boolean };
-type HistoryEntry = { id: string | number; title: ReactNode; detail: ReactNode; at: number };
-
-export function useVenueNotificationPreferences(restaurantId: string) {
-  return useQuery({
-    queryKey: ["notification-preferences", restaurantId],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("venue_notification_preferences").select("*").eq("restaurant_id", restaurantId).maybeSingle();
-      if (error) throw error;
-      return data ?? { restaurant_id: restaurantId, intelligence_enabled: true, statistics_enabled: true };
-    },
-    staleTime: 60000,
-    refetchInterval: 60000,
-  });
-}
+type Entry = { id: string; title: string; detail: string; icon?: typeof Bell; to?: Destination; claim?: () => Promise<boolean>; enabled?: () => boolean; option?: NotificationOption };
+export type NotificationDestination = Destination;
+type StoredEntry = { id: string | number; title: string; detail: string; at: number; group: string; to?: Destination };
+const groupIcon = (group: string) => (group === "/dashboard/orders" ? ChefHat : group === "/dashboard/reservations" ? CalendarDays : group === "/dashboard/intelligence" ? Brain : group === "/dashboard/analytics" ? BarChart3 : Bell);
+export type HistoryEntry = { id: string | number; title: ReactNode; detail: ReactNode; at: number; group: string; icon?: typeof Bell; to?: Destination };
 
 function useVenueAlerts(restaurantId: string) {
   return useQuery({
@@ -43,7 +36,7 @@ function useVenueAlerts(restaurantId: string) {
   });
 }
 
-type Context = { overview: ReturnType<typeof useOverviewData>; alerts: ReturnType<typeof useVenueAlerts>; history: HistoryEntry[]; canCreate: boolean };
+type Context = { overview: ReturnType<typeof useOverviewData>; alerts: ReturnType<typeof useVenueAlerts>; history: HistoryEntry[]; items: HistoryEntry[]; log: (HistoryEntry & { pinned: boolean })[]; togglePin: (id: string | number) => void; dismiss: (ids: (string | number)[]) => void; centerOpen: boolean; setCenterOpen: (open: boolean | ((open: boolean) => boolean)) => void; canCreate: boolean };
 const NotificationContext = createContext<Context | null>(null);
 export function useNotifications() {
   const context = useContext(NotificationContext);
@@ -67,6 +60,18 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const { toasts } = useSonner();
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const captured = useRef(new Set<string | number>());
+  const meta = useRef(new Map<string | number, Pick<HistoryEntry, "group" | "icon" | "to">>());
+  const [dismissed, setDismissed] = useState<Set<string | number>>(() => new Set());
+  const [centerOpen, setCenterOpen] = useState(false);
+  const [pinned, setPinned] = useState<(string | number)[]>([]);
+  // Closing a notification only takes it off the notification screen: it stays in the history.
+  const dismiss = useCallback((ids: (string | number)[]) => {
+    setDismissed((old) => new Set([...old, ...ids]));
+  }, []);
+  const togglePin = useCallback((id: string | number) => {
+    setPinned((old) => (old.includes(id) ? old.filter((x) => x !== id) : [id, ...old]));
+  }, []);
+  const links = useRef(new Map<string, { id: string; to: Destination }>());
   const queued = useRef(new Set<string>());
   const [queue, setQueue] = useState<Entry[]>([]);
   const entry = queue[0];
@@ -83,24 +88,47 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!storageKey) return;
     try { seen.current = new Set(JSON.parse(sessionStorage.getItem(storageKey) ?? "[]") as string[]); } catch { seen.current = new Set(); }
+    // Restore this session's notifications, so a page refresh does not empty the list.
+    try {
+      const saved = JSON.parse(localStorage.getItem(`${storageKey}:history`) ?? sessionStorage.getItem(`${storageKey}:history`) ?? "[]") as StoredEntry[];
+      setDismissed(new Set(JSON.parse(localStorage.getItem(`${storageKey}:closed`) ?? "[]") as (string | number)[]));
+      setPinned(JSON.parse(localStorage.getItem(`${storageKey}:pinned`) ?? "[]") as (string | number)[]);
+      for (const item of saved) captured.current.add(item.id);
+      setHistory((items) => [...items, ...saved.filter((item) => !items.some((old) => old.id === item.id)).map((item) => ({ ...item, icon: groupIcon(item.group) }))].slice(0, 50));
+    } catch { /* start with an empty list */ }
     setReady(true);
   }, [storageKey]);
 
   useEffect(() => {
+    if (!ready || !storageKey) return;
+    const stored: StoredEntry[] = [];
+    for (const item of history) {
+      if (typeof item.title !== "string" || (item.detail != null && typeof item.detail !== "string")) continue;
+      stored.push({ id: item.id, title: item.title, detail: item.detail ?? "", at: item.at, group: item.group, ...(item.to ? { to: item.to } : {}) });
+    }
+    try {
+      localStorage.setItem(`${storageKey}:history`, JSON.stringify(stored));
+      localStorage.setItem(`${storageKey}:closed`, JSON.stringify([...dismissed].slice(-500)));
+      localStorage.setItem(`${storageKey}:pinned`, JSON.stringify(pinned));
+    } catch { /* memory fallback */ }
+  }, [history, dismissed, pinned, ready, storageKey]);
+
+  useEffect(() => {
     for (const item of toasts) {
       if (item.delete || item.type === "loading" || captured.current.has(item.id)) continue;
+      if (!meta.current.has(item.id) && !notificationEnabled(prefs.current, String(item.id).startsWith("announcement:") ? "announcements" : feedbackOption(item.type))) continue;
       captured.current.add(item.id);
-      setHistory((items) => [{ id: item.id, title: typeof item.title === "function" ? item.title() : item.title, detail: typeof item.description === "function" ? item.description() : item.description, at: Date.now() }, ...items].slice(0, 50));
+      setHistory((items) => [{ id: item.id, title: typeof item.title === "function" ? item.title() : item.title, detail: typeof item.description === "function" ? item.description() : item.description, at: Date.now(), ...(meta.current.get(item.id) ?? { group: "system" }) }, ...items].slice(0, 50));
     }
   }, [toasts]);
 
   useEffect(() => {
-    if (!entry || !ready || !storageKey) return;
+    if (!entry || !ready || !storageKey || !preferences.data) return;
     let alive = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const advance = () => { if (alive) setQueue((items) => items.slice(1)); };
     void (async () => {
-      if (seen.current.has(entry.id) || (entry.enabled && !entry.enabled())) { advance(); return; }
+      if (seen.current.has(entry.id) || !notificationEnabled(prefs.current, entry.option ?? eventOption(entry.id)) || (entry.enabled && !entry.enabled())) { advance(); return; }
       try {
         if (entry.claim && !(await entry.claim())) { advance(); return; }
         if (!alive) return;
@@ -108,12 +136,37 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         try { sessionStorage.setItem(storageKey, JSON.stringify([...seen.current].slice(-1000))); } catch { /* memory fallback */ }
         const Icon = entry.icon ?? Bell;
         const destination = entry.to;
-        toast(entry.title, { id: `${r.id}:${entry.id}`, description: entry.detail, icon: <Icon className="h-4 w-4" />, ...(destination ? { action: { label: c.details, onClick: () => navigate({ to: destination }) } } : {}) });
+        meta.current.set(`${r.id}:${entry.id}`, { group: notificationGroup(entry.id, destination), icon: Icon, ...(destination ? { to: destination } : {}) });
+        const toastId = `${r.id}:${entry.id}`;
+        captured.current.add(toastId);
+        setHistory((items) => [{ id: toastId, title: entry.title, detail: entry.detail, at: Date.now(), group: notificationGroup(entry.id, destination), icon: Icon, ...(destination ? { to: destination } : {}) }, ...items].slice(0, 50));
+        // The whole notification opens its subject: the click is matched through a marker class.
+        const marker = destination ? `notification-link-${links.current.size}` : null;
+        if (marker && destination) links.current.set(marker, { id: toastId, to: destination });
+        if (optionEnabled(prefs.current, "popups")) toast(entry.title, { id: toastId, description: entry.detail, icon: <Icon className="h-4 w-4" />, className: `notification-event${marker ? ` notification-link ${marker}` : ""}` });
         timer = setTimeout(advance, 4350);
       } catch { queued.current.delete(entry.id); advance(); }
     })();
     return () => { alive = false; if (timer) clearTimeout(timer); };
-  }, [entry, ready, storageKey, r.id, navigate, c.details]);
+  }, [entry, ready, storageKey, r.id, preferences.data]);
+
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const element = target?.closest("[data-sonner-toast].notification-link");
+      if (!element || target?.closest("button")) return;
+      for (const name of element.classList) {
+        const link = links.current.get(name);
+        if (!link) continue;
+        toast.dismiss(link.id);
+        dismiss([link.id]);
+        void navigate({ to: link.to });
+        return;
+      }
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [navigate, dismiss]);
 
   useEffect(() => {
     if (!ready) return;
@@ -128,7 +181,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         if ((previous && previous !== order.status) || (!previous && !["delivered", "cancelled"].includes(order.status))) {
           const labels = ORDER_STATUS_LABEL[overview.lang];
           const label = labels[order.status as keyof typeof labels] ?? order.status;
-          enqueue({ id: `${id}:${order.status}`, title: previous ? copy.order : copy.newOrder, detail: `${order.order_type === "takeaway" ? `Take-away · ${order.customer_name ?? ""}` : `${c.table} ${order.table_label}`} · ${label}`, icon: ChefHat, to: "/dashboard/orders" });
+          enqueue({ id: `${id}:${order.status}`, option: previous ? eventOption(`${id}:${order.status}`) : order.order_type === "takeaway" ? "takeaway_orders" : "table_orders", title: previous ? copy.order : copy.newOrder, detail: `${order.order_type === "takeaway" ? `Take-away${order.customer_name ? ` · ${order.customer_name}` : ""}` : `${c.table} ${order.table_label}`} · ${label}`, icon: ChefHat, to: "/dashboard/orders" });
         }
         status.current.set(id, order.status);
       }
@@ -199,5 +252,25 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     return () => { clearTimeout(debounce); window.removeEventListener("focus", onFocus); void supabase.removeChannel(channel); };
   }, [r.id, qc]);
 
-  return <NotificationContext.Provider value={{ overview, alerts, history, canCreate: canAccess(r.role, r.permissions, "settings") }}>{children}</NotificationContext.Provider>;
+  const fallback = overview.alerts;
+  const all = useMemo<HistoryEntry[]>(() => {
+    if (history.length) return history;
+    const section = (to: Destination) => (to === "/dashboard/orders" ? "orders" : to === "/dashboard/reservations" ? "reservations" : "menus");
+    return fallback
+      .filter((a) => canAccess(r.role, r.permissions, section(a.to)) && notificationEnabled(preferences.data, eventOption(a.id)))
+      .map((a) => ({ id: `${r.id}:${a.id}`, title: a.title, detail: a.detail, at: now, group: notificationGroup(a.id, a.to), icon: a.icon, to: a.to }));
+  }, [history, fallback, r.id, r.role, r.permissions, now, preferences.data]);
+  /** Notification screen: what has not been opened or closed yet. */
+  const items = useMemo(() => optionEnabled(preferences.data, "enabled") ? all.filter((item) => !dismissed.has(item.id)) : [], [all, dismissed, preferences.data]);
+  /** History: everything, with the pinned notifications first. */
+  const log = useMemo(() => sortPinned(all, pinned).map((item) => ({ ...item, pinned: pinned.includes(item.id) })), [all, pinned]);
+
+  const hiddenFeedback = (["success", "error", "info", "warning", "loading", "normal"] as const).filter((type) => !notificationEnabled(preferences.data, feedbackOption(type)));
+  const hiddenSelectors = hiddenFeedback.map((type) => `html.panel .apple-notifications [data-sonner-toast][data-type="${type}"]:not(.notification-event)`);
+  if (!notificationEnabled(preferences.data, "information")) hiddenSelectors.push("html.panel .apple-notifications [data-sonner-toast]:not([data-type]):not(.notification-event)");
+  if (!optionEnabled(preferences.data, "enabled") || !optionEnabled(preferences.data, "popups")) hiddenSelectors.push("html.panel .apple-notifications");
+  return <NotificationContext.Provider value={{ overview, alerts, history, items, log, togglePin, dismiss, centerOpen, setCenterOpen, canCreate: canAccess(r.role, r.permissions, "settings") }}>
+    {hiddenSelectors.length > 0 && <style>{`${hiddenSelectors.join(",")} { display: none !important; }`}</style>}
+    {children}
+  </NotificationContext.Provider>;
 }

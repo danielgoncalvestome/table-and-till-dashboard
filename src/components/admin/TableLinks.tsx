@@ -27,14 +27,20 @@ export function TableLinks({ restaurantId, slug }: { restaurantId: string; slug:
 
   async function generate() {
     const { data: n, error } = await supabase.rpc("admin_create_missing_table_links", { _restaurant_id: restaurantId });
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success(n ? `${n} links criados` : "Todas as mesas já têm link"); refetch();
   }
   async function assign(id: string, tableId: string) { await supabase.from("table_links").update({ table_id: tableId || null }).eq("id", id); refetch(); }
   async function remove(id: string) { if (!confirm("Eliminar este link? O dispositivo deixa de funcionar.")) return; await supabase.from("table_links").delete().eq("id", id); refetch(); }
   async function saveDev(patch: { devices_count?: number; all_working?: boolean }) {
     const { error } = await supabase.from("restaurant_devices").upsert({ restaurant_id: restaurantId, devices_count: data?.dev?.devices_count ?? 0, all_working: data?.dev?.all_working ?? false, ...patch, updated_at: new Date().toISOString() });
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     refetch();
   }
 

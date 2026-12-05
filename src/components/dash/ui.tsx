@@ -62,7 +62,7 @@ export function Stat({ label, value, icon: Icon, delta, hint, highlight }: { lab
 
 export function BarList({ items, empty }: { items: [string, number][]; empty: string }) {
   if (!items.length) return <p className="text-sm text-muted-foreground">{empty}</p>;
-  const max = items[0][1] || 1;
+  const max = items[0]?.[1] || 1;
   return (
     <ul className="space-y-3">
       {items.map(([k, v]) => (

@@ -6,13 +6,13 @@ const initial: DesignHistory = { past: [], current: { menu: design, reservas: de
 describe("visual menu editing history", () => {
   it("shows all hidden elements while preserving their positions and appearance", () => {
     const visible = revealMenuItems({ name: { hidden: true, x: 180 }, cover: { hidden: true, height: 160 } });
-    expect(visible.name).toEqual({ hidden: false, x: 180 });
-    expect(visible.cover).toEqual({ hidden: false, height: 160 });
+    expect(visible["name"]).toEqual({ hidden: false, x: 180 });
+    expect(visible["cover"]).toEqual({ hidden: false, height: 160 });
   });
   it("undoes and redoes a change without altering the booking draft", () => {
     const edited = recordDesign(initial, { ...initial.current, menu: { ...design, text_styles: { name: { text: "Novo nome" } } } });
     expect(undoDesign(edited).current.menu.text_styles).toEqual({});
-    expect(redoDesign(undoDesign(edited)).current.menu.text_styles.name?.text).toBe("Novo nome");
+    expect(redoDesign(undoDesign(edited)).current.menu.text_styles["name"]?.text).toBe("Novo nome");
     expect(edited.current.reservas).toEqual(design);
   });
   it("coalesces a continuous gesture into one reversible change", () => {

@@ -1,3 +1,4 @@
+import { WidgetFit } from "@/components/dash/WidgetFit";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import GridLayout, { type Layout } from "react-grid-layout";
@@ -33,9 +34,9 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
   component: Overview,
 });
 function Overview() {
-  const { layout, editing, catalogueOpen, saveLayout, patchWidget, addWidget, draggingWidget, setDraggingWidget } = useDashboardCustomization();
+  const { layout, editing, setEditing, catalogueOpen, saveLayout, patchWidget, addWidget, draggingWidget, setDraggingWidget } = useDashboardCustomization();
   const c = useWorkspaceCopy();
-  const { overview: data } = useNotifications();
+  const { overview: data, log: notifications, togglePin } = useNotifications();
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [mobilePage, setMobilePage] = useState(0);
@@ -99,7 +100,7 @@ function Overview() {
           </Button>
         </div>
       )}
-      <OverviewWidget id={id} data={data} />
+      <WidgetFit><OverviewWidget id={id} data={data} notifications={notifications} onPin={togglePin} /></WidgetFit>
     </div>
     );
   };
@@ -109,6 +110,21 @@ function Overview() {
       className={`overview-desktop relative h-full min-h-0 ${editing && catalogueOpen ? "catalogue-open" : ""}`}
       aria-label="Widgets do dashboard"
     >
+      {editing && (
+        <div className="dock-mini absolute -top-7 left-1/2 z-20 -translate-x-1/2 rounded-full">
+          <Button
+            variant="ghost"
+            size="icon"
+            data-selection="plain"
+            className="!h-9 !w-9 rounded-full"
+            title={c.done}
+            aria-label={c.done}
+            onClick={() => setEditing(false)}
+          >
+            <X className="h-[18px] w-[18px]" />
+          </Button>
+        </div>
+      )}
       {size.width > 0 &&
         (mobile ? (
           <>

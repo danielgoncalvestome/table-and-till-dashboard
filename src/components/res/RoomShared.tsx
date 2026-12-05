@@ -26,7 +26,7 @@ export function useData(date: string) {
   const [s, e] = dayRange(date);
   const zones = useQuery({ queryKey: ["zones", r.id], queryFn: async () => (await supabase.from("zones").select("*").eq("restaurant_id", r.id).order("position")).data ?? [] });
   const tables = useQuery({ queryKey: ["tables", r.id], queryFn: async () => (await supabase.from("dining_tables").select("*").eq("restaurant_id", r.id).order("position").order("label")).data ?? [] });
-  const res = useQuery({ queryKey: ["reservations", r.id, date], refetchInterval: 30000, queryFn: async () => (await supabase.from("reservations").select("*").eq("restaurant_id", r.id).gte("starts_at", s).lt("starts_at", e).order("starts_at")).data ?? [] });
+  const res = useQuery({ queryKey: ["reservations", r.id, date], queryFn: async () => (await supabase.from("reservations").select("*").eq("restaurant_id", r.id).gte("starts_at", s).lt("starts_at", e).order("starts_at")).data ?? [] });
   return { r, zones: zones.data ?? [], tables: tables.data ?? [], res: res.data ?? [] };
 }
 
@@ -34,7 +34,7 @@ export function Floor({ date, onBook }: { date: string; onBook: (id: string) => 
   const { r, zones, tables, res } = useData(date);
   const [zone, setZone] = useState<string>("all");
   const qc = useQueryClient();
-  if (!tables.length) return <Panel><p className="text-sm text-muted-foreground">Ainda não tem mesas. Crie-as no separador «Mesas e zonas».</p></Panel>;
+  if (!tables.length) return <Panel><p className="text-sm text-muted-foreground">Ainda não tem mesas. Adicione-as na página Salas.</p></Panel>;
   const shown = tables.filter((t) => t.active && (zone === "all" || t.zone_id === zone));
   const now = Date.now();
   async function setStatus(id: string, status: ResStatus) {
@@ -90,7 +90,7 @@ import { SimpleBookingDialog } from './SimpleBookingDialog';
 import { isSimpleBooking } from '@/lib/booking-rules';
 import { PartySelector } from './PartySelector';
 
-type BookingDialogProps = { date: string; tableId?: string; walkin?: boolean; onClose: () => void };
+type BookingDialogProps = { date: string; tableId?: string | undefined; walkin?: boolean | undefined; onClose: () => void };
 export function NewReservation(props: BookingDialogProps) {
   const { restaurant } = useRestaurant();
   if (isSimpleBooking(restaurant)) return <SimpleBookingDialog {...props} />;
@@ -98,7 +98,7 @@ export function NewReservation(props: BookingDialogProps) {
 }
 
 type Res = { id: string; table_id: string | null; status: string; starts_at: string; ends_at: string };
-function SimpleWalkIn({ date, tableId, onClose }: { date: string; tableId?: string; onClose: () => void }) {
+function SimpleWalkIn({ date, tableId, onClose }: { date: string; tableId?: string | undefined; onClose: () => void }) {
   const { r, tables, res } = useData(date);
   const qc = useQueryClient();
   const [f, setF] = useState({ party: 2, name: "", phone: "", email: "", notes: "", table: tableId ?? "" });
@@ -118,10 +118,13 @@ function SimpleWalkIn({ date, tableId, onClose }: { date: string; tableId?: stri
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setBusy(true);
     const arrival = walkInArrival();
-    const { data, error } = await supabase.rpc("staff_book", { _restaurant_id: r.id, _start: arrival.start, _party: f.party, _name: f.name || "Cliente", _phone: f.phone, _email: f.email, _notes: f.notes, _table_id: f.table || undefined, _source: arrival.source });
+    const { data, error } = await supabase.rpc("staff_book", { _restaurant_id: r.id, _start: arrival.start, _party: f.party, _name: f.name || "Cliente", _phone: f.phone, _email: f.email, _notes: f.notes, ...(f.table ? { _table_id: f.table } : {}), _source: arrival.source });
     if (!error && data) await supabase.from("reservations").update({ status: arrival.status }).eq("id", data);
     setBusy(false);
-    if (error) return toast.error(resError(error.message));
+    if (error) {
+      toast.error(resError(error.message));
+      return;
+    }
     toast.success("Cliente sentado");
     qc.invalidateQueries({ queryKey: ["reservations", r.id] }); onClose();
   }

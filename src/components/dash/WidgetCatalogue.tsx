@@ -1,14 +1,17 @@
+import { WidgetFit } from "@/components/dash/WidgetFit";
 import { useEffect } from "react";
 import { Plus, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDashboardCustomization } from "./DashboardCustomization";
 import { OverviewWidget, type useOverviewData } from "./OverviewWidgets";
 import { useWorkspaceCopy } from "@/lib/i18n";
+import { useNotifications } from "./NotificationProvider";
 import { bookingWidgetVisible } from '@/lib/booking-rules';
 
 export function WidgetCatalogue({ data }: { data: ReturnType<typeof useOverviewData> }) {
   const { layout, editing, setEditing, catalogueOpen, setCatalogueOpen, addWidget, setDraggingWidget, resetLayout } = useDashboardCustomization();
   const c = useWorkspaceCopy();
+  const { log: notifications } = useNotifications();
   useEffect(() => {
     if (!editing) return;
     const close = (event: KeyboardEvent) => {
@@ -53,7 +56,7 @@ export function WidgetCatalogue({ data }: { data: ReturnType<typeof useOverviewD
             </div>
             <div className="widget-catalogue-preview" onClick={() => addWidget(item.id)}>
               <div className={`workspace-widget workspace-widget-${item.id} pointer-events-none`} inert>
-                <OverviewWidget id={item.id} data={data} />
+                <WidgetFit><OverviewWidget id={item.id} data={data} notifications={notifications} /></WidgetFit>
               </div>
             </div>
           </div>

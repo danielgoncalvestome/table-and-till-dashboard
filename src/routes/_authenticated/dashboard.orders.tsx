@@ -15,7 +15,7 @@ import { canAccess } from "@/lib/team-rules";
 
 export const Route = createFileRoute("/_authenticated/dashboard/orders")({
   head: () => ({ meta: [{ title: "Pedidos — Crumb" }, { name: "description", content: "Pedidos das mesas e take-away em tempo real." }, { property: "og:title", content: "Pedidos — Crumb" }, { property: "og:description", content: "Pedidos das mesas e take-away em tempo real." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
-  validateSearch: (s: Record<string, unknown>): { full?: 1 } => (s.full ? { full: 1 } : {}),
+  validateSearch: (s: Record<string, unknown>): { full?: 1 } => (s["full"] ? { full: 1 } : {}),
   component: Orders,
 });
 
@@ -98,7 +98,7 @@ function Orders() {
     const upd: { order_options: typeof opt; orders_enabled?: boolean } = { order_options: { ...opt, ...rest } };
     if (enabled !== undefined) upd.orders_enabled = enabled;
     const { error } = await supabase.from("restaurants").update(upd).eq("id", r.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     refresh();
   }
   async function setStatus(id: string, status: string) { await supabase.from("table_orders").update({ status, updated_at: new Date().toISOString() }).eq("id", id); refetch(); }
@@ -132,7 +132,7 @@ function Orders() {
         <div className="flex gap-1" role="group" aria-label={c.sources}>
           {([['all', c.all], ['table', c.tables], ['takeaway', c.title]] as const).map(([key, label]) => <Button key={key} size="sm" variant={source === key ? "secondary" : "ghost"} aria-pressed={source === key} onClick={() => setSource(key)}>{key === 'takeaway' && <ShoppingBag />}{label}<span className="text-xs tabular-nums text-muted-foreground">{(orders ?? []).filter((o) => matchesOrderSource(o, key)).length}</span></Button>)}
         </div>
-        {canAccess(r.role, r.permissions, "settings") && <Button variant="ghost" size="icon" aria-label={c.settings} title={c.settings} onClick={() => navigate({ to: '/dashboard/manage', search: { s: 'orders', checkout: undefined } })}><Settings /></Button>}
+        {canAccess(r.role, r.permissions, "settings") && <Button variant="ghost" size="icon" aria-label={c.settings} title={c.settings} onClick={() => navigate({ to: '/dashboard/manage', search: { s: 'orders' } })}><Settings /></Button>}
       </div>
       <div className="mb-4 flex gap-1 overflow-x-auto rounded-full border bg-card p-1 shadow-sm sm:inline-flex" role="tablist" aria-label="Filtrar por estado">
         {filterOpts.map(([k, l, n]) => (
@@ -159,7 +159,7 @@ function Orders() {
                   const next = NEXT[o.status];
                   return (
                     <article key={o.id} className="p-4 text-sm">
-                      {o.order_type === "takeaway" && <div className="mb-3 space-y-1"><p className="font-semibold">{o.customer_name}</p><a className="text-xs text-muted-foreground" href={`tel:${o.customer_phone ?? ''}`}>{o.customer_phone}</a></div>}
+                      {o.order_type === "takeaway" && (o.customer_name || o.customer_phone) && <div className="mb-3 space-y-1">{o.customer_name && <p className="font-semibold">{o.customer_name}</p>}{o.customer_phone && <a className="text-xs text-muted-foreground" href={`tel:${o.customer_phone}`}>{o.customer_phone}</a>}</div>}
                       <div className="mb-2 flex items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold"><span className={`h-1.5 w-1.5 rounded-full ${TONE[o.status]} ${o.status === "new" ? "animate-pulse" : ""}`} />{ORDER_STATUS_LABEL.pt[o.status as keyof typeof ORDER_STATUS_LABEL.pt] ?? o.status}</span>
                         <span className="text-xs tabular-nums text-muted-foreground" title={new Date(o.created_at).toLocaleString("pt-PT")}>há {ago(o.created_at)} · {new Date(o.created_at).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" })}</span>

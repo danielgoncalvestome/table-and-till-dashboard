@@ -69,14 +69,14 @@ function AdminRestaurant() {
   async function save() {
     const { name, slug, description, address, phone, email, website, instagram_url, google_reviews_url, opening_hours, primary_color, background_color, accent_color, font, template, status, published, default_lang, languages } = f as R;
     const { error } = await supabase.from("restaurants").update({ name, slug: slugify(slug), description, address, phone, email, website, instagram_url, google_reviews_url, opening_hours, primary_color, background_color, accent_color, font, template, status, published, default_lang, languages }).eq("id", id);
-    if (error) return toast.error(error.code === "23505" ? "Endereço já usado" : error.message);
+    if (error) { toast.error(error.code === "23505" ? "Endereço já usado" : error.message); return; }
     await audit("admin.restaurant.update", id);
     toast.success("Guardado"); refetch(); qc.invalidateQueries({ queryKey: ["admin-restaurants"] });
   }
   async function saveTrial(dateStr = trialEnd) {
     if (!dateStr) return;
     const { error } = await supabase.rpc("admin_set_trial_end", { _restaurant_id: id, _ends: new Date(`${dateStr}T23:59:59`).toISOString() });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await audit("admin.trial.set", id, { ends: dateStr });
     toast.success("Período experimental atualizado"); refetch(); qc.invalidateQueries({ queryKey: ["admin-restaurants"] });
   }
@@ -84,7 +84,7 @@ function AdminRestaurant() {
   async function remove() {
     if (prompt(`Escreva "${r!.slug}" para eliminar definitivamente`) !== r!.slug) return;
     const { error } = await supabase.from("restaurants").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await audit("admin.restaurant.delete", null, { id, name: r!.name });
     toast.success("Eliminado"); qc.invalidateQueries({ queryKey: ["admin-restaurants"] }); navigate({ to: "/admin" });
   }
@@ -136,7 +136,7 @@ function AdminRestaurant() {
             <Row k="Espaço criado" v={formatDate(r.created_at, lang)} />
           </dl>
         </Sec>
-        <Sec title="Subscrição" hint={manual ? planByPrice(manual.price_id)?.name : subs?.length ? planByPrice(subs[0].price_id)?.name : r.trial_ends_at ? `Experimental · ${tl! >= 0 ? `${tl} d` : "terminado"}` : "Sem plano"} defaultOpen>
+        <Sec title="Subscrição" hint={manual ? planByPrice(manual.price_id)?.name : subs?.length ? planByPrice(subs[0]?.price_id)?.name : r.trial_ends_at ? `Experimental · ${tl! >= 0 ? `${tl} d` : "terminado"}` : "Sem plano"} defaultOpen>
           {!!subs?.length && <ul className="mb-3 space-y-1.5 text-xs">
             {subs.map((s) => (
               <li key={s.id} className="rounded-lg border bg-background/50 px-2.5 py-1.5">
@@ -184,7 +184,7 @@ function AdminRestaurant() {
   );
 }
 
-function Sec({ title, hint, icon: Icon, defaultOpen = false, children }: { title: string; hint?: string; icon?: typeof Pencil; defaultOpen?: boolean; children: React.ReactNode }) {
+function Sec({ title, hint, icon: Icon, defaultOpen = false, children }: { title: string; hint?: string | undefined; icon?: typeof Pencil | undefined; defaultOpen?: boolean | undefined; children: React.ReactNode }) {
   const [open, setOpen] = useState(defaultOpen);
   return <section className="min-w-0 rounded-2xl border bg-card shadow-[var(--shadow-card)]">
     <button onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-2 px-3 py-2.5 text-left">

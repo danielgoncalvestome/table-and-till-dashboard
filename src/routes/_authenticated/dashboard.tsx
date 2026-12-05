@@ -11,6 +11,7 @@ import {
 } from "@/components/dash/DockIcons";
 import { AlertDot, useAdminAlerts } from "@/hooks/use-admin-alerts";
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { HelpButton } from "@/components/dash/HelpButton";
 import { useEffect, useState, type ComponentType } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -55,9 +56,11 @@ import { slugify } from "@/lib/menu";
 import { ThemeToggle, usePanelTheme } from "@/lib/panel-theme";
 import { canAccess, type Permission } from "@/lib/team-rules";
 import { isResSection, resSectionsFor, type ResSection } from "@/lib/reservation-sections";
-import { useLocation } from "@tanstack/react-router";
+import { useBookingRealtime } from "@/lib/booking-realtime";
+import { useLocation, useRouterState } from "@tanstack/react-router";
 import { SystemControls } from "@/components/dash/SystemControls";
 import { NotificationProvider } from "@/components/dash/NotificationProvider";
+import { NotificationCenter } from "@/components/dash/NotificationCenter";
 import { DashboardCustomizationProvider } from "@/components/dash/DashboardCustomization";
 import {
   DashboardEditControl,
@@ -103,6 +106,9 @@ function DashboardLayout() {
     });
   const navigate = useNavigate();
   const path = useLocation({ select: (l) => l.pathname });
+  // The page on screen. `path` already names the destination while it loads, so keying the
+  // content on it would replay the current page's entrance before the new page arrives.
+  const shownPath = useRouterState({ select: (s) => s.matches[s.matches.length - 1]?.pathname ?? s.location.pathname });
   const resSearch = useLocation({ select: (l) => l.search as Record<string, unknown> });
   const qc = useQueryClient();
 
@@ -114,8 +120,10 @@ function DashboardLayout() {
         ? (await supabase.from("restaurants").select("*").eq("id", currentId).maybeSingle()).data
         : null,
   });
-  const { data: pendingCount } = useQuery({ queryKey: ["pending-reservations-count", currentId], enabled: !!currentId, refetchInterval: 15000, queryFn: async () => currentId ? (await supabase.from("reservations").select("id", { count: "exact", head: true }).eq("restaurant_id", currentId).eq("status", "pending")).count ?? 0 : 0 });
+  const { data: pendingCount } = useQuery({ queryKey: ["pending-reservations-count", currentId], enabled: !!currentId, queryFn: async () => currentId ? (await supabase.from("reservations").select("id", { count: "exact", head: true }).eq("restaurant_id", currentId).eq("status", "pending")).count ?? 0 : 0 });
   const list = extra ? [...(mine ?? []), { role: "owner" as const, ...extra }] : mine;
+  const current = list?.find((r) => r.id === currentId) ?? list?.[0];
+  useBookingRealtime(current?.slug ?? "", current?.id);
 
   useEffect(() => {
     const saved = localStorage.getItem("mt-current-restaurant");
@@ -129,7 +137,6 @@ function DashboardLayout() {
       </div>
     );
   if (!list || list.length === 0) return <Onboarding />;
-  const current = list.find((r) => r.id === currentId) ?? list[0];
   if (!current) return <Onboarding />;
 
   async function signOut() {
@@ -244,9 +251,9 @@ function DashboardLayout() {
     "/dashboard/intelligence": IconIntelligence,
     "/dashboard/manage": IconDefinicoes,
   };
-  const DockImg = ({ to, className }: { to: string; className?: string }) => {
+  const DockImg = ({ to, className }: { to: string; className?: string | undefined }) => {
     const C = imgOf[to];
-    return C ? <C className={className} /> : null;
+    return C ? <C className={className ?? ""} /> : null;
   };
   const settingsItem = { to: "/dashboard/manage", label: "Definições" } as const;
   const dockItems = [
@@ -318,7 +325,7 @@ function DashboardLayout() {
           <p className="px-2.5 pb-1 text-[11px] font-semibold text-muted-foreground/80">Conta</p>
           <Link
             to="/dashboard/manage"
-            search={{ s: undefined, checkout: undefined }}
+            search={{}}
             onClick={() => setMobileNav(false)}
             className={rowCls}
             activeProps={{ className: activeCls }}
@@ -400,13 +407,14 @@ function DashboardLayout() {
 
   const iconBtn =
     "grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground";
-  const overview = path === "/dashboard" || path === "/dashboard/";
+  const overview = shownPath === "/dashboard" || shownPath === "/dashboard/";
   const onRes = path === "/dashboard/reservations";
-  const resTab: ResSection = isResSection(resSearch?.tab) ? resSearch.tab : "list";
+  const resTab: ResSection = isResSection(resSearch?.["tab"]) ? resSearch["tab"] : "list";
   const resSections = resSectionsFor(canAccess(current.role, perms, "room_edit"), current.booking_require_confirmation || (pendingCount ?? 0) > 0, current.booking_simple_mode);
   return (
     <RestaurantProvider restaurant={current}>
       <NotificationProvider key={current.id}>
+        <NotificationCenter />
       <DashboardCustomizationProvider>
         <div
           className={`workspace-shell flex min-h-screen bg-background ${overview ? "workspace-overview" : ""}`}
@@ -471,12 +479,13 @@ function DashboardLayout() {
                   </div>
                 ) : (
                   <div className="flex min-w-0 items-center gap-5 sm:ml-3">
-                    <span className="menubar-word min-w-0 truncate">{active?.label ?? t("dash.overview")}</span>
+                    <span className="menubar-word min-w-0 truncate">{active?.label ?? (path === "/dashboard/manage" || path.startsWith("/dashboard/manage/") ? settingsItem.label : t("dash.overview"))}</span>
                     {overview && <DashboardEditControl />}
                   </div>
                 )}
               </div>
               <div className="flex shrink-0 items-center gap-0.5">
+                <HelpButton restaurantId={current.id} />
                 {current.published ? (
                   <span className="mx-2 inline-flex items-center" role="status" aria-label={t("dash.published")} title={t("dash.published")}>
                     <span className="h-1.5 w-1.5 rounded-full bg-st-free" />
@@ -501,6 +510,7 @@ function DashboardLayout() {
               </div>
             </header>
             <main
+              key={overview ? "overview" : "page"}
               className={
                 overview
                   ? `overview-main ${mini ? "with-dock" : "without-dock"}`
@@ -513,7 +523,7 @@ function DashboardLayout() {
                 </p>
               ) : (
                 overview ? <Outlet /> : (
-                  <div key={path} className="page-fade">
+                  <div key={shownPath} className="page-fade">
                     <Outlet />
                   </div>
                 )

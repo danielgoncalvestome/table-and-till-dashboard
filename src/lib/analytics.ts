@@ -34,7 +34,7 @@ export function summarize(events: Event[]) {
   const sessions = new Set(events.map((e) => e.session_id).filter(Boolean)).size;
   const hours = Array(24).fill(0) as number[];
   const days = Array(7).fill(0) as number[];
-  for (const v of views) { const p = lisbonParts(v.created_at); hours[p.hour]++; days[p.day]++; }
+  for (const v of views) { const p = lisbonParts(v.created_at); hours[p.hour] = (hours[p.hour] ?? 0) + 1; days[p.day] = (days[p.day] ?? 0) + 1; }
   return {
     views: views.length,
     sessions,

@@ -1,6 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
+/** Average stars and number of ratings per dish; shared by every dashboard widget that shows ratings. */
+export function useDishRatings(restaurantId: string) {
+  return useQuery({
+    queryKey: ["dish-ratings", restaurantId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("dish_rating_summary", { _restaurant_id: restaurantId });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
 /** All menus/categories/dishes for a restaurant (member view, incl. archived). */
 export function useCatalog(restaurantId: string) {
   return useQuery({

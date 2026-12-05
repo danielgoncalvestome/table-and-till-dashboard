@@ -772,7 +772,9 @@ export const WORKSPACE_COPY = {
     peak: "Pico previsto",
     floor: "Sala",
     orders: "Pedidos",
-    alerts: "Notificações",
+    alerts: "Histórico de notificações",
+    pin: "Fixar no topo",
+    unpin: "Desafixar",
     summary: "Resumo do dia",
     curve: "Ocupação (hoje)",
     intelligence: "Menu Intelligence",
@@ -780,6 +782,13 @@ export const WORKSPACE_COPY = {
     allergens: "Alergénios",
     availability: "Disponibilidade",
     menu: "Controlo do menu",
+    dishes: "Pratos",
+    menuOverview: "Resumo do menu",
+    menuViews: "Visitas ao menu",
+    menuHours: "Horas de maior procura",
+    menuTop: "Mais vistos",
+    menuAudience: "Visitantes",
+    menuRatings: "Avaliações",
     arrivals: "Próximas chegadas",
     freeing: "Livres em breve",
     free: "Livre",
@@ -792,7 +801,8 @@ export const WORKSPACE_COPY = {
     noOrders: "Sem pedidos em aberto",
     nextReservations: "Próximas reservas",
     noNextReservations: "Sem próximas reservas nesta mesa.",
-    noAlerts: "Tudo em ordem",
+    noAlerts: "Sem notificações",
+    allClear: "Tudo em ordem",
     noData: "Ainda sem dados",
     served: "Mesas servidas",
     duration: "Tempo médio",
@@ -816,14 +826,18 @@ export const WORKSPACE_COPY = {
     actions: "Ações rápidas",
     customize: "Personalizar Dock",
     close: "Fechar",
+    scrollDown: "Descer",
+    scrollUp: "Subir",
     noSpace: "Sem espaço na grelha. Reduza ou esconda um widget primeiro.",
     newOrder: "Criar pedido rápido",
     newReservation: "Nova reserva",
-    seat: "Sentar clientes",
+    seat: "Sentar clientes (Walk-in)",
     release: "Libertar mesa",
     newDish: "Adicionar produto",
-    waitlist: "Adicionar à espera",
+    waitlist: "Adicionar clientes à espera",
     selectTable: "Escolher mesa",
+    orderFor: "Escolher take-away ou uma mesa",
+    proceed: "Continuar",
     clear: "Libertar mesa e limpar pedidos",
     cancel: "Cancelar",
     save: "Guardar",
@@ -865,8 +879,8 @@ export const WORKSPACE_COPY = {
     estimated: "Ocupação prevista",
     next: "Próxima",
     waiting: "clientes em espera",
-    blockTable: "Pausar reservas da mesa",
-    pauseRoom: "Pausar reservas da sala",
+    blockTable: "Pausa nas reservas da mesa",
+    pauseRoom: "Pausa nas reservas da sala",
     pause: "Pausar reservas online",
     resume: "Retomar reservas online",
     paused: "Pausado",
@@ -880,7 +894,9 @@ export const WORKSPACE_COPY = {
     peak: "Expected peak",
     floor: "Room",
     orders: "Orders",
-    alerts: "Notifications",
+    alerts: "Notification history",
+    pin: "Pin to top",
+    unpin: "Unpin",
     summary: "Daily summary",
     curve: "Occupancy (today)",
     intelligence: "Menu Intelligence",
@@ -888,6 +904,13 @@ export const WORKSPACE_COPY = {
     allergens: "Allergens",
     availability: "Availability",
     menu: "Menu control",
+    dishes: "Dishes",
+    menuOverview: "Menu summary",
+    menuViews: "Menu visits",
+    menuHours: "Busiest times",
+    menuTop: "Most viewed",
+    menuAudience: "Visitors",
+    menuRatings: "Ratings",
     arrivals: "Next arrivals",
     freeing: "Free soon",
     free: "Free",
@@ -900,7 +923,8 @@ export const WORKSPACE_COPY = {
     noOrders: "No open orders",
     nextReservations: "Next reservations",
     noNextReservations: "No upcoming reservations for this table.",
-    noAlerts: "All clear",
+    noAlerts: "No notifications",
+    allClear: "All clear",
     noData: "No data yet",
     served: "Tables served",
     duration: "Average time",
@@ -924,6 +948,8 @@ export const WORKSPACE_COPY = {
     actions: "Quick actions",
     customize: "Customize Dock",
     close: "Close",
+    scrollDown: "Scroll down",
+    scrollUp: "Scroll up",
     noSpace: "No space in the grid. Resize or hide a widget first.",
     newOrder: "Quick order",
     newReservation: "New reservation",
@@ -932,6 +958,8 @@ export const WORKSPACE_COPY = {
     newDish: "Add item",
     waitlist: "Add to waitlist",
     selectTable: "Select a table",
+    orderFor: "Choose take-away or a table",
+    proceed: "Continue",
     clear: "Release table and clear orders",
     cancel: "Cancel",
     save: "Save",
@@ -1016,11 +1044,11 @@ export const useBookingCopy = () => BOOKING_COPY[useI18n().lang];
 export const MENU_EDITOR_COPY = {
   pt: {
     mainPhoto: 'Fotografia principal',
-    newDish: 'Novo produto', editDish: 'Editar produto', search: 'Procurar produtos…', options: 'Mais ações', rename: 'Alterar nome', renameMenu: 'Nome do menu', renameCategory: 'Nome da categoria', moveUp: 'Mover para cima', moveDown: 'Mover para baixo', reorder: 'Reordenar produto', optional: 'Opcional', details: 'Descrição e ingredientes', gallery: 'Galeria', extraImages: 'Adicionar fotografias', longDescription: 'Descrição detalhada', ingredients: 'Ingredientes', recommendations: 'Combina bem com', noRecommendations: 'Ainda não existem outros produtos.', nutrition: 'Preparação e nutrição', visibility: 'Disponibilidade e destaque', promotion: 'Promoção', labels: 'Etiquetas', newLabel: 'Nova etiqueta', translations: 'Traduções', dishName: 'Nome do produto', categoryName: 'Nome da categoria', menuName: 'Nome do menu', dishes: 'produtos', noResults: 'Nenhum produto encontrado.', viewCards: 'Vista em cartões', viewList: 'Vista em lista', saving: 'A guardar…', create: 'Criar produto', createMenu: 'Criar menu', createCategory: 'Criar categoria', menuActions: 'Ações do menu', categoryActions: 'Ações da categoria', archived: 'Mostrar arquivados', verified: 'Verificado', deleteMenu: 'Eliminar menu', deleteCategory: 'Eliminar categoria', nameEn: 'Nome em inglês', categoryTranslation: 'Tradução da categoria', selected: 'Selecionados', photo: 'Fotografia e galeria', content: 'Detalhes preenchidos', price: 'Preço', promo: 'Preço promocional', noMenus: 'Ainda não existem menus', noCats: 'Ainda não existem categorias',
+    unnamedCategory: 'Sem nome', newDish: 'Novo produto', editDish: 'Editar produto', search: 'Procurar produtos…', options: 'Mais ações', rename: 'Alterar nome', renameMenu: 'Nome do menu', renameCategory: 'Nome da categoria', moveUp: 'Mover para cima', moveDown: 'Mover para baixo', reorder: 'Reordenar produto', optional: 'Opcional', details: 'Descrição e ingredientes', gallery: 'Galeria', extraImages: 'Adicionar fotografias', longDescription: 'Descrição detalhada', ingredients: 'Ingredientes', recommendations: 'Combina bem com', noRecommendations: 'Ainda não existem outros produtos.', nutrition: 'Preparação e nutrição', visibility: 'Disponibilidade e destaque', promotion: 'Promoção', labels: 'Etiquetas', newLabel: 'Nova etiqueta', translations: 'Traduções', dishName: 'Nome do produto', categoryName: 'Nome da categoria', menuName: 'Nome do menu', dishes: 'produtos', noResults: 'Nenhum produto encontrado.', viewCards: 'Vista em cartões', viewList: 'Vista em lista', saving: 'A guardar…', create: 'Criar produto', createMenu: 'Criar menu', createCategory: 'Criar categoria', menuActions: 'Ações do menu', categoryActions: 'Ações da categoria', archived: 'Mostrar arquivados', verified: 'Verificado', deleteMenu: 'Eliminar menu', deleteCategory: 'Eliminar categoria', nameEn: 'Nome em inglês', categoryTranslation: 'Tradução da categoria', selected: 'Selecionados', photo: 'Fotografia e galeria', content: 'Detalhes preenchidos', price: 'Preço', promo: 'Preço promocional', noMenus: 'Ainda não existem menus', noCats: 'Ainda não existem categorias',
   },
   en: {
     mainPhoto: 'Main photo',
-    newDish: 'New item', editDish: 'Edit item', search: 'Search items…', options: 'More actions', rename: 'Rename', renameMenu: 'Menu name', renameCategory: 'Category name', moveUp: 'Move up', moveDown: 'Move down', reorder: 'Reorder item', optional: 'Optional', details: 'Description and ingredients', gallery: 'Gallery', extraImages: 'Add photos', longDescription: 'Detailed description', ingredients: 'Ingredients', recommendations: 'Pairs well with', noRecommendations: 'No other items yet.', nutrition: 'Preparation and nutrition', visibility: 'Availability and feature', promotion: 'Promotion', labels: 'Labels', newLabel: 'New label', translations: 'Translations', dishName: 'Item name', categoryName: 'Category name', menuName: 'Menu name', dishes: 'items', noResults: 'No items found.', viewCards: 'Card view', viewList: 'List view', saving: 'Saving…', create: 'Create item', createMenu: 'Create menu', createCategory: 'Create category', menuActions: 'Menu actions', categoryActions: 'Category actions', archived: 'Show archived', verified: 'Verified', deleteMenu: 'Delete menu', deleteCategory: 'Delete category', nameEn: 'English name', categoryTranslation: 'Category translation', selected: 'Selected', photo: 'Photo and gallery', content: 'Details added', price: 'Price', promo: 'Promotional price', noMenus: 'No menus yet', noCats: 'No categories yet',
+    unnamedCategory: 'No name', newDish: 'New item', editDish: 'Edit item', search: 'Search items…', options: 'More actions', rename: 'Rename', renameMenu: 'Menu name', renameCategory: 'Category name', moveUp: 'Move up', moveDown: 'Move down', reorder: 'Reorder item', optional: 'Optional', details: 'Description and ingredients', gallery: 'Gallery', extraImages: 'Add photos', longDescription: 'Detailed description', ingredients: 'Ingredients', recommendations: 'Pairs well with', noRecommendations: 'No other items yet.', nutrition: 'Preparation and nutrition', visibility: 'Availability and feature', promotion: 'Promotion', labels: 'Labels', newLabel: 'New label', translations: 'Translations', dishName: 'Item name', categoryName: 'Category name', menuName: 'Menu name', dishes: 'items', noResults: 'No items found.', viewCards: 'Card view', viewList: 'List view', saving: 'Saving…', create: 'Create item', createMenu: 'Create menu', createCategory: 'Create category', menuActions: 'Menu actions', categoryActions: 'Category actions', archived: 'Show archived', verified: 'Verified', deleteMenu: 'Delete menu', deleteCategory: 'Delete category', nameEn: 'English name', categoryTranslation: 'Category translation', selected: 'Selected', photo: 'Photo and gallery', content: 'Details added', price: 'Price', promo: 'Promotional price', noMenus: 'No menus yet', noCats: 'No categories yet',
   },
 } as const;
 export const useMenuEditorCopy = () => MENU_EDITOR_COPY[useI18n().lang];
@@ -1036,8 +1064,8 @@ export const VISUAL_DESIGN_COPY = {
 export const useVisualDesignCopy = () => VISUAL_DESIGN_COPY[useI18n().lang];
 
 export const BOOKING_VISUAL_COPY = {
- pt: { title: 'Reservar mesa', request: 'Pedir reserva', close: 'Voltar ao menu', previous: 'Semana anterior', next: 'Semana seguinte', people: 'Pessoas', time: 'Horário', lunch: 'Almoço', dinner: 'Jantar', more: 'Mais pessoas', fewer: 'Menos pessoas', date: 'Data', otherDate: 'Outra data', loading: 'A procurar horários…', noSlots: 'Sem horários disponíveis. Escolha outra data.', styles: 'Estilo dos cartões', glass: 'Vidro', soft: 'Suave', square: 'Quadrado', outline: 'Contorno', background: 'Background', backgroundImage: 'Imagem de fundo', replace: 'Escolher imagem', remove: 'Remover imagem', showAll: 'Mostrar todos os itens escondidos', availableSlots: 'Mostrar horários disponíveis', suggestedTimes: 'Horas sugeridas', specificTime: 'Hora específica', timeUnavailable: 'Hora indisponível', addTime: 'Adicionar horário', removeTime: 'Remover horário', hours: 'Horas', minutes: 'Minutos', earlier: 'Anterior', later: 'Seguinte', selectTime: 'Selecionar horário', optionalDetails: 'Email e observações', name: 'Nome', phone: 'Telefone', email: 'Email (opcional)', notes: 'Observações', back: 'Voltar', continue: 'Continuar', previousTimes: 'Horários anteriores', nextTimes: 'Horários seguintes' },
- en: { title: 'Book a table', request: 'Request booking', close: 'Back to menu', previous: 'Previous week', next: 'Next week', people: 'Guests', time: 'Time', lunch: 'Lunch', dinner: 'Dinner', more: 'More guests', fewer: 'Fewer guests', date: 'Date', otherDate: 'Another date', loading: 'Finding times…', noSlots: 'No times available. Choose another date.', styles: 'Card style', glass: 'Glass', soft: 'Soft', square: 'Square', outline: 'Outline', background: 'Background', backgroundImage: 'Background image', replace: 'Choose image', remove: 'Remove image', showAll: 'Show all hidden items', availableSlots: 'Show available times', suggestedTimes: 'Suggested times', specificTime: 'Specific time', timeUnavailable: 'Time unavailable', addTime: 'Add time', removeTime: 'Remove time', hours: 'Hours', minutes: 'Minutes', earlier: 'Previous', later: 'Next', selectTime: 'Select time', optionalDetails: 'Email and notes', name: 'Name', phone: 'Phone', email: 'Email (optional)', notes: 'Notes', back: 'Back', continue: 'Continue', previousTimes: 'Previous times', nextTimes: 'Next times' },
+ pt: { title: 'Reservar mesa', request: 'Pedir reserva', close: 'Voltar ao menu', previous: 'Semana anterior', next: 'Semana seguinte', people: '\n', time: '\n', lunch: 'Almoço', dinner: 'Jantar', more: 'Mais pessoas', fewer: 'Menos pessoas', date: '\n', otherDate: 'Outra data', loading: 'A procurar horários…', noSlots: 'Sem horários disponíveis. Escolha outra data.', styles: 'Estilo dos cartões', glass: 'Vidro', soft: 'Suave', square: 'Quadrado', outline: 'Contorno', background: 'Background', backgroundImage: 'Imagem de fundo', replace: 'Escolher imagem', remove: 'Remover imagem', showAll: 'Mostrar todos os itens escondidos', availableSlots: 'Mostrar horários disponíveis', suggestedTimes: 'Horas sugeridas', specificTime: 'Hora específica', timeUnavailable: 'Hora indisponível', addTime: 'Adicionar horário', removeTime: 'Remover horário', hours: 'Horas', minutes: 'Minutos', earlier: 'Anterior', later: 'Seguinte', selectTime: 'Selecionar horário', optionalDetails: 'Email e observações', name: 'Nome', phone: 'Telefone', email: 'Email', notes: 'Observações', contact: '\n', mobile: 'Telemóvel', optional: 'opcional', person: 'Pessoa', summary: 'Resumo da reserva', nameRequired: 'Indique o seu nome.', emailInvalid: 'Indique um email válido, por exemplo nome@exemplo.pt.', back: 'Voltar', continue: 'Continuar', previousTimes: 'Horários anteriores', nextTimes: 'Horários seguintes' },
+ en: { title: 'Book a table', request: 'Request booking', close: 'Back to menu', previous: 'Previous week', next: 'Next week', people: '\n', time: '\n', lunch: 'Lunch', dinner: 'Dinner', more: 'More guests', fewer: 'Fewer guests', date: '\n', otherDate: 'Another date', loading: 'Finding times…', noSlots: 'No times available. Choose another date.', styles: 'Card style', glass: 'Glass', soft: 'Soft', square: 'Square', outline: 'Outline', background: 'Background', backgroundImage: 'Background image', replace: 'Choose image', remove: 'Remove image', showAll: 'Show all hidden items', availableSlots: 'Show available times', suggestedTimes: 'Suggested times', specificTime: 'Specific time', timeUnavailable: 'Time unavailable', addTime: 'Add time', removeTime: 'Remove time', earlier: 'Previous', later: 'Next', selectTime: 'Select time', optionalDetails: 'Email and notes', name: 'Name', phone: 'Phone', email: 'Email', notes: 'Notes', contact: '\n', mobile: 'Mobile', optional: 'optional', person: 'Guest', summary: 'Booking summary', nameRequired: 'Enter your name.', emailInvalid: 'Enter a valid email, such as name@example.com.', back: 'Back', continue: 'Continue', previousTimes: 'Previous times', nextTimes: 'Next times' },
 } as const;
 export const useBookingVisualCopy = () => BOOKING_VISUAL_COPY[useI18n().lang];
 
@@ -1066,13 +1094,33 @@ export const TAKEAWAY_COPY = {
 export const useTakeawayCopy = () => TAKEAWAY_COPY[useI18n().lang];
 
 export const ROOM_PAGE_COPY = {
-  pt: { title: 'Salas', live: 'Em tempo real', operational: 'Operacional', editPlan: 'Editar planta', manage: 'Mesas e zonas', tables: 'Mesas', zones: 'Zonas', addTable: 'Adicionar mesa', addZone: 'Adicionar zona', editTable: 'Editar mesa', editZone: 'Editar zona', search: 'Procurar mesa ou zona…', name: 'Nome', label: 'Número ou nome', zone: 'Zona', noZone: 'Sem zona', seats: 'Lugares', min: 'Mínimo', ideal: 'Ideal', max: 'Máximo', online: 'Reservas online', active: 'Ativa', shape: 'Formato', round: 'Redonda', square: 'Quadrada', rect: 'Retangular', save: 'Guardar', saving: 'A guardar…', cancel: 'Cancelar', delete: 'Eliminar', confirmDelete: 'Eliminar este elemento?', empty: 'Ainda não existem elementos.', noResults: 'Nenhum resultado.', saved: 'Guardado', invalid: 'Verifique os lugares: mínimo ≤ ideal ≤ máximo.', date: 'Data', previous: 'Dia anterior', next: 'Dia seguinte', today: 'Hoje', walkin: 'Walk-in', newReservation: 'Nova reserva', capacity: 'lugares', all: 'Todas', free: 'Livres', reserved: 'Reservadas', seated: 'Ocupadas' },
-  en: { title: 'Rooms', live: 'Live', operational: 'Operations', editPlan: 'Edit floor plan', manage: 'Tables and zones', tables: 'Tables', zones: 'Zones', addTable: 'Add table', addZone: 'Add zone', editTable: 'Edit table', editZone: 'Edit zone', search: 'Find a table or zone…', name: 'Name', label: 'Number or name', zone: 'Zone', noZone: 'No zone', seats: 'Seats', min: 'Minimum', ideal: 'Ideal', max: 'Maximum', online: 'Online bookings', active: 'Active', shape: 'Shape', round: 'Round', square: 'Square', rect: 'Rectangular', save: 'Save', saving: 'Saving…', cancel: 'Cancel', delete: 'Delete', confirmDelete: 'Delete this element?', empty: 'No items yet.', noResults: 'No results.', saved: 'Saved', invalid: 'Check seats: minimum ≤ ideal ≤ maximum.', date: 'Date', previous: 'Previous day', next: 'Next day', today: 'Today', walkin: 'Walk-in', newReservation: 'New reservation', capacity: 'seats', all: 'All', free: 'Free', reserved: 'Reserved', seated: 'Occupied' },
+  pt: { modeTitle: 'Modo Sala', modeExit: 'Sair do Modo Sala', modeCollapse: 'Recolher menu', modeExpand: 'Expandir menu', modeStatus: 'Estado', modeActions: 'Ações', title: 'Salas', live: 'Em tempo real', operational: 'Operacional', editPlan: 'Editar planta', manage: 'Mesas e zonas', tables: 'Mesas', zones: 'Zonas', addTable: 'Adicionar mesa', addZone: 'Adicionar zona', editTable: 'Editar mesa', editZone: 'Editar zona', search: 'Procurar mesa ou zona…', name: 'Nome', label: 'Número ou nome', zone: 'Zona', noZone: 'Sem zona', seats: 'Lugares', min: 'Mínimo', ideal: 'Ideal', max: 'Máximo', online: 'Reservas online', active: 'Ativa', shape: 'Formato', round: 'Redonda', square: 'Quadrada', rect: 'Retangular', save: 'Guardar', saving: 'A guardar…', cancel: 'Cancelar', delete: 'Eliminar', confirmDelete: 'Eliminar este elemento?', empty: 'Ainda não existem elementos.', noResults: 'Nenhum resultado.', saved: 'Guardado', invalid: 'Verifique os lugares: mínimo ≤ ideal ≤ máximo.', date: 'Data', previous: 'Dia anterior', next: 'Dia seguinte', today: 'Hoje', walkin: 'Walk-in', newReservation: 'Nova reserva', capacity: 'lugares', all: 'Todas', free: 'Livres', reserved: 'Reservadas', seated: 'Ocupadas' },
+  en: { modeTitle: 'Room Mode', modeExit: 'Exit Room Mode', modeCollapse: 'Collapse menu', modeExpand: 'Expand menu', modeStatus: 'Status', modeActions: 'Actions', title: 'Rooms', live: 'Live', operational: 'Operations', editPlan: 'Edit floor plan', manage: 'Tables and zones', tables: 'Tables', zones: 'Zones', addTable: 'Add table', addZone: 'Add zone', editTable: 'Edit table', editZone: 'Edit zone', search: 'Find a table or zone…', name: 'Name', label: 'Number or name', zone: 'Zone', noZone: 'No zone', seats: 'Seats', min: 'Minimum', ideal: 'Ideal', max: 'Maximum', online: 'Online bookings', active: 'Active', shape: 'Shape', round: 'Round', square: 'Square', rect: 'Rectangular', save: 'Save', saving: 'Saving…', cancel: 'Cancel', delete: 'Delete', confirmDelete: 'Delete this element?', empty: 'No items yet.', noResults: 'No results.', saved: 'Saved', invalid: 'Check seats: minimum ≤ ideal ≤ maximum.', date: 'Date', previous: 'Previous day', next: 'Next day', today: 'Today', walkin: 'Walk-in', newReservation: 'New reservation', capacity: 'seats', all: 'All', free: 'Free', reserved: 'Reserved', seated: 'Occupied' },
 } as const;
 export const useRoomPageCopy = () => ROOM_PAGE_COPY[useI18n().lang];
 
 export const NOTIFICATION_COPY = {
-  pt: { title: "Notificações", description: "Alertas do espaço e sugestões", create: "Criar alerta", schedule: "Agendar alerta", date: "Data", time: "Hora", text: "Texto", scheduled: "Alertas agendados", empty: "Sem alertas agendados", cancel: "Cancelar alerta", saved: "Alerta agendado", invalid: "Escreva o alerta e escolha uma data e hora futuras.", intelligence: "Sugestões de Menu Intelligence", statistics: "Sugestões de estatísticas", statsTitle: "Estatísticas", team: "Alerta do espaço", recent: "Recentes", noNotifications: "Tudo em ordem", pending: "Reserva por confirmar", reservation: "Reserva atualizada", order: "Pedido atualizado", newOrder: "Novo pedido", announcement: "Novidade", contacts: "Mensagens por ler", savedSettings: "Guardado", saving: "A guardar…", permission: "Sem permissão para criar alertas", venueTime: "Hora do espaço", sent: "Enviado", cancelAction: "Cancelar", pendingStatus: "Por confirmar", confirmed: "Confirmada", seated: "Em curso", completed: "Concluída", no_show: "Não compareceu", cancelled: "Cancelada", views: "visualizações do menu nos últimos 30 dias", sessions: "sessões", covers: "pessoas em reservas hoje", orders: "pedidos hoje", average: "Ticket médio" },
-  en: { title: "Notifications", description: "Venue alerts and suggestions", create: "Create alert", schedule: "Schedule alert", date: "Date", time: "Time", text: "Text", scheduled: "Scheduled alerts", empty: "No scheduled alerts", cancel: "Cancel alert", saved: "Alert scheduled", invalid: "Enter alert text and choose a future date and time.", intelligence: "Menu Intelligence suggestions", statistics: "Statistics suggestions", statsTitle: "Statistics", team: "Venue alert", recent: "Recent", noNotifications: "All clear", pending: "Booking awaiting confirmation", reservation: "Booking updated", order: "Order updated", newOrder: "New order", announcement: "What's new", contacts: "Unread messages", savedSettings: "Saved", saving: "Saving…", permission: "You cannot create alerts", venueTime: "Venue time", sent: "Sent", cancelAction: "Cancel", pendingStatus: "Pending", confirmed: "Confirmed", seated: "Seated", completed: "Completed", no_show: "No-show", cancelled: "Cancelled", views: "menu views in the last 30 days", sessions: "sessions", covers: "guests in today's bookings", orders: "orders today", average: "Average ticket" },
+  pt: { title: "Notificações", description: "Configuração de notificações e alertas\n", create: "Criar alerta", schedule: "Agendar alerta", date: "Data", time: "Hora", text: "Texto", scheduled: "Alertas agendados", empty: "Sem alertas agendados", cancel: "Cancelar alerta", saved: "Alerta agendado", invalid: "Escreva o alerta e escolha uma data e hora futuras.", intelligence: "Sugestões de Menu Intelligence", statistics: "Sugestões de estatísticas", statsTitle: "Estatísticas", team: "Alerta do espaço", recent: "Recentes", noNotifications: "Sem notificações", pending: "Reserva por confirmar", reservation: "Reserva atualizada", order: "Pedido atualizado", newOrder: "Novo pedido", announcement: "Novidade", contacts: "Mensagens por ler", savedSettings: "Guardado", saving: "A guardar…", permission: "Sem permissão para criar alertas", venueTime: "Hora do espaço", sent: "Enviado", cancelAction: "Cancelar", pendingStatus: "Por confirmar", confirmed: "Confirmada", seated: "Em curso", completed: "Concluída", no_show: "Não compareceu", cancelled: "Cancelada", views: "visualizações do menu nos últimos 30 dias", sessions: "sessões", covers: "pessoas em reservas hoje", orders: "pedidos hoje", average: "Ticket médio", groupOrders: "Pedidos", groupReservations: "Reservas", groupMenus: "Menus", close: "Fechar notificação", closeAll: "Fechar todas", showLess: "Mostrar menos", more: "mais" },
+  en: { title: "Notifications", description: "Venue alerts and suggestions", create: "Create alert", schedule: "Schedule alert", date: "Date", time: "Time", text: "Text", scheduled: "Scheduled alerts", empty: "No scheduled alerts", cancel: "Cancel alert", saved: "Alert scheduled", invalid: "Enter alert text and choose a future date and time.", intelligence: "Menu Intelligence suggestions", statistics: "Statistics suggestions", statsTitle: "Statistics", team: "Venue alert", recent: "Recent", noNotifications: "No notifications", pending: "Booking awaiting confirmation", reservation: "Booking updated", order: "Order updated", newOrder: "New order", announcement: "What's new", contacts: "Unread messages", savedSettings: "Saved", saving: "Saving…", permission: "You cannot create alerts", venueTime: "Venue time", sent: "Sent", cancelAction: "Cancel", pendingStatus: "Pending", confirmed: "Confirmed", seated: "Seated", completed: "Completed", no_show: "No-show", cancelled: "Cancelled", views: "menu views in the last 30 days", sessions: "sessions", covers: "guests in today's bookings", orders: "orders today", average: "Average ticket", groupOrders: "Orders", groupReservations: "Bookings", groupMenus: "Menus", close: "Close notification", closeAll: "Close all", showLess: "Show less", more: "more" },
 } as const;
 export const useNotificationCopy = () => NOTIFICATION_COPY[useI18n().lang];
+
+const NOTIFICATION_SETTINGS_COPY = {
+  pt: {
+    general: "Geral", reservations: "Reservas e sala", orders: "Pedidos", menus: "Menu e análise", messages: "Mensagens e apoio", system: "Avisos da app",
+    enabled: "Permitir notificações", popups: "Notificações flutuantes", reservation_pending: "Reservas por confirmar", reservation_confirmed: "Reservas confirmadas", reservation_seated: "Clientes sentados", reservation_completed: "Reservas concluídas", reservation_cancelled: "Reservas canceladas ou recusadas", reservation_no_show: "Clientes que não compareceram", upcoming: "Reservas a começar", late_reservation: "Atrasos nas reservas", waitlist: "Clientes em lista de espera",
+    table_orders: "Novos pedidos das mesas", takeaway_orders: "Novos pedidos take-away", order_preparing: "Pedidos em preparação", order_ready: "Pedidos prontos", order_delivered: "Pedidos entregues", order_cancelled: "Pedidos cancelados", late_order: "Pedidos em atraso", allergens: "Alergénios por verificar", unavailable: "Produtos indisponíveis", intelligence_enabled: "Sugestões de Menu Intelligence", statistics_enabled: "Sugestões de estatísticas", scheduled: "Alertas agendados do espaço", announcements: "Novidades e comunicados da Crumb", support: "Mensagens de apoio por ler", contacts: "Mensagens de contacto por ler (administração)", success: "Confirmações de ações", errors: "Erros nas ações", information: "Avisos informativos e de progresso", saveError: "Não foi possível guardar as preferências. Tente novamente.", loading: "A carregar…",
+  },
+  en: {
+    general: "General", reservations: "Bookings and room", orders: "Orders", menus: "Menu and analytics", messages: "Messages and support", system: "App feedback",
+    enabled: "Allow notifications", popups: "Floating notifications", reservation_pending: "Bookings awaiting confirmation", reservation_confirmed: "Confirmed bookings", reservation_seated: "Seated guests", reservation_completed: "Completed bookings", reservation_cancelled: "Cancelled or rejected bookings", reservation_no_show: "No-shows", upcoming: "Upcoming bookings", late_reservation: "Late bookings", waitlist: "Guests on the waiting list",
+    table_orders: "New table orders", takeaway_orders: "New take-away orders", order_preparing: "Orders in preparation", order_ready: "Ready orders", order_delivered: "Delivered orders", order_cancelled: "Cancelled orders", late_order: "Late orders", allergens: "Unverified allergens", unavailable: "Unavailable products", intelligence_enabled: "Menu Intelligence suggestions", statistics_enabled: "Statistics suggestions", scheduled: "Scheduled venue alerts", announcements: "Crumb news and announcements", support: "Unread support messages", contacts: "Unread contact messages (administration)", success: "Action confirmations", errors: "Action errors", information: "Information and progress notices", saveError: "Could not save preferences. Please try again.", loading: "Loading…",
+  },
+} as const;
+export const useNotificationSettingsCopy = () => NOTIFICATION_SETTINGS_COPY[useI18n().lang];
+
+const SUPPORT_COPY = {
+  pt: { help: "Ajuda", title: "Apoio Crumb", subtitle: "Respondemos assim que possível", team: "Apoio Crumb", placeholder: "Escreva uma mensagem…", send: "Enviar", today: "Hoje", loading: "A carregar…", loadError: "Não foi possível carregar a conversa.", sendError: "Não foi possível enviar a mensagem.", introTitle: "Estamos aqui para ajudar", emptyVenue: "A Crumb ainda está em desenvolvimento e a sua opinião conta. Escreva-nos sobre sugestões, necessidades do seu espaço ou dúvidas e reporte erros ou qualquer função que não funcione como esperava. Tentamos responder o mais rápido possível.", emptySupport: "Ainda sem mensagens. Escreva para iniciar a conversa.", conversations: "Conversas", conversationsDesc: "Apoio aos espaços", searchVenue: "Procurar espaço…", noThreads: "Ainda não há conversas.", noVenue: "Nenhum espaço encontrado.", startConversation: "Iniciar conversa", pick: "Escolha uma conversa", you: "Você", back: "Voltar às conversas", photo: "Fotografia", addImage: "Enviar imagem", removeImage: "Remover imagem", imageType: "Só é possível enviar imagens PNG, JPG, WebP ou GIF.", imageTooBig: "A imagem não pode ter mais de 5 MB." },
+  en: { help: "Help", title: "Crumb support", subtitle: "We reply as soon as we can", team: "Crumb support", placeholder: "Write a message…", send: "Send", today: "Today", loading: "Loading…", loadError: "Could not load the conversation.", sendError: "Could not send the message.", introTitle: "We are here to help", emptyVenue: "Crumb is still in development and your feedback matters a lot. Write to us about anything: suggestions, what your venue needs, questions, errors or anything that does not work as you expected. We reply quickly, right here in this conversation.", emptySupport: "No messages yet. Write to start the conversation.", conversations: "Conversations", conversationsDesc: "Venue support", searchVenue: "Search venue…", noThreads: "No conversations yet.", noVenue: "No venue found.", startConversation: "Start conversation", pick: "Choose a conversation", you: "You", back: "Back to conversations", photo: "Photo", addImage: "Send image", removeImage: "Remove image", imageType: "Only PNG, JPG, WebP or GIF images can be sent.", imageTooBig: "The image cannot be larger than 5 MB." },
+} as const;
+export const useSupportCopy = () => SUPPORT_COPY[useI18n().lang];

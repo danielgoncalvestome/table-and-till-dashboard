@@ -134,7 +134,7 @@ function useInView<T extends HTMLElement>() {
   const [v, setV] = useState(false);
   useEffect(() => {
     const el = ref.current; if (!el) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setV(true); io.disconnect(); } }, { threshold: 0.1 });
+    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { setV(true); io.disconnect(); } }, { threshold: 0.1 });
     io.observe(el); return () => io.disconnect();
   }, []);
   return [ref, v] as const;

@@ -7,13 +7,14 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useRestaurant } from "@/lib/restaurant";
 import { canAccess } from "@/lib/team-rules";
-import { useResData } from "./data";
+import { useResData, useTablesWithUndeliveredOrders } from "./data";
 import { TableOrderDialog, TableOrdersList } from "./TableOrderDialog";
 import { ChefHat } from "lucide-react";
 import { hhmm, tableState, type ResStatus } from "@/lib/reservations";
 
 type Item = { id: string; kind: "table" | "decor"; type: string; label: string; seats: number; x: number; y: number; w: number; h: number; rotation: number; color: string | null };
 const DECOR = [["wall", "Parede", 200, 12], ["door", "Porta", 70, 12], ["window", "Janela", 100, 8], ["bar", "Balcão", 220, 50], ["pillar", "Pilar", 30, 30], ["plant", "Planta", 36, 36]] as const;
+const NO_ZONE = "__none";
 const STATE_BG = { free: "var(--st-free)", reserved: "var(--st-reserved)", seated: "var(--st-seated)", late: "var(--st-reserved)" } as const;
 const STATE_LABEL = { free: "Livre", reserved: "Reservada", seated: "Ocupada", late: "Atrasada" } as const;
 
@@ -42,9 +43,13 @@ export function FloorPlan({ date, live: operational, onBook, fullscreen = false 
   const canEditRoom = canAccess(restaurant.role, restaurant.permissions, "room_edit");
   const live = operational || !canEditRoom;
   const { r, zones, tables, res } = useResData(date);
+  const pendingOrderTables = useTablesWithUndeliveredOrders(r.id);
   const qc = useQueryClient();
   const [zoneId, setZoneId] = useState<string>("");
-  const zone = zones.find((z) => z.id === zoneId) ?? zones[0];
+  // Tables can live outside any zone, so the plan works with no zones at all.
+  const orphans = tables.some((t) => !t.zone_id);
+  const zone = zoneId === NO_ZONE ? undefined : zones.find((z) => z.id === zoneId) ?? (orphans && !zones.length ? undefined : zones[0]);
+  const showNoZone = orphans || !zones.length;
   const [items, setItems] = useState<Item[]>([]);
   const [size, setSize] = useState({ w: 1000, h: 700 });
   const [hist, setHist] = useState<{ past: Item[][]; future: Item[][] }>({ past: [], future: [] });
@@ -60,23 +65,22 @@ export function FloorPlan({ date, live: operational, onBook, fullscreen = false 
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!zone || dirty) return;
-    const t: Item[] = tables.filter((t) => t.zone_id === zone.id).map((t) => ({ id: t.id, kind: "table", type: t.shape, label: t.label, seats: t.seats, x: t.x, y: t.y, w: t.w, h: t.h, rotation: t.rotation, color: t.color }));
-    const d = (Array.isArray(zone.decor) ? zone.decor : []) as Item[];
+    if (dirty) return;
+    const t: Item[] = tables.filter((t) => (t.zone_id ?? null) === (zone?.id ?? null)).map((t) => ({ id: t.id, kind: "table", type: t.shape, label: t.label, seats: t.seats, x: t.x, y: t.y, w: t.w, h: t.h, rotation: t.rotation, color: t.color }));
+    const d = (zone && Array.isArray(zone.decor) ? zone.decor : []) as Item[];
     setItems([...t, ...d.map((x) => ({ ...x, kind: "decor" as const }))]);
-    setSize({ w: zone.width, h: zone.height });
+    setSize(zone ? { w: zone.width, h: zone.height } : { w: Math.max(1000, ...t.map((i) => i.x + i.w + 80)), h: Math.max(700, ...t.map((i) => i.y + i.h + 80)) });
   }, [zone?.id, zone?.decor, tables, dirty]);
 
   // fit to width on mount
-  useEffect(() => { const w = box.current?.clientWidth; if (w && zone) setZoom(Math.min(1, Math.max(0.3, (w - 8) / zone.width))); }, [zone?.id]);
-
-  if (!zones.length) return <p className="rounded-md border bg-card p-5 text-sm text-muted-foreground">Crie primeiro uma sala no separador «Mesas e zonas» para desenhar a planta.</p>;
+  useEffect(() => { const w = box.current?.clientWidth; if (w) setZoom(Math.min(1, Math.max(0.3, (w - 8) / (zone?.width ?? 1000)))); }, [zone?.id]);
 
   const commit = (next: Item[]) => { setHist((h) => ({ past: [...h.past.slice(-50), items], future: [] })); setItems(next); setDirty(true); };
   const undo = () => { const p = hist.past.at(-1); if (!p) return; setHist({ past: hist.past.slice(0, -1), future: [items, ...hist.future] }); setItems(p); };
   const redo = () => { const f = hist.future[0]; if (!f) return; setHist({ past: [...hist.past, items], future: hist.future.slice(1) }); setItems(f); };
   const g = (v: number) => (snap ? Math.round(v / 10) * 10 : Math.round(v));
   const selected = items.filter((i) => sel.includes(i.id));
+  const selectedItem = selected[0];
   const update = (patch: Partial<Item>) => commit(items.map((i) => (sel.includes(i.id) ? { ...i, ...patch } : i)));
 
   function addTable(shape: string) {
@@ -96,22 +100,33 @@ export function FloorPlan({ date, live: operational, onBook, fullscreen = false 
     commit(items.filter((i) => !sel.includes(i.id))); setSel([]);
   }
   async function save() {
-    if (!zone || live) return;
+    if (live) return;
     const ts = items.filter((i) => i.kind === "table");
     for (const t of ts) {
-      const row = { label: t.label, seats: t.seats, max_seats: Math.max(t.seats, tables.find((x) => x.id === t.id)?.max_seats ?? t.seats), shape: t.type, x: t.x, y: t.y, w: t.w, h: t.h, rotation: t.rotation, color: t.color, zone_id: zone.id };
+      const row = { label: t.label, seats: t.seats, max_seats: Math.max(t.seats, tables.find((x) => x.id === t.id)?.max_seats ?? t.seats), shape: t.type, x: t.x, y: t.y, w: t.w, h: t.h, rotation: t.rotation, color: t.color, zone_id: zone?.id ?? null };
       const { error } = t.id.startsWith("new-")
         ? await supabase.from("dining_tables").insert({ ...row, restaurant_id: r.id, min_seats: 1 })
         : await supabase.from("dining_tables").update(row).eq("id", t.id);
-      if (error) return toast.error(error.message);
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
     }
     if (deleted.length) {
       const { error } = await supabase.from("dining_tables").delete().in("id", deleted);
-      if (error) return toast.error(error.message);
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
     }
     const decor = items.filter((i) => i.kind === "decor").map(({ kind: _k, ...d }) => d);
-    const { error } = await supabase.from("zones").update({ decor, width: size.w, height: size.h }).eq("id", zone.id);
-    if (error) return toast.error(error.message);
+    if (zone) {
+      const { error } = await supabase.from("zones").update({ decor, width: size.w, height: size.h }).eq("id", zone.id);
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+    }
     setDeleted([]); setDirty(false); setHist({ past: [], future: [] });
     qc.invalidateQueries({ queryKey: ["zones", r.id] }); qc.invalidateQueries({ queryKey: ["tables", r.id] });
     toast.success("Planta guardada");
@@ -140,7 +155,7 @@ export function FloorPlan({ date, live: operational, onBook, fullscreen = false 
   }
 
   const [orderT, setOrderT] = useState<{ id: string; label: string } | null>(null);
-  const info = live && selected[0]?.kind === "table" ? selected[0] : null;
+  const info = live && selectedItem?.kind === "table" ? selectedItem : null;
   const infoState = info ? tableState(info.id, res, r.late_tolerance_minutes) : null;
   const POP_W = 250;
   const popLeft = info ? ((info.x + info.w) * zoom + 10 + POP_W <= size.w * zoom ? (info.x + info.w) * zoom + 10 : Math.max(0, info.x * zoom - POP_W - 10)) : 0;
@@ -154,6 +169,7 @@ export function FloorPlan({ date, live: operational, onBook, fullscreen = false 
     <div className={fullscreen ? "flex h-full min-h-0 flex-col gap-3" : "space-y-3"}>
       <div className="flex flex-wrap items-center gap-2">
         {zones.map((z) => <button key={z.id} onClick={() => { if (dirty && !confirm("Descartar alterações não guardadas?")) return; setDirty(false); setSel([]); setZoneId(z.id); }} className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${zone?.id === z.id ? "border-primary bg-primary text-primary-foreground shadow-sm" : "bg-card hover:bg-muted"}`}>{z.name}</button>)}
+        {showNoZone && zones.length > 0 && <button onClick={() => { if (dirty && !confirm("Descartar alterações não guardadas?")) return; setDirty(false); setSel([]); setZoneId(NO_ZONE); }} className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${!zone ? "border-primary bg-primary text-primary-foreground shadow-sm" : "bg-card hover:bg-muted"}`}>Sem zona</button>}
         <div className="ml-auto flex items-center gap-1">
           {live && <Button size="sm" variant="outline" onClick={() => setStatusColors((v) => !v)}><span className="h-3 w-3 rounded-full" style={{ background: statusColors ? STATE_BG.free : "var(--secondary)", border: "1px solid var(--border)" }} />{statusColors ? "Disponibilidade" : "Cores da planta"}</Button>}
           <Button size="icon" variant="ghost" aria-label="Diminuir zoom" onClick={() => setZoom((z) => Math.max(0.3, z / 1.2))}><ZoomOut className="h-4 w-4" /></Button>
@@ -169,26 +185,26 @@ export function FloorPlan({ date, live: operational, onBook, fullscreen = false 
             <Button size="sm" variant="outline" onClick={() => addTable("round")}><Circle className="h-4 w-4" />Redonda</Button>
             <Button size="sm" variant="outline" onClick={() => addTable("square")}><Square className="h-4 w-4" />Quadrada</Button>
             <Button size="sm" variant="outline" onClick={() => addTable("rect")}><RectangleHorizontal className="h-4 w-4" />Retangular</Button>
-            <select className="h-8 rounded-md border bg-card px-2 text-xs" value="" onChange={(e) => { const d = DECOR.find((x) => x[0] === e.target.value); if (d) addDecor(d[0], d[2], d[3], d[1]); }}>
+            {zone && <select className="h-8 rounded-md border bg-card px-2 text-xs" value="" onChange={(e) => { const d = DECOR.find((x) => x[0] === e.target.value); if (d) addDecor(d[0], d[2], d[3], d[1]); }}>
               <option value="">+ Elemento…</option>{DECOR.map((d) => <option key={d[0]} value={d[0]}>{d[1]}</option>)}
-            </select>
+            </select>}
             <span className="mx-1 h-6 w-px bg-border" />
             <Button size="icon" variant="ghost" aria-label="Desfazer" disabled={!hist.past.length} onClick={undo}><Undo2 className="h-4 w-4" /></Button>
             <Button size="icon" variant="ghost" aria-label="Refazer" disabled={!hist.future.length} onClick={redo}><Redo2 className="h-4 w-4" /></Button>
             <Button size="icon" variant={snap ? "secondary" : "ghost"} aria-label="Grelha" title="Alinhar à grelha" onClick={() => setSnap(!snap)}><Grid3x3 className="h-4 w-4" /></Button>
-            <label className="flex items-center gap-1 text-xs">Sala<Input type="number" className="h-8 w-16" value={size.w} onChange={(e) => { setSize({ ...size, w: Math.max(300, Number(e.target.value)) }); setDirty(true); }} />×<Input type="number" className="h-8 w-16" value={size.h} onChange={(e) => { setSize({ ...size, h: Math.max(200, Number(e.target.value)) }); setDirty(true); }} /></label>
+            {zone && <label className="flex items-center gap-1 text-xs">Sala<Input type="number" className="h-8 w-16" value={size.w} onChange={(e) => { setSize({ ...size, w: Math.max(300, Number(e.target.value)) }); setDirty(true); }} />×<Input type="number" className="h-8 w-16" value={size.h} onChange={(e) => { setSize({ ...size, h: Math.max(200, Number(e.target.value)) }); setDirty(true); }} /></label>}
             <Button size="sm" className="ml-auto" disabled={!dirty} onClick={save}><Save className="h-4 w-4" />Guardar</Button>
           </div>
-          {selected.length > 0 && (
+          {selectedItem && (
             <div className="flex flex-wrap items-center gap-2 rounded-md border bg-card p-2 text-xs">
               <span className="font-medium">{selected.length} selecionado(s)</span>
-              {selected.length === 1 && selected[0].kind === "table" && <>
-                <label className="flex items-center gap-1">Nº<Input className="h-7 w-14" value={selected[0].label} onChange={(e) => update({ label: e.target.value })} /></label>
-                <label className="flex items-center gap-1">Lugares<Input type="number" min={1} className="h-7 w-14" value={selected[0].seats} onChange={(e) => update({ seats: Number(e.target.value) })} /></label>
-                <select className="h-7 rounded border bg-card px-1" value={selected[0].type} onChange={(e) => update({ type: e.target.value })}><option value="round">Redonda</option><option value="square">Quadrada</option><option value="rect">Retangular</option></select>
+              {selected.length === 1 && selectedItem.kind === "table" && <>
+                <label className="flex items-center gap-1">Nº<Input className="h-7 w-14" value={selectedItem.label} onChange={(e) => update({ label: e.target.value })} /></label>
+                <label className="flex items-center gap-1">Lugares<Input type="number" min={1} className="h-7 w-14" value={selectedItem.seats} onChange={(e) => update({ seats: Number(e.target.value) })} /></label>
+                <select className="h-7 rounded border bg-card px-1" value={selectedItem.type} onChange={(e) => update({ type: e.target.value })}><option value="round">Redonda</option><option value="square">Quadrada</option><option value="rect">Retangular</option></select>
               </>}
-              <label className="flex items-center gap-1">Cor<input type="color" value={selected[0].color ?? "#d9d4c7"} onChange={(e) => update({ color: e.target.value })} /></label>
-              <Button size="sm" variant="ghost" onClick={() => update({ rotation: ((selected[0].rotation ?? 0) + 15) % 360 })}><RotateCw className="h-4 w-4" />Rodar</Button>
+              <label className="flex items-center gap-1">Cor<input type="color" value={selectedItem.color ?? "#d9d4c7"} onChange={(e) => update({ color: e.target.value })} /></label>
+              <Button size="sm" variant="ghost" onClick={() => update({ rotation: ((selectedItem.rotation ?? 0) + 15) % 360 })}><RotateCw className="h-4 w-4" />Rodar</Button>
               <Button size="sm" variant="ghost" onClick={duplicate}><Copy className="h-4 w-4" />Duplicar</Button>
               <Button size="sm" variant="ghost" onClick={remove}><Trash2 className="h-4 w-4" />Eliminar</Button>
             </div>
@@ -214,6 +230,12 @@ export function FloorPlan({ date, live: operational, onBook, fullscreen = false 
                   className={`absolute flex select-none flex-col items-center justify-center text-center ${live ? "cursor-pointer" : "cursor-move"} ${isSel ? "ring-2 ring-primary ring-offset-2" : ""} ${st?.state === "late" ? "animate-pulse" : ""} ${it.type === "round" || it.type === "plant" ? "rounded-full" : it.kind === "table" ? "rounded-md" : "rounded-sm"}`}
                   style={{ left: it.x, top: it.y, width: it.w, height: it.h, transform: `rotate(${it.rotation}deg)`, background: bg, color: full ? "var(--primary-foreground)" : "var(--foreground)", opacity: it.kind === "decor" ? 0.55 : 1, border: it.kind === "table" ? "1px solid var(--border)" : undefined }}>
                   {it.kind === "table" && <Chairs it={it} bg={bg} />}
+                  {it.kind === "table" && pendingOrderTables.has(it.id) && <svg viewBox="-3 -3 24 24" className="pointer-events-none absolute -top-6 left-1/2 h-6 w-6 -translate-x-1/2 overflow-visible" aria-label="Pedidos por entregar">
+                    <title>Pedidos por entregar</title>
+                    <rect width={18} height={18} rx={6} className="room-status-badge" />
+                    <path d="M4 12h10M5 10a4 4 0 0 1 8 0M9 4v2" fill="none" className="room-status-mark" strokeWidth={1.2} />
+                    <circle cx={17} cy={1} r={2.8} className="fill-destructive" />
+                  </svg>}
                   {it.kind === "table" && live && chip(st, now) && <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-card px-1.5 py-px text-[9px] font-semibold tabular-nums text-foreground shadow-sm ring-1 ring-border" style={{ transform: `translateX(-50%) rotate(${-it.rotation}deg)` }}>{chip(st, now)}</span>}
                   {it.kind === "table" && live && (st?.seated ?? st?.next) && <span className="pointer-events-none absolute left-1/2 top-full mt-3 max-w-[90px] -translate-x-1/2 truncate text-[10px] text-muted-foreground">{(st?.seated ?? st?.next)!.name}</span>}
                   {it.kind === "table" && <><span className={`${fullscreen ? "text-lg" : "text-sm"} font-bold leading-none`}>{it.label}</span><span className="text-[10px] opacity-80">{it.seats}p{st?.next && st.state !== "seated" ? ` · ${hhmm(st.next.starts_at)}` : st?.seated ? ` · ${hhmm(st.seated.ends_at)}` : ""}</span></>}

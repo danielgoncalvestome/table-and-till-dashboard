@@ -3,9 +3,14 @@ import { useEffect, useRef } from "react";
 import { Megaphone } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useRestaurant } from "@/lib/restaurant";
+import { useVenueNotificationPreferences } from "@/lib/notification-preferences";
+import { notificationEnabled } from "@/lib/notification-options";
 
 /** Shows each targeted announcement once per user, then records it as read. */
 export function AnnouncementPopup() {
+  const { restaurant } = useRestaurant();
+  const preferences = useVenueNotificationPreferences(restaurant.id);
   const qc = useQueryClient();
   const shown = useRef(new Set<string>());
   const { data } = useQuery({
@@ -25,15 +30,15 @@ export function AnnouncementPopup() {
     },
   });
   useEffect(() => {
-    if (!data || shown.current.has(data.a.id)) return;
+    if (!data || !preferences.data || !notificationEnabled(preferences.data, "announcements") || shown.current.has(data.a.id)) return;
     shown.current.add(data.a.id);
     const { a, uid } = data;
-    toast(a.title, { id: `announcement:${a.id}`, description: [a.subtitle, a.body].filter(Boolean).join("\n"), icon: <Megaphone className="h-4 w-4" /> });
+    toast(a.title, { id: `announcement:${a.id}`, description: [a.subtitle, a.body].filter(Boolean).join("\n"), icon: <Megaphone className="h-4 w-4" />, className: "notification-event" });
     const timer = setTimeout(async () => {
       const { error } = await supabase.from("announcement_reads").upsert({ announcement_id: a.id, user_id: uid });
       if (!error) void qc.invalidateQueries({ queryKey: ["announcement-unread"] });
     }, 4350);
     return () => clearTimeout(timer);
-  }, [data, qc]);
+  }, [data, qc, preferences.data]);
   return null;
 }

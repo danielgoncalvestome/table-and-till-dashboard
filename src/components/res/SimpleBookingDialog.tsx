@@ -13,7 +13,7 @@ import { useReservationFormCopy } from '@/lib/i18n';
 import { hhmm, resError } from '@/lib/reservations';
 import { PartySelector } from './PartySelector';
 
-export function SimpleBookingDialog({ date, walkin = false, onClose }: { date: string; walkin?: boolean; onClose: () => void }) {
+export function SimpleBookingDialog({ date, walkin = false, onClose }: { date: string; walkin?: boolean | undefined; onClose: () => void }) {
   const { restaurant: r } = useRestaurant();
   const c = useReservationFormCopy();
   const qc = useQueryClient();
@@ -24,10 +24,18 @@ export function SimpleBookingDialog({ date, walkin = false, onClose }: { date: s
     if (busy) return;
     setBusy(true);
     const { data, error } = await supabase.rpc('staff_book', { _restaurant_id: r.id, _start: walkin ? new Date().toISOString() : new Date(`${f.date}T${f.time}:00`).toISOString(), _party: f.party, _name: f.name.trim() || 'Cliente', _phone: f.phone, _email: f.email, _notes: f.notes, _source: walkin ? 'walk_in' : 'staff' });
-    if (error) { setBusy(false); return toast.error(resError(error.message)); }
+    if (error) {
+      setBusy(false);
+      toast.error(resError(error.message));
+      return;
+    }
     if (walkin && data) {
       const seated = await supabase.from('reservations').update({ status: 'seated' }).eq('id', data);
-      if (seated.error) { setBusy(false); return toast.error(resError(seated.error.message)); }
+      if (seated.error) {
+        setBusy(false);
+        toast.error(resError(seated.error.message));
+        return;
+      }
     }
     await Promise.all(['reservations', 'reservations-range', 'pending-reservations', 'res-search'].map(key => qc.invalidateQueries({ queryKey: [key, r.id] })));
     toast.success(walkin ? c.seated : c.saved); onClose();

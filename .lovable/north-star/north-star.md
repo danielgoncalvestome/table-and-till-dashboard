@@ -2,8 +2,8 @@
 
 # Estrela-guia
 
-Os clientes dos restaurantes leem uma ementa exata e atualizada à mesa
+Os clientes dos restaurantes conseguem mesa nos restaurantes onde querem comer
 
 ## Métrica
 
-Restaurantes cuja ementa publicada é aberta por clientes em cada semana
+Reservas confirmadas por semana

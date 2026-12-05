@@ -1,6 +1,19 @@
 export type CartLine = { dish_id: string; name: string; price: number; qty: number; note: string };
 export type OrderOptions = { statuses: boolean; sound: boolean; notes: boolean; bill: boolean };
 export const ORDER_STATUSES = ["new", "preparing", "ready", "delivered", "cancelled"] as const;
+/** How many of each dish were ordered: quantities add up across orders, and cancelled orders do not count. */
+export function dishOrderCounts(orders: { status: string; items: unknown }[]) {
+  const counts = new Map<string, number>();
+  for (const order of orders) {
+    if (order.status === "cancelled" || !Array.isArray(order.items)) continue;
+    for (const line of order.items as Partial<CartLine>[]) if (line?.dish_id) counts.set(line.dish_id, (counts.get(line.dish_id) ?? 0) + (Number(line.qty) || 0));
+  }
+  return counts;
+}
+/** Only outstanding, uncleared table orders need the room's attention dot. */
+export function tablesWithUndeliveredOrders(orders: { table_id: string | null; status: string; cleared: boolean }[]) {
+  return new Set(orders.filter((order) => order.table_id && !order.cleared && ["new", "preparing", "ready"].includes(order.status)).map((order) => order.table_id));
+}
 export const ORDER_STATUS_LABEL = {
   pt: { new: "Novo", preparing: "Em preparação", ready: "Pronto", delivered: "Entregue", cancelled: "Cancelado" },
   en: { new: "New", preparing: "Preparing", ready: "Ready", delivered: "Delivered", cancelled: "Cancelled" },

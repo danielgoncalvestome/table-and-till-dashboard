@@ -9,7 +9,7 @@ describe("trial alerts", () => {
   it("flags expired trials", () => expect(trialWarning(iso(-1), false, now)?.kind).toBe("expired"));
   it("admin sees expired trial as high", () => {
     const a = platformAlerts([{ id: "r", name: "X", created_by: "u", published: true, is_demo: false, trial_ends_at: iso(-2), created_at: iso(-20) }], [], 0, now);
-    expect(a[0].level).toBe("high");
+    expect(a[0]?.level).toBe("high");
   });
 });
 

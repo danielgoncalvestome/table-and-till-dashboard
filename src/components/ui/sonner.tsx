@@ -1,10 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Toaster as Sonner, toast, useSonner } from "sonner";
 import { NOTIFICATION_DURATION, scheduleNotificationDismiss } from "@/lib/notification-timing";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
 const Toaster = ({ ...props }: ToasterProps) => {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
   const { toasts } = useSonner();
   const timers = useRef(new Map<string | number, () => void>());
   useEffect(() => {
@@ -22,7 +25,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
     const pending = timers.current;
     return () => { for (const cancel of pending.values()) cancel(); pending.clear(); };
   }, []);
-  return (
+  if (!mounted) return null;
+  return createPortal(
     <Sonner
       className="toaster group apple-notifications"
       position="top-right"
@@ -42,7 +46,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
         },
       }}
       {...props}
-    />
+    />,
+    document.body,
   );
 };
 

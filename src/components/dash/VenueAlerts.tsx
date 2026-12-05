@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bell, CalendarClock, Clock, Trash2 } from "lucide-react";
+import { CalendarClock, Clock, Trash2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -63,22 +63,6 @@ export function VenueAlertDialog({ open, onOpenChange }: { open: boolean; onOpen
           <div className="min-w-0 flex-1"><p className="text-sm break-words">{a.message}</p><p className="text-xs text-muted-foreground">{new Date(a.scheduled_at).toLocaleString(undefined, { timeZone: r.timezone, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p></div>
           <Button type="button" variant="ghost" size="icon" title={c.cancel} aria-label={c.cancel} disabled={busy || !canCreate} onClick={() => cancel(a.id)}><Trash2 /></Button>
         </div>) : <p className="py-2 text-xs text-muted-foreground">{c.empty}</p>}
-      </div>
-    </DialogContent>
-  </Dialog>;
-}
-
-export function NotificationCenter({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const { history, overview: { alerts, r }, alerts: scheduled } = useNotifications();
-  const c = useNotificationCopy();
-  const upcoming = (scheduled.data ?? []).filter((a) => Date.parse(a.scheduled_at) > Date.now());
-  return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="max-w-md max-h-[85dvh] overflow-y-auto">
-      <DialogTitle className="flex items-center gap-2"><Bell className="h-5 w-5" />{c.title}</DialogTitle>
-      <DialogDescription>{r.name}</DialogDescription>
-      <div className="space-y-3">
-        {history.length ? history.map((item) => <div key={item.id} className="border-b pb-3 last:border-b-0"><div className="flex items-start justify-between gap-3"><p className="text-sm font-medium break-words">{item.title}</p><span className="shrink-0 text-xs text-muted-foreground">{new Date(item.at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</span></div><div className="text-xs text-muted-foreground break-words">{item.detail}</div></div>) : alerts.length ? alerts.map((a) => <div key={a.id}><p className="text-sm font-medium">{a.title}</p><p className="text-xs text-muted-foreground">{a.detail}</p></div>) : <p className="text-sm text-muted-foreground">{c.noNotifications}</p>}
-        {upcoming.length > 0 && <><h3 className="border-t pt-3 text-xs font-semibold text-muted-foreground">{c.scheduled}</h3>{upcoming.map((a) => <div key={a.id}><p className="text-sm break-words">{a.message}</p><p className="text-xs text-muted-foreground">{new Date(a.scheduled_at).toLocaleString(undefined, { timeZone: r.timezone })}</p></div>)}</>}
       </div>
     </DialogContent>
   </Dialog>;

@@ -4,7 +4,7 @@ import { useId, type ReactNode } from "react";
 const SQ = "M50 2C88 2 98 12 98 50S88 98 50 98 2 88 2 50 12 2 50 2Z";
 type P = { className?: string };
 
-function Base({ from, to, className, children, defs }: { from: string; to: string; className?: string; children: (id: string) => ReactNode; defs?: (id: string) => ReactNode }) {
+function Base({ from, to, className, children, defs }: { from: string; to: string; className?: string | undefined; children: (id: string) => ReactNode; defs?: (id: string) => ReactNode }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
     <svg viewBox="0 0 100 100" className={className} aria-hidden="true">

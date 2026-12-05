@@ -1,7 +1,15 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import {
   CalendarDays,
   CalendarPlus,
+  ChevronLeft,
+  ChevronRight,
+  LayoutGrid,
+  ListFilter,
+  Minimize2,
+  PanelLeftClose,
+  PanelLeftOpen,
   ChefHat,
   DoorOpen,
   Maximize2,
@@ -13,6 +21,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   Select,
@@ -21,7 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useResData } from "@/components/res/data";
+import { useResData, useTablesWithUndeliveredOrders } from "@/components/res/data";
 import { TableOrdersList } from "@/components/res/TableOrderDialog";
 import { TableNextReservations } from "@/components/res/TableNextReservations";
 import { hhmm, tableState, todayStr } from "@/lib/reservations";
@@ -74,10 +83,34 @@ function Chairs({ table: t }: { table: Table }) {
     </>
   );
 }
-export function RoomWidget({ now, expanded = false, date = todayStr(), page = false }: { now: number; expanded?: boolean; date?: string; page?: boolean }) {
+export type RoomModeMenu = {
+  actions: { id: string; label: string; icon: ReactNode; onClick: () => void }[];
+  onShift: (days: number) => void;
+  onDate: (date: string) => void;
+  /** Opens Room Mode from outside, e.g. the Dock quick action. */
+  open?: boolean;
+  onExit?: () => void;
+};
+const MODE_COLLAPSED_KEY = "crumb-room-mode-collapsed";
+
+// The surface lives on the wrapper: panel buttons are forced transparent.
+function ModeItem({ icon, label, active = false, pressed, count, onClick }: { icon: ReactNode; label: string; active?: boolean; pressed?: boolean; count?: number; onClick: () => void }) {
+  return (
+    <span role="presentation" className="room-mode-item" data-active={active ? "true" : undefined}>
+      <button type="button" title={label} aria-label={label} {...(pressed === undefined ? {} : { "aria-pressed": pressed })} onClick={onClick}>
+        <span className="room-mode-icon">{icon}</span>
+        <span className="room-mode-label">{label}</span>
+        {count !== undefined && <span className="room-mode-count">{count}</span>}
+      </button>
+    </span>
+  );
+}
+
+export function RoomWidget({ now, expanded = false, date = todayStr(), page = false, roomMode }: { now: number; expanded?: boolean; date?: string; page?: boolean; roomMode?: RoomModeMenu }) {
   const c = useWorkspaceCopy();
   const pc = useRoomPageCopy();
   const { r, zones, tables, res } = useResData(date);
+  const pendingOrderTables = useTablesWithUndeliveredOrders(r.id);
   const qc = useQueryClient();
   const uid = useId().replace(/:/g, "");
   const [zoneId, setZoneId] = useState(page ? "all" : "");
@@ -85,6 +118,39 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
   const [zoom, setZoom] = useState(1);
   const [selected, setSelected] = useState<string | null>(null);
   const [full, setFull] = useState(false);
+  const [mode, setMode] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    const saved = localStorage.getItem(MODE_COLLAPSED_KEY);
+    setCollapsed(saved ? saved === "1" : window.innerWidth < 700);
+  }, []);
+  function toggleCollapsed() {
+    setCollapsed((v) => {
+      localStorage.setItem(MODE_COLLAPSED_KEY, v ? "0" : "1");
+      return !v;
+    });
+  }
+  const wantOpen = !!roomMode?.open;
+  useEffect(() => {
+    if (wantOpen) setMode(true);
+  }, [wantOpen]);
+  const onExit = roomMode?.onExit;
+  function exitMode() {
+    setMode(false);
+    onExit?.();
+  }
+  useEffect(() => {
+    if (!mode) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      // A dialog or list that is open takes the Escape for itself.
+      if (document.querySelector('[role="dialog"], [role="listbox"], [role="menu"]')) return;
+      setMode(false);
+      onExit?.();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mode, onExit]);
   const [showOrders, setShowOrders] = useState(false);
   const [showNext, setShowNext] = useState(false);
   const [operation, setOperation] = useState<{ action: DockActionId; tableId: string } | null>(
@@ -103,9 +169,10 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
     height = Math.max(120, ...positioned.map((t) => t.y + t.h + 35)) - minY;
   // Na página Salas, o anterior 64% é o novo 100%; widget mantém a escala.
   // A grelha ultrapassa a vista para cobrir sempre todo o ecrã.
-  const zf = page ? 1.6 / 0.64 : 1.35,
-    worldW = width * zf,
-    worldH = height * zf,
+  // The page also keeps a minimum field of view, so a few tables never fill the screen.
+  const zf = page ? 2.5 : 1.35,
+    worldW = Math.max(width * zf, page ? 850 : 0),
+    worldH = Math.max(height * zf, page ? 525 : 0),
     worldX = minX - (worldW - width) / 2,
     worldY = minY - (worldH - height) / 2,
     cx = minX + width / 2,
@@ -127,7 +194,10 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
       .from("reservations")
       .update({ status: "seated", updated_at: new Date().toISOString() })
       .eq("id", state.next.id);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     void qc.invalidateQueries({ queryKey: ["reservations", r.id] });
     setSelected(null);
   }
@@ -159,59 +229,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
     close();
     setOperation({ action: "new-reservation", tableId: pick.id });
   }
-  return (
-    <div className={`room-widget flex h-full min-h-0 flex-col ${page ? "room-page-widget" : ""}`}>
-      <header className="widget-drag-handle flex shrink-0 items-center gap-1.5 pb-2">
-        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{zone?.name ?? (page ? c.allRooms : c.floor)}{page && <span className="ml-3 text-xs font-normal text-muted-foreground">{active.length} {pc.tables.toLowerCase()} · {active.reduce((sum, t) => sum + t.seats, 0)} {pc.capacity}</span>}</h2>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="!h-7 !w-7"
-          title={c.full}
-          aria-label={c.full}
-          onClick={() => setFull(true)}
-        >
-          <Maximize2 className="h-3.5 w-3.5" />
-        </Button>
-        {!page && <Button
-          variant="ghost"
-          size="icon"
-          className="!h-7 !w-7"
-          aria-label={c.configureWidgets}
-          title={c.configureWidgets}
-          onClick={() => {
-            document.dispatchEvent(new CustomEvent("crumb-edit-widgets"));
-          }}
-        >
-          <MoreHorizontal className="h-4 w-4" />
-        </Button>}
-      </header>
-      {(page || zones.length > 1) && (
-        <div
-          className="room-tabs mb-2 flex shrink-0 gap-0.5 overflow-x-auto"
-          role="tablist"
-          aria-label={c.floor}
-        >
-          {page && <Button role="tab" aria-selected={zoneId === "all"} variant="ghost" className="!h-7 shrink-0 px-2 text-[11px]" onClick={() => { setZoneId("all"); setZoom(1); }}>{pc.all}</Button>}
-          {zones.map((z) => (
-            <Button
-              key={z.id}
-              role="tab"
-              aria-selected={zone?.id === z.id}
-              variant="ghost"
-              className="!h-7 shrink-0 px-2 text-[11px]"
-              onClick={() => {
-                setZoneId(z.id);
-                setSelected(null);
-                setZoom(1);
-              }}
-            >
-              {z.name}
-            </Button>
-          ))}
-        </div>
-      )}
-      {page && <div className="room-status-filters" role="group" aria-label={c.tableStatus}>{(['all', 'free', 'reserved', 'seated'] as const).map(s => <Button key={s} variant="ghost" size="sm" aria-pressed={filter === s} onClick={() => setFilter(s)}>{s !== 'all' && <span className={`status-dot status-${s}`} />}{pc[s]}<span className="text-muted-foreground tabular-nums">{s === 'all' ? active.length : counts[s]}</span></Button>)}</div>}
+  const canvas = (
       <div className="room-canvas relative min-h-0 flex-1 overflow-hidden rounded-xl">
         {active.length ? (
           <svg
@@ -300,10 +318,10 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
                       {t.label}
                     </text>
                     {page && <text x={t.w / 2} y={t.h / 2 + 17} textAnchor="middle" className="room-table-number" fontSize={11}>{t.seats} {pc.capacity}</text>}
-                    {s !== "free" && (
+                    {(s !== "free" || pendingOrderTables.has(t.id)) && (
                       <g transform={`translate(${t.w / 2 - 9} -12)`}>
                         <rect width={18} height={18} rx={6} className="room-status-badge" />
-                        {s === "seated" ? (
+                        {s === "seated" || pendingOrderTables.has(t.id) ? (
                           <path
                             d="M4 12h10M5 10a4 4 0 0 1 8 0M9 4v2"
                             fill="none"
@@ -318,6 +336,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
                             strokeWidth={1.2}
                           />
                         )}
+                        {pendingOrderTables.has(t.id) && <circle cx={17} cy={1} r={2.8} className="fill-destructive" aria-label="Pedidos por entregar"><title>Pedidos por entregar</title></circle>}
                       </g>
                     )}
                   </g>
@@ -440,6 +459,199 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
           </DialogContent>
         </Dialog>
       </div>
+  );
+  const operationEl = operation && (
+        <WorkspaceOperation
+          key={`${operation.action}-${operation.tableId}`}
+          action={operation.action}
+          date={date}
+          initialTableId={operation.tableId}
+          onClose={() => {
+            setOperation(null);
+            setSelected(null);
+          }}
+        />
+  );
+  if (mode && roomMode) {
+    return createPortal(
+      <div className="room-mode" data-collapsed={collapsed ? "true" : "false"} role="region" aria-label={pc.modeTitle}>
+        <aside className="room-mode-menu" aria-label={pc.modeTitle}>
+          <div className="room-mode-head">
+            <strong className="room-mode-label">{pc.modeTitle}</strong>
+            <button
+              type="button"
+              className="room-mode-mini"
+              title={collapsed ? pc.modeExpand : pc.modeCollapse}
+              aria-label={collapsed ? pc.modeExpand : pc.modeCollapse}
+              aria-expanded={!collapsed}
+              onClick={toggleCollapsed}
+            >
+              {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+            </button>
+          </div>
+          <div className="room-mode-date when-open">
+            <button type="button" className="room-mode-mini" title={pc.previous} aria-label={pc.previous} onClick={() => roomMode.onShift(-1)}>
+              <ChevronLeft />
+            </button>
+            <Input
+              type="date"
+              aria-label={pc.date}
+              value={date}
+              onChange={(e) => e.target.value && roomMode.onDate(e.target.value)}
+              className="!w-auto !min-w-0 !flex-1 !border-0 !bg-transparent !px-0 !text-center !text-xs !shadow-none"
+            />
+            <button type="button" className="room-mode-mini" title={pc.next} aria-label={pc.next} onClick={() => roomMode.onShift(1)}>
+              <ChevronRight />
+            </button>
+          </div>
+          <div className="when-closed">
+            <ModeItem icon={<CalendarDays />} label={`${pc.date} · ${date}`} onClick={toggleCollapsed} />
+          </div>
+          <p className="room-mode-section">{pc.title}</p>
+          <ModeItem
+            icon={<LayoutGrid />}
+            label={pc.all}
+            pressed={zoneId === "all"}
+            active={zoneId === "all"}
+            onClick={() => {
+              setZoneId("all");
+              setZoom(1);
+            }}
+          />
+          {zones.map((z) => (
+            <ModeItem
+              key={z.id}
+              icon={<span className="room-mode-initial">{z.name.trim().charAt(0).toUpperCase() || "·"}</span>}
+              label={z.name}
+              pressed={zone?.id === z.id}
+              active={zone?.id === z.id}
+              onClick={() => {
+                setZoneId(z.id);
+                setSelected(null);
+                setZoom(1);
+              }}
+            />
+          ))}
+          <p className="room-mode-section">{pc.modeStatus}</p>
+          {(["all", "free", "reserved", "seated"] as const).map((s) => (
+            <ModeItem
+              key={s}
+              icon={s === "all" ? <ListFilter /> : <span className={`status-dot status-${s}`} />}
+              label={pc[s]}
+              count={s === "all" ? active.length : counts[s]}
+              pressed={filter === s}
+              active={filter === s}
+              onClick={() => setFilter(s)}
+            />
+          ))}
+          {roomMode.actions.length > 0 && <p className="room-mode-section">{pc.modeActions}</p>}
+          {roomMode.actions.map((a) => (
+            <ModeItem key={a.id} icon={a.icon} label={a.label} onClick={a.onClick} />
+          ))}
+          <div className="room-mode-foot">
+            <div className="room-mode-zoom">
+              <button
+                type="button"
+                className="room-mode-mini"
+                title={c.zoomOut}
+                aria-label={c.zoomOut}
+                disabled={zoom <= 0.5}
+                onClick={() => setZoom((z) => Math.max(0.5, z / 1.25))}
+              >
+                <Minus />
+              </button>
+              <span className="room-mode-zoom-value when-open">{Math.round(zoom * 100)}%</span>
+              <button
+                type="button"
+                className="room-mode-mini"
+                title={c.zoomIn}
+                aria-label={c.zoomIn}
+                disabled={zoom >= 4}
+                onClick={() => setZoom((z) => Math.min(4, z * 1.25))}
+              >
+                <Plus />
+              </button>
+            </div>
+            <ModeItem icon={<Minimize2 />} label={pc.modeExit} onClick={exitMode} />
+          </div>
+        </aside>
+        <div className="room-mode-stage">
+          <header>
+            <h2>{zone?.name ?? c.allRooms}</h2>
+            <span>
+              {active.length} {pc.tables.toLowerCase()} · {active.reduce((sum, t) => sum + t.seats, 0)} {pc.capacity}
+            </span>
+          </header>
+          {canvas}
+        </div>
+        {operationEl}
+      </div>,
+      document.body,
+    );
+  }
+  return (
+    <div className={`room-widget flex h-full min-h-0 flex-col ${page ? "room-page-widget" : ""}`}>
+      <header className="widget-drag-handle flex shrink-0 items-center gap-1.5 pb-2">
+        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{zone?.name ?? (page ? c.allRooms : c.floor)}{page && <span className="ml-3 text-xs font-normal text-muted-foreground">{active.length} {pc.tables.toLowerCase()} · {active.reduce((sum, t) => sum + t.seats, 0)} {pc.capacity}</span>}</h2>
+        {roomMode ? (
+          <span role="presentation" className="room-mode-cta">
+            <button type="button" onClick={() => setMode(true)}>
+              <Maximize2 />
+              {pc.modeTitle}
+            </button>
+          </span>
+        ) : (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="!h-7 !w-7"
+            title={c.full}
+            aria-label={c.full}
+            onClick={() => setFull(true)}
+          >
+            <Maximize2 className="h-3.5 w-3.5" />
+          </Button>
+        )}
+        {!page && <Button
+          variant="ghost"
+          size="icon"
+          className="!h-7 !w-7"
+          aria-label={c.configureWidgets}
+          title={c.configureWidgets}
+          onClick={() => {
+            document.dispatchEvent(new CustomEvent("crumb-edit-widgets"));
+          }}
+        >
+          <MoreHorizontal className="h-4 w-4" />
+        </Button>}
+      </header>
+      {(page || zones.length > 1) && (
+        <div
+          className="room-tabs mb-2 flex shrink-0 gap-0.5 overflow-x-auto"
+          role="tablist"
+          aria-label={c.floor}
+        >
+          {page && <Button role="tab" aria-selected={zoneId === "all"} variant="ghost" className="!h-7 shrink-0 px-2 text-[11px]" onClick={() => { setZoneId("all"); setZoom(1); }}>{pc.all}</Button>}
+          {zones.map((z) => (
+            <Button
+              key={z.id}
+              role="tab"
+              aria-selected={zone?.id === z.id}
+              variant="ghost"
+              className="!h-7 shrink-0 px-2 text-[11px]"
+              onClick={() => {
+                setZoneId(z.id);
+                setSelected(null);
+                setZoom(1);
+              }}
+            >
+              {z.name}
+            </Button>
+          ))}
+        </div>
+      )}
+      {page && <div className="room-status-filters" role="group" aria-label={c.tableStatus}>{(['all', 'free', 'reserved', 'seated'] as const).map(s => <Button key={s} variant="ghost" size="sm" aria-pressed={filter === s} onClick={() => setFilter(s)}>{s !== 'all' && <span className={`status-dot status-${s}`} />}{pc[s]}<span className="text-muted-foreground tabular-nums">{s === 'all' ? active.length : counts[s]}</span></Button>)}</div>}
+      {canvas}
       <footer className="flex shrink-0 flex-wrap items-center justify-between gap-1 pt-2">
         <div className="flex gap-2 text-[10px]">
           {(["free", "seated", "reserved"] as const).map((s) => (
@@ -475,18 +687,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
           </Button>
         </div>
       </footer>
-      {operation && (
-        <WorkspaceOperation
-          key={`${operation.action}-${operation.tableId}`}
-          action={operation.action}
-          date={date}
-          initialTableId={operation.tableId}
-          onClose={() => {
-            setOperation(null);
-            setSelected(null);
-          }}
-        />
-      )}
+      {operationEl}
       {!expanded && (
         <Dialog open={full} onOpenChange={setFull}>
           <DialogContent className="!h-[85dvh] !w-[95vw] !max-w-6xl">

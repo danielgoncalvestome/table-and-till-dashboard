@@ -40,4 +40,6 @@ export const onlineBookingStatus = (manual = true) => manual ? 'pending' : 'conf
 export const isSimpleBooking = (venue: { booking_simple_mode?: boolean }) => venue.booking_simple_mode === true;
 export const validBookingParty = (party: number, simple: boolean, standardLimit: number) => Number.isInteger(party) && party >= 1 && (simple || party <= standardLimit);
 export const bookingWidgetVisible = (id: string, simple: boolean) => !simple || !['floor', 'occupancy', 'curve', 'freeing'].includes(id);
-export const bookingActionVisible = (id: string, simple: boolean) => !simple || !['release', 'block-table', 'pause-room'].includes(id);
+export const bookingActionVisible = (id: string, simple: boolean) => !simple || !['release', 'block-table', 'pause-room', 'room-mode'].includes(id);
+/** Online bookings require an email in address format. */
+export const validBookingEmail = (email: string) => email.trim().length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(email.trim());

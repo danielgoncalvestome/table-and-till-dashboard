@@ -1,2 +1,3 @@
 - The room page reuses RoomWidget for operational rendering and table actions; keep its optional date shared with WorkspaceOperation so selected-day bookings stay consistent.
-- RoomSetupDialog owns table/zone setup on the room page; legacy reservations table links redirect there to avoid duplicate editors.
+- RoomSetupDialog owns table/zone setup on the room page; legacy reservations table links redirect there to avoid duplicate editors.- Room Mode is RoomWidget portalled to `document.body` as a full-screen layer below dialogs (z-index 48); the room page supplies its date and action handlers through the `roomMode` prop. Why: one state for zone, filter and zoom, and dialogs still open on top.
+- FloorPlan must work with zero zones: tables with no zone edit under a virtual "no zone" plan, and decor and room size apply only to a real zone. Why: zones are optional and no separate tables page exists.

@@ -54,7 +54,7 @@ const STR = {
 
 function useInView<T extends HTMLElement>() {
   const ref = useRef<T>(null); const [on, setOn] = useState(false);
-  useEffect(() => { const el = ref.current; if (!el) return; const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); o.disconnect(); } }, { threshold: 0.15 }); o.observe(el); return () => o.disconnect(); }, []);
+  useEffect(() => { const el = ref.current; if (!el) return; const o = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { setOn(true); o.disconnect(); } }, { threshold: 0.15 }); o.observe(el); return () => o.disconnect(); }, []);
   return [ref, on] as const;
 }
 function Reveal({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
@@ -97,7 +97,7 @@ function Pricing() {
                   <p className="mt-1 text-xs text-muted-foreground">{t("pricing.vat")}</p>
                   <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground"><MonitorSmartphone className="h-3.5 w-3.5" />{p.devices === "per_table" ? t("plans.perTable") : t("plans.devices").replace("{n}", String(p.devices))}</p>
                   <ul className="mt-5 flex-1 space-y-2.5 border-t pt-5">
-                    {features[i].map((f, j) => (
+                    {(features[i] ?? []).map((f, j) => (
                       <li key={f} className="tl-in flex items-start gap-2.5 text-sm" style={{ animationDelay: `${j * 60}ms` }}>
                         <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{f}
                       </li>

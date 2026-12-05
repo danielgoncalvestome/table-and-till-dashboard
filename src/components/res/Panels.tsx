@@ -78,14 +78,21 @@ function Week({ date, onPick }: { date: string; onPick: (d: string) => void }) {
 export function Waitlist({ compact = false }: { compact?: boolean } = {}) {
   const { restaurant: r } = useRestaurant();
   const qc = useQueryClient();
-  const { data = [] } = useQuery({ queryKey: ["waitlist", r.id], refetchInterval: 20000, queryFn: async () => (await supabase.from("waitlist").select("*").eq("restaurant_id", r.id).eq("status", "waiting").order("created_at")).data ?? [] });
+  const { data = [] } = useQuery({ queryKey: ["waitlist", r.id], queryFn: async () => (await supabase.from("waitlist").select("*").eq("restaurant_id", r.id).eq("status", "waiting").order("created_at")).data ?? [] });
   const [f, setF] = useState({ name: "", phone: "", party: 2 });
   const inv = () => qc.invalidateQueries({ queryKey: ["waitlist", r.id] });
   async function seat(w: (typeof data)[number]) {
     const { data: id, error } = await supabase.rpc("staff_book", { _restaurant_id: r.id, _start: new Date().toISOString(), _party: w.party, _name: w.name, _phone: w.phone ?? "", _email: "", _notes: w.notes ?? "", _source: "walk_in" });
-    if (error || !id) return toast.error(error ? resError(error.message) : "Sem mesa livre");
+    if (error || !id) {
+      toast.error(error ? resError(error.message) : "Sem mesa livre");
+      return;
+    }
     const { data: row } = await supabase.from("reservations").select("table_id").eq("id", id).single();
-    if (!r.booking_simple_mode && !row?.table_id) { await supabase.from("reservations").delete().eq("id", id); return toast.error("Ainda não há mesa livre para este grupo."); }
+    if (!r.booking_simple_mode && !row?.table_id) {
+      await supabase.from("reservations").delete().eq("id", id);
+      toast.error("Ainda não há mesa livre para este grupo.");
+      return;
+    }
     await supabase.from("reservations").update({ status: "seated" }).eq("id", id);
     await supabase.from("waitlist").update({ status: "seated" }).eq("id", w.id);
     inv(); qc.invalidateQueries({ queryKey: ["reservations", r.id] }); toast.success("Cliente sentado");
@@ -159,7 +166,7 @@ export function ResStats() {
   const noShow = all.filter((x) => x.status === "no_show").length;
   const decided = all.filter((x) => ["completed", "seated", "no_show"].includes(x.status)).length;
   const byDow = Array(7).fill(0) as number[]; const byHour = new Map<string, number>(); const bySource = new Map<string, number>();
-  for (const x of valid) { const d = new Date(x.starts_at); byDow[(d.getDay() + 6) % 7]++; const h = `${d.getHours()}h`; byHour.set(h, (byHour.get(h) ?? 0) + 1); const s = x.source === "online" ? "Online" : x.source === "walk_in" ? "À porta" : "Equipa"; bySource.set(s, (bySource.get(s) ?? 0) + 1); }
+  for (const x of valid) { const d = new Date(x.starts_at); byDow[(d.getDay() + 6) % 7] = (byDow[(d.getDay() + 6) % 7] ?? 0) + 1; const h = `${d.getHours()}h`; byHour.set(h, (byHour.get(h) ?? 0) + 1); const s = x.source === "online" ? "Online" : x.source === "walk_in" ? "À porta" : "Equipa"; bySource.set(s, (bySource.get(s) ?? 0) + 1); }
   return (
     <div className="space-y-4">
       <select className="rounded-md border bg-card px-2 py-1.5 text-sm" value={days} onChange={(e) => setDays(Number(e.target.value))}>{[7, 30, 90, 365].map((d) => <option key={d} value={d}>Últimos {d} dias</option>)}</select>

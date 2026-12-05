@@ -1,4 +1,5 @@
 import type { TextStyles } from "./text-styles";
+import { FONTS } from "./menu";
 
 export type MenuDesign = {
   primary_color: string; background_color: string; accent_color: string;
@@ -28,4 +29,19 @@ export function undoDesign(h: DesignHistory): DesignHistory {
 export function redoDesign(h: DesignHistory): DesignHistory {
   const next = h.future[0];
   return next ? { past: [...h.past, h.current], current: next, future: h.future.slice(1) } : h;
+}
+/** The floating "book a table" button of the digital menu is on while this entry exists in the menu's styles. */
+export const BOOKING_FAB = "booking_fab";
+export function bookingFabOn(styles: unknown): boolean {
+  return ((styles ?? {}) as TextStyles)[BOOKING_FAB]?.element === "booking";
+}
+export function withBookingFab(styles: TextStyles, on: boolean): TextStyles {
+  const { [BOOKING_FAB]: _current, ...rest } = styles;
+  return on ? { ...rest, [BOOKING_FAB]: { element: "booking" } } : rest;
+}
+/** The venue's own colours and font for the floating button; anything not chosen falls back to the menu's palette in CSS. */
+export function bookingFabStyle(styles: unknown): Record<string, string> {
+  const s = ((styles ?? {}) as TextStyles)[BOOKING_FAB];
+  const font = FONTS.find((x) => x.id === s?.font)?.css;
+  return { ...(s?.background ? { "--fab-bg": s.background } : {}), ...(s?.color ? { "--fab-ink": s.color } : {}), ...(font ? { fontFamily: font } : {}) };
 }

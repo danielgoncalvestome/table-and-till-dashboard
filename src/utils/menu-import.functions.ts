@@ -89,12 +89,13 @@ export const createImportedMenu = createServerFn({ method: "POST" })
     const urls = new Map<number, string>();
     const upload = async (i: number) => {
       if (urls.has(i)) return urls.get(i)!;
-      const m = /^data:(image\/\w+);base64,(.+)$/.exec(data.images[i]);
+      const m = /^data:(image\/\w+);base64,(.+)$/.exec(data.images[i] ?? "");
       if (!m) throw new Error("Imagem inválida");
-      const bin = atob(m[2]); const bytes = new Uint8Array(bin.length);
+      const mime = m[1] ?? "image/jpeg";
+      const bin = atob(m[2] ?? ""); const bytes = new Uint8Array(bin.length);
       for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
-      const path = `${data.restaurantId}/ai-${crypto.randomUUID()}.${m[1].split("/")[1]}`;
-      const { error } = await supabaseAdmin.storage.from("menu-images").upload(path, bytes, { contentType: m[1] });
+      const path = `${data.restaurantId}/ai-${crypto.randomUUID()}.${mime.split("/")[1] ?? "jpg"}`;
+      const { error } = await supabaseAdmin.storage.from("menu-images").upload(path, bytes, { contentType: mime });
       if (error) throw new Error("Falha ao guardar imagem");
       const { data: s } = await supabaseAdmin.storage.from("menu-images").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
       urls.set(i, s!.signedUrl); return s!.signedUrl;

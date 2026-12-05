@@ -67,7 +67,7 @@ export function DashboardCustomizationProvider({ children }: { children: ReactNo
   const baseLayout = useMemo(() => {
     const modern =
       Array.isArray(platformDefault) &&
-      platformDefault.some((x) => x && typeof x === "object" && "id" in x && x.id === "occupancy");
+      platformDefault.some((x) => x && typeof x === "object" && "id" in x && x["id"] === "occupancy");
     return modern ? normalizeLayout(platformDefault) : DEFAULT_LAYOUT;
   }, [platformDefault]);
 
@@ -114,7 +114,10 @@ export function DashboardCustomizationProvider({ children }: { children: ReactNo
     saveLayout(layout.map((x) => (x.id === id ? { ...x, ...patch } : x)));
   const addWidget = (id: SectionId, position?: { x: number; y: number }) => {
     const next = addWidgetToLayout(layout, id, position);
-    if (!next) return toast.info(copy.noSpace);
+    if (!next) {
+      toast.info(copy.noSpace);
+      return;
+    }
     saveLayout(next);
   };
   const moveWidget = (from: SectionId, to: SectionId) => {
@@ -142,7 +145,10 @@ export function DashboardCustomizationProvider({ children }: { children: ReactNo
   };
   const toggleAction = (id: DockActionId) => {
     const next = toggleDockAction(actions, id);
-    if (next === actions) return toast.info(`Pode escolher até 6 ações rápidas.`);
+    if (next === actions) {
+      toast.info(`Pode escolher até 6 ações rápidas.`);
+      return;
+    }
     setActions(next);
     localStorage.setItem(actionKey, JSON.stringify(next));
   };

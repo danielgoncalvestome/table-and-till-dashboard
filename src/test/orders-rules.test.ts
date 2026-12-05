@@ -1,6 +1,22 @@
 import { describe, it, expect } from "vitest";
-import { cartTotal, deviceWarnings, orderOptions, canUseTakeaway, matchesOrderSource, orderGroupKey } from "@/lib/orders";
+import { cartTotal, deviceWarnings, orderOptions, canUseTakeaway, matchesOrderSource, orderGroupKey, tablesWithUndeliveredOrders, dishOrderCounts } from "@/lib/orders";
 describe("orders rules", () => {
+  it("flags tables with new, preparing or ready orders until delivered", () => {
+    const orders = ["new", "preparing", "ready", "delivered", "cancelled"].map((status) => ({ table_id: status, status, cleared: false }));
+    expect([...tablesWithUndeliveredOrders(orders)]).toEqual(["new", "preparing", "ready"]);
+  });
+  it("does not flag cleared orders or take-away without a table", () => {
+    expect(tablesWithUndeliveredOrders([{ table_id: "table-1", status: "new", cleared: true }, { table_id: null, status: "new", cleared: false }]).size).toBe(0);
+  });
+  it("counts how many of each dish were ordered, ignoring cancelled orders", () => {
+    const counts = dishOrderCounts([
+      { status: "delivered", items: [{ dish_id: "a", qty: 2 }, { dish_id: "b", qty: 1 }] },
+      { status: "new", items: [{ dish_id: "a", qty: 3 }] },
+      { status: "cancelled", items: [{ dish_id: "a", qty: 9 }] },
+      { status: "new", items: null },
+    ]);
+    expect([...counts]).toEqual([["a", 5], ["b", 1]]);
+  });
   it("options default on and can be disabled", () => { expect(orderOptions({ sound: false })).toEqual({ statuses: true, sound: false, notes: true, bill: true }); });
   it("cart total", () => { expect(cartTotal([{ price: 9.9, qty: 2 }, { price: 1.5, qty: 1 }])).toBe(21.3); });
   it("warns when tables changed since submission", () => { expect(deviceWarnings(10, 8, 10)).toHaveLength(1); expect(deviceWarnings(10, 10, 10)).toHaveLength(0); });

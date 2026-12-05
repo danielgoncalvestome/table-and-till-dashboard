@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, CheckCircle2, ChevronRight, Clock, CreditCard, Globe, History, Inbox, LayoutDashboard, Megaphone, LayoutGrid, Mail, MailOpen, Minus, Plus, Reply, Search, Shield, SlidersHorizontal, Store, Timer, Trash2, Sparkles, TrendingUp, type LucideIcon } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronRight, Clock, CreditCard, Globe, History, Inbox, LayoutDashboard, Megaphone, LayoutGrid, Mail, MailOpen, MessagesSquare, Minus, Plus, Reply, Search, Shield, SlidersHorizontal, Store, Timer, Trash2, Sparkles, TrendingUp, type LucideIcon } from "lucide-react";
 import { ThemeToggle } from "@/lib/panel-theme";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,18 +20,22 @@ import { AlertDot } from "@/hooks/use-admin-alerts";
 import { AiMenuImport } from "@/components/admin/AiMenuImport";
 import { VenueRegister } from "@/components/admin/VenueRegister";
 import { AnnouncementsAdmin } from "@/components/announce/AnnouncementsAdmin";
+import { SupportInbox } from "@/components/admin/SupportInbox";
+import { SUPPORT_ADMIN_TOPIC, useSupportInbox, useSupportRealtime } from "@/lib/support-chat";
+import { unreadSupport } from "@/lib/support-rules";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Administração — Crumb" }, { name: "description", content: "Administração da plataforma Crumb." }, { property: "og:title", content: "Administração — Crumb" }, { property: "og:description", content: "Administração da plataforma Crumb." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
-  validateSearch: (s: Record<string, unknown>): { s?: Key } => (KEYS.includes(s.s as Key) ? { s: s.s as Key } : {}),
+  validateSearch: (s: Record<string, unknown>): { s?: Key } => (KEYS.includes(s["s"] as Key) ? { s: s["s"] as Key } : {}),
   component: Admin,
 });
 
-type Key = "overview" | "restaurants" | "messages" | "announce" | "aimenu" | "platform" | "activity";
-const KEYS: Key[] = ["overview", "restaurants", "messages", "announce", "aimenu", "platform", "activity"];
+type Key = "overview" | "restaurants" | "support" | "messages" | "announce" | "aimenu" | "platform" | "activity";
+const KEYS: Key[] = ["overview", "restaurants", "support", "messages", "announce", "aimenu", "platform", "activity"];
 const SECTIONS: { key: Key; icon: LucideIcon; title: string; desc: string }[] = [
   { key: "overview", icon: LayoutGrid, title: "Resumo", desc: "Números e alertas" },
   { key: "restaurants", icon: Store, title: "Espaços", desc: "Estado, planos e prazos" },
+  { key: "support", icon: MessagesSquare, title: "Conversas", desc: "Apoio aos espaços" },
   { key: "messages", icon: Mail, title: "Mensagens", desc: "Formulário de contacto" },
   { key: "announce", icon: Megaphone, title: "Avisos", desc: "Mensagem aos espaços" },
   { key: "aimenu", icon: Sparkles, title: "Menu com IA", desc: "Criar menu a partir de fotos" },
@@ -53,6 +57,8 @@ function Admin() {
   const { data: logs } = useQuery({ queryKey: ["admin-audit"], enabled: en, queryFn: async () => (await supabase.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(40)).data ?? [] });
   const { data: devs } = useQuery({ queryKey: ["admin-devices"], enabled: en, queryFn: async () => (await supabase.from("restaurant_devices").select("*")).data ?? [] });
   const { data: tables } = useQuery({ queryKey: ["admin-tables"], enabled: en, queryFn: async () => (await supabase.from("dining_tables").select("restaurant_id").eq("active", true)).data ?? [] });
+  const { data: support } = useSupportInbox(en);
+  useSupportRealtime(en ? SUPPORT_ADMIN_TOPIC : null);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | "paid" | "trial" | "draft" | "expired">("all");
   const [msgFilter, setMsgFilter] = useState<"all" | "unread">("unread");
@@ -62,8 +68,8 @@ function Admin() {
   const deviceInfo = useMemo(() => {
     const m: Record<string, DeviceInfo> = {};
     for (const r of rs ?? []) m[r.id] = { devices: 0, submitted: null, tables: 0 };
-    for (const d of devs ?? []) if (m[d.restaurant_id]) m[d.restaurant_id] = { ...m[d.restaurant_id], devices: d.devices_count ?? 0, submitted: d.submitted_tables ?? null };
-    for (const tb of tables ?? []) if (m[tb.restaurant_id]) m[tb.restaurant_id].tables += 1;
+    for (const d of devs ?? []) { const current = m[d.restaurant_id]; if (current) m[d.restaurant_id] = { ...current, devices: d.devices_count ?? 0, submitted: d.submitted_tables ?? null }; }
+    for (const tb of tables ?? []) { const current = m[tb.restaurant_id]; if (current) current.tables += 1; }
     return m;
   }, [rs, devs, tables]);
   const alerts = useMemo(() => platformAlerts(rs ?? [], subs ?? [], unread, Date.now(), deviceInfo), [rs, subs, unread, deviceInfo]);
@@ -78,7 +84,7 @@ function Admin() {
   };
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: 0, paid: 0, trial: 0, draft: 0, expired: 0, demo: 0 };
-    for (const r of rs ?? []) { c.all++; c[state(r)]++; }
+    for (const r of rs ?? []) { c["all"] = (c["all"] ?? 0) + 1; const key = state(r); c[key] = (c[key] ?? 0) + 1; }
     return c;
   }, [rs, subs]); // eslint-disable-line react-hooks/exhaustive-deps
   const list = (rs ?? []).filter((r) => (filter === "all" || state(r) === filter) && `${r.name} ${r.slug}`.toLowerCase().includes(q.toLowerCase()));
@@ -87,8 +93,9 @@ function Admin() {
   if (!isAdmin) return <div className="p-10 text-center"><p>403</p><Link to="/dashboard" className="text-primary underline">{t("nav.dashboard")}</Link></div>;
 
   const active = SECTIONS.find((s) => s.key === search.s) ?? SECTIONS[0];
+  if (!active) return null;
   const go = (k: Key) => navigate({ search: { s: k }, replace: true });
-  const badge: Partial<Record<Key, number>> = { overview: alerts.filter((a) => a.level !== "low").length, messages: unread };
+  const badge: Partial<Record<Key, number>> = { overview: alerts.filter((a) => a.level !== "low").length, messages: unread, support: unreadSupport(support ?? [], true) };
 
   const stateLabel: Record<string, string> = { paid: "Pago", trial: "Experimental", draft: "Rascunho", expired: "Expirado", demo: "Demo" };
   const stateCls: Record<string, string> = { paid: "bg-primary/10 text-primary", trial: "bg-star/15 text-foreground", draft: "bg-muted text-muted-foreground", expired: "bg-destructive/10 text-destructive", demo: "bg-muted text-muted-foreground" };
@@ -148,7 +155,7 @@ function Admin() {
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <Kpi icon={Store} label="Espaços" value={(rs ?? []).filter((r) => !r.is_demo).length} onClick={() => go("restaurants")} />
                 <Kpi icon={CreditCard} label="Subscrições" value={liveSubs.length} onClick={() => { setFilter("paid"); go("restaurants"); }} />
-                <Kpi icon={Timer} label="Experimentais" value={counts.trial} onClick={() => { setFilter("trial"); go("restaurants"); }} />
+                <Kpi icon={Timer} label="Experimentais" value={counts["trial"]} onClick={() => { setFilter("trial"); go("restaurants"); }} />
                 <Kpi icon={TrendingUp} label="Receita mensal" value={`${mrr.toFixed(2).replace(".", ",")} €`} />
               </div>
               <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
@@ -169,7 +176,7 @@ function Admin() {
                   <h2 className="mb-3 text-sm font-semibold">Estado dos espaços</h2>
                   <div className="space-y-2.5">
                     {(["paid", "trial", "draft", "expired", "demo"] as const).map((k) => {
-                      const pct = counts.all ? (counts[k] / counts.all) * 100 : 0;
+                      const total = counts["all"] ?? 0; const pct = total ? ((counts[k] ?? 0) / total) * 100 : 0;
                       return <button key={k} onClick={() => { if (k !== "demo") { setFilter(k); go("restaurants"); } }} className="block w-full text-left">
                         <div className="mb-1 flex justify-between text-xs"><span>{stateLabel[k]}</span><span className="font-semibold tabular-nums">{counts[k]}</span></div>
                         <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} /></div>
@@ -185,6 +192,8 @@ function Admin() {
             </>}
 
             {active.key === "restaurants" && <VenueRegister venues={rs ?? []} subscriptions={subs ?? []} />}
+
+            {active.key === "support" && <SupportInbox venues={(rs ?? []).map((r) => ({ id: r.id, name: r.name, logo_url: r.logo_url }))} />}
 
             {active.key === "messages" && <div className={card}>
               <div className="mb-4 flex items-center justify-between gap-2">
@@ -259,7 +268,7 @@ function TrialDaysCard() {
   useEffect(() => { if (s) setDays(s.trial_days); }, [s]);
   async function save() {
     const { error } = await supabase.from("platform_settings").update({ trial_days: days, updated_at: new Date().toISOString() }).eq("id", 1);
-    if (error) return toast.error(t("common.error"));
+    if (error) { toast.error(t("common.error")); return; }
     await audit("platform.settings", null, { trial_days: days });
     toast.success(t("common.saved"));
     qc.invalidateQueries({ queryKey: ["platform_settings"] });
@@ -294,7 +303,7 @@ function PlanPricesCard() {
         if (!validPlanCents(cents)) throw new Error(`Preço inválido em ${p.name}`);
         const r = await update({ data: { priceId: p.priceId, cents } });
         await audit("platform.plan_price", null, { price_id: p.priceId, cents, result: r });
-        if (r.live !== "ok") toast.message(`${p.name}: atualizado no modo de teste; no modo real fica ativo depois de publicar.`);
+        if (r["live"] !== "ok") toast.message(`${p.name}: atualizado no modo de teste; no modo real fica ativo depois de publicar.`);
       }
       toast.success("Preços guardados");
       qc.invalidateQueries({ queryKey: ["plan_prices"] });

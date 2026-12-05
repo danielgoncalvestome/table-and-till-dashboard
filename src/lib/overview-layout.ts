@@ -14,6 +14,13 @@ export const SECTION_IDS = [
   "allergens",
   "availability",
   "menu",
+  "dishes",
+  "menuOverview",
+  "menuViews",
+  "menuHours",
+  "menuTop",
+  "menuAudience",
+  "menuRatings",
   "arrivals",
   "freeing",
 ] as const;
@@ -41,7 +48,9 @@ export const WIDGET_MIN_SIZE: Record<SectionId, { w: number; h: number }> = {
   summary: { w: 4, h: 2 }, curve: { w: 4, h: 2 },
   intelligence: { w: 3, h: 2 }, popular: { w: 3, h: 2 },
   allergens: { w: 3, h: 2 }, availability: { w: 3, h: 2 },
-  menu: { w: 3, h: 3 }, arrivals: { w: 3, h: 2 }, freeing: { w: 3, h: 2 },
+  menu: { w: 3, h: 3 }, dishes: { w: 4, h: 3 },
+  menuOverview: { w: 4, h: 3 }, menuViews: { w: 3, h: 2 }, menuHours: { w: 3, h: 2 }, menuTop: { w: 3, h: 2 }, menuAudience: { w: 3, h: 2 }, menuRatings: { w: 3, h: 2 },
+  arrivals: { w: 3, h: 2 }, freeing: { w: 3, h: 2 },
 };
 export function addWidgetToLayout(items: LayoutItem[], id: SectionId, position = { x: 0, y: 0 }): LayoutItem[] | null {
   const source = items.find((item) => item.id === id);
@@ -67,6 +76,13 @@ export const WIDGET_TITLES: Record<SectionId, string> = {
   allergens: "Alergénios",
   availability: "Disponibilidade",
   menu: "Controlo do menu",
+  dishes: "Pratos",
+  menuOverview: "Resumo do menu",
+  menuViews: "Visitas ao menu",
+  menuHours: "Horas de maior procura",
+  menuTop: "Mais vistos",
+  menuAudience: "Visitantes",
+  menuRatings: "Avaliações",
   arrivals: "Próximas chegadas",
   freeing: "Livres em breve",
 };
@@ -90,7 +106,7 @@ export const DEFAULT_LAYOUT: LayoutItem[] = [
   item("summary", 0, 6, 6, 2),
   item("curve", 6, 6, 6, 2),
   ...(
-    ["intelligence", "popular", "allergens", "availability", "menu", "arrivals", "freeing"] as const
+    ["intelligence", "popular", "allergens", "availability", "menu", "dishes", "menuOverview", "menuViews", "menuHours", "menuTop", "menuAudience", "menuRatings", "arrivals", "freeing"] as const
   ).map((id) => item(id, 0, 0, 3, 3, true)),
 ];
 const clamp = (v: unknown, min: number, max: number, fallback: number) =>

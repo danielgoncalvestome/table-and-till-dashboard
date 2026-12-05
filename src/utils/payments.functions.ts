@@ -39,7 +39,7 @@ export const updatePlanPrice = createServerFn({ method: 'POST' }).middleware([re
         results[environment] = up.ok ? 'ok' : `error_${up.status}`;
       } catch { results[environment] = 'unavailable'; }
     }
-    if (results.sandbox !== 'ok' && results.live !== 'ok') throw new Error('Não foi possível atualizar o preço no sistema de pagamentos');
+    if (results["sandbox"] !== 'ok' && results["live"] !== 'ok') throw new Error('Não foi possível atualizar o preço no sistema de pagamentos');
     const { error } = await context.supabase.from('plan_prices').upsert({ price_id: data.priceId, cents: data.cents, updated_at: new Date().toISOString() });
     if (error) throw new Error(error.message);
     return results;

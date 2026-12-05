@@ -21,6 +21,9 @@ import { useCatalog } from "@/lib/use-catalog";
 import { todayStr, tableState } from "@/lib/reservations";
 import { supabase } from "@/integrations/supabase/client";
 import type { DockActionId } from "@/lib/dock-actions";
+import { ShoppingBag } from "lucide-react";
+
+const TAKEAWAY = "takeaway";
 
 export function WorkspaceOperation({
   action,
@@ -38,7 +41,9 @@ export function WorkspaceOperation({
   const { tables, res, zones } = useResData(date);
   const { data: catalog } = useCatalog(r.id);
   const qc = useQueryClient();
-  const [tableId, setTableId] = useState(initialTableId ?? "");
+  // A new order starts as take-away, which needs no table; a table is the alternative.
+  const [tableId, setTableId] = useState(initialTableId ?? (action === "new-order" ? TAKEAWAY : ""));
+  const [confirmed, setConfirmed] = useState(!!initialTableId);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [party, setParty] = useState(2);
@@ -71,8 +76,8 @@ export function WorkspaceOperation({
         onSaved={() => void qc.invalidateQueries({ queryKey: ["catalog", r.id] })}
       />
     );
-  if (action === "new-order" && selected)
-    return <TableOrderDialog restaurantId={r.id} table={selected} onClose={onClose} />;
+  if (action === "new-order" && confirmed && (selected || tableId === TAKEAWAY))
+    return <TableOrderDialog restaurantId={r.id} table={selected ?? null} takeaway={!selected} onClose={onClose} />;
   const title =
     action === "new-order"
       ? copy.newOrder
@@ -96,7 +101,10 @@ export function WorkspaceOperation({
       .update({ status: "completed", updated_at: new Date().toISOString() })
       .eq("id", seated.id);
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     invalidate();
     toast.success(copy.success);
     onClose();
@@ -108,7 +116,10 @@ export function WorkspaceOperation({
       .from("waitlist")
       .insert({ restaurant_id: r.id, name: name.trim(), phone, party });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     void qc.invalidateQueries({ queryKey: ["waitlist", r.id] });
     toast.success(copy.waitSaved);
     onClose();
@@ -131,7 +142,10 @@ export function WorkspaceOperation({
           : null;
     setBusy(false);
     if (!result) return;
-    if (result.error) return toast.error(result.error.message);
+    if (result.error) {
+      toast.error(result.error.message);
+      return;
+    }
     void qc.invalidateQueries({ queryKey: ["tables", r.id] });
     void qc.invalidateQueries({ queryKey: ["zones", r.id] });
     toast.success(copy.success);
@@ -155,7 +169,9 @@ export function WorkspaceOperation({
                 ? r.name
                 : confirmRelease
                   ? copy.confirmRelease
-                  : copy.selectTable}
+                  : action === "new-order"
+                    ? copy.orderFor
+                    : copy.selectTable}
           </DialogDescription>
         </DialogHeader>
         {action === "waitlist" ? (
@@ -211,12 +227,24 @@ export function WorkspaceOperation({
                         </span>
                       </Button>
                     ))
-                : shown.map((t) => (
+                : [...(action === "new-order" ? [null] : []), ...shown].map((t) => t === null ? (
+                    <span key={TAKEAWAY} role="presentation" className="pick-tile" data-active={tableId === TAKEAWAY ? "true" : undefined}>
+                      <Button
+                        variant="ghost"
+                        aria-pressed={tableId === TAKEAWAY}
+                        className="h-auto w-full flex-col py-3"
+                        onClick={() => setTableId(TAKEAWAY)}
+                      >
+                        <ShoppingBag className="h-4 w-4" />
+                        <span>Take-away</span>
+                      </Button>
+                    </span>
+                  ) : (
+                    <span key={t.id} role="presentation" className="pick-tile" data-active={tableId === t.id ? "true" : undefined}>
                     <Button
-                      key={t.id}
                       variant="ghost"
                       aria-pressed={tableId === t.id}
-                      className="h-auto flex-col py-3"
+                      className="h-auto w-full flex-col py-3"
                       onClick={() => {
                         setTableId(t.id);
                         setConfirmRelease(false);
@@ -229,8 +257,17 @@ export function WorkspaceOperation({
                         {t.seats} {copy.party.toLowerCase()}
                       </span>
                     </Button>
+                    </span>
                   ))}
             </div>
+            {action === "new-order" && (
+              <div className="flex justify-end gap-2">
+                <Button variant="ghost" onClick={onClose}>
+                  {copy.cancel}
+                </Button>
+                <Button onClick={() => setConfirmed(true)}>{copy.proceed}</Button>
+              </div>
+            )}
             {pause && (selected || pickedRoom) && (
               <Button disabled={busy} onClick={() => void setOnline()}>
                 {(action === "pause-room" ? pickedRoom?.online : selected?.online)
@@ -238,7 +275,7 @@ export function WorkspaceOperation({
                   : copy.resume}
               </Button>
             )}
-            {!shown.length && (
+            {!shown.length && action !== "new-order" && (
               <p className="text-sm text-muted-foreground">
                 {action === "release" ? copy.noSeated : copy.noTables}
               </p>

@@ -81,18 +81,18 @@ export function AiMenuImport({ restaurants }: { restaurants: { id: string; name:
         </div>
         <div className="space-y-4">
           {menu.categories.map((c, ci) => <div key={ci} className="rounded-xl border p-3">
-            <Input className="mb-2 font-semibold" value={c.name} onChange={(e) => upd((m) => { m.categories[ci].name = e.target.value; })} />
+            <Input className="mb-2 font-semibold" value={c.name} onChange={(e) => upd((m) => { const category = m.categories[ci]; if (category) category.name = e.target.value; })} />
             <ul className="space-y-2">
               {c.dishes.map((d, di) => <li key={di} className="grid grid-cols-[auto_1fr_auto_auto] items-start gap-2">
                 <div className="flex w-14 flex-wrap gap-0.5">
                   {d.images.length ? d.images.map((ix, k) => <img key={ix} src={images[ix]} alt="" className={`${k === 0 ? "h-14 w-14" : "h-6 w-6"} rounded-md object-cover`} />) : <div className="h-14 w-14 rounded-md bg-muted" />}
                 </div>
                 <div className="min-w-0 space-y-1">
-                  <Input value={d.name} onChange={(e) => upd((m) => { m.categories[ci].dishes[di].name = e.target.value; })} />
-                  <Input value={d.description} placeholder="Descrição" className="text-xs" onChange={(e) => upd((m) => { m.categories[ci].dishes[di].description = e.target.value; })} />
+                  <Input value={d.name} onChange={(e) => upd((m) => { const item = m.categories[ci]?.dishes[di]; if (item) item.name = e.target.value; })} />
+                  <Input value={d.description} placeholder="Descrição" className="text-xs" onChange={(e) => upd((m) => { const item = m.categories[ci]?.dishes[di]; if (item) item.description = e.target.value; })} />
                 </div>
-                <Input type="number" step="0.01" min="0" className="w-24" aria-label="Preço" value={d.price} onChange={(e) => upd((m) => { m.categories[ci].dishes[di].price = Number(e.target.value); })} />
-                <button aria-label="Remover produto" onClick={() => upd((m) => { m.categories[ci].dishes.splice(di, 1); })} className="mt-2 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                <Input type="number" step="0.01" min="0" className="w-24" aria-label="Preço" value={d.price} onChange={(e) => upd((m) => { const item = m.categories[ci]?.dishes[di]; if (item) item.price = Number(e.target.value); })} />
+                <button aria-label="Remover produto" onClick={() => upd((m) => { m.categories[ci]?.dishes.splice(di, 1); })} className="mt-2 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
               </li>)}
             </ul>
           </div>)}

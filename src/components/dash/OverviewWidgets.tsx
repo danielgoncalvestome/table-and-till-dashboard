@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -14,8 +14,9 @@ import {
   Clock,
   Flame,
   Users,
-  Utensils,
+  Utensils, Pin, ExternalLink, Copy, Pencil, Palette,
 } from "lucide-react";
+import { WidgetList } from "./WidgetList";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -45,6 +46,8 @@ import { formatPrice } from "@/lib/menu";
 import { ORDER_STATUSES, ORDER_STATUS_LABEL, type CartLine } from "@/lib/orders";
 import type { SectionId } from "@/lib/overview-layout";
 import { RoomWidget } from "./RoomWidget";
+import { DishGridWidget } from "./DishGridWidget";
+import { MENU_STAT_WIDGETS, MenuStatsWidget, type MenuStatId } from "./MenuStatsWidgets";
 
 export function useOverviewData() {
   const { restaurant: r, refresh } = useRestaurant();
@@ -95,7 +98,6 @@ export function useOverviewData() {
   });
   const { data: wait = [] } = useQuery({
     queryKey: ["waitlist", r.id],
-    refetchInterval: 20000,
     queryFn: async () =>
       (
         await supabase
@@ -252,7 +254,10 @@ export function useOverviewData() {
       .from("table_orders")
       .update({ status, updated_at: new Date().toISOString() })
       .eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     void ordersQuery.refetch();
     void qc.invalidateQueries({ queryKey: ["orders", r.id] });
   }
@@ -262,19 +267,28 @@ export function useOverviewData() {
       .from("table_orders")
       .update({ status: "cancelled", updated_at: new Date().toISOString() })
       .eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     void ordersQuery.refetch();
   }
-  async function flag(key: "published" | "booking_enabled" | "orders_enabled", v: boolean) {
-    const patch: { published?: boolean; booking_enabled?: boolean; orders_enabled?: boolean } = {};
+  async function flag(key: "published" | "booking_enabled" | "orders_enabled" | "takeaway_enabled" | "booking_require_confirmation", v: boolean) {
+    const patch: { published?: boolean; booking_enabled?: boolean; orders_enabled?: boolean; takeaway_enabled?: boolean; booking_require_confirmation?: boolean } = {};
     patch[key] = v;
     const { error } = await supabase.from("restaurants").update(patch).eq("id", r.id);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     refresh();
   }
   async function availability(id: string, v: boolean) {
     const { error } = await supabase.from("dishes").update({ available: v }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     void qc.invalidateQueries({ queryKey: ["catalog", r.id] });
   }
   return {
@@ -305,6 +319,7 @@ export function useOverviewData() {
     upcoming,
     intelligence,
     menuSummary: s,
+    menuEvents: events ?? [],
     popular,
     alerts,
     unverified,
@@ -377,7 +392,9 @@ function Capsule({
     </div>
   );
 }
-export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
+type WidgetNotification = { id: string | number; title: ReactNode; detail: ReactNode; icon?: typeof Users; to?: string; pinned?: boolean };
+
+export function OverviewWidget({ id, data: d, notifications, onPin }: { id: SectionId; data: Data; notifications: WidgetNotification[]; onPin?: (id: string | number) => void }) {
   const c = d.c;
   const [selectedOrder, setSelectedOrder] = useState<string | null>(null);
   const [orderOptionsOpen, setOrderOptionsOpen] = useState(false);
@@ -464,56 +481,40 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
         />
         {order ? (
           <>
-            <div className="min-h-0 flex-1 overflow-hidden">
-              <Button variant="ghost" className="live-order-highlight !h-auto w-full flex-col items-stretch !whitespace-normal text-left" onClick={() => { setSelectedOrder(order.id); setOrderOptionsOpen(true); }} aria-label={`${c.options} · ${orderLabel}`}>
-                <div className="mb-2 flex items-center gap-1.5">
-                  <span
-                    className={`status-dot status-${order.status === "new" ? "seated" : order.status === "ready" ? "free" : "reserved"}`}
-                  />
-                  <strong className="min-w-0 flex-1 truncate text-sm">
-                    {orderLabel}
-                  </strong>
-                  <span className="text-[10px] text-muted-foreground">
-                    {Math.max(0, Math.floor((d.now - Date.parse(order.created_at)) / 60000))} min
-                  </span>
-                </div>
-                <ul className="space-y-1 text-xs">
-                  {(order.items as CartLine[]).map((line, i) => (
-                    <li key={i}>
-                      {line.qty} × {line.name}
-                      {line.note && (
-                        <span className="block text-muted-foreground">{line.note}</span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-2 text-xs font-semibold text-muted-foreground">
-                  {formatPrice(Number(order.total))}
-                </p>
-              </Button>
-              <div className="mt-1 divide-y">
-                {d.openOrders
-                  .filter((o) => o.id !== order.id)
-                  .map((o) => (
-                    <Button
-                      variant="ghost"
-                      key={o.id}
-                      className="!h-auto w-full justify-start gap-2 px-1 py-2.5"
-                      onClick={() => { setSelectedOrder(o.id); setOrderOptionsOpen(true); }}
-                    >
-                      <span
-                        className={`status-dot status-${o.status === "new" ? "seated" : o.status === "ready" ? "free" : "reserved"}`}
-                      />
-                      <span className="flex-1 text-left text-xs font-semibold">
-                        {o.order_type === "takeaway" ? "Take-away" : `${c.table} ${o.table_label}`}
-                      </span>
-                      <span className="text-[10px] text-muted-foreground">
-                        {Math.floor((d.now - Date.parse(o.created_at)) / 60000)} min
-                      </span>
-                    </Button>
-                  ))}
-              </div>
-            </div>
+            <WidgetList className="order-stack" rowHeight={210}>
+              {[order, ...d.openOrders.filter((o) => o.id !== order.id)].map((o, index) => {
+                const label = o.order_type === "takeaway" ? "Take-away" : `${c.table} ${o.table_label}`;
+                return (
+                  <div key={o.id} className={`order-glass-card${index ? " is-behind" : ""}`} style={{ "--i": Math.min(index, 3), zIndex: 20 - Math.min(index, 19) } as CSSProperties}>
+                  {/* Panel buttons are always unfilled, so the glass sits on the wrapper and the button only takes the click. */}
+                  <button
+                    type="button"
+                    onClick={() => { setSelectedOrder(o.id); setOrderOptionsOpen(true); }}
+                    aria-label={`${c.options} · ${label}`}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <span className={`status-dot status-${o.status === "new" ? "seated" : o.status === "ready" ? "free" : "reserved"}`} />
+                      <strong className={`min-w-0 flex-1 truncate ${index ? "text-xs" : "text-sm"}`}>{label}</strong>
+                      <span className="text-[10px] text-muted-foreground">{Math.max(0, Math.floor((d.now - Date.parse(o.created_at)) / 60000))} min</span>
+                    </span>
+                    {index === 0 && (
+                      <>
+                        <ul className="mt-2 space-y-1 text-xs">
+                          {(o.items as CartLine[]).map((line, i) => (
+                            <li key={i}>
+                              {line.qty} × {line.name}
+                              {line.note && <span className="block text-muted-foreground">{line.note}</span>}
+                            </li>
+                          ))}
+                        </ul>
+                        <p className="mt-2 text-xs font-semibold text-muted-foreground">{formatPrice(Number(o.total))}</p>
+                      </>
+                    )}
+                  </button>
+                  </div>
+                );
+              })}
+            </WidgetList>
             <Dialog open={orderOptionsOpen} onOpenChange={setOrderOptionsOpen}>
               <DialogContent className="max-w-sm">
                 <div className="flex items-center gap-2 pr-8">
@@ -521,7 +522,7 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
                   <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{ORDER_STATUS_LABEL[d.lang][order.status as keyof typeof ORDER_STATUS_LABEL.pt] ?? order.status}</span>
                   {(() => { const i = ORDER_STATUSES.indexOf(order.status as (typeof ORDER_STATUSES)[number]); const next = i >= 0 && i < ORDER_STATUSES.length - 2 ? ORDER_STATUSES[i + 1] : null; return next && canAccess(d.r.role, d.r.permissions, "orders") ? <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" aria-label={ORDER_STATUS_LABEL[d.lang][next as keyof typeof ORDER_STATUS_LABEL.pt]} title={ORDER_STATUS_LABEL[d.lang][next as keyof typeof ORDER_STATUS_LABEL.pt]} onClick={() => void d.setStatus(order.id, next)}><ChevronRight className="h-4 w-4" /></Button> : null; })()}
                 </div>
-                {order.order_type === "takeaway" && <div className="text-sm"><p className="font-medium">{order.customer_name}</p><a className="text-muted-foreground" href={`tel:${order.customer_phone ?? ''}`}>{order.customer_phone}</a></div>}
+                {order.order_type === "takeaway" && (order.customer_name || order.customer_phone) && <div className="text-sm">{order.customer_name && <p className="font-medium">{order.customer_name}</p>}{order.customer_phone && <a className="text-muted-foreground" href={`tel:${order.customer_phone}`}>{order.customer_phone}</a>}</div>}
                 <ul className="max-h-60 space-y-2 overflow-y-auto text-sm">{(order.items as CartLine[]).map((line, i) => <li key={i}>{line.qty} × {line.name}{line.note && <span className="block text-xs text-muted-foreground">{line.note}</span>}</li>)}</ul>
                 <p className="text-sm font-semibold">{formatPrice(Number(order.total))}</p>
                 {canAccess(d.r.role, d.r.permissions, "orders") && (
@@ -566,26 +567,52 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
         <WidgetTitle
           icon={Bell}
           title={c.alerts}
-          action={<span className="widget-counter">{d.alerts.length}</span>}
+          action={<span className="widget-counter">{notifications.length}</span>}
         />
-        <div className="min-h-0 flex-1 overflow-hidden">
-          {d.alerts.length ? (
-            d.alerts.map((a, i) => (
-              <Link key={i} to={a.to} className="operational-alert">
-                <span className={`alert-symbol tone-${a.tone}`}>
-                  <a.icon className="h-4 w-4" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <strong className="block text-xs font-semibold">{a.title}</strong>
-                  <span className="block text-[11px] text-muted-foreground">{a.detail}</span>
-                </span>
-                <ArrowUpRight className="h-3 w-3 shrink-0 text-muted-foreground" />
-              </Link>
-            ))
+        <WidgetList>
+          {notifications.length ? (
+            notifications.map((a) => {
+              const Icon = a.icon ?? Bell;
+              const tone = a.to === "/dashboard/reservations" ? "reserved" : a.to === "/dashboard/orders" ? "seated" : "neutral";
+              const body = (
+                <>
+                  <span className={`alert-symbol tone-${tone}`}>
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <strong className="block text-xs font-semibold">{a.title}</strong>
+                    <span className="block text-[11px] text-muted-foreground">{a.detail}</span>
+                  </span>
+                </>
+              );
+              const row = "flex min-w-0 flex-1 items-center gap-2";
+              const pinLabel = a.pinned ? c.unpin : c.pin;
+              return (
+                <div key={a.id} className="operational-alert">
+                  {a.to ? (
+                    <Link to={a.to} className={row}>
+                      {body}
+                    </Link>
+                  ) : (
+                    <div className={row}>{body}</div>
+                  )}
+                  <button
+                    type="button"
+                    title={pinLabel}
+                    aria-label={pinLabel}
+                    aria-pressed={!!a.pinned}
+                    onClick={() => onPin?.(a.id)}
+                    className={`grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors hover:bg-foreground/[0.08] hover:text-foreground ${a.pinned ? "text-foreground" : "text-muted-foreground"}`}
+                  >
+                    <Pin className={`h-3.5 w-3.5 ${a.pinned ? "fill-current" : ""}`} />
+                  </button>
+                </div>
+              );
+            })
           ) : (
             <Empty>{c.noAlerts}</Empty>
           )}
-        </div>
+        </WidgetList>
       </div>
     );
   if (id === "summary")
@@ -614,20 +641,18 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
     return (
       <div className="flex h-full min-h-0 flex-col">
         <WidgetTitle icon={Brain} title={c.intelligence} />
-        <div className="min-h-0 flex-1 overflow-hidden">
+        <WidgetList rowHeight={64}>
           {d.intelligence.length ? (
-            <ul className="space-y-3 text-xs">
-              {d.intelligence.map((text, i) => (
-                <li key={i} className="flex gap-2">
+              d.intelligence.map((text, i) => (
+                <div key={i} className="mb-3 flex gap-2 text-xs">
                   <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-chart-4" />
                   {text}
-                </li>
-              ))}
-            </ul>
+                </div>
+              ))
           ) : (
             <Empty icon={Brain}>{c.noData}</Empty>
           )}
-        </div>
+        </WidgetList>
       </div>
     );
   if (id === "popular")
@@ -661,8 +686,8 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
     return (
       <div className="flex h-full min-h-0 flex-col">
         <WidgetTitle icon={Utensils} title={c.menu} />
-        <div className="min-h-0 flex-1 overflow-hidden">
-          <p className="mb-3 text-2xl font-semibold tabular-nums">
+        <div className="menu-control min-h-0 flex-1 overflow-y-auto">
+          <p className="mb-2 text-2xl font-semibold tabular-nums">
             {d.dishes.length}
             <span className="ml-2 text-xs font-normal text-muted-foreground">
               {d.lang === "pt" ? "produtos" : "items"}
@@ -673,13 +698,15 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
               ["published", c.published, "menus"],
               ["booking_enabled", c.booking, "reservations"],
               ["orders_enabled", c.ordering, "orders"],
+              ["takeaway_enabled", "Take-away", "orders"],
+              ["booking_require_confirmation", d.lang === "pt" ? "Confirmação manual de reservas" : "Manual booking confirmation", "reservations"],
             ] as const
           ).map(([key, label, perm]) => (
             <label
               key={key}
-              className="flex items-center justify-between gap-2 border-t py-3 text-xs"
+              className="flex items-center justify-between gap-2 border-t py-2 text-xs"
             >
-              {label}
+              <span className="min-w-0 truncate">{label}</span>
               <Switch
                 checked={!!d.r[key]}
                 disabled={!canAccess(d.r.role, d.r.permissions, perm)}
@@ -687,14 +714,31 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
               />
             </label>
           ))}
+          <div className="menu-control-actions border-t pt-2">
+            <Button variant="ghost" size="sm" asChild><a href={`/r/${d.r.slug}`} target="_blank" rel="noreferrer"><ExternalLink />{d.lang === "pt" ? "Ver menu" : "View menu"}</a></Button>
+            <Button variant="ghost" size="sm" onClick={() => void navigator.clipboard.writeText(`${window.location.origin}/r/${d.r.slug}`).then(() => toast.success(d.lang === "pt" ? "Link copiado" : "Link copied"))}><Copy />{d.lang === "pt" ? "Copiar link" : "Copy link"}</Button>
+            {canAccess(d.r.role, d.r.permissions, "menus") && <>
+              <Button variant="ghost" size="sm" asChild><Link to="/dashboard/menus"><Pencil />{d.lang === "pt" ? "Editar menu" : "Edit menu"}</Link></Button>
+              <Button variant="ghost" size="sm" asChild><Link to="/dashboard/design"><Palette />Design</Link></Button>
+            </>}
+          </div>
         </div>
+      </div>
+    );
+  if ((MENU_STAT_WIDGETS as readonly string[]).includes(id))
+    return <MenuStatsWidget id={id as MenuStatId} data={d} title={c[id]} />;
+  if (id === "dishes")
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <WidgetTitle icon={Utensils} title={c.dishes} />
+        <DishGridWidget data={d} />
       </div>
     );
   if (id === "allergens" || id === "availability")
     return (
       <div className="flex h-full min-h-0 flex-col">
         <WidgetTitle icon={id === "allergens" ? AlertTriangle : Utensils} title={c[id]} />
-        <div className="min-h-0 flex-1 overflow-hidden">
+        <WidgetList rowHeight={46}>
           {(id === "allergens" ? d.unverified : d.dishes).map((dish) => (
             <div key={dish.id} className="flex items-center gap-2 border-b py-2.5 text-xs">
               {dish.image_url && (
@@ -718,8 +762,8 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
               )}
             </div>
           ))}
-          {id === "allergens" && !d.unverified.length && <Empty>{c.noAlerts}</Empty>}
-        </div>
+          {id === "allergens" && !d.unverified.length && <Empty>{c.allClear}</Empty>}
+        </WidgetList>
       </div>
     );
   const list =
@@ -729,7 +773,7 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <WidgetTitle icon={CalendarDays} title={c[id]} />
-      <div className="min-h-0 flex-1 overflow-hidden">
+      <WidgetList rowHeight={60}>
         {list.length ? (
           list.map((x) => (
             <div key={x.id} className="flex gap-2 border-b py-3">
@@ -748,7 +792,7 @@ export function OverviewWidget({ id, data: d }: { id: SectionId; data: Data }) {
         ) : (
           <Empty icon={Clock}>{id === "arrivals" ? c.emptyReservations : c.noSeated}</Empty>
         )}
-      </div>
+      </WidgetList>
     </div>
   );
 }

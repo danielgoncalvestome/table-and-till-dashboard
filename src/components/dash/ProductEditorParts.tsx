@@ -9,7 +9,7 @@ import { MOD_TEMPLATES, newGroup, priceWith, toggleSelection, uid, type Combo, t
 export type SavedTemplate = { id: string; name: string; data: ModGroup };
 const eur = (n: number) => n.toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 const parse = (v: string) => { const n = Number(v.replace(",", ".")); return Number.isFinite(n) && n >= 0 ? n : 0; };
-const reorder = <T,>(a: T[], from: number, to: number) => { const c = [...a]; const [x] = c.splice(from, 1); c.splice(to, 0, x); return c; };
+const reorder = <T,>(a: T[], from: number, to: number) => { const c = [...a]; const [x] = c.splice(from, 1); if (x === undefined) return c; c.splice(to, 0, x); return c; };
 
 function PriceInput({ value, onChange, label }: { value: number; onChange: (n: number) => void; label: string }) {
   const [txt, setTxt] = useState(value ? String(value).replace(".", ",") : "");

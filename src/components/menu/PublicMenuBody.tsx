@@ -24,7 +24,7 @@ export const noEuro = (v: string) => v.replace(/\s*€\s*/g, "").trim();
 export function isDarkColor(hex?: string | null) {
   const h = (hex ?? "").replace("#", "");
   if (h.length < 6) return false;
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  const [r = 0, g = 0, b = 0] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.45;
 }
 
@@ -98,7 +98,7 @@ export function PublicMenuBody(p: {
         <div className="mx-auto flex max-w-4xl items-center gap-2 px-3 py-2">
           <MenuElement id="search" styles={r.text_styles}><button data-menu-edit="search" style={textStyle(r.text_styles, "search")} aria-label={u.search} onClick={() => p.setSearchOpen(!p.searchOpen)} className="grid h-8 w-8 shrink-0 place-items-center rounded-full"><Search className="h-4 w-4" /></button></MenuElement>
           <div className="flex min-w-0 flex-1 gap-5 overflow-x-auto py-1 text-xs font-semibold uppercase tracking-wider">
-            {p.cats.map((c) => (
+            {p.cats.filter((c) => menuText(r.text_styles, `category:${c.id}`, tr(c.name, c.name_i18n, lang)).trim()).map((c) => (
               <MenuElement key={`nav:${c.id}`} id={`nav:${c.id}`} styles={r.text_styles}><a key={c.id} href={`#c-${c.id}`} onClick={() => p.onTrack("category_view", { category_id: c.id, lang })} className="whitespace-nowrap opacity-70 hover:opacity-100" data-menu-edit={`nav:${c.id}`} style={textStyle(r.text_styles, `nav:${c.id}`)}>{menuText(r.text_styles, `nav:${c.id}`, menuText(r.text_styles, `category:${c.id}`, tr(c.name, c.name_i18n, lang)))}</a></MenuElement>
             ))}
           </div>
@@ -125,7 +125,7 @@ export function PublicMenuBody(p: {
           if (p.ql && list.length === 0) return null;
           return (
             <section key={c.id} id={`c-${c.id}`} data-menu-edit={`section:${c.id}`} style={textStyle(r.text_styles, `section:${c.id}`)} className="scroll-mt-14 pt-8">
-              <MenuElement key={`category:${c.id}`} id={`category:${c.id}`} styles={r.text_styles}><h2 className="text-2xl" data-menu-edit={`category:${c.id}`} style={{ fontFamily: "var(--m-font)", ...textStyle(r.text_styles, `category:${c.id}`) }}>{menuText(r.text_styles, `category:${c.id}`, tr(c.name, c.name_i18n, lang))}</h2></MenuElement>
+              {menuText(r.text_styles, `category:${c.id}`, tr(c.name, c.name_i18n, lang)).trim() && <MenuElement key={`category:${c.id}`} id={`category:${c.id}`} styles={r.text_styles}><h2 className="text-2xl" data-menu-edit={`category:${c.id}`} style={{ fontFamily: "var(--m-font)", ...textStyle(r.text_styles, `category:${c.id}`) }}>{menuText(r.text_styles, `category:${c.id}`, tr(c.name, c.name_i18n, lang))}</h2></MenuElement>}
               <div data-menu-products className="mt-4 grid grid-cols-2 gap-x-5 gap-y-8">
                 {list.map((d) => {
                   const rt = p.ratingOf(d.id);

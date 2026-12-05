@@ -10,7 +10,7 @@ const LEGACY_PLANS: Plan[] = [
   { priceId: 'menutap_9_monthly', productId: 'menutap_9', cents: 2490, name: 'Business', devices: 9, reservations: false },
   { priceId: 'menutap_16_monthly', productId: 'menutap_16', cents: 3990, name: 'Enterprise', devices: 16, reservations: false },
 ];
-export const MONTHLY_PRICE_ID = PLANS[0].priceId;
+export const MONTHLY_PRICE_ID = PLANS[0]?.priceId ?? "menutap_monthly";
 export const BILLING_QUANTITY = 1;
 export const MIN_PLAN_CENTS = 100;
 export const MAX_PLAN_CENTS = 100000;

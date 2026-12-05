@@ -37,12 +37,12 @@ const Sub = ({ plan = '—', email = '—', status = '—', environment = 'live'
 
 export const contactAlert = {
   component: Contact, to: OWNER, displayName: 'Aviso: mensagem de contacto',
-  subject: (d: Record<string, any>) => `Nova mensagem de contacto — ${d.name ?? ''}`,
+  subject: (d: Record<string, any>) => `Nova mensagem de contacto — ${d["name"] ?? ''}`,
   previewData: { name: 'Ana Silva', email: 'ana@exemplo.pt', message: 'Olá, gostava de saber mais.' },
 } satisfies TemplateEntry
 
 export const subscriptionAlert = {
   component: Sub, to: OWNER, displayName: 'Aviso: nova subscrição',
-  subject: (d: Record<string, any>) => `Nova subscrição — ${d.plan ?? ''}`,
+  subject: (d: Record<string, any>) => `Nova subscrição — ${d["plan"] ?? ''}`,
   previewData: { plan: 'Gestão e Reservas', email: 'espaco@exemplo.pt', status: 'active', environment: 'live' },
 } satisfies TemplateEntry

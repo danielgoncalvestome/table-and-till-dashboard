@@ -12,7 +12,7 @@ describe("modifiers", () => {
   });
   it("required groups need at least one choice and drop empty groups", () => {
     const [s] = sanitizeGroups([{ ...g, required: true, min: 0 }, { name: "Vazio", options: [] }]);
-    expect(s.min).toBe(1);
+    expect(s?.min).toBe(1);
     expect(sanitizeGroups([{ name: "Vazio", options: [] }])).toEqual([]);
   });
   it("combo without steps is not saved", () => {

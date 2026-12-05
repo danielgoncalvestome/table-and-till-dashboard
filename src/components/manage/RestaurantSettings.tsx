@@ -17,7 +17,7 @@ import { entriesFromWeek, normalizeHoursEntries, weekFromEntries } from "@/lib/v
 export function RestaurantSettings({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useI18n();
   const { restaurant: r, refresh } = useRestaurant();
-  const [f, setF] = useState({ name: r.name, description: r.description ?? "", descEn: (r.description_i18n as Record<string, string>)?.en ?? "", address: r.address ?? "", phone: r.phone ?? "", email: r.email ?? "", website: r.website ?? "", instagram_url: r.instagram_url ?? "", google_reviews_url: r.google_reviews_url ?? "", opening_hours: r.opening_hours ?? "", en: r.languages.includes("en") });
+  const [f, setF] = useState({ name: r.name, description: r.description ?? "", descEn: (r.description_i18n as Record<string, string>)?.["en"] ?? "", address: r.address ?? "", phone: r.phone ?? "", email: r.email ?? "", website: r.website ?? "", instagram_url: r.instagram_url ?? "", google_reviews_url: r.google_reviews_url ?? "", opening_hours: r.opening_hours ?? "", en: r.languages.includes("en") });
   const [week, setWeek] = useState(() => weekFromEntries(normalizeHoursEntries(r.hours), r.holiday_hours));
   const [weekOn, setWeekOn] = useState(() => normalizeHoursEntries(r.hours).length > 0 || r.holiday_hours != null);
   const first = useRef(true);
@@ -30,7 +30,10 @@ export function RestaurantSettings({ embedded = false }: { embedded?: boolean } 
   async function save() {
     const { descEn, en, ...rest } = f;
     const { error } = await supabase.from("restaurants").update({ ...rest, description_i18n: descEn ? { en: descEn } : {}, languages: en ? ["pt", "en"] : ["pt"], ...(weekOn ? { hours: entriesFromWeek(week).length ? entriesFromWeek(week) : null, holiday_hours: week.holidays } : {}) }).eq("id", r.id);
-    if (error) return toast.error(t("common.error"));
+    if (error) {
+      toast.error(t("common.error"));
+      return;
+    }
     await audit("restaurant.update", r.id);
     refresh();
   }

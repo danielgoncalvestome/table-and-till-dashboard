@@ -2,11 +2,12 @@ import {
   CalendarPlus,
   ChefHat,
   DoorOpen,
-  Receipt,
+  BrushCleaning,
   UtensilsCrossed,
   UserPlus,
   ShieldOff,
   Pause,
+  Maximize2,
   type LucideIcon,
 } from "lucide-react";
 export const MAX_DOCK_ACTIONS = 6;
@@ -19,6 +20,7 @@ export const DOCK_ACTION_IDS = [
   "waitlist",
   "block-table",
   "pause-room",
+  "room-mode",
 ] as const;
 export type DockActionId = (typeof DOCK_ACTION_IDS)[number];
 export type DockAction = {
@@ -57,7 +59,7 @@ export const DOCK_ACTIONS: DockAction[] = [
   {
     id: "release",
     label: "Libertar mesa",
-    icon: Receipt,
+    icon: BrushCleaning,
     color: "var(--dock-room)",
     plus: false,
     permission: "reservations",
@@ -93,6 +95,14 @@ export const DOCK_ACTIONS: DockAction[] = [
     color: "var(--dock-room)",
     plus: false,
     permission: "room_edit",
+  },
+  {
+    id: "room-mode",
+    label: "Modo Sala",
+    icon: Maximize2,
+    color: "var(--dock-room)",
+    plus: false,
+    permission: "reservations",
   },
 ];
 export const DEFAULT_DOCK_ACTIONS: DockActionId[] = ["new-order", "new-reservation", "seat"];

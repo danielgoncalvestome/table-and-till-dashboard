@@ -44,8 +44,8 @@ describe("analytics tracking", () => {
   it("sends the event row to the database instead of only building the query", () => {
     track("00000000-0000-4000-a000-000000000001", "menu_view", { lang: "pt", source: "qr" });
     expect(sent.rows).toHaveLength(1);
-    expect(sent.rows[0].table).toBe("analytics_events");
-    expect(sent.rows[0].row).toMatchObject({ event_type: "menu_view", lang: "pt", source: "qr" });
+    expect(sent.rows[0]?.table).toBe("analytics_events");
+    expect(sent.rows[0]?.row).toMatchObject({ event_type: "menu_view", lang: "pt", source: "qr" });
     // Regression guard: `void insert(...)` built the request but never ran it, so no view was ever stored.
     expect(sent.thenCalled).toBe(true);
   });
@@ -53,7 +53,22 @@ describe("analytics tracking", () => {
   it("cuts search text to 80 characters so the insert passes the database policy", () => {
     track("00000000-0000-4000-a000-000000000001", "search", { query: "x".repeat(200) });
     expect(sent.rows).toHaveLength(1);
-    expect(String(sent.rows[0].row.query)).toHaveLength(80);
+    expect(String(sent.rows[0]?.row["query"])).toHaveLength(80);
     expect(sent.thenCalled).toBe(true);
+  });
+});
+
+describe("categoryTabs", () => {
+  const title = (c: { id: string; name: string }) => c.name;
+  it("gives the unnamed default category no tab when it is alone", async () => {
+    const { categoryTabs } = await import("@/lib/menu");
+    const out = categoryTabs([{ id: "a", name: "" }], title, { rest: "Outros" });
+    expect(out.tabs).toEqual([]);
+    expect(out.unnamed.map((c) => c.id)).toEqual(["a"]);
+  });
+  it("keeps named tabs and groups unnamed categories under one shared tab", async () => {
+    const { categoryTabs } = await import("@/lib/menu");
+    const out = categoryTabs([{ id: "a", name: " " }, { id: "b", name: "Bebidas" }], title, { rest: "Outros" });
+    expect(out.tabs).toEqual([{ id: "b", label: "Bebidas" }, { id: "__rest", label: "Outros" }]);
   });
 });

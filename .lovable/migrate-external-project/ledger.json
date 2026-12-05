@@ -1,100 +1,25 @@
-[
-  {
-    "capability": "code",
-    "source": "uploaded update of existing Crumb app",
-    "outcome": "Merged 34 application source/test files; retained target dependency versions, credentials, generated clients and short-link protections; excluded generic Lovable favicon",
-    "status": "verified",
-    "next_action": "None for imported code update"
-  },
-  {
-    "capability": "schema",
-    "source": "uploaded update of existing Crumb app",
-    "outcome": "Added hours/holiday_hours and locked reschedule_reservation in current Cloud, preserving rows and permissions",
-    "status": "verified",
-    "next_action": "None for imported code update"
-  },
-  {
-    "capability": "records",
-    "source": "uploaded update of existing Crumb app",
-    "outcome": "preserve current project",
-    "status": "preserved",
-    "next_action": "No transfer: existing Cloud and integrations retained"
-  },
-  {
-    "capability": "auth identities",
-    "source": "uploaded update of existing Crumb app",
-    "outcome": "preserve current project",
-    "status": "preserved",
-    "next_action": "No transfer: existing Cloud and integrations retained"
-  },
-  {
-    "capability": "authorization",
-    "source": "uploaded update of existing Crumb app",
-    "outcome": "preserve current project",
-    "status": "preserved",
-    "next_action": "No transfer: existing Cloud and integrations retained"
-  },
-  {
-    "capability": "uploaded file bytes",
-    "source": "uploaded update of existing Crumb app",
-    "outcome": "preserve current project",
-    "status": "preserved",
-    "next_action": "No transfer: existing Cloud and integrations retained"
-  },
-  {
-    "capability": "external providers",
-    "source": "uploaded update of existing Crumb app",
-    "outcome": "preserve current project",
-    "status": "preserved",
-    "next_action": "No transfer: existing Cloud and integrations retained"
-  },
-  {
-    "capability": "public endpoints",
-    "source": "uploaded update of existing Crumb app",
-    "outcome": "preserve current project",
-    "status": "preserved",
-    "next_action": "No transfer: existing Cloud and integrations retained"
-  },
-  {
-    "capability": "callbacks",
-    "source": "uploaded update of existing Crumb app",
-    "outcome": "preserve current project",
-    "status": "preserved",
-    "next_action": "No transfer: existing Cloud and integrations retained"
-  },
-  {
-    "capability": "webhooks",
-    "source": "uploaded update of existing Crumb app",
-    "outcome": "preserve current project",
-    "status": "preserved",
-    "next_action": "No transfer: existing Cloud and integrations retained"
-  },
-  {
-    "capability": "schedules",
-    "source": "uploaded update of existing Crumb app",
-    "outcome": "preserve current project",
-    "status": "preserved",
-    "next_action": "No transfer: existing Cloud and integrations retained"
-  },
-  {
-    "capability": "secrets",
-    "source": "uploaded update of existing Crumb app",
-    "outcome": "preserve current project",
-    "status": "preserved",
-    "next_action": "No transfer: existing Cloud and integrations retained"
-  },
-  {
-    "capability": "cutover",
-    "source": "uploaded update of existing Crumb app",
-    "outcome": "preserve current project",
-    "status": "preserved",
-    "next_action": "No transfer: existing Cloud and integrations retained"
-  },
-  {
-    "capability": "verification",
-    "source": "uploaded update of existing Crumb app",
-    "outcome": "105 tests pass; authenticated wizard manual/AI hours, reservation create/read/update, collision denial and widget persistence verified; desktop/mobile and dark mode checked; temporary test venues removed",
-    "status": "verified",
-    "next_action": "None for imported code update"
-  }
-]
+{
+  "source": "code-archive: crumb-pt.zip",
+  "application": "Crumb restaurant digital menus, reservations, ordering and administration platform",
+  "capabilities": [
+    {"capability":"application code and all public, authenticated, dashboard and admin routes","source":"src/","outcome":"migrate","status":"code_migrated","next_action":"Verify signed-in dashboard, restaurant and admin workflows when an account is available."},
+    {"capability":"database schema, functions, triggers and row-level security","source":"drizzle/migrations/ and drizzle/schema.ts","outcome":"migrate","status":"verified","next_action":"All 36 original migrations applied; generated types and preview build verified."},
+    {"capability":"existing application records","source":"no record export in archive","outcome":"migrate","status":"pending","next_action":"Import filtered per-table CSV or JSON exports from the original database provider."},
+    {"capability":"existing auth users and original user IDs","source":"no user export in archive","outcome":"migrate","status":"pending","next_action":"Import users from an export containing email addresses and original user IDs."},
+    {"capability":"authentication, profiles, roles, restaurant memberships and permissions","source":"src/routes/auth.tsx, src/routes/_authenticated/, schema and RLS","outcome":"migrate","status":"code_migrated","next_action":"Signed-out protection verified; signed-in account creation and protected CRUD remain unverified because temporary test-account sign-in was declined."},
+    {"capability":"first-login identity mapping for imported users","source":"required for future user import","outcome":"migrate","status":"pending","next_action":"Add server-controlled original-ID mapping when user exports are supplied; imported users must verify email and choose a new password."},
+    {"capability":"private menu image storage and uploaded file behavior","source":"menu-images storage code and access policies","outcome":"migrate","status":"code_migrated","next_action":"Bucket and policies recreated; verify an authenticated image upload when an account is available."},
+    {"capability":"original uploaded logos, dish photography and other stored files","source":"no original storage export in archive","outcome":"migrate","status":"pending","next_action":"Request original object exports if existing restaurant images must be migrated."},
+    {"capability":"Paddle checkout, subscriptions, customer portal and plan administration","source":"src/utils/payments.functions.ts, src/lib/paddle*, billing UI","outcome":"preserve","status":"code_migrated","next_action":"Verify test and live checkout after the retained Paddle credentials and publishable client token are configured; secure key request was declined."},
+    {"capability":"Paddle payment webhook and signature verification","source":"src/routes/api/public/payments/webhook.ts","outcome":"preserve","status":"code_migrated","next_action":"Unsigned requests return HTTP 400; configure signing secrets and update the endpoint URL in Paddle after publish."},
+    {"capability":"transactional and authentication email templates","source":"src/lib/email-templates/ and src/routes/lovable/email/","outcome":"preserve","status":"code_migrated","next_action":"Both owner templates render as HTML and plain text; configure notify.crumb.pt as the sender domain before verifying delivery."},
+    {"capability":"AI-assisted menu import","source":"src/components/admin/AiMenuImport.tsx and menu import server function","outcome":"preserve","status":"code_migrated","next_action":"Verify an admin-only import through Lovable AI Gateway when an admin account is available."},
+    {"capability":"public restaurant menus, reservations, table orders and contact submission endpoints","source":"src/routes/r.$slug.tsx, reservar route, ordering and contact functions","outcome":"migrate","status":"in_progress","next_action":"Public menu, dish detail, analytics and contact create/read/delete verified; booking and ordering need an enabled non-demo restaurant and signed-in setup."},
+    {"capability":"scheduled venue notifications and cron authentication","source":"venue alert schema, notification utilities and cron-auth.ts","outcome":"preserve","status":"code_migrated","next_action":"Data-driven alerts are preserved; no external cron target exists in the source, so no schedule cutover is required."},
+    {"capability":"analytics and audit events","source":"analytics_events, audit_logs and admin dashboards","outcome":"migrate","status":"in_progress","next_action":"Public menu and dish analytics writes verified; audit and private analytics views require an authenticated account."},
+    {"capability":"asset pointers and visual design","source":"src/assets/*.asset.json, styles.css and components","outcome":"migrate","status":"verified","next_action":"All 18 original assets transferred; homepage, login and public menu images load without browser or network errors."},
+    {"capability":"secrets and runtime configuration","source":"variable names only; sensitive files excluded","outcome":"preserve","status":"pending","next_action":"Configure retained Paddle keys, webhook secrets and publishable client token; secure request was declined."},
+    {"capability":"cutover and external callback URLs","source":"Paddle webhook, published application URL and sender domain","outcome":"preserve","status":"pending","next_action":"Publish, then update Paddle webhook/callback URLs and configure the retained email sender domain."},
+    {"capability":"verification","source":"source tests and representative business flows","outcome":"migrate","status":"in_progress","next_action":"Build passes with zero compatibility errors and all 151 tests pass; public browser flows verified, while signed-in and live provider checks remain pending."}
+  ]
+}

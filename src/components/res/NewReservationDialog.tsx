@@ -18,7 +18,7 @@ import { useBookingCopy } from "@/lib/i18n";
 import { bookingTimes, recommendedTable, tableAvailability } from '@/lib/reservation-availability';
 import type { Tables } from '@/integrations/supabase/types';
 
-type Props = { date: string; tableId?: string; walkin?: boolean; onClose: () => void };
+type Props = { date: string; tableId?: string | undefined; walkin?: boolean | undefined; onClose: () => void };
 const shiftDay = (date: string, days: number) => { const d = new Date(`${date}T12:00:00`); d.setDate(d.getDate() + days); return todayStr(d); };
 const roundedTime = () => { const d = new Date(Math.ceil(Date.now() / 1800000) * 1800000); return hhmm(d.toISOString()); };
 
@@ -50,7 +50,6 @@ function TableReservationDialog({ date, tableId, walkin = false, onClose }: Prop
   const [from, to] = dayRange(actualDate);
   const availability = useQuery({
     queryKey: ['booking-availability', r.id, actualDate],
-    refetchInterval: 10000,
     refetchOnWindowFocus: true,
     queryFn: async () => {
       const bufferStart = new Date(Date.parse(from) - r.buffer_minutes * 60000).toISOString();
@@ -66,11 +65,6 @@ function TableReservationDialog({ date, tableId, walkin = false, onClose }: Prop
       return { zones: zones.data, tables: tables.data, reservations: reservations.data };
     },
   });
-  useEffect(() => {
-    const channel = supabase.channel(`booking-form-${r.id}`).on('postgres_changes', { event: '*', schema: 'public', table: 'reservations', filter: `restaurant_id=eq.${r.id}` }, () => { void qc.invalidateQueries({ queryKey: ['booking-availability', r.id] }); }).subscribe();
-    return () => { void supabase.removeChannel(channel); };
-  }, [qc, r.id]);
-
   const zones = availability.data?.zones ?? [];
   const tables = availability.data?.tables ?? [];
   const reservations = availability.data?.reservations ?? [];

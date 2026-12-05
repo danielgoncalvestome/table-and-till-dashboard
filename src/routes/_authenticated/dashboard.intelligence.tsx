@@ -9,7 +9,7 @@ import { fetchEvents, summarize } from "@/lib/analytics";
 import { fetchOrders, summarizeOrders } from "@/lib/insights";
 import { formatPrice } from "@/lib/menu";
 import { supabase } from "@/integrations/supabase/client";
-import { PageTitle, Panel, Stat } from "@/components/dash/ui";
+import { Panel, Stat } from "@/components/dash/ui";
 
 const META = "Matriz de engenharia de menu: popularidade, preço, avaliações e oportunidades por produto.";
 export const Route = createFileRoute("/_authenticated/dashboard/intelligence")({
@@ -48,7 +48,7 @@ function Intelligence() {
     });
     const avgPop = list.length ? list.reduce((a, x) => a + x.pop, 0) / list.length : 0;
     const prices = list.map((x) => x.price).sort((a, b) => a - b);
-    const medPrice = prices.length ? prices[Math.floor(prices.length / 2)] : 0;
+    const medPrice = prices.length ? (prices[Math.floor(prices.length / 2)] ?? 0) : 0;
     const maxPop = Math.max(1, ...list.map((x) => x.pop)), maxPrice = Math.max(1, ...prices);
     return list.map((x) => {
       const quad: Q = x.pop >= avgPop ? (x.price >= medPrice ? "star" : "plow") : x.price >= medPrice ? "puzzle" : "dog";
@@ -76,9 +76,8 @@ function Intelligence() {
 
   return (
     <div className="space-y-6">
-      <PageTitle icon={Brain} title="Menu Intelligence" sub="Descubra que produtos brilham, quais precisam de atenção e onde está o próximo euro."
-        action={<div className="flex rounded-full border bg-card p-1 shadow-sm">{[7, 30, 90].map((d) => (
-          <button key={d} onClick={() => setDays(d)} className={`rounded-full px-3 py-1 text-xs font-medium transition ${days === d ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{d} dias</button>))}</div>} />
+      <div className="flex justify-end"><div className="flex rounded-full border bg-card p-1 shadow-sm">{[7, 30, 90].map((d) => (
+          <button key={d} onClick={() => setDays(d)} className={`rounded-full px-3 py-1 text-xs font-medium transition ${days === d ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{d} dias</button>))}</div></div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat icon={Brain} label="Saúde do menu" value={`${health}/100`} />
@@ -105,10 +104,10 @@ function Intelligence() {
               <XAxis type="number" dataKey="pop" name="Procura" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" />
               <YAxis type="number" dataKey="price" name="Preço" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" />
               <ZAxis type="number" dataKey="orders" range={[60, 400]} />
-              <ReferenceLine x={rows[0].avgPop} stroke="var(--muted-foreground)" strokeDasharray="4 4" />
-              <ReferenceLine y={rows[0].medPrice} stroke="var(--muted-foreground)" strokeDasharray="4 4" />
+              <ReferenceLine x={rows[0]?.avgPop ?? 0} stroke="var(--muted-foreground)" strokeDasharray="4 4" />
+              <ReferenceLine y={rows[0]?.medPrice ?? 0} stroke="var(--muted-foreground)" strokeDasharray="4 4" />
               <Tooltip cursor={{ strokeDasharray: "3 3" }} content={({ payload }) => { const x = payload?.[0]?.payload; return x ? (
-                <div className="rounded-lg border bg-popover px-3 py-2 text-xs shadow-md"><p className="font-semibold">{x.name}</p><p>{formatPrice(x.price)} · {x.views} vistas · {x.orders} pedidos</p><p className="text-muted-foreground">{QUAD[x.quad as Q].label}</p></div>) : null; }} />
+                <div className="rounded-lg border bg-popover px-3 py-2 text-xs shadow-md"><p className="font-semibold">{x.name}</p><p>{formatPrice(x.price)} · {x.views} vistas · {x.orders} pedidos</p><p className="text-muted-foreground">{QUAD[x.quad as Q]?.label ?? ""}</p></div>) : null; }} />
               <Scatter data={focus ? rows.filter((x) => x.quad === focus) : rows} onClick={(d) => setSel((d as unknown as { id: string }).id)} className="cursor-pointer">
                 {(focus ? rows.filter((x) => x.quad === focus) : rows).map((x) => <Cell key={x.id} fill={QUAD[x.quad].color} fillOpacity={sel && sel !== x.id ? 0.35 : 0.85} />)}
               </Scatter>

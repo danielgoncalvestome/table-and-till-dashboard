@@ -97,7 +97,7 @@ export function DishDetail({ dish: d, data, lang, onOpen, onRated, onClose, prev
         </div>
         {recs.length > 0 && (
           <div className="mt-6 border-t border-[var(--m-primary)]/15 pt-4">
-            <p className="text-xs font-semibold uppercase tracking-wider opacity-70">{tr(recs[0].rec.label, recs[0].rec.label_i18n, lang) || u.pairs}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider opacity-70">{tr(recs[0]?.rec.label ?? "", recs[0]?.rec.label_i18n ?? {}, lang) || u.pairs}</p>
             <div className="mt-3 grid grid-cols-2 gap-3">
               {recs.map(({ dish }) => dish ? (
                 <button key={dish.id} onClick={() => onOpen(dish)} className="flex items-center gap-2 text-left">

@@ -1277,6 +1277,48 @@ export type Database = {
           },
         ]
       }
+      support_messages: {
+        Row: {
+          body: string
+          created_at: string
+          from_support: boolean
+          id: string
+          image_path: string | null
+          read_at: string | null
+          restaurant_id: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          from_support?: boolean
+          id?: string
+          image_path?: string | null
+          read_at?: string | null
+          restaurant_id: string
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          from_support?: boolean
+          id?: string
+          image_path?: string | null
+          read_at?: string | null
+          restaurant_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_messages_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       table_links: {
         Row: {
           created_at: string
@@ -1472,17 +1514,20 @@ export type Database = {
       venue_notification_preferences: {
         Row: {
           intelligence_enabled: boolean
+          options: NonNullable<Json>
           restaurant_id: string
           statistics_enabled: boolean
         }
         ComputedFields: never
         Insert: {
           intelligence_enabled?: boolean
+          options?: NonNullable<Json>
           restaurant_id: string
           statistics_enabled?: boolean
         }
         Update: {
           intelligence_enabled?: boolean
+          options?: NonNullable<Json>
           restaurant_id?: string
           statistics_enabled?: boolean
         }
@@ -1689,6 +1734,10 @@ export type Database = {
         Returns: boolean
       }
       is_true_owner: { Args: { _restaurant_id: string }; Returns: boolean }
+      mark_support_read: {
+        Args: { _as_support: boolean; _restaurant_id: string }
+        Returns: undefined
+      }
       move_reservation: {
         Args: { _id: string; _table_id: string }
         Returns: undefined
@@ -1801,6 +1850,15 @@ export type Database = {
       }
       staff_place_order: {
         Args: { _items: Json; _table_id: string }
+        Returns: string
+      }
+      staff_place_takeaway: {
+        Args: {
+          _items: Json
+          _name?: string
+          _phone?: string
+          _restaurant_id: string
+        }
         Returns: string
       }
       submit_floor_plan: { Args: { _restaurant_id: string }; Returns: number }

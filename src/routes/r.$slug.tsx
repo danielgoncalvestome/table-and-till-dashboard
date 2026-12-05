@@ -14,6 +14,8 @@ import { TableOrdering } from "@/components/orders/TableOrdering";
 import { mediaUrl, menuText, textStyle } from "@/lib/text-styles";
 import { MenuContacts, MenuLanguageSwitch, MenuTabs } from "@/components/menu/MenuPublicControls";
 import { MenuLayoutView } from "@/components/menu/MenuLayouts";
+import { MenuBookingFab } from "@/components/menu/MenuBookingFab";
+import { bookingFabOn } from "@/lib/menu-design";
 import { GoogleG, PublicMenuBody, UI, noEuro } from "@/components/menu/PublicMenuBody";
 
 const HERO_H = 140;
@@ -71,7 +73,7 @@ export function PublicMenu({ slug }: { slug: string }) {
     if (!tracked.current) {
       tracked.current = true;
       const src = new URLSearchParams(window.location.search).get("src") ?? undefined;
-      track(data.r.id, "menu_view", { lang: pick, source: src });
+      track(data.r.id, "menu_view", { lang: pick, ...(src ? { source: src } : {}) });
     }
   }, [data]);
 
@@ -126,7 +128,7 @@ export function PublicMenu({ slug }: { slug: string }) {
     setCart((c) => {
       const i = c.findIndex((l) => l.dish_id === d.id);
       if (i < 0) return [...c, { dish_id: d.id, name: tr(d.name, d.name_i18n, lang), price: Number(d.promo_price ?? d.price), qty: 1, note: "" }];
-      const n = [...c]; n[i] = { ...n[i], qty: n[i].qty + 1 }; return n;
+      const n = [...c]; const current = n[i]; if (!current) return c; n[i] = { ...current, qty: current.qty + 1 }; return n;
     });
   }
 
@@ -148,7 +150,7 @@ export function PublicMenu({ slug }: { slug: string }) {
   const layout = layoutOf(r.template);
   const contacts = <MenuContacts r={r} lang={lang} onTrack={(event) => track(r.id, event, { lang })} />;
   const langSwitch = <MenuLanguageSwitch r={r} lang={lang} onChange={changeLang} />;
-  const menuTabs = <MenuTabs r={r} menus={data.menus} lang={lang} activeId={activeMenu?.id} onChange={setMenuId} />;
+  const menuTabs = <MenuTabs r={r} menus={data.menus} lang={lang} {...(activeMenu?.id ? { activeId: activeMenu.id } : {})} onChange={setMenuId} />;
 
   return (
     <div style={style} className="public-menu min-h-screen bg-[var(--m-bg)] text-[var(--m-primary)] antialiased">
@@ -169,6 +171,7 @@ export function PublicMenu({ slug }: { slug: string }) {
         />
       )}
 
+      {r.booking_enabled && bookingFabOn(r.text_styles) && <MenuBookingFab slug={slug} lang={lang} styles={r.text_styles} />}
       <TableOrdering slug={slug} options={r.order_options} cart={cart} setCart={setCart} lang={lang} style={style} />
       {open && (
         <div style={style} className="fixed inset-0 z-50 overflow-y-auto bg-[var(--m-bg)] text-[var(--m-primary)]" role="dialog" aria-modal="true">

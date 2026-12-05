@@ -4,11 +4,12 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -24,7 +25,7 @@ function NotFoundComponent() {
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Página não encontrada</h2>
         <div className="mt-6">
-          <Link to="/" search={{ p: undefined }} className="inline-flex items-center justify-center rounded-md bg-primary px-6 py-4">
+          <Link to="/" search={{}} className="inline-flex items-center justify-center rounded-md bg-primary px-6 py-4">
             <img src={logoLight.url} alt="Crumb" className="h-10 w-auto" />
           </Link>
         </div>
@@ -104,9 +105,29 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** Fades each newly opened page in. The panel animates its own content, so moving between its
+ *  pages counts as one screen here. Opacity only: a transform would displace fixed bars and overlays. */
+function usePageOpenAnimation() {
+  // The page on screen, not the destination still loading: the fade must start with the new page.
+  const screen = useRouterState({
+    select: (s) => {
+      const shown = s.matches[s.matches.length - 1]?.pathname ?? s.location.pathname;
+      return /^\/dashboard(\/(?!new\/?$)|$)/.test(shown) ? "/dashboard" : shown;
+    },
+  });
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    // The first screen fades in from CSS as it paints; replaying it after hydration would flash.
+    if (first.current) { first.current = false; return; }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
+  }, [screen]);
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  usePageOpenAnimation();
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;

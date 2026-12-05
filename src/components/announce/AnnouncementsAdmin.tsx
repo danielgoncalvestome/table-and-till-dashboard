@@ -22,13 +22,22 @@ export function AnnouncementsAdmin({ restaurants }: { restaurants: R[] }) {
   const { data: list } = useQuery({ queryKey: ["admin-announcements"], queryFn: async () => (await supabase.from("announcements").select("*, announcement_reads(user_id)").order("created_at", { ascending: false })).data ?? [] });
 
   async function send() {
-    if (!title.trim()) return toast.error("Escreva um título.");
-    if (!all && !sel.length) return toast.error("Escolha pelo menos um espaço.");
+    if (!title.trim()) {
+      toast.error("Escreva um título.");
+      return;
+    }
+    if (!all && !sel.length) {
+      toast.error("Escolha pelo menos um espaço.");
+      return;
+    }
     setBusy(true);
     const { data: u } = await supabase.auth.getUser();
-    const { error } = await supabase.from("announcements").insert({ title: title.trim(), subtitle: subtitle.trim() || null, body: body.trim() || null, target_all: all, restaurant_ids: all ? [] : sel, created_by: u.user?.id });
+    const { error } = await supabase.from("announcements").insert({ title: title.trim(), subtitle: subtitle.trim() || null, body: body.trim() || null, target_all: all, restaurant_ids: all ? [] : sel, created_by: u.user?.id ?? null });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success("Mensagem enviada. Aparece no próximo acesso ao painel.");
     setTitle(""); setSubtitle(""); setBody(""); setSel([]); setAll(true);
     qc.invalidateQueries({ queryKey: ["admin-announcements"] });

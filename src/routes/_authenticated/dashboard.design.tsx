@@ -12,6 +12,7 @@ import { PublicMenuBody, UI } from "@/components/menu/PublicMenuBody";
 import { DishDialog } from "@/components/dash/DishDialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import type { EditorContentActions } from "@/components/menu/MenuContentInspector";
+import { MenuBookingFabPreview } from "@/components/menu/MenuBookingFab";
 import { MenuVisualEditor } from "@/components/menu/MenuVisualEditor";
 import { BookingAppearance, BookingFirstStep } from "@/components/menu/BookingAppearance";
 import { BookingDesignEditor } from "@/components/menu/BookingDesignEditor";
@@ -21,7 +22,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n, useVisualDesignCopy, useCreativeEditorCopy, useProductDetailCopy, type Lang } from "@/lib/i18n";
 import { useRestaurant } from "@/lib/restaurant";
 import { isMenuActive, layoutOf, tr, uploadImage, type MenuLayout } from "@/lib/menu";
-import { recordDesign, undoDesign, redoDesign, type ContentPatch, type DesignContent, type DesignPair, type DesignHistory, type MenuDesign } from "@/lib/menu-design";
+import { bookingFabOn, recordDesign, undoDesign, redoDesign, type ContentPatch, type DesignContent, type DesignPair, type DesignHistory, type MenuDesign } from "@/lib/menu-design";
 import { todayStr } from "@/lib/reservations";
 
 export const Route = createFileRoute("/_authenticated/dashboard/design")({ head: () => ({ meta: [{ title: "Editor visual do menu — Crumb" }, { name: "description", content: "Personalize o seu menu digital diretamente na pré-visualização." }, { property: "og:title", content: "Editor visual do menu — Crumb" }, { property: "og:description", content: "Edite cores, textos, imagens e disposição do seu menu digital." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }), component: Design });
@@ -241,8 +242,9 @@ function LivePreview({ f, r, pt, data }: { f: F; r: Row; pt: boolean; data?: Pre
   const add = (dish: Row) => { if (dish.available) setQuantities((p) => ({ ...p, [dish.id]: (p[dish.id] ?? 0) + 1 })); };
   const remove = (dish: Row) => setQuantities((p) => ({ ...p, [dish.id]: Math.max(0, (p[dish.id] ?? 0) - 1) }));
   if (open) return <DishDetail key={open.id} dish={open} data={{ r: rr, dishes: src.dishes, ratings: src.ratings, recs: [] }} lang={lang} onClose={() => setOpen(null)} onOpen={setOpen} onRated={() => {}} preview />;
+  const fab = bookingFabOn(f.text_styles) ? <MenuBookingFabPreview lang={lang} styles={f.text_styles} /> : null;
   if (layout === "classic") {
-    return (
+    return (<>
       <PublicMenuBody
         r={rr} lang={lang} u={u}
         menus={src.menus} activeMenu={activeMenu} setMenuId={setMenuId}
@@ -254,21 +256,23 @@ function LivePreview({ f, r, pt, data }: { f: F; r: Row; pt: boolean; data?: Pre
         hoursEntries={normalizeHoursEntries(rr.hours)} holiday={rr.holiday_hours != null ? normalizeHolidayHours(rr.holiday_hours) : null}
         heroH={140} changeLang={() => {}} onTrack={() => {}}
       />
-    );
+      {fab}
+    </>);
   }
-  return (
+  return (<>
     <MenuLayoutView
       layout={layout as Exclude<MenuLayout, "classic">}
       r={rr} lang={lang} cats={cats} featured={featured} dishesOf={dishesOf}
       q={q} setQ={setQ} qtyOf={qtyOf} add={add} remove={remove} open={setOpen} ratingOf={ratingOf}
       langSwitch={<MenuLanguageSwitch r={rr} lang={lang} onChange={() => {}} />} contacts={<MenuContacts r={rr} lang={lang} />} menuTabs={<MenuTabs r={rr} menus={src.menus} lang={lang} activeId={activeMenu?.id} onChange={setMenuId} />} u={u}
     />
-  );
+    {fab}
+  </>);
 }
 
 function BookingPreview({ f, name, logoUrl, simple }: { f: F; name: string; logoUrl: string; simple: boolean }) {
-  const [party, setParty] = useState(2); const [date, setDate] = useState(todayStr()); const [time, setTime] = useState("20:00");
-  return <BookingAppearance f={f} name={name} logoUrl={logoUrl} onClose={() => {}}><BookingFirstStep preview suggestedTimes={f.booking_suggested_times} timeStyle={f.booking_time_style} party={party} date={date} minDate={todayStr()} partyMax={simple ? undefined : 30} onParty={setParty} onDate={setDate} onNext={() => {}} slots={["19:00", "19:30", "20:00", "20:30", "21:00", "21:30"]} selectedTime={time} onTime={setTime} /></BookingAppearance>;
+  const [party, setParty] = useState(2); const [date, setDate] = useState(todayStr()); const [time, setTime] = useState("");
+  return <BookingAppearance f={f} name={name} logoUrl={logoUrl} onClose={() => {}}><BookingFirstStep preview {...(f.booking_suggested_times ? { suggestedTimes: f.booking_suggested_times } : {})} {...(f.booking_time_style ? { timeStyle: f.booking_time_style } : {})} party={party} date={date} minDate={todayStr()} {...(simple ? {} : { partyMax: 30 })} onParty={setParty} onDate={setDate} onNext={() => {}} slots={["19:00", "19:30", "20:00", "20:30", "21:00", "21:30"]} selectedTime={time} onTime={setTime} /></BookingAppearance>;
 }
 
 function DetailPreview({ f, r, lang, data, selected, onSelect }: { f: F; r: Row; lang: Lang; data: PreviewData; selected: string; onSelect: (id: string) => void }) {

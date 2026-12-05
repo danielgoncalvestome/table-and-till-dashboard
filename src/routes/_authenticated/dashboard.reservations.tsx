@@ -13,8 +13,8 @@ import { isResSection, type ResSection } from "@/lib/reservation-sections";
 
 export const Route = createFileRoute("/_authenticated/dashboard/reservations")({
   head: () => ({ meta: [{ title: "Reservas e mesas — Crumb" }, { name: "description", content: "Gira reservas, mesas e zonas do espaço." }, { property: "og:title", content: "Reservas e mesas — Crumb" }, { property: "og:description", content: "Gira reservas, mesas e zonas do espaço." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
-  validateSearch: (s: Record<string, unknown>): { nova?: 1; tab?: ResSection | "settings" } => ({ ...(s.nova ? { nova: 1 as const } : {}), ...(s.tab === "settings" ? { tab: "settings" as const } : isResSection(s.tab) ? { tab: s.tab } : {}) }),
-  beforeLoad: ({ search }) => { if (search.tab === "tables") throw redirect({ to: "/dashboard/room", search: { manage: 1 }, replace: true }); if (search.tab === "settings") throw redirect({ to: "/dashboard/manage", search: { s: "reservations", checkout: undefined }, replace: true }); },
+  validateSearch: (s: Record<string, unknown>): { nova?: 1; tab?: ResSection | "settings" } => ({ ...(s["nova"] ? { nova: 1 as const } : {}), ...(s["tab"] === "settings" ? { tab: "settings" as const } : isResSection(s["tab"]) ? { tab: s["tab"] } : {}) }),
+  beforeLoad: ({ search }) => { if (search.tab === "tables") throw redirect({ to: "/dashboard/room", search: { manage: 1 }, replace: true }); if (search.tab === "settings") throw redirect({ to: "/dashboard/manage", search: { s: "reservations" }, replace: true }); },
   component: Reservations,
 });
 

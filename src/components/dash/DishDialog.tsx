@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database, Json } from "@/integrations/supabase/types";
 import { useI18n, useMenuEditorCopy } from "@/lib/i18n";
 import { MenuOptionalSection } from "./MenuOptionalSection";
 import { ALLERGENS, DIETARY, uploadImage } from "@/lib/menu";
@@ -46,7 +46,7 @@ export function DishDialog({ dish, cats, restaurantId, defaultCategoryId, open, 
     if (!open) return;
     if (dish) {
       const ni = dish.name_i18n as Record<string, string>; const di = dish.description_i18n as Record<string, string>;
-      setF({ name: dish.name, description: dish.description ?? "", nameEn: ni?.en ?? "", descEn: di?.en ?? "", price: String(dish.price), promo: dish.promo_price != null ? String(dish.promo_price) : "", image_url: dish.image_url ?? "", category_id: dish.category_id, allergens: dish.allergens, allergens_verified: dish.allergens_verified, dietary: dish.dietary, longDesc: dish.long_description ?? "", longDescEn: (dish.long_description_i18n as Record<string, string>)?.en ?? "", ingredients: dish.ingredients ?? "", ingredientsEn: (dish.ingredients_i18n as Record<string, string>)?.en ?? "", gallery: dish.gallery ?? [], featured: dish.featured, available: dish.available, prep: dish.prep_minutes?.toString() ?? "", calories: dish.calories?.toString() ?? "" });
+      setF({ name: dish.name, description: dish.description ?? "", nameEn: ni?.["en"] ?? "", descEn: di?.["en"] ?? "", price: String(dish.price), promo: dish.promo_price != null ? String(dish.promo_price) : "", image_url: dish.image_url ?? "", category_id: dish.category_id, allergens: dish.allergens, allergens_verified: dish.allergens_verified, dietary: dish.dietary, longDesc: dish.long_description ?? "", longDescEn: (dish.long_description_i18n as Record<string, string>)?.["en"] ?? "", ingredients: dish.ingredients ?? "", ingredientsEn: (dish.ingredients_i18n as Record<string, string>)?.["en"] ?? "", gallery: dish.gallery ?? [], featured: dish.featured, available: dish.available, prep: dish.prep_minutes?.toString() ?? "", calories: dish.calories?.toString() ?? "" });
     } else setF({ ...blank, category_id: defaultCategoryId });
     setRecs([]);
     setTag("");
@@ -75,18 +75,25 @@ export function DishDialog({ dish, cats, restaurantId, defaultCategoryId, open, 
     e.preventDefault();
     const price = Number(f.price.replace(",", "."));
     const promo = f.promo ? Number(f.promo.replace(",", ".")) : null;
-    if (!f.name.trim() || isNaN(price) || price < 0 || (promo !== null && (isNaN(promo) || promo < 0))) return toast.error(t("common.error"));
+    if (!f.name.trim() || isNaN(price) || price < 0 || (promo !== null && (isNaN(promo) || promo < 0))) {
+      toast.error(t("common.error"));
+      return;
+    }
     setBusy(true);
     const row = {
       restaurant_id: restaurantId, category_id: f.category_id, name: f.name.trim(), description: f.description || null,
       name_i18n: f.nameEn ? { en: f.nameEn } : {}, description_i18n: f.descEn ? { en: f.descEn } : {},
       price, promo_price: promo, image_url: f.image_url || null, allergens: f.allergens, allergens_verified: f.allergens_verified,
       dietary: f.dietary, long_description: f.longDesc.trim() || null, long_description_i18n: f.longDescEn ? { en: f.longDescEn } : {}, ingredients: f.ingredients.trim() || null, ingredients_i18n: f.ingredientsEn ? { en: f.ingredientsEn } : {}, gallery: f.gallery, featured: f.featured, available: f.available, prep_minutes: f.prep ? Number(f.prep) : null, calories: f.calories ? Number(f.calories) : null, updated_at: new Date().toISOString(),
-      modifiers: (modsOn ? sanitizeGroups(groups) : []) as unknown as Database["public"]["Tables"]["dishes"]["Insert"]["modifiers"],
-      combo: sanitizeCombo(combo) as unknown as Database["public"]["Tables"]["dishes"]["Insert"]["combo"],
+      modifiers: (modsOn ? sanitizeGroups(groups) : []) as unknown as NonNullable<Json>,
+      combo: (sanitizeCombo(combo) ?? null) as unknown as Json,
     };
     const res = dish ? await supabase.from("dishes").update(row).eq("id", dish.id).select("id").single() : await supabase.from("dishes").insert({ ...row, position: 999 }).select("id").single();
-    if (res.error) { setBusy(false); return toast.error(res.error.message); }
+    if (res.error) {
+      setBusy(false);
+      toast.error(res.error.message);
+      return;
+    }
     const id = res.data.id;
     await supabase.from("recommendations").delete().eq("dish_id", id);
     if (recs.length) await supabase.from("recommendations").insert(recs.map((rid) => ({ restaurant_id: restaurantId, dish_id: id, recommended_dish_id: rid, label: "Combina bem com", label_i18n: { en: "Pairs well with" } })));
@@ -97,9 +104,15 @@ export function DishDialog({ dish, cats, restaurantId, defaultCategoryId, open, 
   }
 
   const savedTemplate = async (g: ModGroup) => {
-    if (!g.name.trim()) return toast.error("Dá um nome ao grupo primeiro");
-    const { data, error } = await supabase.from("modifier_templates").insert({ restaurant_id: restaurantId, name: g.name.trim(), data: g as unknown as Database["public"]["Tables"]["modifier_templates"]["Insert"]["data"] }).select("id,name,data").single();
-    if (error) return toast.error(error.message);
+    if (!g.name.trim()) {
+      toast.error("Dá um nome ao grupo primeiro");
+      return;
+    }
+    const { data, error } = await supabase.from("modifier_templates").insert({ restaurant_id: restaurantId, name: g.name.trim(), data: g as unknown as NonNullable<Json> }).select("id,name,data").single();
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     setSaved((p) => [...p, { id: data.id, name: data.name, data: data.data as unknown as ModGroup }]); toast.success("Modelo guardado");
   };
   const deleteTemplate = async (id: string) => { await supabase.from("modifier_templates").delete().eq("id", id); setSaved((p) => p.filter((x) => x.id !== id)); };
@@ -130,13 +143,13 @@ export function DishDialog({ dish, cats, restaurantId, defaultCategoryId, open, 
               <div className="dish-essential-grid">
             <div className="dish-primary-photo min-w-0 space-y-2" role="group" aria-labelledby="dish-photo-label">
               <Label id="dish-photo-label" className="dish-field-label">{c.mainPhoto}</Label>
-              <ImageUploadField value={f.image_url || undefined} accept="image/jpeg,image/png,image/webp" disabled={busy} onFile={files => onFile(files?.[0])} onRemove={() => setF({...f,image_url:''})} hint="" />
+              <ImageUploadField value={f.image_url} accept="image/jpeg,image/png,image/webp" disabled={busy} onFile={files => onFile(files?.[0])} onRemove={() => setF({...f,image_url:''})} hint="" />
             </div>
             <div className="min-w-0 space-y-2.5">
               <div className="space-y-1.5"><Label htmlFor="dish-name" className="dish-field-label">{c.dishName}</Label><Input id="dish-name" autoFocus required value={f.name} onChange={e => setF({...f,name:e.target.value})} className="dish-name-input" /></div>
               <div className="dish-price-category-grid">
                 <div className="min-w-0 space-y-1.5"><Label htmlFor="dish-price" className="dish-field-label">{c.price}</Label><Input id="dish-price" required inputMode="decimal" value={f.price} onChange={e => setF({...f,price:e.target.value})} className="dish-compact-input" /></div>
-                <div className="min-w-0 space-y-1.5"><Label htmlFor="dish-category" className="dish-field-label">{t('dish.category')}</Label><Select value={f.category_id} onValueChange={category_id => setF({...f,category_id})}><SelectTrigger id="dish-category" data-selection="plain" className="dish-compact-select"><SelectValue placeholder={t('dish.category')} /></SelectTrigger><SelectContent className="dish-category-list" align="start" sideOffset={4}>{cats.map(cat => <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>)}</SelectContent></Select></div>
+                <div className="min-w-0 space-y-1.5"><Label htmlFor="dish-category" className="dish-field-label">{t('dish.category')}</Label><Select value={f.category_id} onValueChange={category_id => setF({...f,category_id})}><SelectTrigger id="dish-category" data-selection="plain" className="dish-compact-select"><SelectValue placeholder={t('dish.category')} /></SelectTrigger><SelectContent className="dish-category-list" align="start" sideOffset={4}>{cats.map(cat => <SelectItem key={cat.id} value={cat.id}>{cat.name.trim() || c.unnamedCategory}</SelectItem>)}</SelectContent></Select></div>
               </div>
               
             </div>
@@ -182,7 +195,7 @@ export function DishDialog({ dish, cats, restaurantId, defaultCategoryId, open, 
               </div><div><MenuOptionalSection title={c.promotion} icon={Sparkles} filled={!!f.promo}><div className="space-y-2"><Label htmlFor="dish-promo">{c.promo}</Label><Input id="dish-promo" inputMode="decimal" value={f.promo} onChange={e=>setF({...f,promo:e.target.value})} /></div></MenuOptionalSection>
             </div></section>}
           </div>
-          <aside className="product-editor-preview"><ProductPreview name={f.name} description={f.description} image={f.image_url || undefined} price={f.promo ? Number(f.promo.replace(",", ".")) || price : price} groups={modsOn ? groups : []} combo={combo} dishes={others.map(d => ({ id: d.id, name: d.name, price: Number(d.price), image_url: d.image_url }))} /></aside>
+          <aside className="product-editor-preview"><ProductPreview name={f.name} description={f.description} image={f.image_url} price={f.promo ? Number(f.promo.replace(",", ".")) || price : price} groups={modsOn ? groups : []} combo={combo} dishes={others.map(d => ({ id: d.id, name: d.name, price: Number(d.price), image_url: d.image_url }))} /></aside>
         </div>
         <footer className="flex shrink-0 items-center justify-end gap-2 border-t px-6 py-4"><Button type="button" variant="ghost" disabled={busy} onClick={onClose}>{t('common.cancel')}</Button><Button type="submit" variant="ghost" disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Check />}{busy ? c.saving : dish ? t('common.save') : c.create}</Button></footer>
       </form>

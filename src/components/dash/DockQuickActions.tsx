@@ -11,7 +11,8 @@ import { useDashboardCustomization } from "./DashboardCustomization";
 import { WorkspaceOperation } from "./WorkspaceOperations";
 import { useRestaurant } from "@/lib/restaurant";
 import { canAccess } from "@/lib/team-rules";
-import { useWorkspaceCopy } from "@/lib/i18n";
+import { useNavigate } from "@tanstack/react-router";
+import { useWorkspaceCopy, useRoomPageCopy } from "@/lib/i18n";
 import { bookingActionVisible } from '@/lib/booking-rules';
 
 export function QuickActionIcon({
@@ -113,7 +114,7 @@ export function QuickActionIcon({
           />
         </svg>
       ) : (
-        <Icon className="h-[56%] w-[56%]" strokeWidth={1.8} />
+        <Icon className={action.id === "waitlist" ? "h-[56%] w-[56%]" : "h-[68%] w-[68%]"} strokeWidth={1.8} />
       )}
       {action.plus && (
         <span className="dock-action-plus" style={{ backgroundColor: action.color }}>
@@ -128,6 +129,8 @@ export function DockQuickActions() {
   const { restaurant: r } = useRestaurant();
   const [open, setOpen] = useState<DockActionId | null>(null);
   const c = useWorkspaceCopy();
+  const pc = useRoomPageCopy();
+  const navigate = useNavigate();
   const labels = {
     "new-order": c.newOrder,
     "new-reservation": c.newReservation,
@@ -137,6 +140,7 @@ export function DockQuickActions() {
     waitlist: c.waitlist,
     "block-table": c.blockTable,
     "pause-room": c.pauseRoom,
+    "room-mode": pc.modeTitle,
   };
   return (
     <>
@@ -148,7 +152,7 @@ export function DockQuickActions() {
             key={id}
             variant="ghost"
             className="dock-item !h-auto !p-0 flex-col"
-            onClick={() => setOpen(id)}
+            onClick={() => (id === "room-mode" ? void navigate({ to: "/dashboard/room", search: { full: 1 } }) : setOpen(id))}
             title={labels[id]}
             aria-label={labels[id]}
           >
@@ -189,6 +193,7 @@ export function DockConfigurator() {
   } = useDashboardCustomization();
   const { restaurant: r } = useRestaurant();
   const c = useWorkspaceCopy();
+  const pc = useRoomPageCopy();
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!configOpen) return;
@@ -215,6 +220,7 @@ export function DockConfigurator() {
     waitlist: c.waitlist,
     "block-table": c.blockTable,
     "pause-room": c.pauseRoom,
+    "room-mode": pc.modeTitle,
   };
   return (
     <div ref={panel} className="dock-config-panel dock-mini" role="dialog" aria-label={c.customize}>
@@ -236,7 +242,7 @@ export function DockConfigurator() {
               <Button
                 key={action.id}
                 variant="ghost"
-                className="!h-auto min-w-0 flex-col gap-2 !px-1 !py-2"
+                className="!h-auto min-w-0 flex-col !justify-start gap-2 !px-1 !py-2"
                 data-selection="plain"
                 aria-pressed={actions.includes(action.id)}
                 aria-label={labels[action.id]}

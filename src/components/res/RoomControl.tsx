@@ -33,7 +33,7 @@ export function RoomControl({ onClose, onBook, onWaitlist }: { onClose: () => vo
   }, [onClose]);
   const toggleW = (id: WidgetId) => setWidgets((w) => { const n = w.includes(id) ? w.filter((x) => x !== id) : [...w, id]; localStorage.setItem(LS, JSON.stringify(n)); return n; });
 
-  const wait = useQuery({ queryKey: ["waitlist", r.id], refetchInterval: 20000, queryFn: async () => (await supabase.from("waitlist").select("*").eq("restaurant_id", r.id).eq("status", "waiting").order("created_at")).data ?? [] });
+  const wait = useQuery({ queryKey: ["waitlist", r.id], queryFn: async () => (await supabase.from("waitlist").select("*").eq("restaurant_id", r.id).eq("status", "waiting").order("created_at")).data ?? [] });
 
   const stats = useMemo(() => {
     const active = tables.filter((t) => t.active);
@@ -111,7 +111,7 @@ export function RoomControl({ onClose, onBook, onWaitlist }: { onClose: () => vo
               {stats.upcoming.length ? stats.upcoming.map((x) => <Row key={x.id} a={x.name} b={`Mesa ${label(x.table_id)} · ${x.party}p`} c={hhmm(x.starts_at)} />) : <Empty />}
             </Widget>}
             {widgets.includes("freeing") && <Widget icon={Hourglass} title="Ficam livres em breve" count={stats.freeing.length}>
-              {stats.freeing.length ? stats.freeing.map((x) => { const m = mins(x.ends_at); return <Row key={x.id} a={`Mesa ${label(x.table_id)}`} b={x.name} c={m >= 0 ? `${m} min` : "excedido"} tone={m < 0 ? "var(--destructive)" : undefined} />; }) : <Empty />}
+              {stats.freeing.length ? stats.freeing.map((x) => { const m = mins(x.ends_at); return <Row key={x.id} a={`Mesa ${label(x.table_id)}`} b={x.name} c={m >= 0 ? `${m} min` : "excedido"} {...(m < 0 ? { tone: "var(--destructive)" } : {})} />; }) : <Empty />}
             </Widget>}
             {widgets.includes("waitlist") && <Widget icon={Clock} title="Lista de espera" count={wait.data?.length ?? 0}>
               {wait.data?.length ? wait.data.slice(0, 6).map((w) => <Row key={w.id} a={w.name} b={`${w.party}p`} c={`${Math.max(0, Math.round((now - Date.parse(w.created_at)) / 60000))} min`} />) : <Empty />}

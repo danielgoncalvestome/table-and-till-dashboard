@@ -13,6 +13,7 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Too
 import { fetchOrders, fetchReservations, menuInsights, reservationInsights, summarizeOrders, summarizeReservations } from "@/lib/insights";
 import { STATUS_LABEL, type ResStatus } from "@/lib/reservations";
 import { formatPrice } from "@/lib/menu";
+import { buildReportPdf, type Report, type ReportSection } from "@/lib/analytics-report";
 
 function downloadCsv(rows: (string | number)[][], name: string) {
   const csv = "\uFEFF" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
@@ -64,7 +65,7 @@ function Analytics() {
     sec(t("ov.topDishes"), s.topDishes.map(([k, v]) => [dn(k), v]));
     sec(t("ov.topCats"), s.topCats.map(([k, v]) => [cn(k), v]));
     sec(t("an.hours"), s.hours.map((v, i) => [`${i}h`, v]));
-    sec(t("an.days"), s.days.map((v, i) => [WEEKDAYS[lang][i], v]));
+    sec(t("an.days"), s.days.map((v, i) => [WEEKDAYS[lang][i] ?? String(i), v]));
     sec(t("an.searches"), s.searches);
     sec(t("ov.langs"), s.langs.map(([k, v]) => [k.toUpperCase(), v]));
     sec(t("an.sources"), s.sources);
@@ -73,60 +74,6 @@ function Analytics() {
     rows.push([t("an.ratings")]);
     (ratings ?? []).forEach((x) => rows.push([dn(x.dish_id), Number(x.avg_stars).toFixed(1), Number(x.total)]));
     downloadCsv(rows, `crumb-${r.slug ?? "relatorio"}-${days}d.csv`);
-  };
-  const exportPdf = async () => {
-    const { jsPDF } = await import("jspdf");
-    const doc = new jsPDF({ unit: "mm", format: "a4" });
-    const W = 210, M = 16; let y = 20;
-    const ensure = (h: number) => { if (y + h > 282) { doc.addPage(); y = 20; } };
-    doc.setFillColor(24, 53, 43); doc.rect(0, 0, W, 34, "F");
-    doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(18);
-    doc.text(`${t("an.title")} — ${r.name}`, M, 16);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(10);
-    doc.text(`${pt ? `Últimos ${days} dias` : `Last ${days} days`} · ${new Date().toLocaleDateString(pt ? "pt-PT" : "en-GB")}`, M, 25);
-    y = 44; doc.setTextColor(32, 38, 34);
-    const stats: [string, number][] = [[t("ov.views"), s.views], [t("ov.sessions"), s.sessions], [`${t("an.recs")} · ${t("an.impr")}`, totalImpr], [`${t("an.recs")} · ${t("an.clicks")}`, totalClicks]];
-    const bw = (W - 2 * M - 9) / 4;
-    stats.forEach(([k, v], i) => {
-      const x = M + i * (bw + 3);
-      doc.setFillColor(246, 243, 236); doc.roundedRect(x, y, bw, 22, 2, 2, "F");
-      doc.setFontSize(8); doc.setTextColor(100, 110, 104); doc.text(doc.splitTextToSize(k, bw - 6), x + 3, y + 6);
-      doc.setFontSize(16); doc.setFont("helvetica", "bold"); doc.setTextColor(24, 53, 43); doc.text(String(v), x + 3, y + 18);
-      doc.setFont("helvetica", "normal");
-    });
-    y += 32;
-    const heading = (title: string) => { ensure(14); doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(24, 53, 43); doc.text(title, M, y); y += 6; doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(32, 38, 34); };
-    if (insights.length) {
-      heading(t("an.insights"));
-      insights.forEach((i) => { const l = doc.splitTextToSize(`• ${i}`, W - 2 * M); ensure(l.length * 4.5); doc.text(l, M, y); y += l.length * 4.5 + 1; });
-      y += 5;
-    }
-    const bars = (title: string, items: [string, number][]) => {
-      heading(title);
-      if (!items.length) { doc.setTextColor(120, 120, 120); doc.text(t("ov.noData"), M, y); y += 10; return; }
-      const max = Math.max(...items.map(([, v]) => v), 1);
-      items.forEach(([k, v]) => {
-        ensure(7);
-        doc.setTextColor(32, 38, 34); doc.text(doc.splitTextToSize(k, 70)[0], M, y + 3);
-        doc.setFillColor(230, 234, 228); doc.rect(M + 74, y, 90, 4, "F");
-        doc.setFillColor(24, 53, 43); doc.rect(M + 74, y, (90 * v) / max, 4, "F");
-        doc.text(String(v), W - M, y + 3, { align: "right" }); y += 6.5;
-      });
-      y += 6;
-    };
-    bars(t("ov.topDishes"), s.topDishes.slice(0, 10).map(([k, v]) => [dn(k), v]));
-    bars(t("ov.topCats"), s.topCats.slice(0, 10).map(([k, v]) => [cn(k), v]));
-    bars(t("an.days"), s.days.map((v, i) => [WEEKDAYS[lang][i], v]));
-    bars(t("an.hours"), s.hours.map((v, i) => [`${i}h`, v] as [string, number]).filter(([, v]) => v > 0));
-    bars(t("an.searches"), s.searches.slice(0, 10));
-    bars(t("ov.langs"), s.langs.map(([k, v]) => [k.toUpperCase(), v]));
-    bars(t("an.sources"), s.sources);
-    bars(pt ? "Reservas por dia da semana (pessoas)" : "Bookings by weekday (guests)", rs.days.map((v, i) => [WEEKDAYS[lang][i], v]));
-    bars(pt ? "Produtos mais pedidos" : "Most ordered items", os.topItems.slice(0, 10));
-    bars(t("an.ratings"), (ratings ?? []).map((x) => [`${dn(x.dish_id)} · ${Number(x.avg_stars).toFixed(1)}/5`, Number(x.total)] as [string, number]).sort((a, b) => b[1] - a[1]));
-    const n = doc.getNumberOfPages();
-    for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setFontSize(8); doc.setTextColor(140, 140, 140); doc.text(`Crumb · ${p}/${n}`, W - M, 292, { align: "right" }); }
-    doc.save(`crumb-${r.slug ?? "relatorio"}-${days}d.pdf`);
   };
   const pct = (x: number) => `${Math.round(x * 100)}%`;
   const hourData = Array.from({ length: 24 }, (_, h) => ({ h: String(h), menu: s.hours[h], reservas: rs.hours[h], pedidos: os.hours[h] })).filter((x, i) => i >= 8 || x.menu || x.reservas || x.pedidos);
@@ -140,6 +87,79 @@ function Analytics() {
   const avgStars = totalRatings ? (ratings ?? []).reduce((a, x) => a + Number(x.avg_stars) * Number(x.total), 0) / totalRatings : 0;
   const tip = { contentStyle: { background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, fontSize: 12 }, cursor: { fill: "var(--muted)" } };
   const axis = { stroke: "var(--muted-foreground)", fontSize: 10, tickLine: false, axisLine: false };
+
+  const exportPdf = async () => {
+    const none = t("ov.noData");
+    const hourCols = (k: "menu" | "reservas" | "pedidos") => hourData.map((x) => ({ label: `${x.h}h`, value: x[k] ?? 0 }));
+    const noRes = pt ? "Ainda sem reservas." : "No bookings yet.";
+    const noOrd = pt ? "Ainda sem pedidos." : "No orders yet.";
+    const notes = (lines: string[]): ReportSection[] => (lines.length ? [{ kind: "notes", title: t("an.insights"), lines }] : []);
+    const unnamed = pt ? "Sem nome" : "Unnamed";
+    const byTab: Record<typeof tab, Pick<Report, "title" | "stats" | "sections">> = {
+      menu: {
+        title: "Menu",
+        stats: [
+          { label: t("ov.views"), value: String(s.views) },
+          { label: t("ov.sessions"), value: String(s.sessions) },
+          { label: pt ? "Pesquisas" : "Searches", value: String(s.searches.reduce((a, [, v]) => a + v, 0)) },
+          { label: pt ? "Avaliação média" : "Average rating", value: totalRatings ? avgStars.toFixed(1) : "—", sub: `${totalRatings} ${pt ? "avaliações" : "ratings"}` },
+        ],
+        sections: [
+          ...notes(mi),
+          { kind: "columns", title: t("an.hours"), data: hourCols("menu"), empty: none, half: true },
+          { kind: "columns", title: t("an.days"), data: weekData.map((x) => ({ label: x.d, value: x.menu ?? 0 })), empty: none, half: true },
+          { kind: "table", title: t("ov.topDishes"), rows: s.topDishes.slice(0, 8).map(([k, v]) => [dn(k), v]), empty: none, bars: true, half: true },
+          { kind: "table", title: t("ov.topCats"), rows: s.topCats.slice(0, 8).map(([k, v]) => [cn(k).trim() || unnamed, v]), empty: none, bars: true, half: true },
+          { kind: "table", title: t("an.searches"), rows: s.searches.slice(0, 8), empty: none, bars: true, half: true },
+          { kind: "table", title: t("an.ratings"), rows: (ratings ?? []).slice().sort((a, b) => Number(b.total) - Number(a.total)).slice(0, 8).map((x) => [dn(x.dish_id), `${Number(x.avg_stars).toFixed(1)} / 5 · ${Number(x.total)}`]), empty: none, half: true },
+          { kind: "table", title: t("an.recs"), rows: [[t("an.impr"), totalImpr], [t("an.clicks"), totalClicks], [pt ? "Taxa de cliques" : "Click rate", totalImpr ? pct(totalClicks / totalImpr) : "—"]], empty: none, half: true },
+          { kind: "table", title: t("ov.langs"), rows: s.langs.slice(0, 6).map(([k, v]) => [k.toUpperCase(), v]), empty: none, bars: true, half: true },
+        ],
+      },
+      res: {
+        title: pt ? "Reservas" : "Bookings",
+        stats: [
+          { label: pt ? "Reservas" : "Bookings", value: String(rs.total) },
+          { label: pt ? "Pessoas" : "Guests", value: String(rs.covers) },
+          { label: pt ? "Não comparência" : "No-show", value: pct(rs.noShowRate) },
+          { label: pt ? "Cancelamentos" : "Cancellations", value: pct(rs.cancelRate) },
+        ],
+        sections: [
+          ...notes(ri),
+          { kind: "columns", title: pt ? "Pessoas por hora" : "Guests by hour", data: hourCols("reservas"), empty: noRes, half: true },
+          { kind: "columns", title: pt ? "Pessoas por dia da semana" : "Guests by weekday", data: weekData.map((x) => ({ label: x.d, value: x.pessoas ?? 0 })), empty: noRes, half: true },
+          { kind: "table", title: pt ? "Estado das reservas" : "Booking status", rows: statusData.map((x) => [x.name, x.value]), empty: noRes, bars: true, half: true },
+          { kind: "table", title: pt ? "Origem das reservas" : "Booking source", rows: srcData.map((x) => [x.name, x.value]), empty: noRes, bars: true, half: true },
+          { kind: "columns", title: pt ? "Tamanho dos grupos" : "Party size", data: partyData.map((x) => ({ label: x.k, value: x.v })), empty: noRes, half: true },
+          { kind: "table", title: pt ? "Clientes" : "Customers", rows: [[pt ? "Clientes" : "Customers", rs.customers], [pt ? "Regressaram" : "Returning", rs.returning], [pt ? "Grupo médio" : "Average party", rs.avgParty.toFixed(1)], [pt ? "Antecedência média (dias)" : "Average lead (days)", rs.avgLeadDays.toFixed(1)], [pt ? "Por confirmar" : "Pending", rs.pending]], empty: noRes, half: true },
+        ],
+      },
+      orders: {
+        title: pt ? "Pedidos" : "Orders",
+        stats: [
+          { label: pt ? "Pedidos" : "Orders", value: String(os.count) },
+          { label: pt ? "Valor total" : "Total value", value: formatPrice(os.revenue) },
+          { label: pt ? "Valor médio" : "Average value", value: formatPrice(os.avg) },
+          { label: pt ? "Cancelados" : "Cancelled", value: String(os.cancelled) },
+        ],
+        sections: [
+          ...notes(oi),
+          { kind: "columns", title: pt ? "Valor por dia" : "Value per day", data: daily.map((x) => ({ label: x.day, value: x.valor })), empty: noOrd, format: (n) => formatPrice(n) },
+          { kind: "columns", title: pt ? "Pedidos por hora" : "Orders by hour", data: hourCols("pedidos"), empty: noOrd, half: true },
+          { kind: "table", title: pt ? "Produtos mais pedidos" : "Most ordered items", rows: os.topItems.slice(0, 10), empty: noOrd, bars: true, half: true },
+        ],
+      },
+    };
+    const doc = await buildReportPdf({
+      ...byTab[tab],
+      eyebrow: pt ? "Relatório de análise" : "Analytics report",
+      venue: r.name,
+      period: days === 365 ? (pt ? "Último ano" : "Last year") : pt ? `Últimos ${days} dias` : `Last ${days} days`,
+      generated: new Date().toLocaleDateString(pt ? "pt-PT" : "en-GB", { day: "numeric", month: "long", year: "numeric" }),
+      page: (p, n) => (pt ? `Página ${p} de ${n}` : `Page ${p} of ${n}`),
+    });
+    doc.save(`crumb-${r.slug ?? "relatorio"}-${byTab[tab].title.toLowerCase()}-${days}d.pdf`);
+  };
 
   return (
     <div className="space-y-4">

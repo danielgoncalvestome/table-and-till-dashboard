@@ -12,6 +12,8 @@ export const getRouter = () => {
     scrollRestoration: true,
     // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
     defaultPreloadStaleTime: 0,
+    // Load a page's code and data while the pointer is on its link, so it opens without a stall.
+    defaultPreload: "intent",
   });
 
   return router;

@@ -17,7 +17,7 @@ export function MenuElement({ id, styles, children }: { id: string; styles: unkn
   if (s.hidden) return <div data-menu-edit={id} hidden>{children}</div>;
   if (s.collapsed) {
     const names: Record<string, string> = { logo: c.logo, cover: c.cover, image: c.photo, contacts: c.contacts, languages: c.languages, search: c.search, footer: c.footer, navigation: c.nav };
-    return <details data-menu-edit={id} className="public-menu-collapse" style={textStyle(styles, id)}><summary><span>{contentText(children).trim().slice(0, 60) || names[id.split(":")[0]] || c.details}</span><ChevronDown size={14} /></summary><div>{children}</div></details>;
+    return <details data-menu-edit={id} className="public-menu-collapse" style={textStyle(styles, id)}><summary><span>{contentText(children).trim().slice(0, 60) || names[id.split(":")[0] ?? ""] || c.details}</span><ChevronDown size={14} /></summary><div>{children}</div></details>;
   }
   return <>{children}</>;
 }

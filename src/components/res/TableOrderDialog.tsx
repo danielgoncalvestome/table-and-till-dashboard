@@ -9,14 +9,18 @@ import { supabase } from "@/integrations/supabase/client";
 
 const eur = (n: number) => n.toLocaleString("pt-PT", { style: "currency", currency: "EUR" });
 
-export function TableOrderDialog({ restaurantId, table, onClose }: { restaurantId: string; table: { id: string; label: string } | null; onClose: () => void }) {
+/** Staff order for a table, or a take-away order tied to no table. */
+export function TableOrderDialog({ restaurantId, table, takeaway = false, onClose }: { restaurantId: string; table: { id: string; label: string } | null; takeaway?: boolean; onClose: () => void }) {
   const qc = useQueryClient();
   const [cart, setCart] = useState<Record<string, number>>({});
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const open = takeaway || !!table;
   const { data } = useQuery({
     queryKey: ["staff-menu", restaurantId],
-    enabled: !!table,
+    enabled: open,
     queryFn: async () => {
       const [c, d] = await Promise.all([
         supabase.from("categories").select("id,name,position").eq("restaurant_id", restaurantId).order("position"),
@@ -31,23 +35,30 @@ export function TableOrderDialog({ restaurantId, table, onClose }: { restaurantI
   }, [data, q]);
   const priceOf = (d: { price: number; promo_price: number | null }) => Number(d.promo_price ?? d.price);
   const lines = (data?.dishes ?? []).filter((d) => cart[d.id]);
-  const total = lines.reduce((a, d) => a + priceOf(d) * cart[d.id], 0);
+  const total = lines.reduce((a, d) => a + priceOf(d) * (cart[d.id] ?? 0), 0);
   const add = (id: string, n: number) => setCart((c) => { const v = Math.max(0, (c[id] ?? 0) + n); const x = { ...c, [id]: v }; if (!v) delete x[id]; return x; });
-  const close = () => { setCart({}); setQ(""); onClose(); };
+  const close = () => { setCart({}); setQ(""); setName(""); setPhone(""); onClose(); };
   async function send() {
-    if (!table || !lines.length) return;
+    if (!open || !lines.length) return;
     setBusy(true);
-    const { error } = await supabase.rpc("staff_place_order", { _table_id: table.id, _items: lines.map((d) => ({ dish_id: d.id, qty: cart[d.id] })) });
+    const items = lines.map((d) => ({ dish_id: d.id, qty: cart[d.id] ?? 0 }));
+    const { error } = takeaway || !table
+      ? await supabase.rpc("staff_place_takeaway", { _restaurant_id: restaurantId, _items: items, ...(name.trim() ? { _name: name.trim() } : {}), ...(phone.trim() ? { _phone: phone.trim() } : {}) })
+      : await supabase.rpc("staff_place_order", { _table_id: table.id, _items: items });
     setBusy(false);
-    if (error) return toast.error(error.message);
-    toast.success(`Pedido enviado — mesa ${table.label}`);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success(takeaway || !table ? "Pedido take-away enviado" : `Pedido enviado — mesa ${table.label}`);
     qc.invalidateQueries({ queryKey: ["orders"] });
     close();
   }
   return (
-    <Dialog open={!!table} onOpenChange={(o) => !o && close()}>
+    <Dialog open={open} onOpenChange={(o) => !o && close()}>
       <DialogContent className="flex max-h-[85vh] max-w-lg flex-col gap-3">
-        <DialogHeader><DialogTitle>Novo pedido · Mesa {table?.label}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{takeaway ? "Novo pedido · Take-away" : `Novo pedido · Mesa ${table?.label ?? ""}`}</DialogTitle></DialogHeader>
+        {takeaway && <div className="grid grid-cols-2 gap-2"><Input value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder="Nome (opcional)" aria-label="Nome do cliente" /><Input value={phone} maxLength={30} inputMode="tel" onChange={(e) => setPhone(e.target.value)} placeholder="Telefone (opcional)" aria-label="Telefone do cliente" /></div>}
         <div className="relative"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Procurar produto" className="pl-8" /></div>
         <div className="-mx-1 flex-1 space-y-4 overflow-y-auto px-1">
           {!groups.length && <p className="py-6 text-center text-sm text-muted-foreground">Sem produtos.</p>}
@@ -70,7 +81,7 @@ export function TableOrderDialog({ restaurantId, table, onClose }: { restaurantI
           ))}
         </div>
         <div className="flex items-center justify-between border-t pt-3">
-          <span className="text-sm"><span className="text-muted-foreground">{lines.reduce((a, d) => a + cart[d.id], 0)} itens · </span><b>{eur(total)}</b></span>
+          <span className="text-sm"><span className="text-muted-foreground">{lines.reduce((a, d) => a + (cart[d.id] ?? 0), 0)} itens · </span><b>{eur(total)}</b></span>
           <Button onClick={send} disabled={!lines.length || busy}><Send className="mr-1.5 h-4 w-4" />Enviar pedido</Button>
         </div>
       </DialogContent>

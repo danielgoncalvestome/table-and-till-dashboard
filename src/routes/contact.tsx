@@ -31,7 +31,7 @@ function useInView<T extends HTMLElement>() {
   const [v, setV] = useState(false);
   useEffect(() => {
     const el = ref.current; if (!el) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setV(true); io.disconnect(); } }, { threshold: 0.1 });
+    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { setV(true); io.disconnect(); } }, { threshold: 0.1 });
     io.observe(el); return () => io.disconnect();
   }, []);
   return [ref, v] as const;
@@ -165,7 +165,7 @@ function Contact() {
                   <p className="mb-2 text-sm font-medium">{s.topicsT}</p>
                   <div className="flex flex-wrap gap-2">
                     {s.topics.map((tp, i) => {
-                      const Icon = TOPIC_ICONS[i];
+                      const Icon = TOPIC_ICONS[i] ?? MessageSquareText;
                       const active = topic === i;
                       return (
                         <button key={tp} type="button" onClick={() => setTopic(active ? null : i)}

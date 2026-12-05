@@ -53,9 +53,9 @@ export function applyDaysToWeek(week: WeekSchedule, indexes: number[], open: str
 }
 export function normalizeHolidayHours(value: unknown): HolidayHours {
  const v = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
- const mode: HolidayMode = v.mode === 'closed' || v.mode === 'custom' ? v.mode : 'normal';
- const open = TIME.test(String(v.open)) ? String(v.open) : '';
- const close = TIME.test(String(v.close)) ? String(v.close) : '';
+ const mode: HolidayMode = v["mode"] === 'closed' || v["mode"] === 'custom' ? v["mode"] : 'normal';
+ const open = TIME.test(String(v["open"])) ? String(v["open"]) : '';
+ const close = TIME.test(String(v["close"])) ? String(v["close"]) : '';
  if (mode === 'custom' && (!open || !close)) return { mode: 'normal', open: '', close: '' };
  return { mode, open: mode === 'custom' ? open : '', close: mode === 'custom' ? close : '' };
 }

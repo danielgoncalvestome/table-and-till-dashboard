@@ -58,7 +58,7 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(110);
-  const [newOpen, setNewOpen] = useState<{ tableId?: string; walkin?: boolean } | null>(initialNew ? {} : null);
+  const [newOpen, setNewOpen] = useState<{ tableId?: string | undefined; walkin?: boolean | undefined } | null>(initialNew ? {} : null);
   const [editing, setEditing] = useState<Res | null>(null);
   const [q, setQ] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
@@ -80,7 +80,7 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
   const ws = weekStart(date);
   const weekRes = useResRange(d0(ws).toISOString(), d0(addDays(ws, 7)).toISOString(), `week-${ws}`).data ?? [];
   const [waitOpen, setWaitOpen] = useState(false);
-  const waitCount = useQuery({ queryKey: ["waitlist", r.id], refetchInterval: 20000, queryFn: async () => (await supabase.from("waitlist").select("*").eq("restaurant_id", r.id).eq("status", "waiting").order("created_at")).data ?? [] }).data?.length ?? 0;
+  const waitCount = useQuery({ queryKey: ["waitlist", r.id], queryFn: async () => (await supabase.from("waitlist").select("*").eq("restaurant_id", r.id).eq("status", "waiting").order("created_at")).data ?? [] }).data?.length ?? 0;
   const ordersCount = useQuery({ queryKey: ["orders-count", r.id], refetchInterval: 30000, queryFn: async () => (await supabase.from("table_orders").select("id", { count: "exact", head: true }).eq("restaurant_id", r.id).eq("cleared", false)).count ?? 0 }).data ?? 0;
   const term = q.trim().replace(/[%,()*\\]/g, "");
   const remote = useQuery({ enabled: term.length >= 2, queryKey: ["res-search", r.id, term], queryFn: async () => (await supabase.from("reservations").select("*").eq("restaurant_id", r.id).or(`name.ilike.%${term}%,phone.ilike.%${term}%,email.ilike.%${term}%`).order("starts_at", { ascending: false }).limit(20)).data ?? [] }).data ?? [];
@@ -106,7 +106,10 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
     const { error } = status === "confirmed" && all.get(id)?.status === "pending"
       ? await supabase.rpc("review_reservation", { _id: id, _accept: true })
       : await supabase.from("reservations").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     inv(); toast.success(STATUS_LABEL[status as ResStatus] ?? "Atualizada");
   }
   async function move(x: Res, tableId: string | null, start: number, end: number) {
@@ -114,7 +117,7 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
     if (simple) tableId = null;
     const p = simple ? null : moveProblem(sameDay, tables, x.id, tableId, start, end, r.buffer_minutes);
     if (p) { toast.error(PROBLEM[p]); return false; }
-    const { error } = await supabase.rpc("reschedule_reservation", { _id: x.id, _start: new Date(start).toISOString(), _end: new Date(end).toISOString(), _table_id: tableId ?? undefined });
+    const { error } = await supabase.rpc("reschedule_reservation", { _id: x.id, _start: new Date(start).toISOString(), _end: new Date(end).toISOString(), ...(tableId ? { _table_id: tableId } : {}) });
     if (error) { toast.error(resError(error.message)); return false; }
     inv(); toast.success(`${x.name} · ${hhmm(new Date(start).toISOString())}${tableId ? ` · Mesa ${tlabel(tables, tableId)}` : ""}`); return true;
   }
@@ -189,7 +192,7 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
           </header>
 
           {/* KPIs */}
-          <div className="grid shrink-0 items-center gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(180px,2fr)]">
+          <div className={`grid shrink-0 items-center gap-3 ${selected ? "" : "lg:grid-cols-[minmax(0,3fr)_minmax(180px,2fr)]"}`}>
           <div className="dash-card flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
             <Kpi icon={<CalendarDays className="h-4 w-4" />} value={live.length} label={date === todayStr() ? "Reservas hoje" : "Reservas"} />
             <Sep />
@@ -200,10 +203,10 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
               <Donut pct={occ} />
               <div><p className="text-lg font-semibold tabular-nums leading-none">{occ}%</p><p className="mt-1 text-[11px] text-muted-foreground">Ocupação prevista</p></div>
             </div>
-            <div className="flex min-w-[180px] flex-1 items-center gap-3" aria-label="Ocupação ao longo do dia">
+            {!selected && <div className="flex min-w-[180px] flex-1 items-center gap-3" aria-label="Ocupação ao longo do dia">
               <div className="flex h-8 min-w-0 flex-1 items-end gap-[3px]">{slots.map((s) => <span key={s.t} className={`min-w-[3px] flex-1 rounded-sm ${s.t === peak.t && s.pct ? "bg-primary" : "bg-res-confirmed-edge/50"}`} style={{ height: `${Math.max(8, s.pct)}%` }} title={`${hhmm(new Date(s.t).toISOString())} · ${s.pct}%`} />)}</div>
               <div className="shrink-0 text-right"><p className="text-[11px] text-muted-foreground">Pico {peak.pct ? hhmm(new Date(peak.t).toISOString()) : "—"}</p><p className="text-sm font-semibold tabular-nums leading-tight">{peak.pct}%</p></div>
-            </div>
+            </div>}
             </>}
           </div>
           <div className="flex min-w-0 flex-col gap-2">
@@ -308,7 +311,7 @@ function DayTimeline({ date, tables, res, openH, closeH, zoom, setZoom, now, sel
     void onMove(x, target.id, Date.parse(x.starts_at) + mins * 60000, Date.parse(x.ends_at) + mins * 60000);
   }
 
-  if (!rows.length) return <div className="dash-card p-8 text-center text-sm text-muted-foreground">Sem mesas nesta sala. Crie-as em «Mesas e zonas».</div>;
+  if (!rows.length) return <div className="dash-card p-8 text-center text-sm text-muted-foreground">Sem mesas nesta sala. Adicione-as na página Salas.</div>;
   return (
     <div className="dash-card flex max-h-full min-h-0 flex-1 flex-col overflow-hidden">
       <div ref={scroller} className="min-h-0 flex-1 overflow-auto max-lg:max-h-[70vh] overscroll-contain" data-testid="res-timeline">
@@ -352,9 +355,9 @@ function DayTimeline({ date, tables, res, openH, closeH, zoom, setZoom, now, sel
         </div>
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-5 border-t px-4 py-2.5 text-xs text-muted-foreground">
-        <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-res-confirmed border border-res-confirmed-edge" />Confirmada ({counts.confirmed ?? 0})</span>
-        <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-res-pending border border-res-pending-edge" />A confirmar ({counts.pending ?? 0})</span>
-        <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-res-walkin border border-res-walkin-edge" />Walk-in ({counts.walkin ?? 0})</span>
+        <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-res-confirmed border border-res-confirmed-edge" />Confirmada ({counts["confirmed"] ?? 0})</span>
+        <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-res-pending border border-res-pending-edge" />A confirmar ({counts["pending"] ?? 0})</span>
+        <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-res-walkin border border-res-walkin-edge" />Walk-in ({counts["walkin"] ?? 0})</span>
         <span className="hidden md:inline">Arraste para mudar hora ou mesa · duplo clique numa linha para reservar</span>
         <div className="ml-auto flex items-center gap-2">
           <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Reduzir zoom" onClick={() => setZoom(Math.max(50, zoom - 20))}><Minus className="h-3.5 w-3.5" /></Button>
@@ -446,7 +449,7 @@ function AgendaView({ res, tables, conflicts, selectedId, onSelect, onNew }: { r
 }
 
 function Details({ x, tables, dayRes, conflict, buffer, onClose, onEdit, onStatus, onMove }: {
-  x: Res; tables: Table[]; dayRes: Res[]; conflict?: { overlap: boolean; capacity: boolean }; buffer: number;
+  x: Res; tables: Table[]; dayRes: Res[]; conflict?: { overlap: boolean; capacity: boolean } | undefined; buffer: number;
   onClose: () => void; onEdit: () => void; onStatus: (id: string, s: string) => void; onMove: (x: Res, t: string | null, s: number, e: number) => Promise<boolean>;
 }) {
   const { restaurant: venue } = useRestaurant();
@@ -514,12 +517,22 @@ function EditReservation({ x, tables, restaurantId, onClose, onSaved, onMove }: 
   void restaurantId;
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (f.name.trim().length < 2) return toast.error("Indique o nome do cliente.");
-    if (!Number.isInteger(f.party) || f.party < 1 || (!venue.booking_simple_mode && f.duration < 15)) return toast.error("Dados inválidos.");
+    if (f.name.trim().length < 2) {
+      toast.error("Indique o nome do cliente.");
+      return;
+    }
+    if (!Number.isInteger(f.party) || f.party < 1 || (!venue.booking_simple_mode && f.duration < 15)) {
+      toast.error("Dados inválidos.");
+      return;
+    }
     setBusy(true);
     const start = new Date(`${f.date}T${f.time}:00`).getTime(), end = start + f.duration * 60000;
     const { error } = await supabase.from("reservations").update({ name: f.name.trim(), phone: f.phone || null, email: f.email || null, notes: f.notes || null, party: f.party, status: f.status, updated_at: new Date().toISOString() }).eq("id", x.id);
-    if (error) { setBusy(false); return toast.error(error.message); }
+    if (error) {
+      setBusy(false);
+      toast.error(error.message);
+      return;
+    }
     const changed = start !== Date.parse(x.starts_at) || end !== Date.parse(x.ends_at) || (f.table || null) !== x.table_id;
     const ok = changed ? await onMove({ ...x, party: f.party, status: f.status }, f.table || null, start, end) : true;
     setBusy(false); onSaved();

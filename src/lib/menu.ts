@@ -105,6 +105,20 @@ export function labelOf(list: readonly { id: string; pt: string; en: string }[],
   return list.find((x) => x.id === id)?.[lang] ?? id;
 }
 
+export const REST_TAB = "__rest";
+
+/** Tabs for tab-style menus: a category without a name gets no tab of its own. Alone it shows
+ *  without tabs; next to other tabs its products sit under one shared `rest` tab. */
+export function categoryTabs<T extends { id: string }>(cats: T[], titleOf: (c: T) => string, labels: { featured?: string; rest: string }) {
+  const unnamed = cats.filter((c) => !titleOf(c).trim());
+  const tabs = [
+    ...(labels.featured ? [{ id: "__top", label: labels.featured }] : []),
+    ...cats.filter((c) => titleOf(c).trim()).map((c) => ({ id: c.id, label: titleOf(c) })),
+  ];
+  if (unnamed.length && tabs.length) tabs.push({ id: REST_TAB, label: labels.rest });
+  return { tabs, unnamed };
+}
+
 export function tr(base: string | null | undefined, i18n: unknown, lang: Lang): string {
   if (lang === "pt") return base ?? "";
   const v = (i18n as Record<string, string> | null)?.[lang];
@@ -140,7 +154,7 @@ export function lisbonNow(date = new Date()) {
 }
 
 function toMin(t: string) {
-  const [h, m] = t.split(":").map(Number);
+  const [h = 0, m = 0] = t.split(":").map(Number);
   return h * 60 + m;
 }
 
@@ -185,7 +199,7 @@ export function track(restaurantId: string, event_type: EventType, extra: { dish
   try {
     supabase
       .from("analytics_events")
-      .insert({ restaurant_id: restaurantId, event_type, session_id: getSessionId(), ...extra, query: extra.query?.slice(0, 80) })
+      .insert({ restaurant_id: restaurantId, event_type, session_id: getSessionId(), ...(extra.dish_id ? { dish_id: extra.dish_id } : {}), ...(extra.category_id ? { category_id: extra.category_id } : {}), ...(extra.lang ? { lang: extra.lang } : {}), ...(extra.source ? { source: extra.source } : {}), query: extra.query?.slice(0, 80) ?? null })
       .then(
         ({ error }) => {
           if (error) console.error("analytics track failed:", error.message);

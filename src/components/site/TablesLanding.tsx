@@ -11,7 +11,7 @@ const NEXT: Record<S, S> = { free: "reserved", reserved: "seated", seated: "free
 function useReduced() { const [r, setR] = useState(false); useEffect(() => setR(window.matchMedia("(prefers-reduced-motion: reduce)").matches), []); return r; }
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null); const [on, setOn] = useState(false);
-  useEffect(() => { const el = ref.current; if (!el) return; const o = new IntersectionObserver(([e]) => e.isIntersecting && (setOn(true), o.disconnect()), { threshold: 0.15 }); o.observe(el); return () => o.disconnect(); }, []);
+  useEffect(() => { const el = ref.current; if (!el) return; const o = new IntersectionObserver(([e]) => { if (!e?.isIntersecting) return; setOn(true); o.disconnect(); }, { threshold: 0.15 }); o.observe(el); return () => o.disconnect(); }, []);
   return <div ref={ref} className={`motion-safe-anim transition-all duration-700 ${on ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"} ${className}`}>{children}</div>;
 }
 const Legend = () => <div className="flex gap-3 text-[11px]">{(Object.keys(LABEL) as S[]).map((s) => <span key={s} className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full" style={{ background: COLOR[s] }} />{LABEL[s]}</span>)}</div>;
@@ -23,7 +23,7 @@ function HeroDemo() {
   useEffect(() => {
     if (reduced) return;
     const id = setInterval(() => {
-      setTables((t) => { const i = Math.floor(Math.random() * t.length); const n = [...t]; n[i] = NEXT[n[i]]; return n; });
+      setTables((t) => { const i = Math.floor(Math.random() * t.length); const n = [...t]; const current = n[i]; if (current) n[i] = NEXT[current]; return n; });
       setToast(true); setTimeout(() => setToast(false), 2200);
     }, 3200);
     return () => clearInterval(id);
@@ -147,22 +147,29 @@ type OS = "new" | "prep" | "ready" | "done";
 const OS_L: Record<OS, string> = { new: "Novo", prep: "Em preparação", ready: "Pronto", done: "Entregue" };
 const OS_NEXT: Record<OS, [OS, string] | null> = { new: ["prep", "Começar"], prep: ["ready", "Pronto"], ready: ["done", "Entregar"], done: null };
 const OS_C: Record<OS, string> = { new: "var(--st-seated)", prep: "var(--st-reserved)", ready: "var(--st-free)", done: "var(--muted-foreground)" };
+type Order = { id: number; t: number; items: string[]; note: string; s: OS; min: number };
 function OrdersDemo() {
   const reduced = useReduced();
-  const seed = [
+  const seed: Order[] = [
     { id: 1, t: 4, items: ["2× Bacalhau à Brás", "1× Vinho verde"], note: "sem azeitonas", s: "new" as OS, min: 1 },
     { id: 2, t: 7, items: ["4× Pastel de nata", "2× Café"], note: "", s: "prep" as OS, min: 6 },
     { id: 3, t: 2, items: ["1× Polvo à lagareiro"], note: "", s: "ready" as OS, min: 12 },
   ];
-  const [orders, setOrders] = useState(seed);
+  const [orders, setOrders] = useState<Order[]>(seed);
   useEffect(() => {
     if (reduced) return;
     const id = setInterval(() => setOrders((o) => {
       const n = o.map((x) => ({ ...x, min: x.min + 1 }));
       const i = n.findIndex((x) => x.s !== "done");
-      if (i >= 0 && Math.random() > 0.4) n[i] = { ...n[i], s: OS_NEXT[n[i].s]![0] };
+      const current = n[i];
+      if (current && Math.random() > 0.4) {
+        const next = OS_NEXT[current.s];
+        if (next) n[i] = { ...current, s: next[0] };
+      }
       const open = n.filter((x) => x.s !== "done");
-      return open.length < 2 ? [...open, { ...seed[Math.floor(Math.random() * 3)], id: Date.now(), s: "new", min: 0, t: 1 + Math.floor(Math.random() * 9) }] : open;
+      const template = seed[Math.floor(Math.random() * seed.length)] ?? seed[0];
+      if (!template) return open;
+      return open.length < 2 ? [...open, { ...template, id: Date.now(), s: "new", min: 0, t: 1 + Math.floor(Math.random() * 9) }] : open;
     }), 2600);
     return () => clearInterval(id);
   }, [reduced]);
@@ -195,7 +202,7 @@ const DISHES = [["Entradas", "Pão & azeitonas", 2.5], ["Entradas", "Queijo da S
 function TableOrderDemo() {
   const [q, setQ] = useState<number[]>([1, 0, 2, 0, 2]);
   const [sent, setSent] = useState(false);
-  const total = q.reduce((a, n, i) => a + n * DISHES[i][2], 0);
+  const total = q.reduce((a, n, i) => a + n * (DISHES[i]?.[2] ?? 0), 0);
   let last = "";
   return (
     <div className="rounded-2xl border bg-card p-4 shadow-sm">
@@ -233,7 +240,8 @@ function IntelligenceDemo() {
   const k = range === 7 ? 0.8 : range === 90 ? 1.1 : 1;
   const pts = MI.map(([n, x, y], i) => ({ n, x: Math.min(92, Math.max(8, x * k + (i % 2 ? 4 : -4) * (k - 1) * 10)), y: Math.min(92, Math.max(8, y / k)) }));
   const quad = (p: { x: number; y: number }) => (p.x >= 50 ? (p.y >= 50 ? "Estrela" : "Cavalo de batalha") : p.y >= 50 ? "Enigma" : "Cão");
-  const s = pts[sel];
+  const s = pts[sel] ?? pts[0];
+  if (!s) return null;
   return (
     <div className="rounded-2xl border bg-card p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between text-xs">
@@ -264,7 +272,7 @@ function Count({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null); const [v, setV] = useState(0);
   useEffect(() => {
     const el = ref.current; if (!el) return;
-    const o = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; o.disconnect(); const t0 = performance.now(); const f = (t: number) => { const p = Math.min(1, (t - t0) / 1200); setV(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    const o = new IntersectionObserver(([e]) => { if (!e?.isIntersecting) return; o.disconnect(); const t0 = performance.now(); const f = (t: number) => { const p = Math.min(1, (t - t0) / 1200); setV(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
     o.observe(el); return () => o.disconnect();
   }, [to]);
   return <span ref={ref} className="tabular-nums">{v}{suffix}</span>;
@@ -438,7 +446,7 @@ export function TablesLanding() {
             <p className="mx-auto mt-4 max-w-xl opacity-80">Escolha o modo ideal para o seu estabelecimento e comece a simplificar a gestão das suas mesas.</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Button asChild size="lg" variant="secondary"><Link to="/auth" search={{ mode: "signup" }}>Começar agora</Link></Button>
-              <Button asChild size="lg" variant="outline" className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10"><Link to="/" search={{ p: undefined }}>Conhecer o Crumb</Link></Button>
+              <Button asChild size="lg" variant="outline" className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10"><Link to="/" search={{}}>Conhecer o Crumb</Link></Button>
             </div>
           </div>
         </section>

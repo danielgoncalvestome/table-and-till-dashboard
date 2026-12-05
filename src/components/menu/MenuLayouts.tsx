@@ -3,7 +3,7 @@ import { MenuElement } from "./MenuElement";
 import { useState, type ReactNode } from "react";
 import { Minus, Plus, Search, Star, X } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
-import { formatPrice, tr, type MenuLayout } from "@/lib/menu";
+import { REST_TAB, categoryTabs, formatPrice, tr, type MenuLayout } from "@/lib/menu";
 import { mediaStyle, mediaUrl, menuText, textStyle } from "@/lib/text-styles";
 
 import { MenuBrandMedia } from "./MenuBrandMedia";
@@ -51,11 +51,14 @@ function Stepper({ d, p, mono }: { d: Dish; p: LayoutProps; mono?: boolean }) {
   );
 }
 
+/** A category shows its name only once the venue has given it one. */
+const titleOf = (p: LayoutProps, c: any): string => menuText(p.r.text_styles, `category:${c.id}`, tr(c.name, c.name_i18n, p.lang)).trim();
+
 function useTabs(p: LayoutProps) {
-  const tabs = [...(p.featured.length ? [{ id: "__top", label: p.u.featured }] : []), ...p.cats.map((c) => ({ id: c.id, label: tr(c.name, c.name_i18n, p.lang) }))];
+  const { tabs, unnamed } = categoryTabs(p.cats, (c) => tr(c.name, c.name_i18n, p.lang), { ...(p.featured.length ? { featured: p.u.featured } : {}), rest: p.lang === "pt" ? "Outros" : "Other" });
   const [sel, setSel] = useState<string | null>(null);
-  const active = sel && tabs.some((t) => t.id === sel) ? sel : tabs[0]?.id;
-  const list = p.q.trim() ? p.cats.flatMap((c) => p.dishesOf(c.id)) : active === "__top" ? p.featured : active ? p.dishesOf(active) : [];
+  const active = sel && tabs.some((t) => t.id === sel) ? sel : (tabs[0]?.id ?? (unnamed.length ? REST_TAB : undefined));
+  const list = p.q.trim() ? p.cats.flatMap((c) => p.dishesOf(c.id)) : active === "__top" ? p.featured : active === REST_TAB ? unnamed.flatMap((c) => p.dishesOf(c.id)) : active ? p.dishesOf(active) : [];
   return { tabs, active, setSel, list };
 }
 
@@ -117,7 +120,7 @@ function AppList(p: LayoutProps) {
       </div>
       {p.menuTabs}
       <div className="-mx-5 mt-5 flex gap-2 overflow-x-auto px-5 pb-1">
-        {[{ id: null, label: p.lang === "pt" ? "Tudo" : "All" }, ...p.cats.map((c) => ({ id: c.id as string | null, label: tr(c.name, c.name_i18n, p.lang) }))].map((t) => (
+        {[{ id: null, label: p.lang === "pt" ? "Tudo" : "All" }, ...p.cats.filter((c) => titleOf(p, c)).map((c) => ({ id: c.id as string | null, label: tr(c.name, c.name_i18n, p.lang) }))].map((t) => (
           <MenuElement key={`nav:${t.id ?? "all"}`} id={`nav:${t.id ?? "all"}`} styles={p.r.text_styles}><button key={t.id ?? "all"} onClick={() => setCat(t.id)} className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm transition ${cat === t.id ? "bg-[var(--m-accent)] text-[var(--m-bg)]" : "bg-white shadow-[0_1px_3px_rgb(0_0_0/0.06)]"}`} data-menu-edit={`nav:${t.id ?? "all"}`} style={textStyle(p.r.text_styles, `nav:${t.id ?? "all"}`)}>{menuText(p.r.text_styles, `nav:${t.id ?? "all"}`, t.label)}</button></MenuElement>
         ))}
       </div>
@@ -130,7 +133,7 @@ function AppList(p: LayoutProps) {
         if (!list.length) return null;
         return (
           <section key={c.id} data-menu-edit={`section:${c.id}`} style={textStyle(p.r.text_styles, `section:${c.id}`)} className="pt-7">
-            <MenuElement key={`category:${c.id}`} id={`category:${c.id}`} styles={p.r.text_styles}><h2 className="text-xl font-semibold" data-menu-edit={`category:${c.id}`} style={{ fontFamily: "var(--m-font)", ...textStyle(p.r.text_styles, `category:${c.id}`) }}>{menuText(p.r.text_styles, `category:${c.id}`, tr(c.name, c.name_i18n, p.lang))}</h2></MenuElement>
+            {titleOf(p, c) && <MenuElement key={`category:${c.id}`} id={`category:${c.id}`} styles={p.r.text_styles}><h2 className="text-xl font-semibold" data-menu-edit={`category:${c.id}`} style={{ fontFamily: "var(--m-font)", ...textStyle(p.r.text_styles, `category:${c.id}`) }}>{menuText(p.r.text_styles, `category:${c.id}`, tr(c.name, c.name_i18n, p.lang))}</h2></MenuElement>}
             <div data-menu-products className="mt-3 space-y-3">
               {list.map((d) => (
                 <div key={d.id} data-menu-edit={`card:${d.id}`} style={textStyle(p.r.text_styles, `card:${d.id}`)} className={`relative flex gap-3 rounded-2xl bg-white p-2.5 shadow-[0_2px_10px_rgb(0_0_0/0.05)] ${!d.available ? "opacity-50" : ""}`}>
@@ -165,7 +168,7 @@ function Editorial(p: LayoutProps) {
       <div className="mx-auto mt-5 h-px w-16 bg-[var(--m-accent)]" />
       {p.menuTabs}
       <nav className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] uppercase tracking-[0.2em]">
-        {p.cats.map((c) => <MenuElement key={`nav:${c.id}`} id={`nav:${c.id}`} styles={p.r.text_styles}><a key={c.id} href={`#c-${c.id}`} className="opacity-60 hover:opacity-100" data-menu-edit={`nav:${c.id}`} style={textStyle(p.r.text_styles, `nav:${c.id}`)}>{menuText(p.r.text_styles, `nav:${c.id}`, tr(c.name, c.name_i18n, p.lang))}</a></MenuElement>)}
+        {p.cats.filter((c) => titleOf(p, c)).map((c) => <MenuElement key={`nav:${c.id}`} id={`nav:${c.id}`} styles={p.r.text_styles}><a key={c.id} href={`#c-${c.id}`} className="opacity-60 hover:opacity-100" data-menu-edit={`nav:${c.id}`} style={textStyle(p.r.text_styles, `nav:${c.id}`)}>{menuText(p.r.text_styles, `nav:${c.id}`, tr(c.name, c.name_i18n, p.lang))}</a></MenuElement>)}
       </nav>
       <SearchBar p={p} className="mx-auto mt-5 max-w-xs border-b border-[var(--m-primary)]/20 pb-1.5" />
       {p.cats.map((c) => {
@@ -173,7 +176,7 @@ function Editorial(p: LayoutProps) {
         if (!list.length) return null;
         return (
           <section key={c.id} id={`c-${c.id}`} data-menu-edit={`section:${c.id}`} style={textStyle(p.r.text_styles, `section:${c.id}`)} className="scroll-mt-6 pt-12">
-            <MenuElement key={`category:${c.id}`} id={`category:${c.id}`} styles={p.r.text_styles}><h2 className="text-2xl text-[var(--m-accent)]" data-menu-edit={`category:${c.id}`} style={{ fontFamily: "var(--m-font)", ...textStyle(p.r.text_styles, `category:${c.id}`) }}>~ {menuText(p.r.text_styles, `category:${c.id}`, tr(c.name, c.name_i18n, p.lang))} ~</h2></MenuElement>
+            {titleOf(p, c) && <MenuElement key={`category:${c.id}`} id={`category:${c.id}`} styles={p.r.text_styles}><h2 className="text-2xl text-[var(--m-accent)]" data-menu-edit={`category:${c.id}`} style={{ fontFamily: "var(--m-font)", ...textStyle(p.r.text_styles, `category:${c.id}`) }}>~ {menuText(p.r.text_styles, `category:${c.id}`, tr(c.name, c.name_i18n, p.lang))} ~</h2></MenuElement>}
             <div data-menu-products className="mt-6 space-y-5 text-left">
               {list.map((d) => (
                 <div key={d.id} data-menu-edit={`card:${d.id}`} style={textStyle(p.r.text_styles, `card:${d.id}`)} className={!d.available ? "opacity-45" : ""}>

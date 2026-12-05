@@ -47,7 +47,7 @@ export function NewVenueWizard() {
    if(error) throw error; id=data.id; setMenuId(id);
   }
   if (!cats.length) {
-   const {data,error}=await supabase.from('categories').insert({restaurant_id:venueId,menu_id:id,name:lang==='pt'?'Entradas':'Starters',name_i18n:{en:'Starters'}}).select().single();
+   const {data,error}=await supabase.from('categories').insert({restaurant_id:venueId,menu_id:id,name:'',name_i18n:{}}).select().single();
    if(error) throw error; setCats([data]);
   }
  }
@@ -89,7 +89,15 @@ export function NewVenueWizard() {
   await supabase.auth.signOut();
   await navigate({to:'/auth', replace:true});
  }
- function advance(e:React.FormEvent) {e.preventDefault();if(step===0&&!f.name.trim())return toast.error(c.identityRequired);if(step===1){if(!f.address.trim()||!f.postal_code.trim()||!f.city.trim())return toast.error(c.addressRequired);if(!isPostalCode(f.postal_code))return toast.error(c.postalInvalid);}if(step<3)setStep(s=>s+1);else void create();}
+ function advance(e:React.FormEvent) {
+  e.preventDefault();
+  if(step===0&&!f.name.trim()) { toast.error(c.identityRequired); return; }
+  if(step===1){
+   if(!f.address.trim()||!f.postal_code.trim()||!f.city.trim()) { toast.error(c.addressRequired); return; }
+   if(!isPostalCode(f.postal_code)) { toast.error(c.postalInvalid); return; }
+  }
+  if(step<3)setStep(s=>s+1);else void create();
+ }
  return <div className="venue-onboarding min-h-screen bg-background">
   <header className="venue-onboarding-top"><Logo/><div className="flex items-center gap-2"><LangSwitch/><Button variant="outline" size="icon" type="button" onClick={signOut} aria-label={c.signOut} title={c.signOut} className="rounded-xl bg-card text-foreground/80"><LogOut className="h-4 w-4"/></Button><ThemeToggle/><Button asChild variant="ghost" size="icon" aria-label={c.back}><Link to="/admin" search={{s:'restaurants'}}><ArrowLeft/></Link></Button></div></header>
   <main className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-10 sm:py-12">

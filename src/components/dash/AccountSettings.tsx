@@ -44,7 +44,10 @@ export function AccountSettings() {
   }
   async function changePassword(e: React.FormEvent) {
     e.preventDefault();
-    if (!passwordChangeSchema.safeParse({ currentPassword, password, confirmation }).success) return toast.error(t("account.passwordMismatch"));
+    if (!passwordChangeSchema.safeParse({ currentPassword, password, confirmation }).success) {
+      toast.error(t("account.passwordMismatch"));
+      return;
+    }
     setBusy(true);
     try {
       const { error } = await supabase.auth.updateUser({ password, current_password: currentPassword });

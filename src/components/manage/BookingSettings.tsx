@@ -40,20 +40,35 @@ export function BookingSettings() {
     return () => clearTimeout(id);
   }, [f, online, manual, simple, showSlots, suggestedTimes]); // eslint-disable-line react-hooks/exhaustive-deps
   async function save() {
-    if (f.open && f.close && f.open > f.close) return toast.error(c.hoursInvalid);
-    if (f.timezone.trim()) { try { new Intl.DateTimeFormat('pt-PT', { timeZone: f.timezone.trim() }); } catch { return toast.error(c.timezoneInvalid); } }
+    if (f.open && f.close && f.open > f.close) {
+      toast.error(c.hoursInvalid);
+      return;
+    }
+    if (f.timezone.trim()) {
+      try { new Intl.DateTimeFormat('pt-PT', { timeZone: f.timezone.trim() }); }
+      catch {
+        toast.error(c.timezoneInvalid);
+        return;
+      }
+    }
     const rules: Record<string, Json> = {};
     for (const key of ['open', 'close', 'timezone'] as const) if (f[key].trim()) rules[key] = f[key].trim();
     for (const key of ['duration', 'buffer', 'notice', 'advance', 'tolerance'] as const) {
       if (!f[key].trim()) continue;
       const n = Number(f[key]);
-      if (!Number.isInteger(n) || n < 0 || n > 2147483647 || (key === 'duration' && n === 0)) return toast.error(c.invalid);
+      if (!Number.isInteger(n) || n < 0 || n > 2147483647 || (key === 'duration' && n === 0)) {
+        toast.error(c.invalid);
+        return;
+      }
       rules[key] = n;
     }
     setBusy(true);
     const { error } = await supabase.from('restaurants').update({ booking_rules: rules, booking_enabled: online, booking_require_confirmation: manual, booking_simple_mode: simple, booking_design: { ...((r.booking_design ?? {}) as Record<string, Json>), booking_time_style: showSlots ? 'slots' : 'picker', booking_suggested_times: suggestedTimes } }).eq('id', r.id);
     setBusy(false);
-    if (error) return toast.error(error.message.includes('invalid_timezone') ? c.timezoneInvalid : c.invalid);
+    if (error) {
+      toast.error(error.message.includes('invalid_timezone') ? c.timezoneInvalid : c.invalid);
+      return;
+    }
     refresh();
   }
   return <form onSubmit={e => e.preventDefault()} className="space-y-6">

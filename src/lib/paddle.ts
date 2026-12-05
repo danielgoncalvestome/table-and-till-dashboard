@@ -1,6 +1,6 @@
 import { resolvePaddlePrice } from '@/utils/payments.functions';
 import { paymentEnvironment } from './billing-rules';
-const clientToken = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN;
+const clientToken = import.meta.env["VITE_PAYMENTS_CLIENT_TOKEN"];
 declare global { interface Window { Paddle: any } } // eslint-disable-line @typescript-eslint/no-explicit-any
 export function getPaddleEnvironment() { return paymentEnvironment(clientToken); }
 let ready: Promise<void> | null = null;
@@ -15,7 +15,7 @@ export function initializePaddle() {
   });
   return ready;
 }
-export async function openPlanCheckout(o: { priceId: string; userId: string; email?: string; lang: string }) {
+export async function openPlanCheckout(o: { priceId: string; userId: string; email?: string | undefined; lang: string }) {
   const environment = getPaddleEnvironment();
   if (!environment) throw new Error('Payments are not configured');
   await initializePaddle();

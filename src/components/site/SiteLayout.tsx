@@ -16,14 +16,14 @@ export function Logo({
   className?: string;
   variant?: "dark" | "light";
   height?: string;
-  collapsed?: boolean;
+  collapsed?: boolean | undefined;
 }) {
   const [hover, setHover] = useState(false);
   const px = (Number(height.replace(/\D/g, "")) || 12) * 4 * 0.62;
   return (
     <Link
       to="/"
-      search={{ p: undefined }}
+      search={{}}
       aria-label="Crumb"
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
@@ -73,7 +73,7 @@ export function SiteHeader() {
         <nav className="hidden items-center gap-6 text-sm md:flex">
           <Link
             to="/"
-            search={{ p: undefined }}
+            search={{}}
             className="text-muted-foreground hover:text-foreground"
             activeProps={{ className: "text-foreground font-medium" }}
           >
@@ -124,7 +124,7 @@ export function SiteFooter() {
           <p className="mt-2 text-sm opacity-75">{t("hero.tagline")}</p>
         </div>
         <div className="flex flex-col gap-2 text-sm opacity-90">
-          <Link to="/" search={{ p: undefined }}>{t("nav.features")}</Link>
+          <Link to="/" search={{}}>{t("nav.features")}</Link>
           <Link to="/pricing">{t("nav.pricing")}</Link>
           <Link to="/faq">{t("nav.faq")}</Link>
         </div>

@@ -253,6 +253,27 @@
       "when": 1796323031391,
       "tag": "0035_venue_scheduled_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796464057324,
+      "tag": "0036_live_booking_updates",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796464081199,
+      "tag": "0037_support_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796464095066,
+      "tag": "0038_staff_takeaway_and_notification_options",
+      "breakpoints": true
     }
   ]
 }

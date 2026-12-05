@@ -27,7 +27,7 @@ export function summarizeReservations(rows: ResRow[], now = Date.now()) {
   const noShows = past.filter((r) => r.status === "no_show").length;
   const hours = Array(24).fill(0) as number[];
   const days = Array(7).fill(0) as number[];
-  for (const r of valid) { const p = lisbon(r.starts_at); hours[p.hour] += r.party; days[p.day] += r.party; }
+  for (const r of valid) { const p = lisbon(r.starts_at); hours[p.hour] = (hours[p.hour] ?? 0) + r.party; days[p.day] = (days[p.day] ?? 0) + r.party; }
   const status: Record<string, number> = {};
   for (const r of rows) status[r.status] = (status[r.status] ?? 0) + 1;
   const src: Record<string, number> = {};
@@ -43,8 +43,8 @@ export function summarizeReservations(rows: ResRow[], now = Date.now()) {
     covers: valid.reduce((a, r) => a + r.party, 0),
     avgParty: valid.length ? valid.reduce((a, r) => a + r.party, 0) / valid.length : 0,
     noShowRate: past.length ? noShows / past.length : 0,
-    cancelRate: rows.length ? (status.cancelled ?? 0) / rows.length : 0,
-    onlineShare: valid.length ? (src.online ?? src.public ?? 0) / valid.length : 0,
+    cancelRate: rows.length ? (status["cancelled"] ?? 0) / rows.length : 0,
+    onlineShare: valid.length ? (src["online"] ?? src["public"] ?? 0) / valid.length : 0,
     returning: [...visits.values()].filter((v) => v > 1).length,
     customers: visits.size,
     avgLeadDays: lead.length ? lead.reduce((a, b) => a + b, 0) / lead.length : 0,
@@ -60,7 +60,7 @@ export function summarizeOrders(rows: OrderRow[]) {
   const dish = new Map<string, number>();
   const hours = Array(24).fill(0) as number[];
   for (const o of ok) {
-    hours[lisbon(o.created_at).hour]++;
+    hours[lisbon(o.created_at).hour] = (hours[lisbon(o.created_at).hour] ?? 0) + 1;
     for (const l of (Array.isArray(o.items) ? o.items : []) as CartLine[]) dish.set(l.name, (dish.get(l.name) ?? 0) + (l.qty || 1));
   }
   return { count: ok.length, cancelled: rows.length - ok.length, revenue, avg: ok.length ? revenue / ok.length : 0, topItems: [...dish.entries()].sort((a, b) => b[1] - a[1]), hours };
@@ -90,7 +90,7 @@ export function menuInsights(s: MenuSummary, cat: Cat, pt = true): string[] {
   const dn = (id: string) => cat.dishes.find((d) => d.id === id)?.name ?? "—";
   if (s.topDishes[0]) out.push(pt ? `“${dn(s.topDishes[0][0])}” é o produto mais consultado (${s.topDishes[0][1]} visualizações).` : `“${dn(s.topDishes[0][0])}” is the most viewed item (${s.topDishes[0][1]} views).`);
   const viewed = new Set(s.topCats.map(([k]) => k));
-  const unexplored = cat.cats.filter((c) => !viewed.has(c.id));
+  const unexplored = cat.cats.filter((c) => !viewed.has(c.id) && c.name.trim());
   if (s.views > 0 && unexplored.length) out.push(pt ? `Categorias pouco exploradas: ${unexplored.map((c) => c.name).join(", ")}. Considere destacá-las.` : `Least explored categories: ${unexplored.map((c) => c.name).join(", ")}. Consider featuring them.`);
   if (s.views > 0) out.push(pt ? `Maior procura do menu por volta das ${argmax(s.hours)}h.` : `Menu peak around ${argmax(s.hours)}:00.`);
   if (s.recClicks[0]) out.push(pt ? `A recomendação mais clicada é “${dn(s.recClicks[0][0])}”.` : `Most clicked recommendation: “${dn(s.recClicks[0][0])}”.`);

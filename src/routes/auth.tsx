@@ -18,9 +18,9 @@ import { signInWithUsername } from "@/utils/account.functions";
 type Mode = "login" | "signup" | "forgot";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { mode?: Mode } => ({
-    mode: s.mode === "signup" || s.mode === "forgot" ? s.mode : undefined,
-  }),
+  validateSearch: (s: Record<string, unknown>): { mode?: Mode } => (
+    s["mode"] === "signup" || s["mode"] === "forgot" ? { mode: s["mode"] } : {}
+  ),
   head: () => ({
     meta: [
       { title: "Entrar — Crumb" },

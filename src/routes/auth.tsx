@@ -12,7 +12,7 @@ import { LangSwitch, useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { useServerFn } from "@tanstack/react-start";
-import { usernameSchema, usernameEmail } from "@/lib/account-rules";
+import { usernameSchema, optionalEmailSchema, accountEmailFor } from "@/lib/account-rules";
 import { signInWithUsername } from "@/utils/account.functions";
 
 type Mode = "login" | "signup" | "forgot";
@@ -48,6 +48,7 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
+  const [signupEmail, setSignupEmail] = useState("");
   const usernameLogin = useServerFn(signInWithUsername);
   const [busy, setBusy] = useState(false);
   const [showPw, setShowPw] = useState(false);
@@ -80,11 +81,15 @@ function AuthPage() {
       } else if (mode === "signup") {
         const parsed = usernameSchema.safeParse(username);
         if (!parsed.success) throw new Error(t("auth.usernameInvalid"));
+        const withEmail = signupEmail.trim() !== "";
+        if (withEmail && !optionalEmailSchema.safeParse(signupEmail).success) throw new Error(t("auth.emailInvalid"));
+        const accountEmail = accountEmailFor(parsed.data, signupEmail);
         const { data: available, error: availabilityError } = await supabase.rpc("username_available", { _username: parsed.data });
         if (availabilityError) throw availabilityError;
         if (!available) throw new Error(t("auth.usernameTaken"));
-        const { data, error } = await supabase.auth.signUp({ email: usernameEmail(parsed.data), password, options: { emailRedirectTo: window.location.origin, data: { username: parsed.data } } });
+        const { data, error } = await supabase.auth.signUp({ email: accountEmail, password, options: { emailRedirectTo: window.location.origin, data: { username: parsed.data } } });
         if (error) {
+          if (withEmail && (error.code === "user_already_exists" || error.code === "email_exists")) throw new Error(t("auth.emailTaken"));
           const { data: stillAvailable } = await supabase.rpc("username_available", { _username: parsed.data });
           throw new Error(stillAvailable === false || error.code === "user_already_exists" ? t("auth.usernameTaken") : error.message);
         }
@@ -128,7 +133,8 @@ function AuthPage() {
             <form onSubmit={submit} className="mt-6 space-y-4">
               {mode === "signup" ? <>
                 <div><Label htmlFor="n" className="sr-only">{t("auth.username")}</Label><Input id="n" placeholder={t("auth.username")} className="h-11 bg-muted/50" autoComplete="username" minLength={3} maxLength={30} pattern="[A-Za-z0-9_]{3,30}" value={username} onChange={(e) => setUsername(e.target.value)} required /><p className="mt-2 text-xs text-muted-foreground">{t("auth.usernameHint")}</p></div>
-                <p className="text-xs text-muted-foreground">{t("auth.noEmailWarning")}</p>
+                <div><Label htmlFor="em" className="sr-only">{t("auth.email")}</Label><Input id="em" type="email" placeholder={t("auth.email")} className="h-11 bg-muted/50" autoComplete="email" maxLength={254} value={signupEmail} onChange={(e) => setSignupEmail(e.target.value)} /><p className="mt-2 text-xs text-muted-foreground">{t("auth.emailHint")}</p></div>
+                {!signupEmail.trim() && <p className="text-xs text-muted-foreground">{t("auth.noEmailWarning")}</p>}
               </> : <div><Label htmlFor="e" className="sr-only">{mode === "forgot" ? t("auth.email") : t("auth.identifier")}</Label><Input id="e" placeholder={mode === "forgot" ? t("auth.email") : t("auth.identifier")} className="h-11 bg-muted/50" type={mode === "forgot" ? "email" : "text"} autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>}
               {mode !== "forgot" && (
                 <div className="relative">

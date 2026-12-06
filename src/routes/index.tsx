@@ -29,13 +29,13 @@ const C = {
   pt: {
     eyebrow: "Menus digitais por QR e NFC",
     h1a: "O seu menu digital. Simples, elegante e", h1b: "sempre atualizado.",
-    sub: "Crie o seu menu online e partilhe-o por QR code e NFC. Os clientes leem o QR code ou encostam o telemóvel, por NFC, e abrem o menu num segundo — sem app, sem registo, sem complicações",
-    start: "Começar gratuitamente", seeFeatures: "Funcionalidades", addr: "O seu endereço, para sempre:",
+    sub: "Crie o seu menu online e partilhe-o por QR code ou através de um dispositivo NFC. Os clientes leem o QR code ou encostam o telemóvel ao cartão personalizado e abrem o menu num segundo — sem app, sem registo, sem complicações",
+    start: "Começar gratuitamente", seeFeatures: "Funcionalidades", addr: "",
     ideaEy: "A ideia por trás do Crumb", ideaT: "Um link fixo.\u00a0Um menu sempre vivo.",
     ideaD: "Cada espaço recebe um link próprio —\u00a0coloque o QR ou a etiqueta NFC na mesa, no balcão ou na parede — e é por trás dele que o menu muda sempre que precisar.",
     ideas: [["Mudou um preço?", "Já está no menu dos clientes.\u00a0"], ["Acabou o polvo?", "Marque o prato como indisponível e o menu público reflete-o de imediato, sem recarregar a página."], ["Novo menu de jantar?", "Crie-o no painel. Sem regravar etiquetas NFC, sem reimprimir QR, sem refazer a carta."]],
     howEy: "Como funciona", howT: "Do primeiro prato à primeira mesa, em seis passos simples.",
-    steps: [["Crie a sua conta", "Registo em segundos, sem cartão. Os 10 dias grátis só começam quando publicar o menu."], ["Crie o menu", "Categorias, pratos, preços e fotografias num painel simples. Alergénios, etiquetas alimentares e tradução para inglês — tudo num clique."], ["Personalize", "Logótipo, cores e perfil do espaço: telefone, Instagram e avaliações Google ao alcance do cliente."], ["Obtenha o seu link", "Um link permanente, para usar em QR code e em etiquetas NFC compatíveis."], ["Os clientes leem ou tocam", "Coloque-o na mesa, no balcão ou na parede — o menu abre de imediato no telemóvel, sem app nem conta."], ["Gestão de tudo em tempo real", "Preços, pratos e disponibilidade atualizados no mesmo endereço. Receba avaliações e estatísticas para melhorar o serviço e reforçar a reputação."]],
+    steps: [["Crie a sua conta", "Registo em segundos, sem cartão. Os 10 dias grátis só começam quando publicar o menu."], ["Crie o menu", "Categorias, pratos, preços e fotografias num painel simples. Alergénios, etiquetas alimentares e tradução para inglês — tudo num clique."], ["Personalize", "Logótipo, cores, perfil - a nossa app inclui um programa avançado de edição do menu para que a sua página seja única."], ["Obtenha o seu link", "Um link permanente, para usar em QR code e em dispositivos NFC compatíveis."], ["Os clientes leem ou tocam", "Coloque-o na mesa, no balcão ou na parede — o menu abre de imediato no telemóvel, sem app nem conta."], ["Gestão de tudo em tempo real", "Preços, pratos e disponibilidade atualizados no mesmo endereço. Receba avaliações e estatísticas para melhorar o serviço e reforçar a reputação."]],
     featEy: "Funcionalidades", featT: "Pensado para quem serve. Claro para quem se senta.", featD: "Um painel privado para a sua equipa gerir tudo, e um menu público que cada cliente percebe em segundos.",
     feats: [
       ["Vários menus, a sua ordem", "Almoço, jantar, bebidas — cada menu com as suas categorias e pratos. Reordene e arquive o que já não está em uso.", ["Entradas", "Pratos de peixe", "Sobremesas"]],
@@ -258,7 +258,7 @@ function Index() {  const { lang } = useI18n();
             <div className="relative overflow-hidden rounded-2xl border-2 border-primary bg-background p-8 shadow-xl transition-transform hover:-translate-y-1">
               <div aria-hidden className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-primary/10 blur-2xl" />
               <p className="text-sm font-semibold uppercase tracking-wider text-primary">Menu digital</p>
-              <p className="mt-3 text-5xl">9,90 € <span className="text-lg text-muted-foreground">/ {lang === "en" ? "month" : "mês"}</span></p>
+              <p className="mt-3 text-5xl">10 € <span className="text-lg text-muted-foreground">/ {lang === "en" ? "month" : "mês"}</span></p>
               <p className="mt-2 text-sm text-muted-foreground">{c.prNote}</p>
               <ul className="mt-6 space-y-2 text-sm">
                 {c.feats.map(([t]) => <li key={t} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-primary" />{t}</li>)}

@@ -7,6 +7,7 @@ import { SitePage } from "@/components/site/SiteLayout";
 import { useI18n } from "@/lib/i18n";
 import { PhonePreview } from "@/components/site/PhonePreview";
 import { TablesLanding } from "@/components/site/TablesLanding";
+import markLight from "@/assets/crumb-mark-light.png.asset.json";
 
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): { p?: "reservas" } =>
@@ -126,8 +127,7 @@ function HomeSwitch({ active }: { active: "menu" | "reservas" }) {
   );
 }
 
-function Index() {
-  const { lang } = useI18n();
+function Index() {  const { lang } = useI18n();
   const c = C[lang] ?? C.pt;
   const { p } = Route.useSearch();
   if (p === "reservas") {
@@ -136,6 +136,7 @@ function Index() {
         <SitePage>
           <TablesLanding homeSwitch={<HomeSwitch active="reservas" />} />
         </SitePage>
+        <LoginFab />
       </div>
     );
   }
@@ -297,7 +298,23 @@ function Index() {
           </div>
         </Reveal>
       </section>
+      <LoginFab />
     </SitePage>
+  );
+}
+
+/** Floating black-and-white login shortcut pinned to the bottom of the page. */
+function LoginFab() {
+  return (
+    <Link
+      to="/auth"
+      search={{}}
+      aria-label="Login"
+      className="site-login-fab"
+    >
+      <img src={markLight.url} alt="" className="site-login-fab-mark" />
+      <span>LOGIN</span>
+    </Link>
   );
 }
 

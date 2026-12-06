@@ -3151,3 +3151,50 @@ html.panel .widget-fit .dish-grid-photo { max-height: 72px; }
 html.panel .widget-fit :is(p, h2, .operational-alert strong, .operational-alert span) { overflow-wrap: anywhere; }
 html.panel .mobile-kpis .widget-fit .kpi-capsule { min-height: 0; gap: 2px; }
 html.panel .mobile-kpis .widget-fit .kpi-capsule p:last-child { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* ---------- floating login shortcut (site) ---------- */
+.site-login-fab {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px 11px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #0b0b0c;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+  animation: site-login-fab-in 520ms cubic-bezier(0.22, 1, 0.36, 1) 700ms both;
+  transition: transform 220ms ease, box-shadow 220ms ease, background 220ms ease;
+}
+.site-login-fab:hover {
+  transform: translate(-50%, -3px);
+  background: #000000;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.3);
+}
+.site-login-fab:active { transform: translate(-50%, -1px); }
+.site-login-fab-mark {
+  height: 18px;
+  width: auto;
+  display: block;
+}
+@keyframes site-login-fab-in {
+  from { opacity: 0; transform: translate(-50%, 18px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-login-fab { animation: none; opacity: 1; transform: translate(-50%, 0); }
+  .site-login-fab:hover { transform: translate(-50%, 0); }
+}
+@media (max-width: 640px) {
+  .site-login-fab { bottom: 16px; padding: 10px 16px 10px 13px; }
+  .site-login-fab-mark { height: 16px; }
+}

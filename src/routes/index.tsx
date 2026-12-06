@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, BarChart3, Check, ChevronDown, ChevronUp, Brain, Copy, Image as ImageIcon, Languages, Layers, Leaf, Nfc, Palette, Plus, QrCode, ShieldCheck, Smartphone, Sparkles, Star, ToggleRight, TrendingUp, UserPlus, Users, UtensilsCrossed, Zap } from "lucide-react";
+import { ArrowRight, BarChart3, Check, ChevronDown, ChevronUp, Brain, Image as ImageIcon, Languages, Layers, Leaf, Palette, Plus, QrCode, ShieldCheck, Smartphone, Sparkles, Star, ToggleRight, TrendingUp, UserPlus, Users, UtensilsCrossed, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { SitePage } from "@/components/site/SiteLayout";
@@ -154,7 +154,6 @@ function Index() {
               <Button asChild size="lg" variant="outline"><a href="#funcionalidades">{c.seeFeatures}</a></Button>
             </div>
             <p className="mt-6 text-sm text-muted-foreground">{c.addr}</p>
-            <CopyLink />
           </Reveal>
           <Reveal className="delay-150"><div className="motion-safe:animate-[float_6s_ease-in-out_infinite]"><PhonePreview /></div></Reveal>
         </div>
@@ -166,7 +165,6 @@ function Index() {
             <p className="text-xs font-medium uppercase tracking-[0.2em] opacity-80">— {c.ideaEy}</p>
             <h2 className="mt-3 text-4xl">{c.ideaT}</h2>
             <p className="mt-4 opacity-85">{c.ideaD}</p>
-            <div className="mt-6 inline-flex items-center gap-3 rounded-md bg-primary-foreground/10 px-4 py-2 font-mono text-sm"><span className="flex gap-1"><QrCode className="h-4 w-4" /><Nfc className="h-4 w-4" /></span>crumb.pt/r/o-seu-espaco</div>
           </Reveal>
           <IdeaTabs ideas={c.ideas} />
         </div>
@@ -325,14 +323,6 @@ function Bar({ label, pct, clay }: { label: string; pct: number; clay: boolean }
       <div className="flex items-baseline justify-between gap-4 text-sm"><span>{label}</span><span className={clay ? "font-semibold text-chart-3" : "font-semibold text-primary"}>{pct}%</span></div>
       <div className="mt-2 h-2 rounded-full bg-muted"><div className={`h-2 rounded-full transition-[width] duration-1000 ease-out ${clay ? "bg-chart-3" : "bg-primary"}`} style={{ width: on ? `${pct}%` : "0%" }} /></div>
     </div>
-  );
-}
-function CopyLink() {
-  const [ok, setOk] = useState(false);
-  return (
-    <button onClick={() => { navigator.clipboard?.writeText("crumb.pt/r/o-seu-espaco"); setOk(true); setTimeout(() => setOk(false), 1500); }} className="mt-1 inline-flex items-center gap-2 rounded-md border bg-card px-3 py-1.5 font-mono text-sm transition-colors hover:border-primary">
-      crumb.pt/r/o-seu-espaco {ok ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5 text-muted-foreground" />}
-    </button>
   );
 }
 function IdeaTabs({ ideas }: { ideas: string[][] }) {

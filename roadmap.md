@@ -38,3 +38,4 @@
 - [x] Painel: widgets de estatísticas do menu, interativos e com gráficos simples
 - [x] Painel: widget "Resumo do menu" que junta as estatísticas rápidas, interativo
 - [x] Painel: ajustar todos os widgets ao espaço disponível, sem conteúdo cortado nem scroll interno; listas compridas com setas
+- [x] Homepage: fixar os três cartões «Mudou um preço?», «Acabou o polvo?» e «Novo menu de jantar?» sempre abertos

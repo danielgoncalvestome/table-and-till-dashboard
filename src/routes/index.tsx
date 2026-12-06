@@ -103,7 +103,7 @@ function HomeSwitch({ active }: { active: "menu" | "reservas" }) {
   const navigate = useNavigate({ from: "/" });
   const base = "rounded-full px-4 py-2 text-sm font-medium transition-colors";
   return (
-    <div className="flex justify-center px-5 pt-6">
+    <div className="flex justify-center">
       <div className="inline-flex rounded-full border bg-card p-1" role="tablist" aria-label="Escolher página inicial">
         <button
           role="tab"
@@ -134,18 +134,17 @@ function Index() {
     return (
       <div className="theme-bordeaux">
         <SitePage>
-          <HomeSwitch active="reservas" />
-          <TablesLanding />
+          <TablesLanding homeSwitch={<HomeSwitch active="reservas" />} />
         </SitePage>
       </div>
     );
   }
   return (
     <SitePage>
-      <HomeSwitch active="menu" />
       <section className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-primary/10 blur-3xl motion-safe:animate-pulse" />
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-14 md:grid-cols-2 md:pt-20">
+        <div className="relative px-5 pt-6"><HomeSwitch active="menu" /></div>
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-10 md:grid-cols-2 md:pt-14">
           <Reveal>
             <Eyebrow>{c.eyebrow}</Eyebrow>
             <h1 className="mt-4 text-5xl leading-[1.05] md:text-6xl">{c.h1a} <span className="text-primary italic">{c.h1b}</span></h1>
@@ -337,15 +336,13 @@ function CopyLink() {
   );
 }
 function IdeaTabs({ ideas }: { ideas: string[][] }) {
-  const [i, setI] = useState(0);
-  useEffect(() => { const id = setInterval(() => setI((x) => (x + 1) % ideas.length), 4500); return () => clearInterval(id); }, [ideas.length]);
   return (
     <div className="space-y-3">
-      {ideas.map(([q, a], k) => (
-        <button key={q} onClick={() => setI(k)} className={`block w-full rounded-lg border-l-2 p-4 pl-5 text-left transition-all duration-500 ${i === k ? "border-primary-foreground bg-primary-foreground/10" : "border-primary-foreground/30 opacity-70 hover:opacity-100"}`}>
+      {ideas.map(([q, a]) => (
+        <div key={q} className="rounded-lg border-l-2 border-primary-foreground/30 bg-primary-foreground/10 p-4 pl-5 text-left">
           <h3 className="text-xl">{q}</h3>
-          <p className={`overflow-hidden opacity-85 transition-all duration-500 ${i === k ? "mt-1 max-h-24" : "max-h-0"}`}>→ {a}</p>
-        </button>
+          <p className="mt-1 opacity-85">→ {a}</p>
+        </div>
       ))}
     </div>
   );

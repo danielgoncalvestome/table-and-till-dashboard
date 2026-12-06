@@ -384,10 +384,12 @@ function TablesPricing() {
 
 const Benefit = ({ children }: { children: ReactNode }) => <li className="flex items-center gap-2 text-sm"><span className="h-1.5 w-1.5 rounded-full bg-primary" />{children}</li>;
 
-export function TablesLanding() {
+export function TablesLanding({ homeSwitch }: { homeSwitch?: ReactNode }) {
   return (
       <>
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-16 md:grid-cols-2 md:pt-24">
+        <section className="mx-auto max-w-6xl px-5 pb-20">
+          {homeSwitch ? <div className="pt-6">{homeSwitch}</div> : null}
+          <div className={`grid items-center gap-12 md:grid-cols-2 ${homeSwitch ? "pt-10 md:pt-14" : "pt-16 md:pt-24"}`}>
           <div>
             <p className="eyebrow text-primary">Mesas e reservas</p>
             <h1 className="mt-3 text-4xl leading-tight md:text-6xl">As suas mesas. As suas reservas. Tudo sob controlo.</h1>
@@ -398,6 +400,7 @@ export function TablesLanding() {
             </div>
           </div>
           <div className="tl-float motion-safe-anim"><HeroDemo /></div>
+          </div>
         </section>
 
         <section id="modos" className="scroll-mt-20 border-y bg-card/50 py-20">

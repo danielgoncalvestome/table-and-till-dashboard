@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -47,17 +47,6 @@ function useSignedIn() {
 export function SiteHeader() {
   const { t } = useI18n();
   const signedIn = useSignedIn();
-  const navigate = useNavigate();
-  const [loginPhase, setLoginPhase] = useState<"idle" | "morph" | "fade">("idle");
-  useEffect(() => {
-    if (loginPhase === "idle") return;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = window.setTimeout(() => {
-      if (loginPhase === "morph") setLoginPhase("fade");
-      else void navigate({ to: "/auth" });
-    }, reducedMotion ? 0 : loginPhase === "morph" ? 900 : 240);
-    return () => window.clearTimeout(timer);
-  }, [loginPhase, navigate]);
   const links = [
     { to: "/pricing", label: t("nav.pricing") },
     { to: "/faq", label: t("nav.faq") },
@@ -68,7 +57,7 @@ export function SiteHeader() {
     <header className="site-toolbar sticky top-0 z-40 border-b bg-background/95">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-center px-5 md:justify-between">
         <div className="flex h-12 w-40 items-center justify-center md:w-auto">
-          <Logo collapsed={loginPhase === "idle" ? undefined : true} />
+          <Logo />
         </div>
         <nav className="hidden items-center gap-6 text-sm md:flex">
           <Link
@@ -98,18 +87,6 @@ export function SiteHeader() {
         </div>
       </div>
     </header>
-    <Button
-      type="button"
-      size="sm"
-      className="fixed right-4 top-20 z-40 rounded-full px-5 shadow-lg md:hidden"
-      disabled={loginPhase !== "idle"}
-      onClick={() => setLoginPhase("morph")}
-    >
-      {t("nav.login")}
-    </Button>
-    {loginPhase !== "idle" && (
-      <div aria-hidden="true" data-state={loginPhase} className="login-transition-veil fixed inset-0 z-50 bg-background md:hidden" />
-    )}
     </>
   );
 }

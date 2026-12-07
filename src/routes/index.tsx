@@ -102,24 +102,14 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 
 function HomeSwitch({ active }: { active: "menu" | "reservas" }) {
   const navigate = useNavigate({ from: "/" });
-  const base = "rounded-full px-4 py-2 text-sm font-medium transition-colors";
   return (
     <div className="flex justify-center">
-      <div className="inline-flex rounded-full border bg-card p-1" role="tablist" aria-label="Escolher página inicial">
-        <button
-          role="tab"
-          aria-selected={active === "menu"}
-          onClick={() => navigate({ to: "/", search: {}, replace: true })}
-          className={`${base} ${active === "menu" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-        >
+      <div className="home-switch" data-active={active} role="tablist" aria-label="Escolher página inicial">
+        <span className="home-switch-thumb" aria-hidden />
+        <button role="tab" aria-selected={active === "menu"} onClick={() => navigate({ to: "/", search: {}, replace: true })}>
           Menu digital
         </button>
-        <button
-          role="tab"
-          aria-selected={active === "reservas"}
-          onClick={() => navigate({ to: "/", search: { p: "reservas" }, replace: true })}
-          className={`${base} ${active === "reservas" ? "bg-bordeaux text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-        >
+        <button role="tab" aria-selected={active === "reservas"} onClick={() => navigate({ to: "/", search: { p: "reservas" }, replace: true })}>
           Gestão e reservas
         </button>
       </div>

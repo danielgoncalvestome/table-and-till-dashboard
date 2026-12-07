@@ -3198,3 +3198,6 @@ html.panel .mobile-kpis .widget-fit .kpi-capsule p:last-child { white-space: nor
   .site-login-fab { bottom: 16px; padding: 10px 16px 10px 13px; }
   .site-login-fab-mark { height: 16px; }
 }
+
+/* Block sideways drift and bounce on phones: content wider than the screen is clipped, never scrolled. */
+html, body { max-width: 100%; overflow-x: clip; overscroll-behavior-x: none; }

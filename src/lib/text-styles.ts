@@ -10,7 +10,9 @@ export type TextStyle = {
   focalX?: number; focalY?: number;
   hidden?: boolean; collapsed?: boolean;
   productLayout?: "grid2" | "grid3" | "horizontal" | "large" | "compact";
-  gap?: number; borderWidth?: number; borderColor?: string; aspect?: "square" | "landscape" | "portrait" | "auto";
+  gap?: number; borderWidth?: number; borderColor?: string; aspect?: "square" | "landscape" | "photo" | "wide" | "portrait" | "auto";
+  /** Products block only: one size for every product (percent) and the colour of its add buttons. */
+  scale?: number; addColor?: string;
   element?: "text" | "image" | "button" | "notice" | "hours" | "contacts" | "divider" | "booking";
   href?: string; order?: number; placement?: "top" | "bottom"; icon?: "arrow" | "phone" | "instagram" | "calendar";
 };
@@ -31,9 +33,48 @@ export const TEXT_SECTIONS = [
 ] as const;
 export type SectionId = (typeof TEXT_SECTIONS)[number]["id"];
 
+/** The products of a menu are styled as one block: its settings live in this text_styles entry. */
+export const PRODUCTS = "products";
+const PRODUCT_PARTS = ["card", "image", "dish", "description", "price"];
+export function isProductPart(id: string): boolean {
+  return PRODUCT_PARTS.includes(id.split(":")[0] ?? "");
+}
+export const PRODUCT_ASPECTS = { square: "1 / 1", landscape: "4 / 3", photo: "3 / 2", wide: "16 / 9", portrait: "3 / 4" } as const;
+
 export function resolvedStyle(styles: unknown, id: string): TextStyle {
   const all = (styles ?? {}) as TextStyles;
-  return { ...all[id.split(":")[0] ?? ""], ...all[id] };
+  const base = all[id.split(":")[0] ?? ""];
+  const merged = { ...base, ...all[id] };
+  if (!isProductPart(id)) return merged;
+  // Products stay on the block's grid: a position or size saved on one of them never applies.
+  const { x: _x, y: _y, width: _width, height: _height, aspect: _aspect, size: _size, ...rest } = merged;
+  return base?.size ? { ...rest, size: base.size } : rest;
+}
+
+const readableOn = (hex: string) => {
+  const value = /^#([\da-f]{6})$/i.exec(hex)?.[1];
+  if (!value) return "#ffffff";
+  const n = parseInt(value, 16);
+  return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 150 ? "#111111" : "#ffffff";
+};
+
+/** What the block of products hands to CSS: flags for the settings in use and their values. */
+export function productsBlock(styles: unknown): { attrs: Record<string, string>; vars: Record<string, string> } {
+  const all = (styles ?? {}) as TextStyles;
+  const s = all[PRODUCTS] ?? {}; const page = all["page"] ?? {};
+  const scale = bounded(s.scale ?? 100, 70, 140);
+  const ratio = s.aspect && s.aspect !== "auto" ? PRODUCT_ASPECTS[s.aspect] : "";
+  return {
+    attrs: { ...(page.productLayout ? { "data-product-layout": page.productLayout } : {}), ...(scale !== 100 ? { "data-product-scale": "" } : {}), ...(ratio ? { "data-product-aspect": "" } : {}), ...(s.color ? { "data-product-ink": "" } : {}), ...(s.addColor ? { "data-product-tint": "" } : {}), ...(s.radius !== undefined ? { "data-product-radius": "" } : {}) },
+    vars: { "--product-gap": `${bounded(page.gap ?? 16, 0, 64)}px`, ...(scale !== 100 ? { "--product-scale": String(scale / 100) } : {}), ...(ratio ? { "--product-aspect": ratio } : {}), ...(s.color ? { "--product-ink": s.color } : {}), ...(s.addColor ? { "--product-add": s.addColor, "--product-add-ink": readableOn(s.addColor) } : {}), ...(s.radius !== undefined ? { "--product-radius": `${bounded(s.radius, 0, 40)}px` } : {}) },
+  };
+}
+
+/** Back to the model's own look: drops the block's settings and every shared product style. */
+export function resetProducts(styles: TextStyles): TextStyles {
+  const { [PRODUCTS]: _block, card: _card, image: _image, dish: _dish, description: _description, price: _price, ...rest } = styles;
+  const { productLayout: _layout, gap: _gap, ...page } = rest["page"] ?? {};
+  return { ...rest, page };
 }
 
 export function menuText(styles: unknown, id: string, fallback: string): string {
@@ -47,7 +88,7 @@ export function mediaUrl(styles: unknown, id: string, fallback: string | null | 
 const bounded = (n: number, min: number, max: number) => Math.min(max, Math.max(min, Number.isFinite(n) ? n : min));
 
 export function canHideMenuElement(id: string): boolean {
-  return !["dish", "card", "page", "detail_page", "booking_fab"].includes(id.split(":")[0] ?? "");
+  return !["dish", "card", "page", "detail_page", "booking_fab", PRODUCTS].includes(id.split(":")[0] ?? "");
 }
 
 export function menuOffset(n: number | undefined): number {
@@ -84,7 +125,7 @@ export function mediaStyle(styles: unknown, id: string): CSSProperties {
     ...textStyle(styles, id),
     ...(s.height !== undefined ? { height: bounded(s.height, 24, 700), aspectRatio: "auto" } : {}),
     ...(s.fit ? { objectFit: s.fit, backgroundSize: s.fit } : {}),
-    ...(s.aspect && s.aspect !== "auto" ? { aspectRatio: ({ square: "1", landscape: "4 / 3", portrait: "3 / 4" })[s.aspect] } : {}),
+    ...(s.aspect && s.aspect !== "auto" ? { aspectRatio: PRODUCT_ASPECTS[s.aspect] } : {}),
     objectPosition: `${s.focalX ?? 50}% ${s.focalY ?? 50}%`,
     backgroundPosition: `${s.focalX ?? 50}% ${s.focalY ?? 50}%`,
   };

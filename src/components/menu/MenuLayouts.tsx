@@ -46,7 +46,7 @@ function Stepper({ d, p, mono }: { d: Dish; p: LayoutProps; mono?: boolean }) {
     <div className={`flex items-center justify-center gap-3 text-sm ${mono ? "font-mono" : ""}`}>
       <button type="button" aria-label={`Remover ${d.name}`} disabled={!n} onClick={() => p.remove(d)} className="grid h-7 w-7 place-items-center opacity-60 disabled:opacity-25"><Minus className="h-3.5 w-3.5" /></button>
       <MenuElement key={`price:${d.id}`} id={`price:${d.id}`} styles={p.r.text_styles}><span data-menu-edit={`price:${d.id}`} style={textStyle(p.r.text_styles, `price:${d.id}`)}>{n > 0 ? `${n} × ` : ""}{price(d.promo_price ?? d.price, p.lang)}</span></MenuElement>
-      <button type="button" aria-label={`Adicionar ${d.name}`} onClick={() => p.add(d)} className="grid h-7 w-7 place-items-center opacity-80"><Plus className="h-3.5 w-3.5" /></button>
+      <button type="button" aria-label={`Adicionar ${d.name}`} onClick={() => p.add(d)} data-product-add="line" className="grid h-7 w-7 place-items-center opacity-80"><Plus className="h-3.5 w-3.5" /></button>
     </div>
   );
 }
@@ -144,7 +144,7 @@ function AppList(p: LayoutProps) {
                     <MenuElement key={`price:${d.id}`} id={`price:${d.id}`} styles={p.r.text_styles}><p className="mt-1.5 text-base font-semibold" data-menu-edit={`price:${d.id}`} style={textStyle(p.r.text_styles, `price:${d.id}`)}>{price(d.promo_price ?? d.price, p.lang)}<sup className="ml-0.5 text-[10px]">€</sup></p></MenuElement>
                   </button>
                   {d.available ? (
-                    <button type="button" aria-label={`Adicionar ${d.name}`} onClick={() => p.add(d)} className="absolute right-2.5 top-2.5 grid h-7 w-7 place-items-center rounded-lg border border-[var(--m-primary)]/10">
+                    <button type="button" aria-label={`Adicionar ${d.name}`} onClick={() => p.add(d)} data-product-add="line" data-product-float className="absolute right-2.5 top-2.5 grid h-7 w-7 place-items-center rounded-lg border border-[var(--m-primary)]/10">
                       {p.qtyOf(d.id) ? <span className="text-xs font-bold">{p.qtyOf(d.id)}</span> : <Plus className="h-4 w-4 opacity-60" />}
                     </button>
                   ) : <span className="absolute right-3 top-3 text-[10px] font-semibold uppercase">{p.u.sold}</span>}
@@ -184,7 +184,7 @@ function Editorial(p: LayoutProps) {
                     <button onClick={() => p.open(d)} className="text-left text-lg leading-tight" data-menu-edit={`dish:${d.id}`} style={{ fontFamily: "var(--m-font)", ...textStyle(p.r.text_styles, `dish:${d.id}`) }}>{menuText(p.r.text_styles, `dish:${d.id}`, name(d, p.lang))}</button>
                     <span className="min-w-4 flex-1 translate-y-[-3px] border-b border-dotted border-[var(--m-primary)]/40" />
                     <MenuElement key={`price:${d.id}`} id={`price:${d.id}`} styles={p.r.text_styles}><span className="text-lg" data-menu-edit={`price:${d.id}`} style={{ fontFamily: "var(--m-font)", ...textStyle(p.r.text_styles, `price:${d.id}`) }}>{d.available ? price(d.promo_price ?? d.price, p.lang) : p.u.sold}</span></MenuElement>
-                    {d.available && <button type="button" aria-label={`Adicionar ${d.name}`} onClick={() => p.add(d)} className="relative grid h-6 w-6 shrink-0 place-items-center rounded-full border border-[var(--m-primary)]/25"><Plus className="h-3 w-3" />{p.qtyOf(d.id) > 0 && <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-[var(--m-accent)] px-1 text-[9px] text-[var(--m-bg)]">{p.qtyOf(d.id)}</span>}</button>}
+                    {d.available && <button type="button" aria-label={`Adicionar ${d.name}`} onClick={() => p.add(d)} data-product-add="line" className="relative grid h-6 w-6 shrink-0 place-items-center rounded-md border border-[var(--m-primary)]/25"><Plus className="h-3 w-3" />{p.qtyOf(d.id) > 0 && <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-[var(--m-accent)] px-1 text-[9px] text-[var(--m-bg)]">{p.qtyOf(d.id)}</span>}</button>}
                   </div>
                   {desc(d, p.lang) && <MenuElement key={`description:${d.id}`} id={`description:${d.id}`} styles={p.r.text_styles}><p className="mt-0.5 pr-10 text-sm italic opacity-65" data-menu-edit={`description:${d.id}`} style={textStyle(p.r.text_styles, `description:${d.id}`)}>{menuText(p.r.text_styles, `description:${d.id}`, desc(d, p.lang))}</p></MenuElement>}
                 </div>
@@ -223,15 +223,15 @@ function Magazine(p: LayoutProps) {
           return (
             <article key={d.id} data-menu-edit={`card:${d.id}`} style={textStyle(p.r.text_styles, `card:${d.id}`)} className={`relative overflow-hidden rounded-3xl ${!d.available ? "opacity-50" : ""}`}>
               <button onClick={() => p.open(d)} className="block w-full"><Img r={p.r} d={d} lang={p.lang} className="aspect-[4/5] w-full @xl:aspect-[16/10]" /></button>
-              <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/80 via-black/10 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white">
+              <div data-product-shade className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/80 via-black/10 to-transparent" />
+              <div data-product-caption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white">
                 <div className="min-w-0">
                   {rt && <p className="flex items-center gap-1 text-xs"><Star className="h-3 w-3 fill-star text-star" />{Number(rt.avg_stars).toFixed(1)}</p>}
                   <h3 className="text-2xl leading-tight" data-menu-edit={`dish:${d.id}`} style={{ fontFamily: "var(--m-font)", ...textStyle(p.r.text_styles, `dish:${d.id}`) }}>{menuText(p.r.text_styles, `dish:${d.id}`, name(d, p.lang))}</h3>
                   {desc(d, p.lang) && <MenuElement key={`description:${d.id}`} id={`description:${d.id}`} styles={p.r.text_styles}><p data-menu-edit={`description:${d.id}`} style={textStyle(p.r.text_styles, `description:${d.id}`)} className="mt-1 line-clamp-2 text-xs opacity-80">{menuText(p.r.text_styles, `description:${d.id}`, desc(d, p.lang))}</p></MenuElement>}
                 </div>
                 {d.available ? (
-                  <button type="button" aria-label={`Adicionar ${d.name}`} onClick={() => p.add(d)} className="flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--m-accent)] px-4 py-2 text-sm font-semibold text-black">
+                  <button type="button" aria-label={`Adicionar ${d.name}`} onClick={() => p.add(d)} data-product-add="fill" className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[var(--m-accent)] px-4 py-2 text-sm font-semibold text-black">
                     {p.qtyOf(d.id) > 0 ? `${p.qtyOf(d.id)} ·` : <Plus className="h-4 w-4" />}<MenuElement key={`price:${d.id}`} id={`price:${d.id}`} styles={p.r.text_styles}><span data-menu-edit={`price:${d.id}`} style={textStyle(p.r.text_styles, `price:${d.id}`)}>{price(d.promo_price ?? d.price, p.lang)}</span></MenuElement>
                   </button>
                 ) : <span className="text-xs font-semibold uppercase">{p.u.sold}</span>}

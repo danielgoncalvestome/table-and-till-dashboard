@@ -1,17 +1,18 @@
 import { MenuBlockInspector } from "./MenuBlockInspector";
+import { MenuProductsInspector } from "./MenuProductsInspector";
+import { Colour, FontPicker, Range } from "./EditorControls";
 import { extraElements } from "./MenuExtraElements";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Rnd } from "react-rnd";
 import { TransformWrapper, TransformComponent, type ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
 import { BOOKING_FAB_COPY } from "./MenuBookingFab";
 import { MenuContentInspector, type EditorContentActions } from "./MenuContentInspector";
-import { AlignCenter, AlignLeft, AlignRight, Bold, CaseUpper, Check, ChevronDown, ChevronsDownUp, Eye, EyeOff, GripHorizontal, ImageIcon, Italic, LayoutTemplate, Loader2, Maximize2, Monitor, Move, Palette, Pencil, RotateCcw, Smartphone, Type, Upload, X, Grid2X2, Layers, PanelRightClose, PanelRightOpen, Minus, Plus, Scan, Hand, Copy, Trash2, Columns2, Columns3, List, Rows2, RectangleHorizontal, CalendarDays, Clock, Contact, Megaphone, SeparatorHorizontal, SquareMousePointer } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, Bold, CaseUpper, Check, ChevronDown, ChevronsDownUp, Eye, EyeOff, GripHorizontal, ImageIcon, Italic, LayoutTemplate, Loader2, Maximize2, Monitor, Move, Palette, Pencil, RotateCcw, Smartphone, Type, Upload, X, Grid2X2, Layers, PanelRightClose, PanelRightOpen, Minus, Plus, Scan, Hand, Copy, Trash2, Columns2, Columns3, List, Rows2, RectangleHorizontal, CalendarDays, Clock, Contact, Megaphone, SeparatorHorizontal, SquareMousePointer, LayoutGrid } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FONTS, LAYOUT_LABEL, TEMPLATES, layoutOf } from "@/lib/menu";
-import { useBookingVisualCopy, useI18n, useVisualDesignCopy, useCreativeEditorCopy, useMenuBlockCopy, useProductDetailCopy } from "@/lib/i18n";
-import { canHideMenuElement, menuOffset, resolvedStyle, type TextStyle } from "@/lib/text-styles";
+import { useBookingVisualCopy, useI18n, useVisualDesignCopy, useCreativeEditorCopy, useMenuBlockCopy, useProductDetailCopy, useProductsBlockCopy } from "@/lib/i18n";
+import { PRODUCTS, canHideMenuElement, isProductPart, menuOffset, resolvedStyle, type TextStyle } from "@/lib/text-styles";
 import { BOOKING_FAB, bookingFabOn, revealMenuItems, withBookingFab, type MenuDesign } from "@/lib/menu-design";
 
 type Tool = "models" | "colours" | "type" | "images" | "page" | "selection" | "add";
@@ -23,7 +24,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
   surface?: "menu" | "detail"; mode?: "design" | "content"; content?: EditorContentActions;
   children: ReactNode; onUpload: (file: File) => Promise<string>; uploading: boolean;
 }) {
-  const detailCopy = useProductDetailCopy(); const blocksCopy = useMenuBlockCopy(); const ecopy = useCreativeEditorCopy(); const c = useVisualDesignCopy(); const { lang } = useI18n(); const bc = useBookingVisualCopy();
+  const pcopy = useProductsBlockCopy(); const detailCopy = useProductDetailCopy(); const blocksCopy = useMenuBlockCopy(); const ecopy = useCreativeEditorCopy(); const c = useVisualDesignCopy(); const { lang } = useI18n(); const bc = useBookingVisualCopy();
   const [tool, setTool] = useState<Tool>("selection");
   const [inspectorOpen, setInspectorOpen] = useState(true);
   const [layersOpen, setLayersOpen] = useState(true);
@@ -53,6 +54,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
   const labelOf = (key: string) => {
     const b = key.split(":")[0];
     if (key === BOOKING_FAB) return BOOKING_FAB_COPY[lang].option;
+    if (key === PRODUCTS) return pcopy.title;
     const element = f.text_styles[key]?.element;
     if (element) return blocksCopy[element];
     if (b && b in detailCopy) return detailCopy[b as keyof typeof detailCopy];
@@ -63,6 +65,13 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
     const el = node ?? [...(documentRef.current?.querySelectorAll<HTMLElement>("[data-menu-edit]") ?? [])].find((n) => n.dataset["menuEdit"] === key) ?? null;
     setSelected({ id: key, text: el?.textContent?.trim() ?? "", node: el }); setAll(false); setTool("selection"); setInspectorOpen(true);
   }
+  /** In design the products are one block: anything inside it selects the block, edited in the side panel only. */
+  const inProducts = (target: EventTarget | null) => {
+    const el = target as HTMLElement | null;
+    const key = el?.closest<HTMLElement>("[data-menu-edit]")?.dataset["menuEdit"];
+    return surface === "menu" && (!!el?.closest("[data-menu-products]") || (!!key && isProductPart(key)));
+  };
+  useEffect(() => { if (mode === "design" && selected && isProductPart(selected.id)) select(PRODUCTS); }, [mode, selected]);
   const patch = (part: Partial<TextStyle>) => onChange({ ...f, text_styles: { ...f.text_styles, [id]: { ...f.text_styles[id], ...part } } });
   const reset = () => { const styles = { ...f.text_styles }; delete styles[id]; onChange({ ...f, text_styles: styles }); };
 
@@ -98,7 +107,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
       if ((event.key === "Delete" || event.key === "Backspace") && itemId && content?.products.some((p) => p.id === itemId)) { event.preventDefault(); content.onArchive(itemId); return; }
       if ((event.key === "Delete" || event.key === "Backspace") && base === "custom") { event.preventDefault(); const styles = { ...f.text_styles }; delete styles[selected.id]; onChange({ ...f, text_styles: styles }); setSelected(null); return; }
       if (event.key === "Escape") { setSelected(null); return; }
-      if (mode !== "design" || base === BOOKING_FAB || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+      if (mode !== "design" || base === BOOKING_FAB || base === PRODUCTS || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
       event.preventDefault(); const step = event.shiftKey ? 10 : 1;
       patch({ x: menuOffset(value.x) + (event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0), y: menuOffset(value.y) + (event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0) });
     };
@@ -152,7 +161,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
   }
   function deleteBlock() { const styles = { ...f.text_styles }; delete styles[id]; onChange({ ...f, text_styles: styles }); setSelected(null); }
   function duplicateBlock() { const key = `custom:${crypto.randomUUID()}`; onChange({ ...f, text_styles: { ...f.text_styles, [key]: { ...value, order: (value.order ?? 0) + .5 } } }); select(key); }
-  return <div data-fab-selected={editing && tool === "selection" && base === BOOKING_FAB} className={`visual-editor creative-editor ${editing ? "is-editing" : "is-preview"} ${inspectorOpen && editing ? "has-inspector" : ""} ${layersOpen && editing ? "has-layers" : ""}`}>
+  return <div data-mode={mode} data-products-selected={editing && mode === "design" && tool === "selection" && base === PRODUCTS} data-fab-selected={editing && tool === "selection" && base === BOOKING_FAB} className={`visual-editor creative-editor ${editing ? "is-editing" : "is-preview"} ${inspectorOpen && editing ? "has-inspector" : ""} ${layersOpen && editing ? "has-layers" : ""}`}>
     <div className="creative-canvas-toolbar">
       <div className="flex min-w-0 items-center gap-1">
         {editing && <>
@@ -179,7 +188,8 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
     {editing && layersOpen && <aside className="editor-layers" aria-label={ecopy.layers}>
       <header><Layers size={15} /><span>{ecopy.layers}</span><Button variant="ghost" size="icon" aria-label={c.close} onClick={() => setLayersOpen(false)}><X /></Button></header>
       <div className="editor-layer-list">
-        {elements.filter((el) => !["dish", "description", "price", "image"].includes(el.id.split(":")[0] ?? "")).map((el) => <div key={el.id} className="editor-layer" data-kind={el.id.split(":")[0]} data-selected={selected?.id === el.id} draggable={el.id.startsWith("custom:") || el.id.startsWith("card:") || el.id.startsWith("section:")} onDragStart={() => { dragLayer.current = el.id; }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); if (dragLayer.current) reorder(dragLayer.current, el.id); dragLayer.current = null; }}>
+        {mode === "design" && surface === "menu" && elements.some((el) => el.id.startsWith("card:")) && <div className="editor-layer" data-kind="card" data-selected={base === PRODUCTS}><Button variant="ghost" size="sm" onClick={() => { select(PRODUCTS); documentRef.current?.querySelector("[data-menu-products]")?.scrollIntoView({ block: "start", behavior: "smooth" }); }}><LayoutGrid size={12} /><span>{pcopy.title}</span></Button></div>}
+        {elements.filter((el) => !["dish", "description", "price", "image"].includes(el.id.split(":")[0] ?? "") && !(mode === "design" && surface === "menu" && el.id.startsWith("card:"))).map((el) => <div key={el.id} className="editor-layer" data-kind={el.id.split(":")[0]} data-selected={selected?.id === el.id} draggable={el.id.startsWith("custom:") || el.id.startsWith("card:") || el.id.startsWith("section:")} onDragStart={() => { dragLayer.current = el.id; }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); if (dragLayer.current) reorder(dragLayer.current, el.id); dragLayer.current = null; }}>
           <Button variant="ghost" size="sm" onClick={() => { select(el.id); const root = documentRef.current; const node = [...(root?.querySelectorAll<HTMLElement>("[data-menu-edit]") ?? [])].find((n) => n.dataset["menuEdit"] === el.id); if (root && node) root.scrollTo({ top: root.scrollTop + (node.getBoundingClientRect().top - root.getBoundingClientRect().top) / scaleRef.current - 48, behavior: "smooth" }); }}><GripHorizontal size={12} /><span>{el.id.startsWith("custom:") ? f.text_styles[el.id]?.text || labelOf(el.id) : el.id.startsWith("card:") ? content?.products.find((p) => p.id === el.id.split(":")[1])?.name ?? labelOf(el.id) : el.id.startsWith("section:") ? content?.categories.find((p) => p.id === el.id.split(":")[1])?.name ?? labelOf(el.id) : labelOf(el.id)}</span></Button>
           {canHideMenuElement(el.id) && <Button variant="ghost" size="icon" aria-label={resolvedStyle(f.text_styles, el.id).hidden ? c.show : c.hide} onClick={() => onChange({ ...f, text_styles: { ...f.text_styles, [el.id]: { ...f.text_styles[el.id], hidden: !resolvedStyle(f.text_styles, el.id).hidden } } })}>{resolvedStyle(f.text_styles, el.id).hidden ? <EyeOff /> : <Eye />}</Button>}
         </div>)}
@@ -192,7 +202,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
           <TransformComponent wrapperClass="creative-transform-viewport" contentClass="creative-transform-content">
         <div className={`editor-document-wrap ${device === "phone" ? "is-phone" : "is-desktop"}`} data-grid={grid && editing} style={{ "--editor-grid-size": `${gridSize}px` } as React.CSSProperties}>
           <div ref={documentRef} className="editor-document" onPointerDownCapture={(e) => {
-            if (!editing || hand || mode === "content" || e.button !== 0 || (e.target as HTMLElement).closest(".editor-selection")) return;
+            if (!editing || hand || mode === "content" || e.button !== 0 || inProducts(e.target) || (e.target as HTMLElement).closest(".editor-selection")) return;
             const node = (e.target as HTMLElement).closest<HTMLElement>("[data-menu-edit]");
             const key = node?.dataset["menuEdit"];
             if (!node || !key || key === "page" || node.isContentEditable) return;
@@ -238,6 +248,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
             window.addEventListener("pointermove", move, { passive: false }); window.addEventListener("pointerup", stop, { once: true }); window.addEventListener("pointercancel", cancel, { once: true });
           }} onDoubleClickCapture={(event) => {
             if (!editing || hand) return;
+            if (inProducts(event.target)) { event.preventDefault(); event.stopPropagation(); return; }
             const node = (event.target as HTMLElement).closest<HTMLElement>("[data-menu-edit]"); const key = node?.dataset["menuEdit"];
             if (!node || !key || !["detail_title", "detail_description", "custom", "name", "intro", "dish", "description", "category", "featured", "nav", "menus"].includes(key.split(":")[0] ?? "") || (key.startsWith("custom:") && !["text", "button", "notice"].includes(f.text_styles[key]?.element ?? ""))) return;
             event.preventDefault(); event.stopPropagation();
@@ -263,13 +274,14 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
             const node = (e.target as HTMLElement).closest<HTMLElement>("[data-menu-edit]");
             if (!node) return;
             e.preventDefault(); e.stopPropagation();
+            if (mode === "design" && inProducts(e.target)) { select(PRODUCTS); return; }
             select(node.dataset["menuEdit"] ?? "page", node);
           }}>
             <div className="menu-preview-box public-menu" style={{ background: f.background_color, color: f.primary_color, fontFamily: FONTS.find((x) => x.id === f.font)?.css, "--m-primary": f.primary_color, "--m-bg": f.background_color, "--m-accent": f.accent_color, "--m-font": FONTS.find((x) => x.id === f.font)?.css } as React.CSSProperties}>{children}</div>
             {guide?.x !== undefined && <span className="editor-align-guide" style={{ left: guide.x }} />}
             {guide?.y !== undefined && <span className="editor-align-guide horizontal" style={{ top: guide.y }} />}
             {guide?.distance !== undefined && <span className="editor-distance" style={{ left: rect?.x ?? 0, top: (rect?.y ?? 0) + (rect?.height ?? 0) + 8 }}>{guide.distance} px</span>}
-            {editing && mode === "design" && !hand && selected && !["page", "detail_page", BOOKING_FAB].includes(base) && rect && <Rnd key={selected.id} scale={zoom} {...(grid ? { dragGrid: [gridSize, gridSize] as [number, number], resizeGrid: [gridSize, gridSize] as [number, number] } : {})} className="editor-selection" size={{ width: Math.max(20, rect.width), height: Math.max(20, rect.height) }} position={{ x: rect.x, y: rect.y }} dragHandleClassName="editor-drag" enableResizing={{ bottomRight: base !== "page" }} minWidth={20} minHeight={20} resizeHandleComponent={{ bottomRight: <span className="editor-resize" aria-label={c.resize}><Maximize2 size={11} /></span> }} onDragStart={() => setGesture(true)} onDrag={(_e, d) => {
+            {editing && mode === "design" && !hand && selected && !["page", "detail_page", BOOKING_FAB, PRODUCTS].includes(base) && rect && <Rnd key={selected.id} scale={zoom} {...(grid ? { dragGrid: [gridSize, gridSize] as [number, number], resizeGrid: [gridSize, gridSize] as [number, number] } : {})} className="editor-selection" size={{ width: Math.max(20, rect.width), height: Math.max(20, rect.height) }} position={{ x: rect.x, y: rect.y }} dragHandleClassName="editor-drag" enableResizing={{ bottomRight: base !== "page" }} minWidth={20} minHeight={20} resizeHandleComponent={{ bottomRight: <span className="editor-resize" aria-label={c.resize}><Maximize2 size={11} /></span> }} onDragStart={() => setGesture(true)} onDrag={(_e, d) => {
               const node = [...(documentRef.current?.querySelectorAll<HTMLElement>("[data-menu-edit]") ?? [])].find((n) => n.dataset["menuEdit"] === selected.id);
               if (node) { node.style.removeProperty("--menu-safe-x"); node.style.transform = `translate(${menuOffset(value.x) + d.x - rect.x}px, ${menuOffset(value.y) + d.y - rect.y}px)`; }
             }} onDragStop={(_e, d) => { patch({ x: menuOffset(value.x) + d.x - rect.x, y: menuOffset(value.y) + d.y - rect.y }); setGesture(false); }} onResizeStart={() => setGesture(true)} onResizeStop={(_e, _dir, el) => {
@@ -319,7 +331,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
           <Colour label={c.accent} value={f.accent_color} onChange={(v) => onChange({ ...f, accent_color: v })} />
           <details className="editor-detail"><summary>{c.palette}<ChevronDown size={13} /></summary><div className="grid grid-cols-2 gap-1 pt-2">{TEMPLATES.filter((tp) => layoutOf(tp.id) === "classic").map((tp) => <Button key={tp.id} variant="ghost" className="h-auto justify-start gap-2 px-1 py-2 text-[11px]" title={tp[lang]} onClick={() => onChange({ ...f, primary_color: tp.primary, background_color: tp.bg, accent_color: tp.accent, font: tp.font })}><span className="editor-swatch" style={{ background: tp.bg, borderColor: tp.primary }} /><span className="truncate">{tp[lang]}</span></Button>)}</div></details>
         </>}
-        {(tool === "models" || (tool === "selection" && ["page", "section", "card"].includes(base))) && <>
+        {(tool === "models" || (tool === "selection" && ["page", "section"].includes(base))) && <>
           <div className="editor-layout-options"><span className="editor-group-title">{ecopy.layout}</span><div>{([ ["grid2", Columns2], ["grid3", Columns3], ["horizontal", List], ["large", RectangleHorizontal], ["compact", Rows2] ] as const).map(([layout, Icon]) => <Button key={layout} variant="ghost" aria-label={ecopy[layout]} aria-pressed={pageStyle.productLayout === layout} onClick={() => onChange({ ...f, text_styles: { ...f.text_styles, page: { ...f.text_styles["page"], productLayout: layout } } })}><Icon /><span>{ecopy[layout]}</span></Button>)}</div><Button variant="ghost" size="sm" className="editor-layout-reset" onClick={() => { const page = { ...f.text_styles["page"] }; delete page.productLayout; onChange({ ...f, text_styles: { ...f.text_styles, page } }); }}>{ecopy.original}</Button></div>
           <Range label={ecopy.gap} value={pageStyle.gap ?? 16} min={4} max={48} unit="px" onChange={(gap) => onChange({ ...f, text_styles: { ...f.text_styles, page: { ...f.text_styles["page"], gap } } })} />
         </>}
@@ -334,7 +346,8 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
           <FontPicker value={value.font ?? f.font} onChange={(font) => patch({ font })} />
           <Button variant="ghost" size="sm" className="w-full justify-start text-muted-foreground" onClick={() => onChange({ ...f, text_styles: withBookingFab(f.text_styles, true) })}><RotateCcw />{c.reset}</Button>
         </>}
-        {tool === "selection" && selected && base !== BOOKING_FAB && (mode === "design" || custom) && <>
+        {tool === "selection" && base === PRODUCTS && mode === "design" && <MenuProductsInspector f={f} onChange={onChange} sizeOf={(part) => { const node = documentRef.current?.querySelector<HTMLElement>(`[data-menu-products] [data-menu-edit^="${part}:"]`); return node ? parseFloat(getComputedStyle(node).fontSize) : 14; }} />}
+        {tool === "selection" && selected && base !== BOOKING_FAB && base !== PRODUCTS && (mode === "design" || custom) && <>
           {custom && <MenuBlockInspector value={value} patch={patch} onDuplicate={duplicateBlock} onDelete={deleteBlock} />}
           {canHideMenuElement(id) && <div className="flex items-center gap-2"><Button variant="ghost" size="sm" aria-label={value.hidden ? c.show : c.hide} onClick={() => patch({ hidden: !value.hidden })}>{value.hidden ? <Eye /> : <EyeOff />}{value.hidden ? c.show : c.hide}</Button><Button variant="ghost" size="sm" aria-label={c.collapse} aria-pressed={value.collapsed === true} onClick={() => patch({ collapsed: !value.collapsed })}><ChevronsDownUp />{c.collapse}</Button></div>}
           {selected.id.includes(":") && <Select value={all ? "all" : "only"} onValueChange={(v) => setAll(v === "all")}><SelectTrigger aria-label={c.selection}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="only">{c.only}</SelectItem><SelectItem value="all">{c.all}</SelectItem></SelectContent></Select>}
@@ -386,19 +399,4 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
       </div>
     </aside>}
   </div>;
-}
-
-function FontPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const c = useVisualDesignCopy();
-  return <label className="editor-field"><span>{c.font}</span><Select value={value} onValueChange={onChange}><SelectTrigger aria-label={c.font}><SelectValue /></SelectTrigger><SelectContent>{FONTS.map((font) => <SelectItem key={font.id} value={font.id}><span style={{ fontFamily: font.css }}>{font.label}</span></SelectItem>)}</SelectContent></Select></label>;
-}
-function Colour({ label, value, onChange, clear }: { label: string; value: string; onChange: (s: string) => void; clear?: () => void }) {
-  const c = useVisualDesignCopy();
-  const [hex, setHex] = useState(value);
-  useEffect(() => setHex(value), [value]);
-  const commit = () => { if (/^#[\da-f]{6}$/i.test(hex)) onChange(hex); else setHex(value); };
-  return <div className="editor-colour"><label><span>{label}</span><span className="editor-swatch" style={{ background: value }}><input type="color" aria-label={label} value={/^#[\da-f]{6}$/i.test(value) ? value : "#000000"} onChange={(e) => onChange(e.target.value)} /></span></label><input aria-label={`${label} HEX`} value={hex} maxLength={7} onChange={(e) => setHex(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === "Enter") commit(); }} onFocus={(e) => e.target.select()} />{clear && <Button variant="ghost" size="icon" title={c.clear} aria-label={c.clear} onClick={clear}><X size={12} /></Button>}</div>;
-}
-function Range({ label, value, min = 0, max, step = 1, unit = "", onChange }: { label: string; value: number; min?: number; max: number; step?: number; unit?: string; onChange: (v: number) => void }) {
-  return <div className="editor-range"><div><label>{label}</label><span><input aria-label={`${label} ${unit}`} type="number" min={min} max={max} step={step} value={Number(value.toFixed(1))} onChange={(e) => { const n = Number(e.target.value); if (Number.isFinite(n)) onChange(Math.max(min, Math.min(max, n))); }} />{unit}</span></div><Slider aria-label={label} min={min} max={max} step={step} value={[Math.min(max, Math.max(min, value))]} onValueChange={([n]) => { if (n !== undefined) onChange(n); }} /></div>;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode, type CSSProperties } from "react";
-import { menuOffset, resolvedStyle } from "@/lib/text-styles";
+import { menuOffset, productsBlock, resolvedStyle } from "@/lib/text-styles";
 
 /** Refit saved free positions to the current public canvas, including narrow phones. */
 export function MenuCanvas({ styles, children }: { styles: unknown; children: ReactNode }) {
@@ -31,6 +31,6 @@ export function MenuCanvas({ styles, children }: { styles: unknown; children: Re
     root.addEventListener("load", schedule, true); window.addEventListener("resize", schedule); schedule();
     return () => { observer.disconnect(); cancelAnimationFrame(frame); root.removeEventListener("load", schedule, true); window.removeEventListener("resize", schedule); };
   }, [styles, children]);
-  const page = resolvedStyle(styles, "page");
-  return <div ref={ref} className="menu-canvas" data-product-layout={page.productLayout} style={{ "--product-gap": `${page.gap ?? 16}px` } as CSSProperties}>{children}</div>;
+  const products = productsBlock(styles);
+  return <div ref={ref} className="menu-canvas" {...products.attrs} style={products.vars as CSSProperties}>{children}</div>;
 }

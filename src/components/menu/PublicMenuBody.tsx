@@ -146,7 +146,7 @@ export function PublicMenuBody(p: {
                         <MenuElement key={`price:${d.id}`} id={`price:${d.id}`} styles={r.text_styles}><span data-menu-edit={`price:${d.id}`} style={textStyle(r.text_styles, `price:${d.id}`)}>
                           {d.promo_price != null ? (<><span className="font-semibold text-[var(--m-accent)]">{noEuro(formatPrice(d.promo_price, lang))}</span> <s className="text-xs opacity-50">{noEuro(formatPrice(d.price, lang))}</s></>) : noEuro(formatPrice(d.price, lang))}
                         </span></MenuElement>
-                        <span className="public-product-actions">{d.available && <Button variant="ghost" size="icon" className="public-product-add" aria-label={`${lang === "pt" ? "Adicionar" : "Add"} ${d.name}`} onClick={() => p.addDish(d)}><Plus size={16} /></Button>}
+                        <span className="public-product-actions">{d.available && <Button variant="ghost" size="icon" className="public-product-add" data-product-add="line" aria-label={`${lang === "pt" ? "Adicionar" : "Add"} ${d.name}`} onClick={() => p.addDish(d)}><Plus size={16} /></Button>}
                         {!d.available ? <span className="text-[10px] font-semibold uppercase">{u.sold}</span> : rt ? <span className="flex items-center gap-0.5 text-xs opacity-80"><Star className="h-3 w-3 fill-star text-star" />{Number(rt.avg_stars).toFixed(1)}</span> : null}</span>
                       </div>
                     </div>

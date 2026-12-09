@@ -7,7 +7,7 @@ import { SitePage } from "@/components/site/SiteLayout";
 import { useI18n } from "@/lib/i18n";
 import { PhonePreview } from "@/components/site/PhonePreview";
 import { TablesLanding } from "@/components/site/TablesLanding";
-import markLight from "@/assets/crumb-mark-light.png.asset.json";
+import mark from "@/assets/crumb-mark.png.asset.json";
 
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): { p?: "reservas" } =>
@@ -299,11 +299,11 @@ function LoginFab() {
     <Link
       to="/auth"
       search={{}}
-      aria-label="Login"
+      aria-label="Entrar"
       className="site-login-fab"
     >
-      <img src={markLight.url} alt="" className="site-login-fab-mark" />
-      <span>LOGIN</span>
+      <img src={mark.url} alt="" className="site-login-fab-mark" />
+      <span>Entrar</span>
     </Link>
   );
 }

@@ -197,7 +197,7 @@ function VisualEditor({ f, onChange, editing, children, onUpload, uploading, mod
       <div className="flex min-w-0 items-center gap-1">
         {editing && <>
           {surface !== "menu" && <Button variant="ghost" size="icon" title={ecopy.layers} aria-label={ecopy.layers} aria-pressed={layersOpen} onClick={() => setLayersOpen(!layersOpen)}><Layers /></Button>}
-          {tools.filter((t) => (surface === "detail" ? ["colours", "type"] : ["models", "colours"]).includes(t.id)).map((item) => <Button key={item.id} variant="ghost" size="icon" title={item.label} aria-label={item.label} aria-pressed={inspectorOpen && tool === item.id} onClick={() => { setTool(item.id); setInspectorOpen(!(inspectorOpen && tool === item.id)); }}><item.icon /></Button>)}
+          {tools.filter((t) => (surface === "detail" ? ["colours", "type"] : ["models", "colours"]).includes(t.id)).map((item) => <Button key={item.id} variant="ghost" size="sm" className="editor-tool-button" title={item.label} aria-label={item.label} aria-pressed={inspectorOpen && tool === item.id} onClick={() => { setTool(item.id); setInspectorOpen(!(inspectorOpen && tool === item.id)); }}><item.icon /><span>{item.label}</span></Button>)}
           <span className="creative-divider" />
           {!guided && <Button variant="ghost" size="icon" title={ecopy.grid} aria-label={ecopy.grid} aria-pressed={grid} onClick={() => setGrid(!grid)}><Grid2X2 /></Button>}
           {!guided && <Button variant="ghost" size="icon" title={ecopy.hand} aria-label={ecopy.hand} aria-pressed={hand} onClick={() => setHand(!hand)}><Hand /></Button>}

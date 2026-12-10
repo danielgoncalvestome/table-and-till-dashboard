@@ -36,7 +36,6 @@ export function MenuProductsInspector({ f, onChange, sizeOf }: { f: MenuDesign; 
     </InspectorGroup>
     <TextControls value={of(textPart)} font={f.font} color={block.color || f.primary_color} size={sizeOf(textPart)} onChange={(patch) => set(textPart, patch)}>
       <label className="editor-field"><span>{g.textTarget}</span><Select value={textPart} onValueChange={(part) => setTextPart(part as typeof textPart)}><SelectTrigger aria-label={g.textTarget}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="dish">{p.name}</SelectItem><SelectItem value="description">{p.description}</SelectItem><SelectItem value="price">{c.price}</SelectItem></SelectContent></Select></label>
-      <Colour label={g.allText} value={block.color || f.primary_color} onChange={(color) => set(PRODUCTS, { color })} clear={() => set(PRODUCTS, { color: "" })} />
     </TextControls>
     <InspectorGroup title={g.images}>
     <div className="editor-layout-options"><span className="editor-group-title">{p.photos}</span><div>

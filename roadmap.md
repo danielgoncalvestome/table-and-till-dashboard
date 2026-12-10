@@ -67,3 +67,5 @@
 - [x] Substituir desfoque por moldura minimalista à largura completa da pré-visualização.
 
 - [x] Transformar Paletas em janela flutuante à esquerda com amostras de fundo e tipografia em grelha.
+
+- [x] Corrigir o alinhamento da pré-visualização com janelas à esquerda.

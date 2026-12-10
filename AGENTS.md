@@ -53,5 +53,5 @@ use the editor.
 
 - Menu page sections and cover fallback share background_color; ignore legacy section fills while retaining card/button fills and cover images. Why: the central colour controls both the menu and its web surround.
 
-- MenuSectionElements is a floating left-hand window using the inspector surface token, with a reserved grid column separate from the preview; MenuVisualEditor holds its selection for MenuSectionInspector on the right. Why: avoid preview overlap while keeping consistent surfaces and shared selection.
+- MenuSectionElements is a floating left-hand window using the inspector surface token, with balanced reserved columns centring the preview in the full editor; MenuVisualEditor holds its selection for MenuSectionInspector on the right. Why: avoid preview overlap while keeping consistent surfaces and shared selection.
 - Menu palette presets share the floating elements window and reserved column; preview cards use each existing template's background, font and text colour while individual colour controls stay right. Why: visually compare presets without changing their application rules.

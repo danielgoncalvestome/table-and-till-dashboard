@@ -86,3 +86,5 @@
 - [x] Editar o detalhe por secções (Cabeçalho, Galeria, Informação) com elementos ordenáveis e adicionáveis no cabeçalho
 - [x] Galeria com destaque e miniaturas, carrossel, grelha ou lista
 - [ ] Confirmar o editor dentro da conta com produtos reais — depende de sessão iniciada na pré-visualização
+- [x] Um só elemento «Avaliação» com vários modelos
+- [x] No detalhe, o fundo escolhido num elemento do cabeçalho passa a ser o fundo de todo o cabeçalho

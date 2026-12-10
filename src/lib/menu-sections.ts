@@ -8,7 +8,9 @@ export const FOOTER_ITEMS = ["footer_info", "footer_hours", "footer_contacts", "
 /** The product page is edited in three guided sections; only its header holds orderable elements. */
 export const DETAIL_AREAS = ["detail_header", "detail_gallery", "detail_info"] as const;
 export type DetailArea = typeof DETAIL_AREAS[number];
-export const DETAIL_HEADER_ITEMS = ["detail_title", "detail_price", "detail_description", "detail_rating", "detail_rate"] as const;
+export const DETAIL_HEADER_ITEMS = ["detail_title", "detail_price", "detail_description", "detail_rating"] as const;
+export const RATING_MODELS = ["inline", "stacked", "big", "badge", "compact"] as const;
+export type RatingModel = typeof RATING_MODELS[number];
 export const DETAIL_ELEMENTS = ["text", "notice", "image", "button", "divider"] as const;
 export const DETAIL_INFO_PARTS = ["detail_tags", "detail_options", "detail_pairs", "detail_ingredients"] as const;
 export const GALLERY_LAYOUTS = ["featured", "carousel", "grid", "stack"] as const;
@@ -91,4 +93,10 @@ export const scalesAsText = (style?: TextStyle) => !style?.element || style.elem
 export function detailItemStyle(style?: TextStyle): CSSProperties {
   if (!scalesAsText(style)) return guidedItemStyle(style);
   return { width: "100%", fontSize: `${clampMenu(style?.scale ?? 100, 50, 200)}%` };
+}
+
+/** One rating element: a presentation model for the average, with the stars to rate on unless the venue turns them off. */
+export function detailRating(styles: TextStyles): { model: RatingModel; buttons: boolean; starColor: string } {
+  const s = styles["detail_rating"] ?? {};
+  return { model: (RATING_MODELS as readonly string[]).includes(s.rating ?? "") ? s.rating as RatingModel : "inline", buttons: s.rateButtons !== false, starColor: s.starColor ?? "" };
 }

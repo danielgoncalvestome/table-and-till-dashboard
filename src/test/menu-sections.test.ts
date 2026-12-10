@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { areaForItem, areaItems, coverGeometry, detailBackdrop, detailGallery, detailHeader, detailItemStyle, guidedItemStyle, reorderAreaItems } from "@/lib/menu-sections";
+import { areaForItem, areaItems, coverGeometry, detailBackdrop, detailGallery, detailHeader, detailItemStyle, detailRating, guidedItemStyle, reorderAreaItems } from "@/lib/menu-sections";
 import { resolvedStyle, textStyle } from "@/lib/text-styles";
 import type { TextStyles } from "@/lib/text-styles";
 
@@ -51,14 +51,14 @@ describe("guided menu sections", () => {
 describe("guided product page", () => {
   it("lists the product header elements in order, with the venue's own elements last", () => {
     const styles: TextStyles = { "custom:n": { element: "notice", section: "detail", order: 1000 }, "custom:h": { element: "text", section: "header" } };
-    expect(areaItems(styles, "detail_header")).toEqual(["detail_title", "detail_price", "detail_description", "detail_rating", "detail_rate", "custom:n"]);
+    expect(areaItems(styles, "detail_header")).toEqual(["detail_title", "detail_price", "detail_description", "detail_rating", "custom:n"]);
     expect(areaItems(styles, "header")).not.toContain("custom:n");
     expect(areaItems(styles, "footer")).not.toContain("custom:n");
     expect(areaForItem("custom:n", styles)).toBe("detail_header");
   });
   it("reorders product header elements without touching their styling", () => {
-    const next = reorderAreaItems({ detail_price: { color: "#123456" } }, "detail_header", "detail_rate", "detail_title");
-    expect(areaItems(next, "detail_header")[0]).toBe("detail_rate");
+    const next = reorderAreaItems({ detail_price: { color: "#123456" } }, "detail_header", "detail_rating", "detail_title");
+    expect(areaItems(next, "detail_header")[0]).toBe("detail_rating");
     expect(next["detail_price"]).toMatchObject({ color: "#123456" });
   });
   it("shows the header before the photos unless the venue hides or moves it", () => {
@@ -87,5 +87,10 @@ describe("guided product page", () => {
     expect(detailItemStyle({ element: "image", width: 60 })).toMatchObject({ width: "60%" });
     // A chosen letter size grows with the same percentage.
     expect(textStyle({ detail_title: { size: 20, scale: 150 } }, "detail_title").fontSize).toBe("30px");
+  });
+  it("keeps one rating element: stars to rate beside the average unless the venue chooses otherwise", () => {
+    expect(areaItems({ detail_rate: { order: 0 } }, "detail_header")).not.toContain("detail_rate");
+    expect(detailRating({})).toEqual({ model: "inline", buttons: true, starColor: "" });
+    expect(detailRating({ detail_rating: { rating: "badge", rateButtons: false, starColor: "#ff0000" } })).toEqual({ model: "badge", buttons: false, starColor: "#ff0000" });
   });
 });

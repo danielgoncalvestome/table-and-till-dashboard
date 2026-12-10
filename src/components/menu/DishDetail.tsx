@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ImageIcon, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { DETAIL_COPY, type Lang } from "@/lib/i18n";
-import { areaItems, detailBackdrop, detailGallery, detailHeader, detailItemStyle } from "@/lib/menu-sections";
+import { areaItems, detailBackdrop, detailGallery, detailHeader, detailItemStyle, detailRating } from "@/lib/menu-sections";
 import { ALLERGENS, DIETARY, formatPrice, getRaterId, labelOf, tr } from "@/lib/menu";
 import { sanitizeGroups } from "@/lib/modifiers";
 import { mediaUrl, menuText, resolvedStyle, textStyle, type TextStyles } from "@/lib/text-styles";
@@ -17,7 +17,6 @@ export function DishDetail({ dish: d, data, lang, onOpen, onRated, onClose, prev
   const u = UI[lang];
   const rt = data.ratings.find((x) => x.dish_id === d.id);
   const [mine, setMine] = useState<number | null>(null);
-  const [hover, setHover] = useState(0);
   const [done, setDone] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
@@ -60,21 +59,7 @@ export function DishDetail({ dish: d, data, lang, onOpen, onRated, onClose, prev
       {!d.available && <span className="ml-2 text-[.7em] font-semibold uppercase">{u.sold}</span>}
     </p>,
     detail_description: desc ? <p data-menu-edit="detail_description" style={textStyle(styles, "detail_description")} className="whitespace-pre-line text-[.875em] leading-snug opacity-90">{menuText(styles, "detail_description", desc)}</p> : null,
-    // The average only shows real ratings; the editor shows an empty state so the element can be styled.
-    detail_rating: rt || preview ? <div data-menu-edit="detail_rating" style={{ ...textStyle(styles, "detail_rating"), ...(styles["detail_rating"]?.align === "center" ? { justifyContent: "center" } : styles["detail_rating"]?.align === "right" ? { justifyContent: "flex-end" } : {}) }} className="flex flex-wrap items-center gap-[.5em] text-[.8em]">
-      <span className="flex gap-[.15em]" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <Star key={n} className={`h-[1.15em] w-[1.15em] ${rt && Number(rt.avg_stars) >= n - .5 ? "fill-star text-star" : "opacity-50"}`} />)}</span>
-      <span className="opacity-90">{rt ? `${Number(rt.avg_stars).toFixed(1)} · ${rt.total} ${u.ratings}` : dc.noRatings}</span>
-    </div> : null,
-    detail_rate: <div data-menu-edit="detail_rate" style={textStyle(styles, "detail_rate")}>
-      <div className="inline-flex gap-[.25em]" onMouseLeave={() => setHover(0)}>
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} disabled={preview} aria-label={`${n}`} onMouseEnter={() => setHover(n)} onClick={() => rate(n)}>
-            <Star className={`h-[1.75em] w-[1.75em] ${(hover || mine || 0) >= n ? "fill-star text-star" : "opacity-60"}`} />
-          </button>
-        ))}
-      </div>
-      {done && <p className="mt-1 text-[.75em] opacity-90">{u.thanks}</p>}
-    </div>,
+    detail_rating: <DetailRating styles={styles} rt={rt} preview={preview} mine={mine} done={done} onRate={rate} ratings={u.ratings} thanks={u.thanks} empty={dc.noRatings} />,
   };
   const header = head.hidden ? null : <section data-menu-section="detail_header" data-menu-edit="detail_header" data-below={head.below} className="product-detail-header" {...(backdrop.image ? { "data-backdrop": "" } : {})} style={{ ...textStyle(styles, "detail_header"), ...(backdrop.image ? { backgroundImage: `linear-gradient(${tint}, ${tint}), url("${backdrop.image.replace(/["\\\n]/g, encodeURIComponent)}")`, minHeight: head.height } : {}) }}>
     <div className={`menu-section-items mx-auto max-w-3xl px-6 pb-5 ${head.below ? "pt-5" : "pt-16"}`}>
@@ -150,4 +135,32 @@ function DetailGallery({ photos, alt, label, g }: { photos: string[]; alt: strin
       {photos.length > 1 && <div className="product-gallery-dots" aria-hidden="true">{photos.map((src, i) => <i key={src} data-active={i === current} />)}</div>}
     </> : photos.map((src, i) => img(src, i))}
   </section>;
+}
+
+/** The average only ever shows real ratings; the editor shows an empty state so the element can still be styled. */
+function DetailRating({ styles, rt, preview, mine, done, onRate, ratings, thanks, empty }: { styles: TextStyles; rt: { avg_stars: number; total?: number } | undefined; preview: boolean; mine: number | null; done: boolean; onRate: (n: number) => void; ratings: string; thanks: string; empty: string }) {
+  const [hover, setHover] = useState(0);
+  const { model, buttons, starColor } = detailRating(styles);
+  if (!rt && !buttons && !preview) return null;
+  const avg = rt ? Number(rt.avg_stars) : null, total = rt?.total;
+  const on = starColor ? { color: starColor, fill: starColor } : undefined;
+  const lit = (yes: boolean) => yes ? { className: starColor ? "" : "fill-star text-star", style: on } : { className: "opacity-50", style: undefined };
+  const star = (yes: boolean, size: string, key?: number) => { const l = lit(yes); return <Star key={key} className={`shrink-0 ${l.className}`} style={{ width: size, height: size, ...l.style }} />; };
+  const fixed = <span className="flex gap-[.15em]" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => star(avg !== null && avg >= n - .5, "1.15em", n))}</span>;
+  const rateStars = buttons ? <span className="inline-flex gap-[.2em]" onMouseLeave={() => setHover(0)}>
+    {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" disabled={preview} aria-label={`${n}`} onMouseEnter={() => setHover(n)} onClick={() => onRate(n)}>{star((hover || mine || 0) >= n, "1.75em")}</button>)}
+  </span> : null;
+  const score = avg !== null ? avg.toFixed(1) : "–";
+  const count = avg !== null ? `${total ?? ""} ${ratings}`.trim() : empty;
+  const text = avg !== null ? `${score} · ${count}` : empty;
+  const align = styles["detail_rating"]?.align;
+  const justify = align === "center" ? "center" : align === "right" ? "flex-end" : "flex-start";
+  const row = "flex flex-wrap items-center gap-x-[.75em] gap-y-[.4em]";
+  let body: ReactNode;
+  if (model === "stacked") body = <div className="flex flex-col gap-[.45em]" style={{ alignItems: justify }}><div className="flex items-center gap-[.5em] text-[.8em]">{fixed}<span className="opacity-90">{text}</span></div>{rateStars}</div>;
+  else if (model === "big") body = <div className="flex flex-col gap-[.5em]" style={{ alignItems: justify }}><div className="flex items-center gap-[.6em]"><span className="text-[2.4em] font-bold leading-none">{score}</span><span className="flex flex-col gap-[.2em] text-[.8em]">{fixed}<span className="opacity-80">{count}</span></span></div>{rateStars}</div>;
+  else if (model === "badge") body = <div className={row} style={{ justifyContent: justify }}><span className="inline-flex items-center gap-[.35em] rounded-full border border-current/30 px-[.7em] py-[.25em] text-[.8em] font-semibold">{star(avg !== null, "1em")}{score}{avg !== null && <span className="font-normal opacity-75">· {count}</span>}</span>{rateStars}</div>;
+  else if (model === "compact") body = <div className={row} style={{ justifyContent: justify }}><span className="inline-flex items-center gap-[.3em] text-[.9em] font-semibold">{star(avg !== null, "1em")}{score}{total != null && <span className="font-normal opacity-70">({total})</span>}</span>{rateStars}</div>;
+  else body = <div className={row} style={{ justifyContent: justify }}>{rateStars ?? fixed}<span className="text-[.75em] opacity-90">{text}</span></div>;
+  return <div data-menu-edit="detail_rating" data-rating-model={model} style={textStyle(styles, "detail_rating")}>{body}{done && <p className="mt-1 text-[.75em] opacity-90">{thanks}</p>}</div>;
 }

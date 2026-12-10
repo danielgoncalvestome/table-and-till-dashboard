@@ -15,7 +15,9 @@ export type TextStyle = {
   scale?: number; addColor?: string;
   section?: "header" | "footer" | "detail"; gallery?: "featured" | "carousel" | "grid" | "stack";
   /** Product header only: use the first photo as its background, and how much the header colour covers the image (percent). */
-  photoBg?: boolean; overlay?: number; sticky?: boolean; anchor?: import("./menu-sections").LogoPosition;
+  photoBg?: boolean; overlay?: number;
+  /** Product rating element only: how the average is presented, whether visitors can rate, and the star colour. */
+  rating?: "inline" | "stacked" | "big" | "badge" | "compact"; rateButtons?: boolean; starColor?: string; sticky?: boolean; anchor?: import("./menu-sections").LogoPosition;
   element?: "text" | "image" | "button" | "notice" | "hours" | "contacts" | "divider" | "booking";
   /** Floating buttons only: chosen icon, what the button shows and its fixed place on the page. */
   fabIcon?: string; fabContent?: "both" | "icon" | "text"; fabPosition?: string;
@@ -115,7 +117,9 @@ export function textStyle(styles: unknown, id: string): CSSProperties {
   if (s.lower) out.textTransform = "lowercase";
   else if (s.upper !== undefined || s.lower !== undefined) out.textTransform = s.upper ? "uppercase" : "none";
   // Page sections share the central menu background; local cards and buttons keep their own fills.
-  if (s.background && !["page", "header", "footer", "products", "cover", "detail_gallery"].includes(id)) out.backgroundColor = s.background;
+  // Product header elements share the header's background; only its notices and buttons keep a fill of their own.
+  const sharesGround = ["detail_title", "detail_price", "detail_description", "detail_rating"].includes(id) || (s.section === "detail" && !["notice", "button"].includes(s.element ?? ""));
+  if (s.background && !sharesGround && !["page", "header", "footer", "products", "cover", "detail_gallery"].includes(id)) out.backgroundColor = s.background;
   if (s.weight) out.fontWeight = s.weight;
   if (s.italic !== undefined) out.fontStyle = s.italic ? "italic" : "normal";
   if (s.align) out.textAlign = s.align;

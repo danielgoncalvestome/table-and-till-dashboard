@@ -1,10 +1,10 @@
 import { useRef } from "react";
-import { Loader2, Trash2, Upload } from "lucide-react";
+import { Loader2, Star, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useDetailEditorCopy, useEditorGroupCopy, useMenuAreaCopy, useVisualDesignCopy } from "@/lib/i18n";
-import { DETAIL_INFO_PARTS, GALLERY_LAYOUTS, detailGallery, detailHeader, type DetailArea } from "@/lib/menu-sections";
+import { DETAIL_INFO_PARTS, GALLERY_LAYOUTS, RATING_MODELS, detailGallery, detailHeader, detailRating, type DetailArea } from "@/lib/menu-sections";
 import type { MenuDesign } from "@/lib/menu-design";
 import { PRODUCT_ASPECTS, type TextStyle } from "@/lib/text-styles";
 import { Colour, InspectorGroup, Range, TextControls } from "./EditorControls";
@@ -21,8 +21,15 @@ export function DetailInspector({ area, f, onChange, onUpload, uploading, item, 
   const page = styles["detail_page"] ?? {};
   const pageInk = page.color || f.primary_color, pageGround = page.background || f.background_color;
   if (area === "detail_header") {
-    const head = detailHeader(styles), value = styles["detail_header"] ?? {};
-    if (item) return <div className="editor-area-controls"><SectionItemControls area={area} item={item} setItem={setItem} f={f} onChange={onChange} onUpload={onUpload} uploading={uploading} scaleText ink={value.color || pageGround} ground={value.background || pageInk} /></div>;
+    const head = detailHeader(styles), value = styles["detail_header"] ?? {}, rating = detailRating(styles);
+    if (item) return <div className="editor-area-controls"><SectionItemControls area={area} item={item} setItem={setItem} f={f} onChange={onChange} onUpload={onUpload} uploading={uploading} scaleText sectionGround="detail_header" ink={value.color || pageGround} ground={pageInk}>
+      {item === "detail_rating" && <InspectorGroup title={d.ratingModel}>
+        <div className="editor-layout-options" data-columns="2"><div>{RATING_MODELS.map((model) => <Button key={model} variant="ghost" aria-label={`${d.ratingModel}: ${d[model]}`} aria-pressed={rating.model === model} onClick={() => set("detail_rating", { rating: model })}><Star /><span>{d[model]}</span></Button>)}</div></div>
+        <label className="editor-switch-row"><span>{d.rateButtons}</span><Switch aria-label={d.rateButtons} checked={rating.buttons} onCheckedChange={(rateButtons) => set("detail_rating", { rateButtons })} /></label>
+        <p className="editor-products-hint">{d.rateHint}</p>
+        <Colour label={d.starColor} value={rating.starColor || "#F5B301"} onChange={(starColor) => set("detail_rating", { starColor })} clear={() => set("detail_rating", { starColor: "" })} />
+      </InspectorGroup>}
+    </SectionItemControls></div>;
     return <div className="editor-area-controls">
       <InspectorGroup title={g.visibility}>
         <label className="editor-switch-row"><span>{d.showHeader}</span><Switch aria-label={d.showHeader} checked={!head.hidden} onCheckedChange={(on) => set("detail_header", { hidden: !on })} /></label>

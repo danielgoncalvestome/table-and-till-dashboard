@@ -25,4 +25,11 @@ describe("menu element visibility and free movement", () => {
     expect(resolvedStyle({ nav: { collapsed: true }, "nav:1": { collapsed: false } }, "nav:1").collapsed).toBe(false);
     expect(resolvedStyle({ nav: { collapsed: true } }, "nav:2").collapsed).toBe(true);
   });
+  it("gives product header elements no background of their own, except notices and buttons", () => {
+    expect(textStyle({ detail_title: { background: "#ff0000" } }, "detail_title").backgroundColor).toBeUndefined();
+    expect(textStyle({ "custom:t": { element: "text", section: "detail", background: "#ff0000" } }, "custom:t").backgroundColor).toBeUndefined();
+    expect(textStyle({ "custom:n": { element: "notice", section: "detail", background: "#ff0000" } }, "custom:n").backgroundColor).toBe("#ff0000");
+    expect(textStyle({ detail_header: { background: "#ff0000" } }, "detail_header").backgroundColor).toBe("#ff0000");
+    expect(textStyle({ "custom:t": { element: "text", section: "header", background: "#ff0000" } }, "custom:t").backgroundColor).toBe("#ff0000");
+  });
 });

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Copy, ImageIcon, Loader2, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -64,13 +64,15 @@ export function MenuSectionInspector({ area, f, onChange, onUpload, uploading, i
 }
 
 /** Settings of one orderable element, shared by the menu sections and the product page header. */
-export function SectionItemControls({ area, item, setItem, f, onChange, onUpload, uploading, move = false, scaleText = false, ink, ground }: { area: string; item: string; setItem: (item: string | null) => void; f: MenuDesign; onChange: (f: MenuDesign) => void; onUpload: (file: File) => Promise<string>; uploading: boolean; move?: boolean; scaleText?: boolean; ink?: string; ground?: string }) {
+export function SectionItemControls({ area, item, setItem, f, onChange, onUpload, uploading, move = false, scaleText = false, ink, ground, sectionGround, children }: { children?: ReactNode; sectionGround?: string; area: string; item: string; setItem: (item: string | null) => void; f: MenuDesign; onChange: (f: MenuDesign) => void; onUpload: (file: File) => Promise<string>; uploading: boolean; move?: boolean; scaleText?: boolean; ink?: string; ground?: string }) {
   const g = useEditorGroupCopy(), c = useMenuAreaCopy(), b = useMenuBlockCopy(), v = useVisualDesignCopy(), d = useProductDetailCopy();
   const file = useRef<HTMLInputElement>(null);
   const styles = f.text_styles;
   const set = (key: string, patch: Partial<TextStyle>) => onChange({ ...f, text_styles: { ...styles, [key]: { ...styles[key], ...patch } } });
   const value = styles[item] ?? {};
   const custom = item.startsWith("custom:");
+  // Where a section owns the background, only boxes with a fill of their own (notice, button) keep theirs.
+  const fill = sectionGround && !["notice", "button"].includes(value.element ?? "") ? sectionGround : item;
   const title = item in c ? c[item as keyof typeof c] : item in d ? d[item as keyof typeof d] : value.text || (value.element ? b[value.element] : v.text);
   return <>
     <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { const fl = e.target.files?.[0]; if (fl) void onUpload(fl).then((url) => { if (url) set(item, { imageUrl: url }); }); e.target.value = ""; }} />
@@ -80,12 +82,13 @@ export function SectionItemControls({ area, item, setItem, f, onChange, onUpload
       {scaleText && scalesAsText(value) ? <Range label={c.size} value={value.scale ?? 100} min={50} max={200} step={5} unit="%" onChange={(scale) => set(item, { scale })} /> : <Range label={c.size} value={value.width ?? 100} min={20} max={100} unit="%" onChange={(width) => set(item, { width })} />}
       <label className="editor-switch-row"><span>{c.show}</span><Switch aria-label={c.show} checked={!value.hidden} onCheckedChange={(on) => set(item, { hidden: !on })} /></label>
     </InspectorGroup>
+    {children}
     {custom && value.element === "image" && <InspectorGroup title={g.images}><div className="editor-image-preview">{value.imageUrl ? <img src={value.imageUrl} alt="" /> : <ImageIcon />}</div><Button variant="outline" size="sm" disabled={uploading} onClick={() => file.current?.click()}><Upload />{v.replace}</Button></InspectorGroup>}
     {custom && value.element === "button" && <label className="editor-field"><span>{c.href}</span><input aria-label={c.href} value={value.href ?? ""} aria-invalid={!!value.href && !safeMenuHref(value.href)} onChange={(e) => set(item, { href: e.target.value })} />{!!value.href && !safeMenuHref(value.href) && <small className="text-destructive">{b.invalidLink}</small>}</label>}
     {value.element !== "image" && value.element !== "divider" && <TextControls value={value} font={styles[area]?.font ?? f.font} color={styles[area]?.color || ink || f.primary_color} size={14} onChange={(patch) => set(item, patch)}>
       {custom && ["text", "notice", "button", "booking"].includes(value.element ?? "") && <label className="editor-field"><span>{c.text}</span><textarea aria-label={c.text} rows={3} value={value.text ?? ""} onChange={(e) => set(item, { text: e.target.value })} /></label>}
     </TextControls>}
-    <InspectorGroup title={g.appearance}><Colour label={c.background} value={value.background || ground || f.background_color} onChange={(background) => set(item, { background })} clear={() => set(item, { background: "" })} /></InspectorGroup>
+    <InspectorGroup title={g.appearance}><Colour label={c.background} value={styles[fill]?.background || ground || f.background_color} onChange={(background) => set(fill, { background })} clear={() => set(fill, { background: "" })} /></InspectorGroup>
     <details className="editor-detail"><summary>{c.advanced}<ChevronDown size={13} /></summary><div className="space-y-4 pt-3">
       <Range label={v.lineHeight} value={value.lineHeight ?? 1.3} min={0.9} max={2.5} step={0.1} onChange={(lineHeight) => set(item, { lineHeight })} />
       <Range label={v.spacing} value={value.spacing ?? 0} max={40} unit="px" onChange={(spacing) => set(item, { spacing })} />

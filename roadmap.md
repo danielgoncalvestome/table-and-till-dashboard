@@ -63,3 +63,5 @@
 - [x] Usar na janela Elementos a cor do painel direito
 
 - [x] Retirar molduras de seleção e desfocar apenas as outras secções no editor de menu.
+
+- [x] Substituir desfoque por moldura minimalista à largura completa da pré-visualização.

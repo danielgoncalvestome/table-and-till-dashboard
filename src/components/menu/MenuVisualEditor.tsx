@@ -105,12 +105,12 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
   useLayoutEffect(() => {
     const root = documentRef.current;
     if (!root || !selected || !editing) { setRect(null); return; }
-    const node = [...root.querySelectorAll<HTMLElement>("[data-menu-edit]")].find((n) => n.dataset["menuEdit"] === selected.id);
+    const node = guided ? [...root.querySelectorAll<HTMLElement>("[data-menu-section]")].find((n) => n.dataset["menuSection"] === selected.id) : [...root.querySelectorAll<HTMLElement>("[data-menu-edit]")].find((n) => n.dataset["menuEdit"] === selected.id);
     if (!node || node.hidden || node.closest("[hidden]")) { setRect(null); return; }
     function measure() {
       if (!root || !node || gesture) return;
       const a = root.getBoundingClientRect(), b = node.getBoundingClientRect();
-      const scale = scaleRef.current;
+      const scale = root.offsetWidth ? a.width / root.offsetWidth : scaleRef.current;
       setRect({ x: (b.left - a.left) / scale + root.scrollLeft, y: (b.top - a.top) / scale + root.scrollTop, width: b.width / scale, height: b.height / scale });
     }
     measure(); const ro = new ResizeObserver(measure); ro.observe(root); ro.observe(node);
@@ -323,6 +323,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
             select(node.dataset["menuEdit"] ?? "page", node);
           }}>
             <div className="menu-preview-box public-menu" style={{ background: f.background_color, color: f.primary_color, fontFamily: FONTS.find((x) => x.id === f.font)?.css, "--m-primary": f.primary_color, "--m-bg": f.background_color, "--m-accent": f.accent_color, "--m-font": FONTS.find((x) => x.id === f.font)?.css } as React.CSSProperties}>{children}</div>
+            {editing && guided && tool === "selection" && selected && rect && (MENU_AREAS as readonly string[]).includes(selected.id) && <div className="editor-section-frame" data-testid="section-selection-frame" aria-hidden="true" style={{ top: rect.y, height: rect.height }} />}
             {guide?.x !== undefined && <span className="editor-align-guide" style={{ left: guide.x }} />}
             {guide?.y !== undefined && <span className="editor-align-guide horizontal" style={{ top: guide.y }} />}
             {guide?.distance !== undefined && <span className="editor-distance" style={{ left: rect?.x ?? 0, top: (rect?.y ?? 0) + (rect?.height ?? 0) + 8 }}>{guide.distance} px</span>}

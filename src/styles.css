@@ -3347,3 +3347,10 @@ html.panel .editor-elements-body { overflow-y: auto; min-height: 0; display: fle
 html.panel .editor-section-elements .editor-settings-group { padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--background); }
 html.panel .editor-section-elements .editor-area-row { grid-template-columns: minmax(0,1fr) 22px 22px; }
 html.panel .editor-section-elements .editor-area-row > button:first-child { padding-inline: 3px; }
+html.panel .editor-palette-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+html.panel .editor-palette-option { width: 100%; height: auto; min-width: 0; padding: 4px; display: flex; flex-direction: column; gap: 5px; border: 1px solid transparent; border-radius: 10px; }
+html.panel .editor-palette-option[aria-pressed="true"] { border-color: var(--ring); }
+html.panel .editor-palette-art { position: relative; width: 100%; height: 68px; border-radius: 7px; display: flex; align-items: center; justify-content: center; border: 1px solid color-mix(in srgb,var(--foreground) 10%,transparent); overflow: hidden; }
+html.panel .editor-palette-art > span { font-size: 30px; line-height: 1; }
+html.panel .editor-palette-art > i { position: absolute; right: 7px; bottom: 7px; width: 16px; height: 4px; border-radius: 2px; }
+html.panel .editor-palette-name { font-size: 10px; line-height: 1.35; white-space: normal; text-align: center; }

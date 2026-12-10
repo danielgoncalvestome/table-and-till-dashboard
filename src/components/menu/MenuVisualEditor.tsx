@@ -3,7 +3,7 @@ import { MenuSectionInspector } from "./MenuSectionInspector";
 import { MENU_AREAS, areaForItem, reorderAreaItems, type MenuArea } from "@/lib/menu-sections";
 import { MenuBlockInspector } from "./MenuBlockInspector";
 import { MenuProductsInspector } from "./MenuProductsInspector";
-import { Colour, FontPicker, Range, TextControls } from "./EditorControls";
+import { Colour, FontPicker, Range, TextControls, InspectorGroup } from "./EditorControls";
 import { extraElements } from "./MenuExtraElements";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Rnd } from "react-rnd";
@@ -53,6 +53,8 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
   const area = (MENU_AREAS as readonly string[]).includes(selected?.id ?? "") ? selected!.id as MenuArea : "header";
   const guided = surface === "menu" && mode === "design";
   const showSectionElements = guided && editing && tool === "selection" && (area === "header" || area === "footer") && inspectorOpen;
+  const showPalettes = surface === "menu" && editing && tool === "colours" && inspectorOpen;
+  const showLeftWindow = showSectionElements || showPalettes;
   useEffect(() => setSectionItem(null), [area]);
   const base = selected?.id.split(":")[0] ?? "page";
   const id = all ? base : selected?.id ?? "page";
@@ -184,7 +186,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
   }
   function deleteBlock() { const styles = { ...f.text_styles }; delete styles[id]; onChange({ ...f, text_styles: styles }); setSelected(null); }
   function duplicateBlock() { const key = `custom:${crypto.randomUUID()}`; onChange({ ...f, text_styles: { ...f.text_styles, [key]: { ...value, order: (value.order ?? 0) + .5 } } }); select(key); }
-  return <div data-surface={surface} data-mode={mode} data-products-selected={editing && mode === "design" && tool === "selection" && base === PRODUCTS} data-fab-selected={editing && tool === "selection" && base === BOOKING_FAB} className={`visual-editor creative-editor ${editing ? "is-editing" : "is-preview"} ${inspectorOpen && editing ? "has-inspector" : ""} ${showSectionElements ? "has-section-elements" : ""} ${layersOpen && !showSectionElements && editing ? "has-layers" : ""}`}>
+  return <div data-surface={surface} data-mode={mode} data-products-selected={editing && mode === "design" && tool === "selection" && base === PRODUCTS} data-fab-selected={editing && tool === "selection" && base === BOOKING_FAB} className={`visual-editor creative-editor ${editing ? "is-editing" : "is-preview"} ${inspectorOpen && editing ? "has-inspector" : ""} ${showLeftWindow ? "has-section-elements" : ""} ${layersOpen && !showLeftWindow && editing ? "has-layers" : ""}`}>
     <div className="creative-canvas-toolbar">
       <div className="flex min-w-0 items-center gap-1">
         {editing && <>
@@ -209,7 +211,8 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
       </div>
     </div>
     {showSectionElements && <aside className="editor-layers editor-section-elements" aria-label={c.elements}><MenuSectionElements area={area as "header" | "footer"} f={f} onChange={onChange} item={sectionItem} setItem={setSectionItem} onAdd={() => { setTool("add"); setInspectorOpen(true); }} /></aside>}
-    {editing && layersOpen && !showSectionElements && <aside className="editor-layers" aria-label={ecopy.layers}>
+    {showPalettes && <aside className="editor-layers editor-section-elements editor-palettes-window" aria-label={c.palette}><div className="editor-elements-body"><InspectorGroup title={c.palette}><div className="editor-palette-grid">{TEMPLATES.filter((tp) => layoutOf(tp.id) === "classic").map((tp) => <Button key={tp.id} variant="ghost" className="editor-palette-option" aria-label={tp[lang]} aria-pressed={f.primary_color === tp.primary && f.background_color === tp.bg && f.accent_color === tp.accent && f.font === tp.font} onClick={() => onChange({ ...f, primary_color: tp.primary, background_color: tp.bg, accent_color: tp.accent, font: tp.font })}><span className="editor-palette-art" style={{ background: tp.bg, color: tp.primary, fontFamily: FONTS.find((font) => font.id === tp.font)?.css }}><span>Aa</span><i style={{ background: tp.accent }} /></span><span className="editor-palette-name">{tp[lang]}</span></Button>)}</div></InspectorGroup></div></aside>}
+    {editing && layersOpen && !showLeftWindow && <aside className="editor-layers" aria-label={ecopy.layers}>
       <header><Layers size={15} /><span>{ecopy.layers}</span><Button variant="ghost" size="icon" aria-label={c.close} onClick={() => setLayersOpen(false)}><X /></Button></header>
       <div className="editor-layer-list">
         {guided && MENU_AREAS.map((key) => <div key={key} className="editor-layer" data-selected={area === key}><Button variant="ghost" onClick={() => selectArea(key)}><LayoutGrid size={12} /><span>{acopy[key]}</span></Button></div>)}
@@ -376,7 +379,6 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
           <Colour label={c.primary} value={f.primary_color} onChange={(v) => onChange({ ...f, primary_color: v })} />
           <Colour label={c.background} value={f.background_color} onChange={(v) => onChange({ ...f, background_color: v })} />
           <Colour label={c.accent} value={f.accent_color} onChange={(v) => onChange({ ...f, accent_color: v })} />
-          <details className="editor-detail"><summary>{c.palette}<ChevronDown size={13} /></summary><div className="grid grid-cols-2 gap-1 pt-2">{TEMPLATES.filter((tp) => layoutOf(tp.id) === "classic").map((tp) => <Button key={tp.id} variant="ghost" className="h-auto justify-start gap-2 px-1 py-2 text-[11px]" title={tp[lang]} onClick={() => onChange({ ...f, primary_color: tp.primary, background_color: tp.bg, accent_color: tp.accent, font: tp.font })}><span className="editor-swatch" style={{ background: tp.bg, borderColor: tp.primary }} /><span className="truncate">{tp[lang]}</span></Button>)}</div></details>
         </>}
         {!guided && (tool === "models" || (tool === "selection" && ["page", "section"].includes(base))) && <>
           <div className="editor-layout-options"><span className="editor-group-title">{ecopy.layout}</span><div>{([ ["grid2", Columns2], ["grid3", Columns3], ["horizontal", List], ["large", RectangleHorizontal], ["compact", Rows2] ] as const).map(([layout, Icon]) => <Button key={layout} variant="ghost" aria-label={ecopy[layout]} aria-pressed={pageStyle.productLayout === layout} onClick={() => onChange({ ...f, text_styles: { ...f.text_styles, page: { ...f.text_styles["page"], productLayout: layout } } })}><Icon /><span>{ecopy[layout]}</span></Button>)}</div><Button variant="ghost" size="sm" className="editor-layout-reset" onClick={() => { const page = { ...f.text_styles["page"] }; delete page.productLayout; onChange({ ...f, text_styles: { ...f.text_styles, page } }); }}>{ecopy.original}</Button></div>

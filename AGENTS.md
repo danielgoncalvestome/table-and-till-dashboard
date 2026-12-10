@@ -54,5 +54,5 @@ use the editor.
 - Menu page sections and cover fallback share background_color; ignore legacy section fills while retaining card/button fills and cover images. Why: the central colour controls both the menu and its web surround.
 
 - MenuSectionElements uses the inspector surface token; desktop menu design permanently reserves balanced lateral columns and does not refit zoom on panel toggles; MenuVisualEditor shares selection with the right inspector. Why: the preview stays fixed when side windows appear or disappear.
-- Menu palette presets share the floating elements window and reserved column; preview cards use each existing template's background, font and text colour while individual colour controls stay right. Why: visually compare presets without changing their application rules.
+- Menu palette presets share the floating elements window and reserved column, opened by the Models tool; preview cards use each existing template's background, font and text colour while individual colour controls stay right. Why: visually compare presets without changing their application rules.
 - The left Elements add button opens an anchored popover below itself and calls the existing addBlock writer; do not switch the inspector to the catalog. Why: adding stays contextual without moving the preview or replacing right-hand adjustments.

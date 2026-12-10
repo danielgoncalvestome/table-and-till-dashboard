@@ -73,3 +73,4 @@
 - [x] Retirar da barra do editor do menu os botões «Adicionar elemento» e «Camadas».
 - [x] Retirar o botão «Tipografia» da barra do editor do menu.
 - [x] Mostrar o nome ao lado do ícone nos botões «Modelos» e «Cores» da barra do editor.
+- [x] Passar a janela das Paletas, tal como está, para «Modelos».

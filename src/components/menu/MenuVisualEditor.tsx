@@ -58,7 +58,7 @@ function VisualEditor({ f, onChange, editing, children, onUpload, uploading, mod
   const area = (MENU_AREAS as readonly string[]).includes(selected?.id ?? "") ? selected!.id as MenuArea : "header";
   const guided = surface === "menu" && mode === "design";
   const showSectionElements = guided && editing && tool === "selection" && (area === "header" || area === "footer") && inspectorOpen;
-  const showPalettes = surface === "menu" && editing && tool === "colours" && inspectorOpen;
+  const showPalettes = surface === "menu" && editing && tool === "models" && inspectorOpen;
   const showLeftWindow = showSectionElements || showPalettes;
   useEffect(() => setSectionItem(null), [area]);
   const base = selected?.id.split(":")[0] ?? "page";

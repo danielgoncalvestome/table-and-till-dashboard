@@ -1,3 +1,5 @@
+import { emailTakeawayPlaced } from "@/lib/customer-email-notify";
+import { validEmailAddress } from "@/lib/email-design";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ShoppingBag, X, Minus, Plus, Check } from "lucide-react";
@@ -17,7 +19,7 @@ const T = {
 };
 
 /** One cart, mutually exclusive channels: table token or general-menu take-away. */
-export function TableOrdering({ slug, options, cart, setCart, lang, style, styles }: { slug: string; options: unknown; cart: CartLine[]; setCart: React.Dispatch<React.SetStateAction<CartLine[]>>; lang: Lang; style: React.CSSProperties; styles?: unknown }) {
+export function TableOrdering({ slug, options, cart, setCart, lang, style, styles, askEmail = false }: { slug: string; askEmail?: boolean; options: unknown; cart: CartLine[]; setCart: React.Dispatch<React.SetStateAction<CartLine[]>>; lang: Lang; style: React.CSSProperties; styles?: unknown }) {
   const [search, setSearch] = useState<string | null>(null);
   const [tracking, setTracking] = useState<string | null>(null);
   const requestToken = useRef<string | null>(null);
@@ -38,6 +40,7 @@ export function TableOrdering({ slug, options, cart, setCart, lang, style, style
   const [msg, setMsg] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const u = T[lang], c = TAKEAWAY_COPY[lang];
   const opt = orderOptions(tableLink ? info?.options : options);
   const count = cart.reduce((a, l) => a + l.qty, 0);
@@ -49,6 +52,7 @@ export function TableOrdering({ slug, options, cart, setCart, lang, style, style
     if (sending) return;
     if (!on && !takeaway) return setMsg(tableLink ? u.noTable : c.unavailable);
     if (takeaway && (name.trim().length < 2 || phone.trim().length < 6 || !/^[+0-9 ()-]+$/.test(phone))) return setMsg(c.invalid);
+    if (takeaway && askEmail && email.trim() && !validEmailAddress(email)) return setMsg(c.invalidEmail);
     setSending(true); setMsg("");
     try {
       const items = cart.map(({ dish_id, qty, note }) => ({ dish_id, qty, note }));
@@ -60,7 +64,8 @@ export function TableOrdering({ slug, options, cart, setCart, lang, style, style
         setTracking(key);
         try { localStorage.setItem(`crumb-takeaway:${slug}`, key); } catch { /* optional persistence */ }
         requestToken.current = null;
-        setCart([]); setName(""); setPhone(""); setMsg(c.sent);
+        if (askEmail) emailTakeawayPlaced(key, email, lang);
+        setCart([]); setName(""); setPhone(""); setEmail(""); setMsg(c.sent);
         void refetchTracked();
       } else if (token) {
         const { error } = await supabase.rpc("public_place_order", { _token: token, _items: items });
@@ -101,6 +106,7 @@ export function TableOrdering({ slug, options, cart, setCart, lang, style, style
           {takeaway && cart.length > 0 && <div className="grid gap-3 py-4 sm:grid-cols-2">
             <label className="space-y-1 text-xs">{c.name}<Input className="public-order-input" autoComplete="name" value={name} disabled={sending} maxLength={100} onChange={(e) => setName(e.target.value)} /></label>
             <label className="space-y-1 text-xs">{c.phone}<Input className="public-order-input" type="tel" autoComplete="tel" value={phone} disabled={sending} maxLength={30} onChange={(e) => setPhone(e.target.value)} /></label>
+            {askEmail && <label className="space-y-1 text-xs sm:col-span-2">{c.email}<Input className="public-order-input" type="email" inputMode="email" autoComplete="email" value={email} disabled={sending} maxLength={254} placeholder={c.emailHint} onChange={(e) => setEmail(e.target.value)} /></label>}
           </div>}
           {!tableLink && tracked && <section className="my-3 rounded-lg border border-current/15 p-3" aria-label={c.track}>
             <p className="flex items-center gap-2 text-sm font-semibold"><Check className="h-4 w-4" />{c.track}</p>

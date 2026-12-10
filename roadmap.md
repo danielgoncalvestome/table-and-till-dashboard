@@ -74,3 +74,10 @@
 - [x] Retirar o botão «Tipografia» da barra do editor do menu.
 - [x] Mostrar o nome ao lado do ícone nos botões «Modelos» e «Cores» da barra do editor.
 - [x] Passar a janela das Paletas, tal como está, para «Modelos».
+
+## Emails aos clientes
+- [x] Emails de reserva confirmada, pedido take-away recebido e pedido pronto, em nome do espaço, com ícones, imagens e botões
+- [x] Separador «Emails» no Design com pré-visualização, textos, botões, cores e envio de teste
+- [x] Definições «Emails aos clientes»: ligar/desligar cada email, reservas da equipa e endereço de resposta
+- [x] Ligar o envio a todas as confirmações de reserva e ao estado «Pronto» dos pedidos; email opcional no fecho do take-away
+- [ ] Confirmar a pré-visualização e o envio de teste dentro da conta — depende de sessão iniciada na pré-visualização

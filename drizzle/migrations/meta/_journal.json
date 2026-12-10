@@ -274,6 +274,13 @@
       "when": 1796464095066,
       "tag": "0038_staff_takeaway_and_notification_options",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796925226644,
+      "tag": "0039_customer_emails",
+      "breakpoints": true
     }
   ]
 }

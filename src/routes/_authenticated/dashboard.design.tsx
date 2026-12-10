@@ -4,7 +4,7 @@ import { createFileRoute, useBlocker } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { CalendarDays, Check, Eye, Loader2, Pencil, Redo2, RotateCcw, Undo2, UtensilsCrossed, Globe, Palette, FileText, ImageIcon } from "lucide-react";
+import { CalendarDays, Check, Mail, Eye, Loader2, Pencil, Redo2, RotateCcw, Undo2, UtensilsCrossed, Globe, Palette, FileText, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MenuContacts, MenuLanguageSwitch, MenuTabs } from "@/components/menu/MenuPublicControls";
 import { MenuLayoutView } from "@/components/menu/MenuLayouts";
@@ -17,24 +17,30 @@ import { FAB_COPY, FabDock, FabPill } from "@/components/menu/MenuFabs";
 import { MenuVisualEditor } from "@/components/menu/MenuVisualEditor";
 import { BookingAppearance, BookingFirstStep } from "@/components/menu/BookingAppearance";
 import { BookingDesignEditor } from "@/components/menu/BookingDesignEditor";
+import { EmailDesignEditor } from "@/components/menu/EmailDesignEditor";
+import { emailDesign, type EmailDesign } from "@/lib/email-design";
 import { bookingAppearance, bookingAppearancePatch } from "@/lib/booking-design";
 import { normalizeHolidayHours, normalizeHoursEntries } from "@/lib/venue-hours";
 import { supabase } from "@/integrations/supabase/client";
-import { useI18n, useVisualDesignCopy, useCreativeEditorCopy, useProductDetailCopy, type Lang } from "@/lib/i18n";
+import { useI18n, useEmailEditorCopy, useVisualDesignCopy, useCreativeEditorCopy, useProductDetailCopy, type Lang } from "@/lib/i18n";
 import { useRestaurant } from "@/lib/restaurant";
 import { isMenuActive, layoutOf, tr, uploadImage, type MenuLayout } from "@/lib/menu";
 import { bookingFabOn, recordDesign, undoDesign, redoDesign, type ContentPatch, type DesignContent, type DesignPair, type DesignHistory, type MenuDesign } from "@/lib/menu-design";
 import { todayStr } from "@/lib/reservations";
 
-export const Route = createFileRoute("/_authenticated/dashboard/design")({ head: () => ({ meta: [{ title: "Editor visual do menu — Crumb" }, { name: "description", content: "Personalize o seu menu digital diretamente na pré-visualização." }, { property: "og:title", content: "Editor visual do menu — Crumb" }, { property: "og:description", content: "Edite cores, textos, imagens e disposição do seu menu digital." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }), component: Design });
+export const Route = createFileRoute("/_authenticated/dashboard/design")({ head: () => ({ meta: [{ title: "Editor visual do menu — Crumb" }, { name: "description", content: "Personalize o seu menu digital diretamente na pré-visualização." }, { property: "og:title", content: "Editor visual do menu — Crumb" }, { property: "og:description", content: "Edite cores, textos, imagens e disposição do seu menu digital." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }), validateSearch: (s: Record<string, unknown>): { t?: Target } => (TARGETS.includes(s["t"] as Target) ? { t: s["t"] as Target } : {}), component: Design });
+
+const TARGETS = ["menu", "reservas", "detail", "emails"] as const;
+type Target = (typeof TARGETS)[number];
 
 function Design() {
   const { restaurant, refresh } = useRestaurant();
-  return <DesignWorkspace key={restaurant.id} r={restaurant} refresh={refresh} />;
+  const { t } = Route.useSearch();
+  return <DesignWorkspace key={restaurant.id} r={restaurant} refresh={refresh} initialTarget={t ?? "menu"} />;
 }
 
-function DesignWorkspace({ r, refresh }: { r: Row; refresh: () => void }) {
-  const { lang } = useI18n(); const c = useVisualDesignCopy(); const ec = useCreativeEditorCopy(); const dc = useProductDetailCopy();
+function DesignWorkspace({ r, refresh, initialTarget }: { r: Row; refresh: () => void; initialTarget: Target }) {
+  const { lang } = useI18n(); const c = useVisualDesignCopy(); const ec = useCreativeEditorCopy(); const dc = useProductDetailCopy(); const mc = useEmailEditorCopy();
   const [detailProduct, setDetailProduct] = useState<string>("");
   const workspaceRef = useRef<HTMLDivElement>(null);
   const initialCatalog = useRef<PreviewData | null>(null);
@@ -43,18 +49,19 @@ function DesignWorkspace({ r, refresh }: { r: Row; refresh: () => void }) {
   const [mode, setMode] = useState<"design" | "content">("design");
   const [productDialog, setProductDialog] = useState<string | null | undefined>(undefined);
   const [archiveId, setArchiveId] = useState<string | null>(null);
-  const [target, setTarget] = useState<"menu" | "reservas" | "detail">("menu");
+  const [target, setTarget] = useState<Target>(initialTarget);
   const [editing, setEditing] = useState(true);
   const initial = useMemo<DesignPair>(() => {
     const menu: MenuDesign = { primary_color: r.primary_color, background_color: r.background_color, accent_color: r.accent_color, font: r.font, template: r.template, logo_url: r.logo_url ?? "", cover_url: r.cover_url ?? "", cover_color: r.cover_color ?? "", text_styles: r.text_styles ?? {} };
-    return { menu, reservas: bookingAppearance(r.booking_design), content: { dishes: {}, categories: {} } };
+    return { menu, reservas: bookingAppearance(r.booking_design), content: { dishes: {}, categories: {} }, emails: emailDesign(r.email_design) };
   }, []);
   const [baseline, setBaseline] = useState(initial);
   const [history, setHistory] = useState<DesignHistory>({ past: [], current: initial, future: [] });
   const lastEdit = useRef(0);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const f = history.current[target === "detail" ? "menu" : target];
+  const f = history.current[target === "detail" || target === "emails" ? "menu" : target];
+  const emails = history.current.emails ?? emailDesign(r.email_design);
   const dirty = JSON.stringify(history.current) !== JSON.stringify(baseline);
   // Automatic saving is the venue's choice on this device; read after mount so server and browser render the same.
   const [autoSave, setAutoSave] = useState(true);
@@ -81,7 +88,11 @@ function DesignWorkspace({ r, refresh }: { r: Row; refresh: () => void }) {
   useEffect(() => { if (pv) initialCatalog.current ??= pv; }, [pv]);
   const change = (next: MenuDesign) => {
     const now = Date.now(); const coalesce = now - lastEdit.current < 450; lastEdit.current = now;
-    setSaveError(false); setHistory((h) => recordDesign(h, { ...h.current, [target === "detail" ? "menu" : target]: next }, coalesce));
+    setSaveError(false); setHistory((h) => recordDesign(h, { ...h.current, [target === "reservas" ? "reservas" : "menu"]: next }, coalesce));
+  };
+  const changeEmails = (next: EmailDesign) => {
+    const now = Date.now(); const coalesce = now - lastEdit.current < 450; lastEdit.current = now;
+    setSaveError(false); setHistory((h) => recordDesign(h, { ...h.current, emails: next }, coalesce));
   };
   const undo = () => { setSaveError(false); lastEdit.current = 0; setHistory(undoDesign); };
   const redo = () => { setSaveError(false); lastEdit.current = 0; setHistory(redoDesign); };
@@ -133,10 +144,12 @@ function DesignWorkspace({ r, refresh }: { r: Row; refresh: () => void }) {
     try {
       const menuChanged = JSON.stringify(snapshot.menu) !== JSON.stringify(baseline.menu);
       const bookingChanged = JSON.stringify(snapshot.reservas) !== JSON.stringify(baseline.reservas);
+      const emailsChanged = JSON.stringify(snapshot.emails) !== JSON.stringify(baseline.emails);
       const { booking_background_url: _bookingBackground, booking_card_style: _bookingCard, booking_time_style: _bookingTime, booking_suggested_times: _suggestedTimes, ...menuPayload } = snapshot.menu;
       const payload = {
         ...(menuChanged ? { ...menuPayload, logo_url: snapshot.menu.logo_url || null, cover_url: snapshot.menu.cover_url || null, cover_color: snapshot.menu.cover_color || null, text_styles: snapshot.menu.text_styles as never } : {}),
         ...(bookingChanged ? { booking_design: { ...(r.booking_design ?? {}), ...bookingAppearancePatch(snapshot.reservas) } as never } : {}),
+        ...(emailsChanged && snapshot.emails ? { email_design: snapshot.emails as never } : {}),
       };
       const next: DesignContent = snapshot.content ?? { dishes: {}, categories: {} }, prev: DesignContent = baseline.content ?? { dishes: {}, categories: {} };
       for (const kind of ["categories", "dishes"] as const) {
@@ -161,7 +174,7 @@ function DesignWorkspace({ r, refresh }: { r: Row; refresh: () => void }) {
           : await supabase.from("dishes").update({ archived: true }).eq("restaurant_id", r.id).eq("id", id).select("id").single();
         if (result.error) throw result.error;
       }
-      if (menuChanged || bookingChanged) {
+      if (menuChanged || bookingChanged || emailsChanged) {
         const { error } = await supabase.from("restaurants").update(payload).eq("id", r.id).select("id").single(); if (error) throw error;
       }
       setBaseline(snapshot); setSaveError(false); if (notify) toast.success(c.saved); refresh();
@@ -198,11 +211,11 @@ function DesignWorkspace({ r, refresh }: { r: Row; refresh: () => void }) {
   return <div ref={workspaceRef} className="design-workspace creative-workspace">
     <header className="design-toolbar">
       <div className="flex min-w-0 flex-wrap items-center gap-1">
-        {([["menu", UtensilsCrossed, c.menu], ["reservas", CalendarDays, c.booking], ["detail", ImageIcon, dc.detail]] as const).map(([id, Icon, label]) => <Button key={id} variant="ghost" size="sm" aria-pressed={target === id} onClick={() => { setTarget(id); lastEdit.current = 0; }}><Icon /><span>{label}</span></Button>)}
+        {([["menu", UtensilsCrossed, c.menu], ["reservas", CalendarDays, c.booking], ["detail", ImageIcon, dc.detail], ["emails", Mail, mc.tab]] as const).map(([id, Icon, label]) => <Button key={id} variant="ghost" size="sm" aria-pressed={target === id} onClick={() => { setTarget(id); lastEdit.current = 0; }}><Icon /><span>{label}</span></Button>)}
         <span className="mx-1 h-4 border-l" />
         <div className="creative-mode-switch">
           <Button variant="ghost" size="sm" aria-pressed={editing && mode === "design"} onClick={() => { setEditing(true); setMode("design"); }}><Palette /><span>{ec.design}</span></Button>
-          {target !== "reservas" && <Button variant="ghost" size="sm" aria-pressed={editing && mode === "content"} onClick={() => { setEditing(true); setMode("content"); }}><FileText /><span>{ec.content}</span></Button>}
+          {target !== "reservas" && target !== "emails" && <Button variant="ghost" size="sm" aria-pressed={editing && mode === "content"} onClick={() => { setEditing(true); setMode("content"); }}><FileText /><span>{ec.content}</span></Button>}
           <Button variant="ghost" size="sm" aria-pressed={!editing} onClick={() => setEditing(false)}><Eye /><span>{ec.preview}</span></Button>
         </div>
       </div>
@@ -216,7 +229,7 @@ function DesignWorkspace({ r, refresh }: { r: Row; refresh: () => void }) {
         <span className="editor-fab-toggle creative-publish-switch" data-active={r.published === true}><Button variant="ghost" size="sm" role="switch" aria-checked={r.published === true} aria-label={ec.publish} disabled={busy || uploading} onClick={() => void publishMenu(!r.published)}><Globe /><span>{r.published ? ec.published : lang === "pt" ? "Não publicado" : "Not published"}</span><i aria-hidden="true" /></Button></span>
       </div>
     </header>
-    {target === "reservas" ? <BookingDesignEditor f={f} onChange={change} onUpload={upload} uploading={uploading} editing={editing}><BookingPreview f={f} name={r.name} logoUrl={history.current.menu.logo_url} simple={r.booking_simple_mode === true} /></BookingDesignEditor> : isError ? <div className="grid min-h-96 place-content-center gap-3 text-center"><p className="text-sm text-muted-foreground">{c.loadError}</p><Button variant="ghost" onClick={() => void refetch()}>{c.retry}</Button></div> : isLoading ? <div className="grid min-h-96 place-items-center"><Loader2 className="animate-spin text-muted-foreground" aria-label={c.loading} /></div> : <MenuVisualEditor key={target} surface={target === "detail" ? "detail" : "menu"} f={f} onChange={change} editing={editing} onUpload={upload} uploading={uploading} mode={mode} content={actions}>{target === "detail" ? <DetailPreview f={f} r={r} lang={lang} data={catalog} selected={detailProduct} onSelect={setDetailProduct} /> : <LivePreview f={f} r={r} pt={lang === "pt"} data={catalog} />}</MenuVisualEditor>}
+    {target === "emails" ? <EmailDesignEditor venue={r} menu={history.current.menu} value={emails} onChange={changeEmails} editing={editing} /> : target === "reservas" ? <BookingDesignEditor f={f} onChange={change} onUpload={upload} uploading={uploading} editing={editing}><BookingPreview f={f} name={r.name} logoUrl={history.current.menu.logo_url} simple={r.booking_simple_mode === true} /></BookingDesignEditor> : isError ? <div className="grid min-h-96 place-content-center gap-3 text-center"><p className="text-sm text-muted-foreground">{c.loadError}</p><Button variant="ghost" onClick={() => void refetch()}>{c.retry}</Button></div> : isLoading ? <div className="grid min-h-96 place-items-center"><Loader2 className="animate-spin text-muted-foreground" aria-label={c.loading} /></div> : <MenuVisualEditor key={target} surface={target === "detail" ? "detail" : "menu"} f={f} onChange={change} editing={editing} onUpload={upload} uploading={uploading} mode={mode} content={actions}>{target === "detail" ? <DetailPreview f={f} r={r} lang={lang} data={catalog} selected={detailProduct} onSelect={setDetailProduct} /> : <LivePreview f={f} r={r} pt={lang === "pt"} data={catalog} />}</MenuVisualEditor>}
     <AlertDialog open={leave.status === "blocked"} onOpenChange={(open) => { if (!open) leave.reset?.(); }}>
       <AlertDialogContent className="design-leave-dialog">
         <AlertDialogHeader><AlertDialogTitle>{lc.title}</AlertDialogTitle><AlertDialogDescription>{lc.text}</AlertDialogDescription></AlertDialogHeader>

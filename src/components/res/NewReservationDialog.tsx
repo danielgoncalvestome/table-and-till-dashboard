@@ -1,3 +1,4 @@
+import { emailReservationConfirmed } from "@/lib/customer-email-notify";
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Armchair, ArrowRight, CalendarDays, Check, ChevronDown, Clock, Loader2, RefreshCw, StickyNote, UserRound, Users } from 'lucide-react';
@@ -102,6 +103,7 @@ function TableReservationDialog({ date, tableId, walkin = false, onClose }: Prop
         ...(assigned ? { _table_id: assigned } : {}), _source: f.walkin ? 'walk_in' : 'staff',
       });
       if (error) throw error;
+      if (!f.walkin) emailReservationConfirmed(data);
       let seatFailed = false;
       if (f.walkin && data) {
         const seated = await supabase.from('reservations').update({ status: 'seated' }).eq('id', data);

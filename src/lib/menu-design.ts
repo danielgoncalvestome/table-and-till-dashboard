@@ -1,3 +1,4 @@
+import type { EmailDesign } from "./email-design";
 import type { TextStyles } from "./text-styles";
 import { FONTS } from "./menu";
 
@@ -11,7 +12,7 @@ export type MenuDesign = {
 };
 export type ContentPatch = { name?: string; description?: string | null; price?: number; promo_price?: number | null; image_url?: string | null; category_id?: string; position?: number; archived?: boolean; available?: boolean; name_i18n?: Record<string, string>; description_i18n?: Record<string, string> };
 export type DesignContent = { dishes: Record<string, ContentPatch>; categories: Record<string, Pick<ContentPatch, "name" | "position" | "name_i18n">>; created?: Record<string, Record<string, unknown>> };
-export type DesignPair = { menu: MenuDesign; reservas: MenuDesign; content?: DesignContent };
+export type DesignPair = { menu: MenuDesign; reservas: MenuDesign; content?: DesignContent; emails?: EmailDesign };
 export type DesignHistory = { past: DesignPair[]; current: DesignPair; future: DesignPair[] };
 
 export function revealMenuItems(styles: TextStyles): TextStyles {

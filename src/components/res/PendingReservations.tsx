@@ -1,3 +1,4 @@
+import { emailReservationConfirmed } from "@/lib/customer-email-notify";
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Armchair, CalendarCheck, CalendarDays, Check, ChevronDown, Clock, Loader2, Mail, Phone, Search, StickyNote, Users, X } from 'lucide-react';
@@ -24,6 +25,7 @@ export function PendingReservations() {
     setBusy(null);
     if (error) { toast.error(error.message.includes('already_reviewed') ? c.reviewed : error.message.includes('reservation_past') ? c.past : resError(error.message)); void pending.refetch(); return; }
     await Promise.all(['pending-reservations', 'reservations', 'reservations-range', 'booking-availability', 'res-search'].map(key => qc.invalidateQueries({ queryKey: [key, r.id] })));
+    if (accept) emailReservationConfirmed(id);
     toast.success(accept ? c.confirmed : c.rejected);
   }
   const rows = (pending.data ?? []).filter(x => `${x.name} ${x.phone ?? ''} ${x.email ?? ''}`.toLocaleLowerCase().includes(q.toLocaleLowerCase()));

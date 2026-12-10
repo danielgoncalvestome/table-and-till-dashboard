@@ -1,3 +1,4 @@
+import { emailTakeawayReady } from "@/lib/customer-email-notify";
 import { Bell, ChefHat, Info, ShoppingBag, Settings, X } from "lucide-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -101,7 +102,7 @@ function Orders() {
     if (error) { toast.error(error.message); return; }
     refresh();
   }
-  async function setStatus(id: string, status: string) { await supabase.from("table_orders").update({ status, updated_at: new Date().toISOString() }).eq("id", id); refetch(); }
+  async function setStatus(id: string, status: string) { const { error } = await supabase.from("table_orders").update({ status, updated_at: new Date().toISOString() }).eq("id", id); if (!error && status === "ready") emailTakeawayReady(id); refetch(); }
   async function clearTable(tableId: string | null, label: string, takeawayId?: string) {
     if (!confirm(takeawayId ? c.clear : `Limpar os pedidos da mesa ${label}?`)) return;
     let q = supabase.from("table_orders").update({ cleared: true }).eq("restaurant_id", r.id).eq("cleared", false);

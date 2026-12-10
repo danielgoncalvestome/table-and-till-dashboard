@@ -1,3 +1,4 @@
+import { takeawayEmailsOn } from "@/lib/email-design";
 import { DishDetail } from "@/components/menu/DishDetail";
 import { sanitizeGroups } from "@/lib/modifiers";
 import { CalendarDays } from "lucide-react";
@@ -174,7 +175,7 @@ export function PublicMenu({ slug }: { slug: string }) {
 
       <FabDock styles={r.text_styles} items={{
         booking_fab: r.booking_enabled && bookingFabOn(r.text_styles) ? <MenuBookingFab slug={slug} lang={lang} styles={r.text_styles} /> : null,
-        cart_fab: <TableOrdering slug={slug} options={r.order_options} cart={cart} setCart={setCart} lang={lang} style={style} styles={r.text_styles} />,
+        cart_fab: <TableOrdering slug={slug} options={r.order_options} cart={cart} setCart={setCart} lang={lang} style={style} styles={r.text_styles} askEmail={takeawayEmailsOn(r.email_design)} />,
       }} />
       {open && (
         <div style={style} className="fixed inset-0 z-50 overflow-y-auto bg-[var(--m-bg)] text-[var(--m-primary)]" role="dialog" aria-modal="true">

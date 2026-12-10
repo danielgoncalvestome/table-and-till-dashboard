@@ -1,3 +1,4 @@
+import { emailReservationConfirmed } from "@/lib/customer-email-notify";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -110,6 +111,7 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
       toast.error(error.message);
       return;
     }
+    if (status === "confirmed") emailReservationConfirmed(id);
     inv(); toast.success(STATUS_LABEL[status as ResStatus] ?? "Atualizada");
   }
   async function move(x: Res, tableId: string | null, start: number, end: number) {

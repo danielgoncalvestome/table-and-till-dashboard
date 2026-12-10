@@ -1100,8 +1100,8 @@ export const PRODUCT_DETAIL_COPY = {
 export const useProductDetailCopy = () => PRODUCT_DETAIL_COPY[useI18n().lang];
 
 export const TAKEAWAY_COPY = {
-  pt: { title: 'Take-away', settings: 'Pedidos', settingsDescription: 'Pedidos das mesas e take-away', enable: 'Aceitar pedidos take-away', tableEnable: 'Aceitar pedidos das mesas', all: 'Todos', tables: 'Mesas', sources: 'Tipo de pedido', name: 'Nome para recolha', phone: 'Telefone', pickup: 'Recolha no espaço · Pagamento na recolha', submit: 'Enviar pedido take-away', sending: 'A enviar…', sent: 'Pedido take-away enviado', reference: 'Referência', track: 'O seu pedido', invalid: 'Preencha o nome e um telefone válido.', unavailable: 'Take-away indisponível neste momento.', clear: 'Limpar este pedido take-away?', saved: 'Guardado', saving: 'A guardar…', close: 'Fechar', remove: 'Remover', quantity: 'Quantidade', retry: 'Não foi possível enviar. Tente novamente.', newOrder: 'Novo pedido', increase: 'Adicionar unidade', decrease: 'Remover unidade' },
-  en: { title: 'Take-away', settings: 'Orders', settingsDescription: 'Table and take-away orders', enable: 'Accept take-away orders', tableEnable: 'Accept table orders', all: 'All', tables: 'Tables', sources: 'Order type', name: 'Pickup name', phone: 'Phone', pickup: 'Pickup at the venue · Pay on collection', submit: 'Send take-away order', sending: 'Sending…', sent: 'Take-away order sent', reference: 'Reference', track: 'Your order', invalid: 'Enter your name and a valid phone number.', unavailable: 'Take-away is currently unavailable.', clear: 'Clear this take-away order?', saved: 'Saved', saving: 'Saving…', close: 'Close', remove: 'Remove', quantity: 'Quantity', retry: 'Could not send. Please try again.', newOrder: 'New order', increase: 'Add one', decrease: 'Remove one' },
+  pt: { title: 'Take-away', settings: 'Pedidos', settingsDescription: 'Pedidos das mesas e take-away', enable: 'Aceitar pedidos take-away', tableEnable: 'Aceitar pedidos das mesas', all: 'Todos', tables: 'Mesas', sources: 'Tipo de pedido', name: 'Nome para recolha', phone: 'Telefone', pickup: 'Recolha no espaço · Pagamento na recolha', submit: 'Enviar pedido take-away', sending: 'A enviar…', sent: 'Pedido take-away enviado', reference: 'Referência', track: 'O seu pedido', email: 'Email (opcional)', emailHint: 'Para receber a confirmação e o aviso de recolha', invalidEmail: 'Verifique o email.', invalid: 'Preencha o nome e um telefone válido.', unavailable: 'Take-away indisponível neste momento.', clear: 'Limpar este pedido take-away?', saved: 'Guardado', saving: 'A guardar…', close: 'Fechar', remove: 'Remover', quantity: 'Quantidade', retry: 'Não foi possível enviar. Tente novamente.', newOrder: 'Novo pedido', increase: 'Adicionar unidade', decrease: 'Remover unidade' },
+  en: { title: 'Take-away', settings: 'Orders', settingsDescription: 'Table and take-away orders', enable: 'Accept take-away orders', tableEnable: 'Accept table orders', all: 'All', tables: 'Tables', sources: 'Order type', name: 'Pickup name', phone: 'Phone', pickup: 'Pickup at the venue · Pay on collection', submit: 'Send take-away order', sending: 'Sending…', sent: 'Take-away order sent', reference: 'Reference', track: 'Your order', email: 'Email (optional)', emailHint: 'To get the confirmation and the pickup notice', invalidEmail: 'Check the email address.', invalid: 'Enter your name and a valid phone number.', unavailable: 'Take-away is currently unavailable.', clear: 'Clear this take-away order?', saved: 'Saved', saving: 'Saving…', close: 'Close', remove: 'Remove', quantity: 'Quantity', retry: 'Could not send. Please try again.', newOrder: 'New order', increase: 'Add one', decrease: 'Remove one' },
 } as const;
 export const useTakeawayCopy = () => TAKEAWAY_COPY[useI18n().lang];
 
@@ -1148,3 +1148,45 @@ const EDITOR_GROUP_COPY = {
   en: { fontSize: "Font size", formatting: "Formatting", lower: "Lowercase", alignment: "Text alignment", textTarget: "Text to edit", layout: "Layout", images: "Images", buttons: "Buttons", visibility: "Visibility", appearance: "Appearance", elements: "Elements", content: "Content", commonColours: "Common colours", otherColour: "Other colour…", customColour: "Choose colour" },
 } as const;
 export const useEditorGroupCopy = () => EDITOR_GROUP_COPY[useI18n().lang];
+
+export const EMAIL_EDITOR_COPY = {
+  pt: {
+    tab: 'Emails', list: 'Emails', kinds: { reservation: 'Reserva confirmada', takeaway_received: 'Pedido recebido', takeaway_ready: 'Pedido pronto' },
+    kindHints: { reservation: 'Quando a reserva fica confirmada', takeaway_received: 'Ao receber um pedido take-away', takeaway_ready: 'Ao marcar o pedido como pronto' },
+    on: 'Ligado', off: 'Desligado', sending: 'Envio', enabled: 'Enviar este email', staff: 'Também nas reservas criadas pela equipa',
+    text: 'Texto', subject: 'Assunto', title: 'Título', intro: 'Introdução', message: 'Mensagem do espaço', messageHint: 'Ex.: Guardamos a mesa durante 15 minutos.',
+    tokens: 'Campos automáticos', tokenHint: 'Toque para inserir no campo selecionado',
+    tokenNames: { nome: 'Nome', espaco: 'Espaço', data: 'Data', hora: 'Hora', pessoas: 'Pessoas', referencia: 'Referência', total: 'Total' },
+    buttons: 'Botões', actions: { calendar: 'Adicionar ao calendário', directions: 'Como chegar', call: 'Ligar', menu: 'Ver o menu', manage: 'Alterar ou cancelar' },
+    look: 'Aspeto', lookHint: 'Igual em todos os emails', font: 'Tipo de letra', accent: 'Cor do botão', ink: 'Cor do texto', card: 'Cor dos cartões',
+    logo: 'Mostrar logótipo', cover: 'Mostrar imagem de capa', photos: 'Fotos dos produtos', reset: 'Repor textos',
+    phone: 'Telemóvel', desktop: 'Computador', language: 'Idioma do email', test: 'Enviar teste', testing: 'A enviar…',
+    testSent: (to: string) => `Email de teste enviado para ${to}`, testFailed: 'Não foi possível enviar o teste.', testNoAddress: 'Adicione um email à conta ou ao espaço para receber o teste.',
+    from: 'De', subjectLabel: 'Assunto', loading: 'A preparar o email…', failed: 'Não foi possível mostrar o email.', retry: 'Tentar novamente', previewTitle: 'Pré-visualização do email',
+    needsAddress: 'Falta a morada do espaço', needsPhone: 'Falta o telefone do espaço', needsEmail: 'Falta o email do espaço',
+    settings: 'Emails aos clientes', settingsDescription: 'Avisos de reservas e take-away enviados em nome do espaço',
+    replyTo: 'Respostas dos clientes', replyHint: 'As respostas aos emails chegam a este endereço. Vazio usa o email do espaço.', replyInvalid: 'Verifique o endereço de email.',
+    sender: (name: string) => `Os emails chegam em nome de «${name}».`, edit: 'Editar aspeto e textos', saved: 'Guardado', saving: 'A guardar…', saveError: 'Não foi possível guardar.',
+    reservationsGroup: 'Reservas', takeawayGroup: 'Take-away', takeawayOff: 'O take-away está desligado nas definições de pedidos.',
+  },
+  en: {
+    tab: 'Emails', list: 'Emails', kinds: { reservation: 'Booking confirmed', takeaway_received: 'Order received', takeaway_ready: 'Order ready' },
+    kindHints: { reservation: 'When a booking is confirmed', takeaway_received: 'When a take-away order arrives', takeaway_ready: 'When the order is marked ready' },
+    on: 'On', off: 'Off', sending: 'Sending', enabled: 'Send this email', staff: 'Also for bookings created by the team',
+    text: 'Text', subject: 'Subject', title: 'Title', intro: 'Introduction', message: 'Message from the venue', messageHint: 'E.g. We hold the table for 15 minutes.',
+    tokens: 'Automatic fields', tokenHint: 'Tap to insert in the selected field',
+    tokenNames: { nome: 'Name', espaco: 'Venue', data: 'Date', hora: 'Time', pessoas: 'Guests', referencia: 'Reference', total: 'Total' },
+    buttons: 'Buttons', actions: { calendar: 'Add to calendar', directions: 'Directions', call: 'Call', menu: 'View the menu', manage: 'Change or cancel' },
+    look: 'Look', lookHint: 'The same in every email', font: 'Typeface', accent: 'Button colour', ink: 'Text colour', card: 'Card colour',
+    logo: 'Show logo', cover: 'Show cover image', photos: 'Item photos', reset: 'Reset texts',
+    phone: 'Phone', desktop: 'Desktop', language: 'Email language', test: 'Send test', testing: 'Sending…',
+    testSent: (to: string) => `Test email sent to ${to}`, testFailed: 'Could not send the test.', testNoAddress: 'Add an email to the account or the venue to receive the test.',
+    from: 'From', subjectLabel: 'Subject', loading: 'Preparing the email…', failed: 'Could not show the email.', retry: 'Try again', previewTitle: 'Email preview',
+    needsAddress: 'The venue address is missing', needsPhone: 'The venue phone is missing', needsEmail: 'The venue email is missing',
+    settings: 'Customer emails', settingsDescription: 'Booking and take-away notices sent in the venue\'s name',
+    replyTo: 'Customer replies', replyHint: 'Replies to the emails arrive at this address. Empty uses the venue email.', replyInvalid: 'Check the email address.',
+    sender: (name: string) => `Emails arrive in the name of “${name}”.`, edit: 'Edit look and texts', saved: 'Saved', saving: 'Saving…', saveError: 'Could not save.',
+    reservationsGroup: 'Bookings', takeawayGroup: 'Take-away', takeawayOff: 'Take-away is switched off in the order settings.',
+  },
+} as const;
+export const useEmailEditorCopy = () => EMAIL_EDITOR_COPY[useI18n().lang];

@@ -982,6 +982,7 @@ export type Database = {
           description: string | null
           description_i18n: NonNullable<Json>
           email: string | null
+          email_design: NonNullable<Json>
           font: string
           google_reviews_url: string | null
           holiday_hours: Json | null
@@ -1038,6 +1039,7 @@ export type Database = {
           description?: string | null
           description_i18n?: NonNullable<Json>
           email?: string | null
+          email_design?: NonNullable<Json>
           font?: string
           google_reviews_url?: string | null
           holiday_hours?: Json | null
@@ -1093,6 +1095,7 @@ export type Database = {
           description?: string | null
           description_i18n?: NonNullable<Json>
           email?: string | null
+          email_design?: NonNullable<Json>
           font?: string
           google_reviews_url?: string | null
           holiday_hours?: Json | null
@@ -1363,6 +1366,7 @@ export type Database = {
         Row: {
           cleared: boolean
           created_at: string
+          customer_email: string | null
           customer_name: string | null
           customer_phone: string | null
           id: string
@@ -1380,6 +1384,7 @@ export type Database = {
         Insert: {
           cleared?: boolean
           created_at?: string
+          customer_email?: string | null
           customer_name?: string | null
           customer_phone?: string | null
           id?: string
@@ -1396,6 +1401,7 @@ export type Database = {
         Update: {
           cleared?: boolean
           created_at?: string
+          customer_email?: string | null
           customer_name?: string | null
           customer_phone?: string | null
           id?: string

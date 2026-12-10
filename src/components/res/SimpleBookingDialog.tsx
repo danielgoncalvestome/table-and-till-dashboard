@@ -1,3 +1,4 @@
+import { emailReservationConfirmed } from "@/lib/customer-email-notify";
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, Check, Clock, Loader2, StickyNote, UserRound, Users } from 'lucide-react';
@@ -29,6 +30,7 @@ export function SimpleBookingDialog({ date, walkin = false, onClose }: { date: s
       toast.error(resError(error.message));
       return;
     }
+    if (!walkin) emailReservationConfirmed(data);
     if (walkin && data) {
       const seated = await supabase.from('reservations').update({ status: 'seated' }).eq('id', data);
       if (seated.error) {

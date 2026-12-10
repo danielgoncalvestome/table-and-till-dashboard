@@ -18,12 +18,14 @@ export interface TemplateEntry {
  *   // then add to TEMPLATES: 'welcome': welcomeTemplate
  */
 import { contactAlert, subscriptionAlert } from './owner-alerts'
-import { template as reservationConfirmed } from './reservation-confirmed'
+import { reservationConfirmed, takeawayReady, takeawayReceived } from './customer-email'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'owner-contact-alert': contactAlert,
   'owner-subscription-alert': subscriptionAlert,
   'reservation-confirmed': reservationConfirmed,
+  'takeaway-received': takeawayReceived,
+  'takeaway-ready': takeawayReady,
   // Add templates here as they are created, e.g.:
   // 'welcome': welcomeTemplate,
 }

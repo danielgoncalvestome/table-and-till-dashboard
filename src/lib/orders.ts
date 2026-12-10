@@ -30,6 +30,10 @@ export function cartTotal(lines: { price: number; qty: number }[]) {
 export function canUseTakeaway(search: string, enabled: boolean) {
   return enabled && !new URLSearchParams(search).has("t");
 }
+/** Add and cart buttons: always on a table link, and on the general menu link only while take-away is on. */
+export function showsOrdering(search: string, takeawayEnabled: boolean) {
+  return new URLSearchParams(search).has("t") || takeawayEnabled;
+}
 export type OrderSource = "all" | "table" | "takeaway";
 export function matchesOrderSource(order: { order_type: string }, source: OrderSource) {
   return source === "all" || order.order_type === source;

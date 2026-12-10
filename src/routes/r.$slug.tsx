@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Lang } from "@/lib/i18n";
 import { normalizeHoursEntries, normalizeHolidayHours, formatHoursEntry, DAY_NAMES } from "@/lib/venue-hours";
 import { ALLERGENS, DIETARY, FONTS, layoutOf, formatPrice, getRaterId, isMenuActive, labelOf, track, tr } from "@/lib/menu";
-import { TableOrdering } from "@/components/orders/TableOrdering";
+import { TableOrdering, useOrderingVisible } from "@/components/orders/TableOrdering";
 import { mediaUrl, menuText, textStyle } from "@/lib/text-styles";
 import { MenuContacts, MenuLanguageSwitch, MenuTabs } from "@/components/menu/MenuPublicControls";
 import { MenuLayoutView } from "@/components/menu/MenuLayouts";
@@ -110,6 +110,8 @@ export function PublicMenu({ slug }: { slug: string }) {
     return () => clearTimeout(h);
   }, [q, data, lang]);
 
+  const ordering = useOrderingVisible(slug);
+
   if (isLoading) return <div className="grid min-h-screen place-items-center text-muted-foreground">…</div>;
   if (!data) return <div className="grid min-h-screen place-items-center px-6 text-center text-muted-foreground">{UI.pt.notFound} / {UI.en.notFound}</div>;
 
@@ -155,7 +157,7 @@ export function PublicMenu({ slug }: { slug: string }) {
   const menuTabs = <MenuTabs r={r} menus={data.menus} lang={lang} {...(activeMenu?.id ? { activeId: activeMenu.id } : {})} onChange={setMenuId} />;
 
   return (
-    <div style={style} className="public-menu min-h-screen bg-[var(--m-bg)] text-[var(--m-primary)] antialiased">
+    <div style={style} data-ordering={ordering} className="public-menu min-h-screen bg-[var(--m-bg)] text-[var(--m-primary)] antialiased">
       {r.is_demo && <div className="bg-[var(--m-primary)] py-1.5 text-center text-xs text-[var(--m-bg)]">{u.demo}</div>}
       {layout !== "classic" ? (
         <MenuLayoutView layout={layout} r={r} lang={lang} cats={cats} featured={featured} dishesOf={dishesOf} q={q} setQ={setQ} qtyOf={qtyOf} add={addDish} remove={removeDish} open={openDish} ratingOf={ratingOf} langSwitch={langSwitch} contacts={contacts} menuTabs={menuTabs} u={u} />
@@ -175,11 +177,11 @@ export function PublicMenu({ slug }: { slug: string }) {
 
       <FabDock styles={r.text_styles} items={{
         booking_fab: r.booking_enabled && bookingFabOn(r.text_styles) ? <MenuBookingFab slug={slug} lang={lang} styles={r.text_styles} /> : null,
-        cart_fab: <TableOrdering slug={slug} options={r.order_options} cart={cart} setCart={setCart} lang={lang} style={style} styles={r.text_styles} askEmail={takeawayEmailsOn(r.email_design)} />,
+        cart_fab: !ordering ? null : <TableOrdering slug={slug} options={r.order_options} cart={cart} setCart={setCart} lang={lang} style={style} styles={r.text_styles} askEmail={takeawayEmailsOn(r.email_design)} />,
       }} />
       {open && (
         <div style={style} className="fixed inset-0 z-50 overflow-y-auto bg-[var(--m-bg)] text-[var(--m-primary)]" role="dialog" aria-modal="true">
-          <DishDetail key={open.id} dish={open} data={data} lang={lang} onClose={() => setOpen(null)} onOpen={(d) => { track(r.id, "rec_click", { dish_id: d.id, lang }); openDish(d); }} onRated={() => qc.invalidateQueries({ queryKey: ["public-menu", slug] })} />
+          <DishDetail key={open.id} dish={open} data={data} lang={lang} {...(ordering ? { onAdd: addDish } : {})} qty={qtyOf(open.id)} onClose={() => setOpen(null)} onOpen={(d) => { track(r.id, "rec_click", { dish_id: d.id, lang }); openDish(d); }} onRated={() => qc.invalidateQueries({ queryKey: ["public-menu", slug] })} />
         </div>
       )}
     </div>

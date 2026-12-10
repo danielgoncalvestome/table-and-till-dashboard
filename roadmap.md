@@ -88,3 +88,5 @@
 - [ ] Confirmar o editor dentro da conta com produtos reais — depende de sessão iniciada na pré-visualização
 - [x] Um só elemento «Avaliação» com vários modelos
 - [x] No detalhe, o fundo escolhido num elemento do cabeçalho passa a ser o fundo de todo o cabeçalho
+- [x] Botão flutuante de adicionar no detalhe (ícone, texto, ambos, preço e posição)
+- [x] Botões de adicionar e carrinho: sempre nos links das mesas; no link geral só com take-away ligado

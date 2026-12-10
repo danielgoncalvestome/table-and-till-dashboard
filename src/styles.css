@@ -3105,6 +3105,12 @@ html.panel .support-field textarea, .support-field textarea {
 .menu-fab-pill:active { transform: scale(.97); }
 .menu-fab-pill > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 46px; height: 46px; padding: 0 20px; border: 0; border-radius: inherit; background: transparent; color: inherit; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .menu-fab-pill[data-content="icon"] > button { padding: 0 14px; }
+.public-menu[data-ordering="false"] [data-product-add] { display: none !important; }
+.menu-fab-price { padding-left: 8px; border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent); font-weight: 500; }
+.menu-fab-pill[data-content="icon"] .menu-fab-price { padding-left: 0; border-left: 0; }
+.menu-fab-qty { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--fab-ink, var(--m-bg)); color: var(--fab-bg, var(--m-primary)); font-size: 11px; }
+.product-detail:has(> .menu-fab-bar[data-edge="bottom"]:not([data-preview="true"]) .menu-fab-pill) { padding-bottom: 84px; }
+.product-detail > .menu-fab-bar[data-edge="top"] { padding-left: 58px; }
 @keyframes menu-booking-fab-in { from { opacity: 0; transform: translateY(16px); } }
 .booking-reference[data-overlay] { position: fixed; inset: 0; z-index: 60; animation: booking-sheet-in .46s cubic-bezier(.22, 1, .36, 1) both; }
 .booking-reference[data-overlay="closing"] { pointer-events: none; animation: booking-sheet-out .26s ease-in both; }

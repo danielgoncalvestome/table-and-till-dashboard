@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cartTotal, deviceWarnings, orderOptions, canUseTakeaway, matchesOrderSource, orderGroupKey, tablesWithUndeliveredOrders, dishOrderCounts } from "@/lib/orders";
+import { cartTotal, deviceWarnings, orderOptions, canUseTakeaway, showsOrdering, matchesOrderSource, orderGroupKey, tablesWithUndeliveredOrders, dishOrderCounts } from "@/lib/orders";
 describe("orders rules", () => {
   it("flags tables with new, preparing or ready orders until delivered", () => {
     const orders = ["new", "preparing", "ready", "delivered", "cancelled"].map((status) => ({ table_id: status, status, cleared: false }));
@@ -39,5 +39,17 @@ describe("orders rules", () => {
     expect(orderGroupKey({ id: "first", table_id: null, order_type: "takeaway" })).toBe("takeaway:first");
     expect(orderGroupKey({ id: "second", table_id: null, order_type: "takeaway" })).toBe("takeaway:second");
     expect(orderGroupKey({ id: "third", table_id: "table-1", order_type: "table" })).toBe("table-1");
+  });
+});
+
+describe("add and cart buttons on the public menu", () => {
+  it("always show on a table link", () => {
+    expect(showsOrdering("?t=abc", false)).toBe(true);
+    expect(showsOrdering("?t=abc", true)).toBe(true);
+  });
+  it("show on the general menu link only while take-away is on", () => {
+    expect(showsOrdering("", false)).toBe(false);
+    expect(showsOrdering("?src=qr", false)).toBe(false);
+    expect(showsOrdering("", true)).toBe(true);
   });
 });

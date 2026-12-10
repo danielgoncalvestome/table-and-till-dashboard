@@ -275,7 +275,7 @@ function LivePreview({ f, r, pt, data }: { f: F; r: Row; pt: boolean; data?: Pre
   const qtyOf = (id: string) => quantities[id] ?? 0;
   const add = (dish: Row) => { if (dish.available) setQuantities((p) => ({ ...p, [dish.id]: (p[dish.id] ?? 0) + 1 })); };
   const remove = (dish: Row) => setQuantities((p) => ({ ...p, [dish.id]: Math.max(0, (p[dish.id] ?? 0) - 1) }));
-  if (open) return <DishDetail key={open.id} dish={open} data={{ r: rr, dishes: src.dishes, ratings: src.ratings, recs: [] }} lang={lang} onClose={() => setOpen(null)} onOpen={setOpen} onRated={() => {}} preview />;
+  if (open) return <DishDetail key={open.id} dish={open} data={{ r: rr, dishes: src.dishes, ratings: src.ratings, recs: [] }} lang={lang} onClose={() => setOpen(null)} onOpen={setOpen} onRated={() => {}} onAdd={add} qty={qtyOf(open.id)} preview />;
   const fabs = (edge: "top" | "bottom") => <FabDock preview edge={edge} styles={f.text_styles} items={{
     booking_fab: bookingFabOn(f.text_styles) ? <FabPill id="booking_fab" styles={f.text_styles} label={BOOKING_FAB_COPY[lang].label} /> : null,
     cart_fab: <FabPill id="cart_fab" styles={f.text_styles} label={FAB_COPY[lang].cartLabel} />,

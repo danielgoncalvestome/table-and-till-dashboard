@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Colour, FontPicker, InspectorGroup } from "./EditorControls";
 import { FAB_COPY, FAB_ICON } from "./MenuFabs";
-import { FAB_ICONS, FAB_POSITIONS, fabSettings, type FabId, type MenuDesign } from "@/lib/menu-design";
+import { ADD_FAB, FAB_ICONS, FAB_POSITIONS, addFab, fabSettings, type FabId, type MenuDesign } from "@/lib/menu-design";
+import { Switch } from "@/components/ui/switch";
 import type { TextStyle } from "@/lib/text-styles";
 import { useI18n, useVisualDesignCopy } from "@/lib/i18n";
 
@@ -19,6 +20,10 @@ export function MenuFabInspector({ id, f, onChange, label }: { id: FabId; f: Men
     onChange({ ...f, text_styles: value.element ? { ...rest, [id]: { element: value.element } } : rest });
   };
   return <>
+    {id === ADD_FAB && <InspectorGroup title={c.options}>
+      <label className="editor-switch-row"><span>{c.showAdd}</span><Switch aria-label={c.showAdd} checked={addFab(f.text_styles).on} onCheckedChange={(on) => patch({ hidden: !on })} /></label>
+      <label className="editor-switch-row"><span>{c.showPrice}</span><Switch aria-label={c.showPrice} checked={addFab(f.text_styles).price} onCheckedChange={(fabPrice) => patch({ fabPrice })} /></label>
+    </InspectorGroup>}
     <InspectorGroup title={c.content}>
       <div role="group" aria-label={c.content} className="editor-fab-content">{(["both", "icon", "text"] as const).map((k) => <Button key={k} variant="ghost" size="sm" aria-pressed={s.content === k} onClick={() => patch({ fabContent: k })}>{c[k]}</Button>)}</div>
       {s.content !== "icon" && <label className="editor-field"><span>{c.label}</span><Input aria-label={c.label} value={value.text ?? ""} maxLength={40} placeholder={label} onChange={(e) => patch({ text: e.target.value })} /></label>}

@@ -46,3 +46,16 @@ describe("floating buttons placement", () => {
     expect(fabSettings({ cart_fab: { fabContent: "both" } }, "cart_fab").content).toBe("both");
   });
 });
+
+describe("floating add button on the product page", () => {
+  it("shows with the price until the venue turns either off", async () => {
+    const { addFab } = await import("@/lib/menu-design");
+    expect(addFab({})).toEqual({ on: true, price: true });
+    expect(addFab({ add_fab: { hidden: true, fabPrice: false } })).toEqual({ on: false, price: false });
+  });
+  it("starts centred at the bottom with a plus icon and text, and takes any fixed position", async () => {
+    const { fabSettings, fabSlots } = await import("@/lib/menu-design");
+    expect(fabSettings({}, "add_fab")).toEqual({ position: "bottom-center", icon: "plus", content: "both", text: "" });
+    expect(fabSlots({ add_fab: { fabPosition: "top-right" } }, ["add_fab"])).toEqual({ "top-right": ["add_fab"] });
+  });
+});

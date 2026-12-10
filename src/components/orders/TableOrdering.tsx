@@ -6,7 +6,7 @@ import { ShoppingBag, X, Minus, Plus, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { TAKEAWAY_COPY, type Lang } from "@/lib/i18n";
 import { formatPrice } from "@/lib/menu";
-import { ORDER_STATUS_LABEL, orderOptions, cartTotal, canUseTakeaway, type CartLine } from "@/lib/orders";
+import { ORDER_STATUS_LABEL, orderOptions, cartTotal, canUseTakeaway, showsOrdering, type CartLine } from "@/lib/orders";
 import { Button } from "@/components/ui/button";
 import { FabPill } from "@/components/menu/MenuFabs";
 import { CART_FAB } from "@/lib/menu-design";
@@ -17,6 +17,15 @@ const T = {
   pt: { title: "O meu pedido", order: "Pedir", note: "Nota (ex.: sem cebola)", emptyCart: "Ainda sem produtos", sent: "Pedido enviado!", table: "Mesa", sentTitle: "Já pedido", bill: "Conta", noTable: "Mostre esta lista ao empregado para fazer o pedido.", remove: "Remover" },
   en: { title: "My order", order: "Order", note: "Note (e.g. no onion)", emptyCart: "No items yet", sent: "Order sent!", table: "Table", sentTitle: "Already ordered", bill: "Bill", noTable: "Show this list to your waiter to order.", remove: "Remove" },
 };
+
+/** Whether this link shows the add and cart buttons; false until the link is read in the browser. Shares the cart's take-away query. */
+export function useOrderingVisible(slug: string) {
+  const [search, setSearch] = useState<string | null>(null);
+  useEffect(() => { setSearch(window.location.search); }, [slug]);
+  const tableLink = search !== null && new URLSearchParams(search).has("t");
+  const { data } = useQuery({ queryKey: ["takeaway-info", slug], enabled: search !== null && !tableLink, refetchInterval: 15000, queryFn: async () => (await supabase.rpc("public_takeaway_info", { _slug: slug })).data === true });
+  return search !== null && showsOrdering(search, data === true);
+}
 
 /** One cart, mutually exclusive channels: table token or general-menu take-away. */
 export function TableOrdering({ slug, options, cart, setCart, lang, style, styles, askEmail = false }: { slug: string; askEmail?: boolean; options: unknown; cart: CartLine[]; setCart: React.Dispatch<React.SetStateAction<CartLine[]>>; lang: Lang; style: React.CSSProperties; styles?: unknown }) {

@@ -2,6 +2,8 @@ import { MenuCanvas } from "./MenuCanvas";
 import { MenuElement } from "./MenuElement";
 import { Button } from "@/components/ui/button";
 import { MenuExtraElements } from "./MenuExtraElements";
+import { FAB_COPY, FabDock, FabPill } from "./MenuFabs";
+import { ADD_FAB, addFab } from "@/lib/menu-design";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ImageIcon, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,7 +15,7 @@ import { mediaUrl, menuText, resolvedStyle, textStyle, type TextStyles } from "@
 import { UI, noEuro } from "./PublicMenuBody";
 type Dish = any;
 type Data = { r: any; ratings: any[]; recs: any[]; dishes: Dish[] };
-export function DishDetail({ dish: d, data, lang, onOpen, onRated, onClose, preview = false }: { preview?: boolean; dish: Dish; data: Data; lang: Lang; onOpen: (d: Dish) => void; onRated: () => void; onClose: () => void }) {
+export function DishDetail({ dish: d, data, lang, onOpen, onRated, onClose, onAdd, qty = 0, preview = false }: { preview?: boolean; onAdd?: (d: Dish) => void; qty?: number; dish: Dish; data: Data; lang: Lang; onOpen: (d: Dish) => void; onRated: () => void; onClose: () => void }) {
   const u = UI[lang];
   const rt = data.ratings.find((x) => x.dish_id === d.id);
   const [mine, setMine] = useState<number | null>(null);
@@ -68,9 +70,16 @@ export function DishDetail({ dish: d, data, lang, onOpen, onRated, onClose, prev
   </section>;
   const photosBlock = gal.hidden ? null : photos.length ? <DetailGallery photos={photos} alt={tr(d.name, d.name_i18n, lang)} label={dc.photo} g={gal} /> : preview ? <section data-menu-section="detail_gallery" data-menu-edit="detail_gallery" className="product-detail-gallery"><div className="product-gallery-empty"><ImageIcon size={22} /><span>{dc.noPhotos}</span></div></section> : null;
 
+  const adding = addFab(styles);
+  const price = noEuro(formatPrice(d.promo_price ?? d.price, lang));
+  const fab = (edge: "top" | "bottom") => <FabDock preview={preview} edge={edge} styles={styles} items={{
+    add_fab: adding.on && d.available && (onAdd || preview) ? <FabPill id={ADD_FAB} styles={styles} label={FAB_COPY[lang].addLabel} {...(onAdd ? { onClick: () => onAdd(d) } : {})} extra={adding.price ? <span className="menu-fab-price tabular-nums">{price}</span> : null} badge={qty > 0 ? <span key={qty} className="menu-fab-qty tabular-nums">{qty}</span> : null} /> : null,
+  }} />;
+
   return (
     <MenuCanvas styles={data.r.text_styles}><div ref={top} data-menu-edit="detail_page" className="product-detail" style={textStyle(data.r.text_styles, "detail_page")} >
       <Button variant="ghost" size="icon" onClick={onClose} aria-label={lang === "pt" ? "Voltar" : "Back"} className="product-detail-back"><ChevronLeft /></Button>
+      {fab("top")}
       {head.below ? <>{photosBlock}{header}</> : <>{header}{photosBlock}</>}
 
       <div data-menu-section="detail_info" data-menu-edit="detail_info" style={textStyle(data.r.text_styles, "detail_info")} className="mx-auto max-w-3xl px-6 py-10 text-sm">
@@ -115,6 +124,7 @@ export function DishDetail({ dish: d, data, lang, onOpen, onRated, onClose, prev
           </p>
         )}
       </div>
+      {fab("bottom")}
     </div></MenuCanvas>
   );
 }

@@ -20,7 +20,7 @@ export type TextStyle = {
   rating?: "inline" | "stacked" | "big" | "badge" | "compact"; rateButtons?: boolean; starColor?: string; sticky?: boolean; anchor?: import("./menu-sections").LogoPosition;
   element?: "text" | "image" | "button" | "notice" | "hours" | "contacts" | "divider" | "booking";
   /** Floating buttons only: chosen icon, what the button shows and its fixed place on the page. */
-  fabIcon?: string; fabContent?: "both" | "icon" | "text"; fabPosition?: string;
+  fabIcon?: string; fabContent?: "both" | "icon" | "text"; fabPosition?: string; fabPrice?: boolean;
   href?: string; order?: number; placement?: "top" | "bottom"; icon?: "arrow" | "phone" | "instagram" | "calendar";
 };
 export type TextStyles = Record<string, TextStyle | undefined>;

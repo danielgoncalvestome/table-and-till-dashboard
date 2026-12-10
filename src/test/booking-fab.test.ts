@@ -59,3 +59,27 @@ describe("floating add button on the product page", () => {
     expect(fabSlots({ add_fab: { fabPosition: "top-right" } }, ["add_fab"])).toEqual({ "top-right": ["add_fab"] });
   });
 });
+
+describe("starting look of the product page", () => {
+  it("gives every venue the same initial setup", async () => {
+    const { withDetailDefaults, detailHeader, detailGallery, detailRating } = await import("@/lib/menu-sections");
+    const { fabSettings, addFab } = await import("@/lib/menu-design");
+    const s = withDetailDefaults({});
+    expect(detailHeader(s)).toMatchObject({ hidden: false, usePhoto: true, height: 355 });
+    expect(s["detail_header"]?.background).toBe("#4e4646");
+    expect(s["detail_description"]?.color).toBe("#f5f4f4");
+    expect(s["detail_price"]?.hidden).toBe(true);
+    expect(detailGallery(s).layout).toBe("stack");
+    expect(detailRating(s).model).toBe("badge");
+    expect(fabSettings(s, "add_fab")).toMatchObject({ position: "bottom-right", content: "icon" });
+    expect(addFab(s)).toEqual({ on: true, price: true });
+  });
+  it("keeps what a venue chose for itself", async () => {
+    const { withDetailDefaults, detailGallery } = await import("@/lib/menu-sections");
+    const s = withDetailDefaults({ detail_price: { hidden: false }, detail_gallery: { gallery: "grid" }, name: { size: 20 } });
+    expect(s["detail_price"]?.hidden).toBe(false);
+    expect(detailGallery(s).layout).toBe("grid");
+    expect(s["detail_header"]?.photoBg).toBe(true);
+    expect(s["name"]).toEqual({ size: 20 });
+  });
+});

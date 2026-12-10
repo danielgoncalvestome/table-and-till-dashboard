@@ -8,14 +8,15 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ImageIcon, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { DETAIL_COPY, type Lang } from "@/lib/i18n";
-import { areaItems, detailBackdrop, detailGallery, detailHeader, detailItemStyle, detailRating } from "@/lib/menu-sections";
+import { areaItems, detailBackdrop, detailGallery, detailHeader, detailItemStyle, detailRating, withDetailDefaults } from "@/lib/menu-sections";
 import { ALLERGENS, DIETARY, formatPrice, getRaterId, labelOf, tr } from "@/lib/menu";
 import { sanitizeGroups } from "@/lib/modifiers";
 import { mediaUrl, menuText, resolvedStyle, textStyle, type TextStyles } from "@/lib/text-styles";
 import { UI, noEuro } from "./PublicMenuBody";
 type Dish = any;
 type Data = { r: any; ratings: any[]; recs: any[]; dishes: Dish[] };
-export function DishDetail({ dish: d, data, lang, onOpen, onRated, onClose, onAdd, qty = 0, preview = false }: { preview?: boolean; onAdd?: (d: Dish) => void; qty?: number; dish: Dish; data: Data; lang: Lang; onOpen: (d: Dish) => void; onRated: () => void; onClose: () => void }) {
+export function DishDetail({ dish: d, data: raw, lang, onOpen, onRated, onClose, onAdd, qty = 0, preview = false }: { preview?: boolean; onAdd?: (d: Dish) => void; qty?: number; dish: Dish; data: Data; lang: Lang; onOpen: (d: Dish) => void; onRated: () => void; onClose: () => void }) {
+  const data = { ...raw, r: { ...raw.r, text_styles: withDetailDefaults(raw.r.text_styles) as typeof raw.r.text_styles } };
   const u = UI[lang];
   const rt = data.ratings.find((x) => x.dish_id === d.id);
   const [mine, setMine] = useState<number | null>(null);

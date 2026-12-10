@@ -90,3 +90,4 @@
 - [x] No detalhe, o fundo escolhido num elemento do cabeçalho passa a ser o fundo de todo o cabeçalho
 - [x] Botão flutuante de adicionar no detalhe (ícone, texto, ambos, preço e posição)
 - [x] Botões de adicionar e carrinho: sempre nos links das mesas; no link geral só com take-away ligado
+- [x] Configuração atual do detalhe como predefinição inicial de todos os espaços

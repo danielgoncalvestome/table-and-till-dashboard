@@ -1,3 +1,4 @@
+import { withDetailDefaults } from "@/lib/menu-sections";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DishDetail } from "@/components/menu/DishDetail";
 import { createFileRoute, useBlocker } from "@tanstack/react-router";
@@ -60,7 +61,8 @@ function DesignWorkspace({ r, refresh, initialTarget }: { r: Row; refresh: () =>
   const lastEdit = useRef(0);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const f = history.current[target === "detail" || target === "emails" ? "menu" : target];
+  const stored = history.current[target === "detail" || target === "emails" ? "menu" : target];
+  const f = target === "detail" ? { ...stored, text_styles: withDetailDefaults(stored.text_styles) } : stored;
   const emails = history.current.emails ?? emailDesign(r.email_design);
   const dirty = JSON.stringify(history.current) !== JSON.stringify(baseline);
   // Automatic saving is the venue's choice on this device; read after mount so server and browser render the same.

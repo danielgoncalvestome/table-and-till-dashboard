@@ -66,6 +66,22 @@ export function guidedItemStyle(style?: TextStyle): CSSProperties {
 }
 
 /** Where the product header sits, whether it shows at all and what lies behind its text. */
+/** How every venue's product page starts; a venue's own choice for a setting always wins over it. */
+export const DETAIL_DEFAULTS: TextStyles = {
+  detail_header: { background: "#4e4646", height: 355, photoBg: true },
+  detail_description: { color: "#f5f4f4" },
+  detail_price: { hidden: true },
+  detail_rating: { rating: "badge", scale: 90 },
+  detail_gallery: { gallery: "stack" },
+  add_fab: { fabContent: "icon", fabPosition: "bottom-right", fabPrice: true },
+};
+export function withDetailDefaults(styles: unknown): TextStyles {
+  const own = (styles && typeof styles === "object" ? styles : {}) as TextStyles;
+  const out: TextStyles = { ...own };
+  for (const [key, base] of Object.entries(DETAIL_DEFAULTS)) out[key] = { ...base, ...own[key] };
+  return out;
+}
+
 export function detailHeader(styles: TextStyles): { hidden: boolean; below: boolean; image: string; usePhoto: boolean; overlay: number; height: number } {
   const s = styles["detail_header"] ?? {};
   return { hidden: s.hidden === true, below: s.placement === "bottom", image: s.imageUrl ?? "", usePhoto: s.photoBg === true, overlay: clampMenu(s.overlay ?? 45, 0, 90), height: clampMenu(s.height ?? 240, 120, 480) };

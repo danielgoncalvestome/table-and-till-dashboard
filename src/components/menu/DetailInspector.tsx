@@ -22,7 +22,7 @@ export function DetailInspector({ area, f, onChange, onUpload, uploading, item, 
   const pageInk = page.color || f.primary_color, pageGround = page.background || f.background_color;
   if (area === "detail_header") {
     const head = detailHeader(styles), value = styles["detail_header"] ?? {};
-    if (item) return <div className="editor-area-controls"><SectionItemControls area={area} item={item} setItem={setItem} f={f} onChange={onChange} onUpload={onUpload} uploading={uploading} ink={value.color || pageGround} ground={value.background || pageInk} /></div>;
+    if (item) return <div className="editor-area-controls"><SectionItemControls area={area} item={item} setItem={setItem} f={f} onChange={onChange} onUpload={onUpload} uploading={uploading} scaleText ink={value.color || pageGround} ground={value.background || pageInk} /></div>;
     return <div className="editor-area-controls">
       <InspectorGroup title={g.visibility}>
         <label className="editor-switch-row"><span>{d.showHeader}</span><Switch aria-label={d.showHeader} checked={!head.hidden} onCheckedChange={(on) => set("detail_header", { hidden: !on })} /></label>

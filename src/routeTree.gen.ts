@@ -15,6 +15,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as FixtureDetailRouteImport } from './routes/fixture-detail'
 import { Route as GestaoDeMesasRouteImport } from './routes/gestao-de-mesas'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -73,6 +74,11 @@ const ContactRoute = ContactRouteImport.update({
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FixtureDetailRoute = FixtureDetailRouteImport.update({
+  id: '/fixture-detail',
+  path: '/fixture-detail',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GestaoDeMesasRoute = GestaoDeMesasRouteImport.update({
@@ -250,6 +256,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/fixture-detail': typeof FixtureDetailRoute
   '/gestao-de-mesas': typeof GestaoDeMesasRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
@@ -287,6 +294,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/fixture-detail': typeof FixtureDetailRoute
   '/gestao-de-mesas': typeof GestaoDeMesasRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
@@ -325,6 +333,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/fixture-detail': typeof FixtureDetailRoute
   '/gestao-de-mesas': typeof GestaoDeMesasRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
@@ -364,6 +373,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/faq'
+    | '/fixture-detail'
     | '/gestao-de-mesas'
     | '/pricing'
     | '/privacy'
@@ -401,6 +411,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/faq'
+    | '/fixture-detail'
     | '/gestao-de-mesas'
     | '/pricing'
     | '/privacy'
@@ -438,6 +449,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/faq'
+    | '/fixture-detail'
     | '/gestao-de-mesas'
     | '/pricing'
     | '/privacy'
@@ -477,6 +489,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
+  FixtureDetailRoute: typeof FixtureDetailRoute
   GestaoDeMesasRoute: typeof GestaoDeMesasRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -533,6 +546,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fixture-detail': {
+      id: '/fixture-detail'
+      path: '/fixture-detail'
+      fullPath: '/fixture-detail'
+      preLoaderRoute: typeof FixtureDetailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gestao-de-mesas': {
@@ -815,6 +835,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
+  FixtureDetailRoute: FixtureDetailRoute,
   GestaoDeMesasRoute: GestaoDeMesasRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,

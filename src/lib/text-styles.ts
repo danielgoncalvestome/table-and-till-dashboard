@@ -110,7 +110,8 @@ export function textStyle(styles: unknown, id: string): CSSProperties {
   const f = s.font && FONTS.find((x) => x.id === s.font)?.css;
   if (f) out.fontFamily = f;
   if (s.color) out.color = s.color;
-  if (s.size) out.fontSize = `${bounded(s.size, 8, 120)}px`;
+  // Product header texts carry a size percentage that also scales an explicit letter size.
+  if (s.size) out.fontSize = `${bounded(s.size, 8, 120) * (id !== PRODUCTS && s.scale ? bounded(s.scale, 50, 200) / 100 : 1)}px`;
   if (s.lower) out.textTransform = "lowercase";
   else if (s.upper !== undefined || s.lower !== undefined) out.textTransform = s.upper ? "uppercase" : "none";
   // Page sections share the central menu background; local cards and buttons keep their own fills.

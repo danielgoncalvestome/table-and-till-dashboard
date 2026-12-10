@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ImageIcon, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { DETAIL_COPY, type Lang } from "@/lib/i18n";
-import { areaItems, detailBackdrop, detailGallery, detailHeader, guidedItemStyle } from "@/lib/menu-sections";
+import { areaItems, detailBackdrop, detailGallery, detailHeader, detailItemStyle } from "@/lib/menu-sections";
 import { ALLERGENS, DIETARY, formatPrice, getRaterId, labelOf, tr } from "@/lib/menu";
 import { sanitizeGroups } from "@/lib/modifiers";
 import { mediaUrl, menuText, resolvedStyle, textStyle, type TextStyles } from "@/lib/text-styles";
@@ -61,7 +61,7 @@ export function DishDetail({ dish: d, data, lang, onOpen, onRated, onClose, prev
     </p>,
     detail_description: desc ? <p data-menu-edit="detail_description" style={textStyle(styles, "detail_description")} className="whitespace-pre-line text-[.875em] leading-snug opacity-90">{menuText(styles, "detail_description", desc)}</p> : null,
     // The average only shows real ratings; the editor shows an empty state so the element can be styled.
-    detail_rating: rt || preview ? <div data-menu-edit="detail_rating" style={textStyle(styles, "detail_rating")} className="flex flex-wrap items-center gap-[.5em] text-[.8em]">
+    detail_rating: rt || preview ? <div data-menu-edit="detail_rating" style={{ ...textStyle(styles, "detail_rating"), ...(styles["detail_rating"]?.align === "center" ? { justifyContent: "center" } : styles["detail_rating"]?.align === "right" ? { justifyContent: "flex-end" } : {}) }} className="flex flex-wrap items-center gap-[.5em] text-[.8em]">
       <span className="flex gap-[.15em]" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <Star key={n} className={`h-[1.15em] w-[1.15em] ${rt && Number(rt.avg_stars) >= n - .5 ? "fill-star text-star" : "opacity-50"}`} />)}</span>
       <span className="opacity-90">{rt ? `${Number(rt.avg_stars).toFixed(1)} · ${rt.total} ${u.ratings}` : dc.noRatings}</span>
     </div> : null,
@@ -78,7 +78,7 @@ export function DishDetail({ dish: d, data, lang, onOpen, onRated, onClose, prev
   };
   const header = head.hidden ? null : <section data-menu-section="detail_header" data-menu-edit="detail_header" data-below={head.below} className="product-detail-header" {...(backdrop.image ? { "data-backdrop": "" } : {})} style={{ ...textStyle(styles, "detail_header"), ...(backdrop.image ? { backgroundImage: `linear-gradient(${tint}, ${tint}), url("${backdrop.image.replace(/["\\\n]/g, encodeURIComponent)}")`, minHeight: head.height } : {}) }}>
     <div className={`menu-section-items mx-auto max-w-3xl px-6 pb-5 ${head.below ? "pt-5" : "pt-16"}`}>
-      {areaItems(styles, "detail_header").map((key) => <div key={key} data-menu-item={key} data-menu-item-area="detail_header" style={guidedItemStyle(styles[key])} className="menu-section-item"><MenuElement id={key} styles={styles}>{key.startsWith("custom:") ? <MenuExtraElements r={data.r} lang={lang} only={key} /> : items[key]}</MenuElement></div>)}
+      {areaItems(styles, "detail_header").map((key) => <div key={key} data-menu-item={key} data-menu-item-area="detail_header" style={detailItemStyle(styles[key])} className="menu-section-item"><MenuElement id={key} styles={styles}>{key.startsWith("custom:") ? <MenuExtraElements r={data.r} lang={lang} only={key} /> : items[key]}</MenuElement></div>)}
     </div>
   </section>;
   const photosBlock = gal.hidden ? null : photos.length ? <DetailGallery photos={photos} alt={tr(d.name, d.name_i18n, lang)} label={dc.photo} g={gal} /> : preview ? <section data-menu-section="detail_gallery" data-menu-edit="detail_gallery" className="product-detail-gallery"><div className="product-gallery-empty"><ImageIcon size={22} /><span>{dc.noPhotos}</span></div></section> : null;

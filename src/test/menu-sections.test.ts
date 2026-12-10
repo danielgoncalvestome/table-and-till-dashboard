@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { areaForItem, areaItems, coverGeometry, detailBackdrop, detailGallery, detailHeader, guidedItemStyle, reorderAreaItems } from "@/lib/menu-sections";
-import { resolvedStyle } from "@/lib/text-styles";
+import { areaForItem, areaItems, coverGeometry, detailBackdrop, detailGallery, detailHeader, detailItemStyle, guidedItemStyle, reorderAreaItems } from "@/lib/menu-sections";
+import { resolvedStyle, textStyle } from "@/lib/text-styles";
 import type { TextStyles } from "@/lib/text-styles";
 
 describe("guided menu sections", () => {
@@ -79,5 +79,13 @@ describe("guided product page", () => {
     // No photo to use: fall back to the uploaded image.
     expect(detailBackdrop({ detail_header: { imageUrl: "up.jpg", photoBg: true } }, [])).toEqual({ image: "up.jpg", photos: [] });
     expect(detailBackdrop({ detail_header: { photoBg: true, hidden: true } }, photos)).toEqual({ image: "", photos });
+  });
+  it("scales header texts with their size setting and keeps a width for boxes", () => {
+    expect(detailItemStyle({})).toMatchObject({ fontSize: "100%" });
+    expect(detailItemStyle({ scale: 150 })).toMatchObject({ fontSize: "150%" });
+    expect(detailItemStyle({ scale: 900 })).toMatchObject({ fontSize: "200%" });
+    expect(detailItemStyle({ element: "image", width: 60 })).toMatchObject({ width: "60%" });
+    // A chosen letter size grows with the same percentage.
+    expect(textStyle({ detail_title: { size: 20, scale: 150 } }, "detail_title").fontSize).toBe("30px");
   });
 });

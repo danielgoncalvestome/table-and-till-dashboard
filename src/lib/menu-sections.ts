@@ -85,3 +85,10 @@ export function detailGallery(styles: TextStyles): { layout: GalleryLayout; rati
   const ratio = s.aspect === "auto" ? "" : s.aspect ? GALLERY_ASPECTS[s.aspect] : fallback;
   return { layout, ratio, radius: clampMenu(s.radius ?? 0, 0, 32), gap: clampMenu(s.gap ?? 6, 0, 24), margin: clampMenu(s.spacing ?? 0, 0, 32), fit: s.fit === "contain" ? "contain" : "cover", hidden: s.hidden === true };
 }
+
+/** Text has no visible width, so in the product header its size setting scales it; boxes (image, button, notice, divider) keep a width. */
+export const scalesAsText = (style?: TextStyle) => !style?.element || style.element === "text";
+export function detailItemStyle(style?: TextStyle): CSSProperties {
+  if (!scalesAsText(style)) return guidedItemStyle(style);
+  return { width: "100%", fontSize: `${clampMenu(style?.scale ?? 100, 50, 200)}%` };
+}

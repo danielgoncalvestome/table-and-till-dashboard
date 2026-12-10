@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useEditorGroupCopy, useMenuAreaCopy, useMenuBlockCopy, useProductDetailCopy, useVisualDesignCopy } from "@/lib/i18n";
-import { coverGeometry, LOGO_POSITIONS, type MenuArea } from "@/lib/menu-sections";
+import { coverGeometry, LOGO_POSITIONS, scalesAsText, type MenuArea } from "@/lib/menu-sections";
 import type { MenuDesign } from "@/lib/menu-design";
 import type { TextStyle } from "@/lib/text-styles";
 import { Colour, InspectorGroup, Range, TextControls } from "./EditorControls";
@@ -64,7 +64,7 @@ export function MenuSectionInspector({ area, f, onChange, onUpload, uploading, i
 }
 
 /** Settings of one orderable element, shared by the menu sections and the product page header. */
-export function SectionItemControls({ area, item, setItem, f, onChange, onUpload, uploading, move = false, ink, ground }: { area: string; item: string; setItem: (item: string | null) => void; f: MenuDesign; onChange: (f: MenuDesign) => void; onUpload: (file: File) => Promise<string>; uploading: boolean; move?: boolean; ink?: string; ground?: string }) {
+export function SectionItemControls({ area, item, setItem, f, onChange, onUpload, uploading, move = false, scaleText = false, ink, ground }: { area: string; item: string; setItem: (item: string | null) => void; f: MenuDesign; onChange: (f: MenuDesign) => void; onUpload: (file: File) => Promise<string>; uploading: boolean; move?: boolean; scaleText?: boolean; ink?: string; ground?: string }) {
   const g = useEditorGroupCopy(), c = useMenuAreaCopy(), b = useMenuBlockCopy(), v = useVisualDesignCopy(), d = useProductDetailCopy();
   const file = useRef<HTMLInputElement>(null);
   const styles = f.text_styles;
@@ -77,7 +77,7 @@ export function SectionItemControls({ area, item, setItem, f, onChange, onUpload
     <span className="editor-group-title">{title}</span>
     <InspectorGroup title={g.layout}>
       <div className="editor-anchor-grid">{(["left", "center", "right"] as const).map((align) => <div key={align} className="editor-anchor-cell" data-active={(value.align ?? "left") === align}><Button variant="ghost" aria-label={`${c.position}: ${c[align]}`} aria-pressed={(value.align ?? "left") === align} onClick={() => set(item, { align })}>{c[align]}</Button></div>)}</div>
-      <Range label={c.size} value={value.width ?? 100} min={20} max={100} unit="%" onChange={(width) => set(item, { width })} />
+      {scaleText && scalesAsText(value) ? <Range label={c.size} value={value.scale ?? 100} min={50} max={200} step={5} unit="%" onChange={(scale) => set(item, { scale })} /> : <Range label={c.size} value={value.width ?? 100} min={20} max={100} unit="%" onChange={(width) => set(item, { width })} />}
       <label className="editor-switch-row"><span>{c.show}</span><Switch aria-label={c.show} checked={!value.hidden} onCheckedChange={(on) => set(item, { hidden: !on })} /></label>
     </InspectorGroup>
     {custom && value.element === "image" && <InspectorGroup title={g.images}><div className="editor-image-preview">{value.imageUrl ? <img src={value.imageUrl} alt="" /> : <ImageIcon />}</div><Button variant="outline" size="sm" disabled={uploading} onClick={() => file.current?.click()}><Upload />{v.replace}</Button></InspectorGroup>}

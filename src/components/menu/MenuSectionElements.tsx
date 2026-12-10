@@ -27,8 +27,8 @@ export function MenuSectionElements({ area, f, onChange, item, setItem, onAdd }:
       </div>)}</div>
       <div className="editor-area-add"><Popover open={addOpen} onOpenChange={setAddOpen}>
         <PopoverTrigger asChild><Button variant="ghost"><Plus />{c.add}</Button></PopoverTrigger>
-        <PopoverContent side="bottom" align="start" sideOffset={6} avoidCollisions={false} aria-label={c.add} className="editor-add-elements-window w-[260px] rounded-xl p-2">
-          <div className="editor-block-catalog">{([["text", Type], ["image", ImageIcon], ["button", SquareMousePointer], ["notice", Megaphone], ["hours", Clock], ["contacts", Contact], ["divider", SeparatorHorizontal], ["booking", CalendarDays]] as const).map(([element, Icon]) => <Button key={element} variant="ghost" onClick={() => { setAddOpen(false); onAdd(element); }}><Icon /><span>{b[element]}</span><Plus size={12} /></Button>)}</div>
+        <PopoverContent side="bottom" align="start" sideOffset={6} avoidCollisions={false} aria-label={c.add} className="editor-add-elements-window w-[230px] rounded-xl p-1">
+          <div className="editor-add-elements-list">{([["text", Type], ["image", ImageIcon], ["button", SquareMousePointer], ["notice", Megaphone], ["hours", Clock], ["contacts", Contact], ["divider", SeparatorHorizontal], ["booking", CalendarDays]] as const).map(([element, Icon]) => <Button key={element} variant="ghost" onClick={() => { setAddOpen(false); onAdd(element); }}><Icon /><span>{b[element]}</span><Plus size={12} /></Button>)}</div>
         </PopoverContent>
       </Popover></div>
       </InspectorGroup>

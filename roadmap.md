@@ -69,3 +69,4 @@
 - [x] Transformar Paletas em janela flutuante à esquerda com amostras de fundo e tipografia em grelha.
 
 - [x] Corrigir o alinhamento da pré-visualização com janelas à esquerda.
+- [x] Abrir os elementos por baixo do botão, numa lista compacta ajustada ao ecrã, sem substituir os ajustes à direita.

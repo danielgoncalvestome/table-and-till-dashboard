@@ -13,7 +13,9 @@ export type TextStyle = {
   gap?: number; borderWidth?: number; borderColor?: string; aspect?: "square" | "landscape" | "photo" | "wide" | "portrait" | "auto";
   /** Products block only: one size for every product (percent) and the colour of its add buttons. */
   scale?: number; addColor?: string;
-  section?: "header" | "footer" | "detail"; gallery?: "featured" | "carousel" | "grid" | "stack"; sticky?: boolean; anchor?: import("./menu-sections").LogoPosition;
+  section?: "header" | "footer" | "detail"; gallery?: "featured" | "carousel" | "grid" | "stack";
+  /** Product header only: use the first photo as its background, and how much the header colour covers the image (percent). */
+  photoBg?: boolean; overlay?: number; sticky?: boolean; anchor?: import("./menu-sections").LogoPosition;
   element?: "text" | "image" | "button" | "notice" | "hours" | "contacts" | "divider" | "booking";
   /** Floating buttons only: chosen icon, what the button shows and its fixed place on the page. */
   fabIcon?: string; fabContent?: "both" | "icon" | "text"; fabPosition?: string;

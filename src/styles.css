@@ -2336,6 +2336,8 @@ html.panel .editor-text-presets > span { flex-basis: 100%; margin-bottom: 4px; }
 .product-detail-header { background: var(--m-primary); color: var(--m-bg); }
 .public-menu .product-detail-back[data-ui="button"] { position: absolute; top: 12px; left: 12px; z-index: 10; width: 34px; height: 34px; background: var(--m-bg); color: var(--m-primary); border-radius: 7px; }
 .product-detail-header { font-size: 16px; }
+.product-detail-header[data-backdrop] { background-size: cover; background-position: center; display: flex; flex-direction: column; justify-content: flex-end; }
+.product-detail-header[data-backdrop] > .menu-section-items { width: 100%; }
 .product-detail-header .menu-section-items { gap: 8px; }
 .product-detail-gallery { display: flex; flex-direction: column; gap: var(--gallery-gap, 6px); padding: var(--gallery-margin, 0px); }
 .product-gallery-photo { display: block; width: 100%; height: auto; aspect-ratio: var(--gallery-ratio, auto); object-fit: var(--gallery-fit, cover); border-radius: var(--gallery-radius, 0px); }

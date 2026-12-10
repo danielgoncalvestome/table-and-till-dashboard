@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { Loader2, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -13,6 +15,7 @@ const ASPECTS = [["square", "1:1"], ["landscape", "4:3"], ["photo", "3:2"], ["wi
 /** The product page is edited section by section; nothing is dragged to free coordinates. */
 export function DetailInspector({ area, f, onChange, onUpload, uploading, item, setItem }: { area: DetailArea; f: MenuDesign; onChange: (f: MenuDesign) => void; onUpload: (file: File) => Promise<string>; uploading: boolean; item: string | null; setItem: (item: string | null) => void }) {
   const d = useDetailEditorCopy(), g = useEditorGroupCopy(), c = useMenuAreaCopy(), v = useVisualDesignCopy();
+  const file = useRef<HTMLInputElement>(null);
   const styles = f.text_styles;
   const set = (key: string, patch: Partial<TextStyle>) => onChange({ ...f, text_styles: { ...styles, [key]: { ...styles[key], ...patch } } });
   const page = styles["detail_page"] ?? {};
@@ -31,7 +34,20 @@ export function DetailInspector({ area, f, onChange, onUpload, uploading, item, 
       </InspectorGroup>
       <TextControls value={value} font={page.font ?? f.font} color={pageGround} size={16} onChange={(patch) => set("detail_header", patch)} />
       <p className="editor-products-hint">{d.headerText}</p>
-      <InspectorGroup title={g.appearance}><Colour label={c.background} value={value.background || pageInk} onChange={(background) => set("detail_header", { background })} clear={() => set("detail_header", { background: "" })} /></InspectorGroup>
+      <InspectorGroup title={g.appearance}>
+        <Colour label={c.background} value={value.background || pageInk} onChange={(background) => set("detail_header", { background })} clear={() => set("detail_header", { background: "" })} />
+        <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { const fl = e.target.files?.[0]; if (fl) void onUpload(fl).then((url) => { if (url) set("detail_header", { imageUrl: url }); }); e.target.value = ""; }} />
+        <span className="editor-group-title">{d.bgImage}</span>
+        {head.image && !head.usePhoto && <div className="editor-image-preview"><img src={head.image} alt="" /></div>}
+        <Button variant="outline" size="sm" disabled={uploading || head.usePhoto} onClick={() => file.current?.click()}>{uploading ? <Loader2 className="animate-spin" /> : <Upload />}{d.chooseBg}</Button>
+        {head.image && <Button variant="ghost" size="sm" onClick={() => set("detail_header", { imageUrl: "" })}><Trash2 />{d.removeBg}</Button>}
+        <label className="editor-switch-row"><span>{d.bgPhoto}</span><Switch aria-label={d.bgPhoto} checked={head.usePhoto} onCheckedChange={(photoBg) => set("detail_header", { photoBg })} /></label>
+        <p className="editor-products-hint">{d.bgPhotoHint}</p>
+        {(head.image || head.usePhoto) && <>
+          <Range label={d.overlay} value={head.overlay} max={90} unit="%" onChange={(overlay) => set("detail_header", { overlay })} />
+          <Range label={d.bgHeight} value={head.height} min={120} max={480} unit="px" onChange={(height) => set("detail_header", { height })} />
+        </>}
+      </InspectorGroup>
       <p className="editor-products-hint">{c.empty}</p>
     </div>;
   }

@@ -63,10 +63,18 @@ export function guidedItemStyle(style?: TextStyle): CSSProperties {
   return { width: `${clampMenu(style?.width ?? 100, 20, 100)}%`, alignSelf: style?.align === "right" ? "flex-end" : style?.align === "center" ? "center" : "flex-start" };
 }
 
-/** Where the product header sits and whether it shows at all. */
-export function detailHeader(styles: TextStyles): { hidden: boolean; below: boolean } {
+/** Where the product header sits, whether it shows at all and what lies behind its text. */
+export function detailHeader(styles: TextStyles): { hidden: boolean; below: boolean; image: string; usePhoto: boolean; overlay: number; height: number } {
   const s = styles["detail_header"] ?? {};
-  return { hidden: s.hidden === true, below: s.placement === "bottom" };
+  return { hidden: s.hidden === true, below: s.placement === "bottom", image: s.imageUrl ?? "", usePhoto: s.photoBg === true, overlay: clampMenu(s.overlay ?? 45, 0, 90), height: clampMenu(s.height ?? 240, 120, 480) };
+}
+
+/** The header background is the product's first photo when asked for, else the uploaded image; a photo used there leaves the gallery. */
+export function detailBackdrop(styles: TextStyles, photos: string[]): { image: string; photos: string[] } {
+  const head = detailHeader(styles);
+  if (head.hidden) return { image: "", photos };
+  if (head.usePhoto && photos[0]) return { image: photos[0], photos: photos.slice(1) };
+  return { image: head.image, photos };
 }
 
 /** Gallery geometry: a layout the venue picks, never free coordinates. An unset ratio follows the layout. */

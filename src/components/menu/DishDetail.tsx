@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ImageIcon, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { DETAIL_COPY, type Lang } from "@/lib/i18n";
-import { areaItems, detailGallery, detailHeader, guidedItemStyle } from "@/lib/menu-sections";
+import { areaItems, detailBackdrop, detailGallery, detailHeader, guidedItemStyle } from "@/lib/menu-sections";
 import { ALLERGENS, DIETARY, formatPrice, getRaterId, labelOf, tr } from "@/lib/menu";
 import { sanitizeGroups } from "@/lib/modifiers";
 import { mediaUrl, menuText, resolvedStyle, textStyle, type TextStyles } from "@/lib/text-styles";
@@ -48,7 +48,9 @@ export function DishDetail({ dish: d, data, lang, onOpen, onRated, onClose, prev
 
   const styles = (data.r.text_styles ?? {}) as TextStyles;
   const head = detailHeader(styles), gal = detailGallery(styles), dc = DETAIL_COPY[lang];
-  const photos = [...new Set([mediaUrl(styles, `image:${d.id}`, d.image_url), ...gallery].filter(Boolean))] as string[];
+  const backdrop = detailBackdrop(styles, [...new Set([mediaUrl(styles, `image:${d.id}`, d.image_url), ...gallery].filter(Boolean))] as string[]);
+  const photos = backdrop.photos;
+  const tint = `color-mix(in srgb, ${resolvedStyle(styles, "detail_header").background || "var(--m-primary)"} ${head.overlay}%, transparent)`;
   const shown = (key: string) => !styles[key]?.hidden;
   const inheritFont = resolvedStyle(styles, "detail_page").font || resolvedStyle(styles, "detail_header").font;
   const items: Partial<Record<string, ReactNode>> = {
@@ -74,7 +76,7 @@ export function DishDetail({ dish: d, data, lang, onOpen, onRated, onClose, prev
       {done && <p className="mt-1 text-[.75em] opacity-90">{u.thanks}</p>}
     </div>,
   };
-  const header = head.hidden ? null : <section data-menu-section="detail_header" data-menu-edit="detail_header" data-below={head.below} className="product-detail-header" style={textStyle(styles, "detail_header")}>
+  const header = head.hidden ? null : <section data-menu-section="detail_header" data-menu-edit="detail_header" data-below={head.below} className="product-detail-header" {...(backdrop.image ? { "data-backdrop": "" } : {})} style={{ ...textStyle(styles, "detail_header"), ...(backdrop.image ? { backgroundImage: `linear-gradient(${tint}, ${tint}), url("${backdrop.image.replace(/["\\\n]/g, encodeURIComponent)}")`, minHeight: head.height } : {}) }}>
     <div className={`menu-section-items mx-auto max-w-3xl px-6 pb-5 ${head.below ? "pt-5" : "pt-16"}`}>
       {areaItems(styles, "detail_header").map((key) => <div key={key} data-menu-item={key} data-menu-item-area="detail_header" style={guidedItemStyle(styles[key])} className="menu-section-item"><MenuElement id={key} styles={styles}>{key.startsWith("custom:") ? <MenuExtraElements r={data.r} lang={lang} only={key} /> : items[key]}</MenuElement></div>)}
     </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { areaForItem, areaItems, coverGeometry, detailGallery, detailHeader, guidedItemStyle, reorderAreaItems } from "@/lib/menu-sections";
+import { areaForItem, areaItems, coverGeometry, detailBackdrop, detailGallery, detailHeader, guidedItemStyle, reorderAreaItems } from "@/lib/menu-sections";
 import { resolvedStyle } from "@/lib/text-styles";
 import type { TextStyles } from "@/lib/text-styles";
 
@@ -62,13 +62,22 @@ describe("guided product page", () => {
     expect(next["detail_price"]).toMatchObject({ color: "#123456" });
   });
   it("shows the header before the photos unless the venue hides or moves it", () => {
-    expect(detailHeader({})).toEqual({ hidden: false, below: false });
-    expect(detailHeader({ detail_header: { hidden: true, placement: "bottom" } })).toEqual({ hidden: true, below: true });
+    expect(detailHeader({})).toMatchObject({ hidden: false, below: false });
+    expect(detailHeader({ detail_header: { hidden: true, placement: "bottom" } })).toMatchObject({ hidden: true, below: true });
   });
   it("defaults the gallery to a featured photo with thumbnails and bounds its geometry", () => {
     expect(detailGallery({})).toMatchObject({ layout: "featured", ratio: "4 / 3", fit: "cover", hidden: false });
     expect(detailGallery({ detail_gallery: { gallery: "stack" } }).ratio).toBe("");
     expect(detailGallery({ detail_gallery: { gallery: "grid", aspect: "wide", radius: 90, gap: -4 } })).toMatchObject({ layout: "grid", ratio: "16 / 9", radius: 32, gap: 0 });
     expect(detailGallery({ detail_gallery: { aspect: "auto" } }).ratio).toBe("");
+  });
+  it("puts the first photo behind the header only when asked, and takes it out of the gallery", () => {
+    const photos = ["a.jpg", "b.jpg"];
+    expect(detailBackdrop({}, photos)).toEqual({ image: "", photos });
+    expect(detailBackdrop({ detail_header: { imageUrl: "up.jpg" } }, photos)).toEqual({ image: "up.jpg", photos });
+    expect(detailBackdrop({ detail_header: { imageUrl: "up.jpg", photoBg: true } }, photos)).toEqual({ image: "a.jpg", photos: ["b.jpg"] });
+    // No photo to use: fall back to the uploaded image.
+    expect(detailBackdrop({ detail_header: { imageUrl: "up.jpg", photoBg: true } }, [])).toEqual({ image: "up.jpg", photos: [] });
+    expect(detailBackdrop({ detail_header: { photoBg: true, hidden: true } }, photos)).toEqual({ image: "", photos });
   });
 });

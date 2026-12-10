@@ -64,7 +64,7 @@ const Email = ({ view }: { view?: EmailView }) => {
 
           <Section style={{ textAlign: 'center' as const }}>
             {view.logoUrl ? (
-              <Img src={view.logoUrl} alt={view.venue} width="56" height="56" style={{ ...logo, ...(view.coverUrl ? { marginTop: '18px' } : {}) }} />
+              <Img src={view.logoUrl} alt={view.venue} height="64" style={{ ...logo, ...(view.coverUrl ? { marginTop: '18px' } : {}) }} />
             ) : (
               <Text style={{ ...monogram, backgroundColor: s.accent, color: s.accentText, ...(view.coverUrl ? { marginTop: '18px' } : {}) }}>{view.venue.trim().charAt(0).toUpperCase()}</Text>
             )}
@@ -190,7 +190,7 @@ export const CustomerEmail = Email
 const main = { backgroundColor: '#ffffff', margin: '0', padding: '0' }
 const container = { maxWidth: '480px', margin: '0 auto', padding: '32px 20px 28px' }
 const cover = { display: 'block', width: '100%', height: '150px', objectFit: 'cover' as const, borderRadius: '18px', margin: '0 0 0' }
-const logo = { borderRadius: '14px', margin: '0 auto', objectFit: 'cover' as const }
+const logo = { display: 'block', height: '64px', width: 'auto', maxWidth: '240px', margin: '0 auto', borderRadius: '8px', objectFit: 'contain' as const }
 const monogram = { width: '56px', height: '56px', lineHeight: '56px', margin: '0 auto', borderRadius: '14px', fontSize: '24px', fontWeight: 600, textAlign: 'center' as const }
 const venueLabel = { fontSize: '13px', fontWeight: 600, margin: '10px 0 22px' }
 const badge = { display: 'inline-block', fontSize: '11px', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' as const, color: '#3a3a3c', backgroundColor: '#f0f0f2', borderRadius: '8px', padding: '5px 10px', margin: '0' }

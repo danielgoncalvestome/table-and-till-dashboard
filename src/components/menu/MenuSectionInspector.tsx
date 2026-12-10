@@ -70,8 +70,8 @@ export function MenuSectionInspector({ area, f, onChange, onUpload, uploading, i
         {value.element !== "image" && value.element !== "divider" && <TextControls value={value} font={styles[area]?.font ?? f.font} color={styles[area]?.color || f.primary_color} size={14} onChange={(patch) => set(item, patch)}>
           {custom && ["text", "notice", "button", "booking"].includes(value.element ?? "") && <label className="editor-field"><span>{c.text}</span><textarea aria-label={c.text} rows={3} value={value.text ?? ""} onChange={(e) => set(item, { text: e.target.value })} /></label>}
         </TextControls>}
+        <InspectorGroup title={g.appearance}><Colour label={c.background} value={value.background || f.background_color} onChange={(background) => set(item, { background })} clear={() => set(item, { background: "" })} /></InspectorGroup>
         <details className="editor-detail"><summary>{c.advanced}<ChevronDown size={13} /></summary><div className="space-y-4 pt-3">
-          <Colour label={c.background} value={value.background || f.background_color} onChange={(background) => set(item, { background })} clear={() => set(item, { background: "" })} />
           <Range label={v.lineHeight} value={value.lineHeight ?? 1.3} min={0.9} max={2.5} step={0.1} onChange={(lineHeight) => set(item, { lineHeight })} />
           <Range label={v.spacing} value={value.spacing ?? 0} max={40} unit="px" onChange={(spacing) => set(item, { spacing })} />
           <Range label={v.radius} value={value.radius ?? 8} max={32} unit="px" onChange={(radius) => set(item, { radius })} />

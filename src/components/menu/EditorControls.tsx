@@ -1,4 +1,6 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { DEFAULT_COLOURS, colourSuggestions, recordColour, type ColourHistory } from "@/lib/colour-suggestions";
 import { AlignCenter, AlignLeft, AlignRight, Bold, CaseLower, CaseUpper, Italic, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -18,7 +20,7 @@ export function TextControls({ value, font, color, size, onChange, children }: {
     {children}
     <FontPicker value={value.font ?? font} onChange={(font) => onChange({ font })} />
     <Range label={g.fontSize} value={value.size ?? size} min={8} max={48} unit="px" onChange={(size) => onChange({ size })} />
-    <Colour label={c.colour} value={value.color || color} onChange={(color) => onChange({ color })} clear={() => onChange({ color: "" })} />
+    <Colour text label={c.colour} value={value.color || color} onChange={(color) => onChange({ color })} clear={() => onChange({ color: "" })} />
     <div role="group" aria-label={g.formatting} className="editor-text-toolbar">{[
       { Icon: Bold, label: c.bold, active: value.weight === 700, action: () => onChange({ weight: value.weight === 700 ? 400 : 700 }) },
       { Icon: Italic, label: c.italic, active: value.italic === true, action: () => onChange({ italic: !value.italic }) },
@@ -33,15 +35,36 @@ export function FontPicker({ value, onChange }: { value: string; onChange: (v: s
   const c = useVisualDesignCopy();
   return <label className="editor-field"><span>{c.font}</span><Select value={value} onValueChange={onChange}><SelectTrigger aria-label={c.font}><SelectValue /></SelectTrigger><SelectContent>{FONTS.map((font) => <SelectItem key={font.id} value={font.id}><span style={{ fontFamily: font.css }}>{font.label}</span></SelectItem>)}</SelectContent></Select></label>;
 }
-export function Colour({ label, value, onChange, clear }: { label: string; value: string; onChange: (s: string) => void; clear?: () => void }) {
+const HISTORY_KEY = "crumb-colour-history";
+const ColourContext = createContext<{ colours: string[]; record: (colour: string) => void }>({ colours: [...DEFAULT_COLOURS], record: () => {} });
+/** Gives every colour control below the same suggestions: the design's colours, then the most used ones. */
+export function ColourSuggestions({ design, children }: { design: Parameters<typeof colourSuggestions>[0]; children: ReactNode }) {
+  const [history, setHistory] = useState<ColourHistory>({});
+  useEffect(() => { try { setHistory(JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "{}") as ColourHistory); } catch { /* optional history */ } }, []);
+  const record = useCallback((colour: string) => setHistory((h) => { const next = recordColour(h, colour); try { localStorage.setItem(HISTORY_KEY, JSON.stringify(next)); } catch { /* optional history */ } return next; }), []);
+  const colours = useMemo(() => colourSuggestions(design, history), [design, history]);
+  return <ColourContext.Provider value={useMemo(() => ({ colours, record }), [colours, record])}>{children}</ColourContext.Provider>;
+}
+/** A compact colour button; suggestions and free picking open in a small window. `text` draws the "A" with the colour underneath. */
+export function Colour({ label, value, onChange, clear, text }: { label: string; value: string; onChange: (s: string) => void; clear?: () => void; text?: boolean }) {
   const c = useVisualDesignCopy(), g = useEditorGroupCopy();
+  const shared = useContext(ColourContext);
   const [hex, setHex] = useState(value);
+  // The list is frozen while the window is open so swatches do not move under the pointer.
+  const [open, setOpen] = useState<{ colours: string[]; from: string } | null>(null);
   useEffect(() => setHex(value), [value]);
   const commit = () => { if (/^#[\da-f]{6}$/i.test(hex)) onChange(hex); else setHex(value); };
-  return <div className="editor-colour-picker" role="group" aria-label={label}>
-    <div className="editor-colour-heading"><span>{label}</span><span className="editor-swatch" style={{ background: value }} />{clear && <Button variant="ghost" size="icon" title={c.clear} aria-label={c.clear} onClick={clear}><X size={12} /></Button>}</div>
-    <div className="editor-colour-palette" role="group" aria-label={g.commonColours}>{["#000000", "#ffffff", "#6b7280", "#f6f3ec", "#18352b", "#8fa68e", "#a67c52", "#c9ac5c", "#dc2626", "#ea580c", "#2563eb", "#9333ea"].map((color) => <span key={color} style={{ background: color }} data-selected={value.toLowerCase() === color}><Button variant="ghost" size="icon" aria-label={`${label} ${color.toUpperCase()}`} title={color.toUpperCase()} aria-pressed={value.toLowerCase() === color} onClick={() => onChange(color)} /></span>)}</div>
-    <details className="editor-colour-custom"><summary>{g.otherColour}</summary><div className="editor-colour"><label><span>{g.customColour}</span><span className="editor-swatch" style={{ background: value }}><input type="color" aria-label={label} value={/^#[\da-f]{6}$/i.test(value) ? value : "#000000"} onChange={(e) => onChange(e.target.value)} /></span></label><input aria-label={`${label} HEX`} placeholder="#000000" value={hex} maxLength={7} onChange={(e) => setHex(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === "Enter") commit(); }} onFocus={(e) => e.target.select()} /></div></details>
+  const toggle = (on: boolean) => { if (on) setOpen({ colours: shared.colours, from: value }); else { if (open && open.from.toLowerCase() !== value.toLowerCase()) shared.record(value); setOpen(null); } };
+  return <div className="editor-colour-row" role="group" aria-label={label}>
+    <span>{label}</span>
+    {clear && <Button variant="ghost" size="icon" title={c.clear} aria-label={c.clear} onClick={clear}><X size={12} /></Button>}
+    <Popover open={open !== null} onOpenChange={toggle}>
+      <span className="editor-colour-trigger" data-text={text === true} style={{ "--colour": value } as CSSProperties}><PopoverTrigger asChild><Button variant="ghost" size="icon" aria-label={label} title={label}>{text ? <><b aria-hidden="true">A</b><i aria-hidden="true" /></> : <i aria-hidden="true" />}</Button></PopoverTrigger></span>
+      <PopoverContent align="end" className="editor-colour-window" aria-label={label}>
+        <div className="editor-colour-palette" role="group" aria-label={g.commonColours}>{(open?.colours ?? shared.colours).map((color) => <span key={color} style={{ background: color }} data-selected={value.toLowerCase() === color}><Button variant="ghost" size="icon" aria-label={`${label} ${color.toUpperCase()}`} title={color.toUpperCase()} aria-pressed={value.toLowerCase() === color} onClick={() => onChange(color)} /></span>)}</div>
+        <details className="editor-colour-custom"><summary>{g.otherColour}</summary><div className="editor-colour"><label><span>{g.customColour}</span><span className="editor-swatch" style={{ background: value }}><input type="color" aria-label={label} value={/^#[\da-f]{6}$/i.test(value) ? value : "#000000"} onChange={(e) => onChange(e.target.value)} /></span></label><input aria-label={`${label} HEX`} placeholder="#000000" value={hex} maxLength={7} onChange={(e) => setHex(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === "Enter") commit(); }} onFocus={(e) => e.target.select()} /></div></details>
+      </PopoverContent>
+    </Popover>
   </div>;
 }
 export function Range({ label, value, min = 0, max, step = 1, unit = "", onChange }: { label: string; value: number; min?: number; max: number; step?: number; unit?: string; onChange: (v: number) => void }) {

@@ -49,7 +49,7 @@ use the editor.
 
 - Group menu inspectors by setting type and reuse TextControls for essential typography; case changes are CSS-only in text_styles. Why: consistent controls without rewriting venue content.
 
-- Shared Colour controls present presets first and keep native picking/HEX entry behind an optional disclosure. Why: quick choices without losing precision or existing colours.
+- Colour controls are a compact trigger (`text` variant: an “A” over a bar in the current colour) opening a popover with suggestions and the optional native/HEX disclosure; suggestions come from one ColourSuggestions provider (colour-suggestions helper: design colours, then most used in the design and pick history, then defaults). Why: every control offers the same palette without filling the inspector.
 
 - Menu page sections and cover fallback share background_color; ignore legacy section fills while retaining card/button fills and cover images. Why: the central colour controls both the menu and its web surround.
 

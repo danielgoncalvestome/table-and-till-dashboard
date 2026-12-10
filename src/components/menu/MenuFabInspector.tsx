@@ -27,7 +27,7 @@ export function MenuFabInspector({ id, f, onChange, label }: { id: FabId; f: Men
     </InspectorGroup>
     <InspectorGroup title={c.colours}>
       <Colour label={c.colour} value={value.background ?? f.primary_color} onChange={(background) => patch({ background })} />
-      <Colour label={c.ink} value={value.color ?? f.background_color} onChange={(color) => patch({ color })} />
+      <Colour text label={c.ink} value={value.color ?? f.background_color} onChange={(color) => patch({ color })} />
     </InspectorGroup>
     <InspectorGroup title={c.position}>
       <div className="editor-anchor-grid">{FAB_POSITIONS.map((pos) => {

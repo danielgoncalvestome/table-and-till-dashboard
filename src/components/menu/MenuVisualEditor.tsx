@@ -3,7 +3,7 @@ import { MenuSectionInspector } from "./MenuSectionInspector";
 import { MENU_AREAS, areaForItem, reorderAreaItems, type MenuArea } from "@/lib/menu-sections";
 import { MenuBlockInspector } from "./MenuBlockInspector";
 import { MenuProductsInspector } from "./MenuProductsInspector";
-import { Colour, FontPicker, Range, TextControls, InspectorGroup } from "./EditorControls";
+import { Colour, ColourSuggestions, FontPicker, Range, TextControls, InspectorGroup } from "./EditorControls";
 import { extraElements } from "./MenuExtraElements";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Rnd } from "react-rnd";
@@ -24,7 +24,10 @@ type Tool = "models" | "colours" | "type" | "images" | "page" | "selection" | "a
 type Selection = { id: string; text: string; node: HTMLElement | null };
 type Rect = { x: number; y: number; width: number; height: number };
 
-export function MenuVisualEditor({ f, onChange, editing, children, onUpload, uploading, mode = "design", content, surface = "menu" }: {
+export function MenuVisualEditor(props: Parameters<typeof VisualEditor>[0]) {
+  return <ColourSuggestions design={props.f}><VisualEditor {...props} /></ColourSuggestions>;
+}
+function VisualEditor({ f, onChange, editing, children, onUpload, uploading, mode = "design", content, surface = "menu" }: {
   f: MenuDesign; onChange: (f: MenuDesign) => void; editing: boolean;
   surface?: "menu" | "detail"; mode?: "design" | "content"; content?: EditorContentActions;
   children: ReactNode; onUpload: (file: File) => Promise<string>; uploading: boolean;
@@ -376,11 +379,11 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
           </Button>)}
         </div>}
         {tool === "colours" && surface === "detail" && <>
-          <Colour label={c.primary} value={resolvedStyle(f.text_styles, "detail_page").color ?? f.primary_color} onChange={(color) => onChange({ ...f, text_styles: { ...f.text_styles, detail_page: { ...f.text_styles["detail_page"], color } } })} />
+          <Colour text label={c.primary} value={resolvedStyle(f.text_styles, "detail_page").color ?? f.primary_color} onChange={(color) => onChange({ ...f, text_styles: { ...f.text_styles, detail_page: { ...f.text_styles["detail_page"], color } } })} />
           <Colour label={c.background} value={resolvedStyle(f.text_styles, "detail_page").background ?? f.background_color} onChange={(background) => onChange({ ...f, text_styles: { ...f.text_styles, detail_page: { ...f.text_styles["detail_page"], background } } })} />
         </>}
         {tool === "colours" && surface === "menu" && <>
-          <Colour label={c.primary} value={f.primary_color} onChange={(v) => onChange({ ...f, primary_color: v })} />
+          <Colour text label={c.primary} value={f.primary_color} onChange={(v) => onChange({ ...f, primary_color: v })} />
           <Colour label={c.background} value={f.background_color} onChange={(v) => onChange({ ...f, background_color: v })} />
           <Colour label={c.accent} value={f.accent_color} onChange={(v) => onChange({ ...f, accent_color: v })} />
         </>}

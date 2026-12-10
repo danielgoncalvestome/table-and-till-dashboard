@@ -2,20 +2,20 @@ import { useRef, useState } from "react";
 import { ArrowDown, ArrowUp, GripVertical, Plus, Type, ImageIcon, SquareMousePointer, Megaphone, Clock, Contact, SeparatorHorizontal, CalendarDays, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { useEditorGroupCopy, useMenuAreaCopy, useMenuBlockCopy, useVisualDesignCopy } from "@/lib/i18n";
-import { areaItems, reorderAreaItems } from "@/lib/menu-sections";
+import { useEditorGroupCopy, useMenuAreaCopy, useMenuBlockCopy, useProductDetailCopy, useVisualDesignCopy } from "@/lib/i18n";
+import { areaItems, reorderAreaItems, type ListArea } from "@/lib/menu-sections";
 import type { MenuDesign } from "@/lib/menu-design";
 import type { TextStyle } from "@/lib/text-styles";
 import { InspectorGroup } from "./EditorControls";
 
 /** Left-hand structure list shares selection with the right-hand inspector. */
-export function MenuSectionElements({ area, f, onChange, item, setItem, onAdd }: { area: "header" | "footer"; f: MenuDesign; onChange: (f: MenuDesign) => void; item: string | null; setItem: (item: string | null) => void; onAdd: (element: NonNullable<TextStyle["element"]>) => void }) {
-  const c = useMenuAreaCopy(), b = useMenuBlockCopy(), v = useVisualDesignCopy(), g = useEditorGroupCopy();
+export function MenuSectionElements({ area, f, onChange, item, setItem, onAdd, elements }: { area: ListArea; elements?: readonly NonNullable<TextStyle["element"]>[]; f: MenuDesign; onChange: (f: MenuDesign) => void; item: string | null; setItem: (item: string | null) => void; onAdd: (element: NonNullable<TextStyle["element"]>) => void }) {
+  const c = useMenuAreaCopy(), b = useMenuBlockCopy(), v = useVisualDesignCopy(), g = useEditorGroupCopy(), d = useProductDetailCopy();
   const styles = f.text_styles;
   const drag = useRef<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const items = areaItems(styles, area);
-  const title = (key: string) => key in c ? c[key as keyof typeof c] : styles[key]?.text || (styles[key]?.element ? b[styles[key]!.element!] : v.text);
+  const title = (key: string) => key in c ? c[key as keyof typeof c] : key in d ? d[key as keyof typeof d] : styles[key]?.text || (styles[key]?.element ? b[styles[key]!.element!] : v.text);
   const chooseItem = (key: string) => setItem(item === key ? null : key);
   const move = (source: string, target: string) => onChange({ ...f, text_styles: reorderAreaItems(styles, area, source, target) });
   /** Only elements the venue added can be deleted; the built-in ones are switched off in their settings. */
@@ -31,7 +31,7 @@ export function MenuSectionElements({ area, f, onChange, item, setItem, onAdd }:
       <div className="editor-area-add"><Popover open={addOpen} onOpenChange={setAddOpen}>
         <PopoverTrigger asChild><Button variant="ghost"><Plus />{c.add}</Button></PopoverTrigger>
         <PopoverContent side="bottom" align="start" sideOffset={6} avoidCollisions={false} aria-label={c.add} className="editor-add-elements-window w-[230px] rounded-xl p-1">
-          <div className="editor-add-elements-list">{([["text", Type], ["image", ImageIcon], ["button", SquareMousePointer], ["notice", Megaphone], ["hours", Clock], ["contacts", Contact], ["divider", SeparatorHorizontal], ["booking", CalendarDays]] as const).map(([element, Icon]) => <Button key={element} variant="ghost" onClick={() => { setAddOpen(false); onAdd(element); }}><Icon /><span>{b[element]}</span><Plus size={12} /></Button>)}</div>
+          <div className="editor-add-elements-list">{([["text", Type], ["image", ImageIcon], ["button", SquareMousePointer], ["notice", Megaphone], ["hours", Clock], ["contacts", Contact], ["divider", SeparatorHorizontal], ["booking", CalendarDays]] as const).filter(([element]) => !elements || elements.includes(element)).map(([element, Icon]) => <Button key={element} variant="ghost" onClick={() => { setAddOpen(false); onAdd(element); }}><Icon /><span>{b[element]}</span><Plus size={12} /></Button>)}</div>
         </PopoverContent>
       </Popover></div>
       </InspectorGroup>

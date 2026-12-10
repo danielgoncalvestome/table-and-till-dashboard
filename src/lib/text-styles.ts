@@ -13,7 +13,7 @@ export type TextStyle = {
   gap?: number; borderWidth?: number; borderColor?: string; aspect?: "square" | "landscape" | "photo" | "wide" | "portrait" | "auto";
   /** Products block only: one size for every product (percent) and the colour of its add buttons. */
   scale?: number; addColor?: string;
-  section?: "header" | "footer"; sticky?: boolean; anchor?: import("./menu-sections").LogoPosition;
+  section?: "header" | "footer" | "detail"; gallery?: "featured" | "carousel" | "grid" | "stack"; sticky?: boolean; anchor?: import("./menu-sections").LogoPosition;
   element?: "text" | "image" | "button" | "notice" | "hours" | "contacts" | "divider" | "booking";
   /** Floating buttons only: chosen icon, what the button shows and its fixed place on the page. */
   fabIcon?: string; fabContent?: "both" | "icon" | "text"; fabPosition?: string;
@@ -49,7 +49,7 @@ export function resolvedStyle(styles: unknown, id: string): TextStyle {
   const base = all[id.split(":")[0] ?? ""];
   const merged = { ...base, ...all[id] };
   if (!isProductPart(id)) {
-    if (id.startsWith("detail_") || id.startsWith("bk_")) return merged;
+    if (id.startsWith("bk_")) return merged;
     const { x: _x, y: _y, ...guided } = merged;
     return guided;
   }
@@ -112,13 +112,13 @@ export function textStyle(styles: unknown, id: string): CSSProperties {
   if (s.lower) out.textTransform = "lowercase";
   else if (s.upper !== undefined || s.lower !== undefined) out.textTransform = s.upper ? "uppercase" : "none";
   // Page sections share the central menu background; local cards and buttons keep their own fills.
-  if (s.background && !["page", "header", "footer", "products", "cover"].includes(id)) out.backgroundColor = s.background;
+  if (s.background && !["page", "header", "footer", "products", "cover", "detail_gallery"].includes(id)) out.backgroundColor = s.background;
   if (s.weight) out.fontWeight = s.weight;
   if (s.italic !== undefined) out.fontStyle = s.italic ? "italic" : "normal";
   if (s.align) out.textAlign = s.align;
   if (s.lineHeight) out.lineHeight = bounded(s.lineHeight, 0.9, 2.5);
   if (s.x || s.y) { out.transform = `translate(var(--menu-safe-x, ${menuOffset(s.x)}px), ${menuOffset(s.y)}px)`; out.position = "relative"; out.zIndex = 2; }
-  if (s.width !== undefined && !["name", "languages", "menus", "nav", "search", "contacts", "footer_info", "footer_hours", "footer_contacts", "footer_brand"].includes(id.split(":")[0] ?? "")) { out.width = `${bounded(s.width, 10, 100)}%`; out.maxWidth = "100%"; out.display = "inline-block"; }
+  if (s.width !== undefined && !["name", "languages", "menus", "nav", "search", "contacts", "footer_info", "footer_hours", "footer_contacts", "footer_brand", "detail_title", "detail_price", "detail_description", "detail_rating", "detail_rate", "detail_header", "detail_gallery", "detail_info"].includes(id.split(":")[0] ?? "")) { out.width = `${bounded(s.width, 10, 100)}%`; out.maxWidth = "100%"; out.display = "inline-block"; }
   if (s.radius !== undefined) out.borderRadius = bounded(s.radius, 0, 80);
   if (s.height !== undefined && ["section", "card"].includes(id.split(":")[0] ?? "")) out.minHeight = bounded(s.height, 24, 700);
   if (s.borderWidth !== undefined) { out.borderWidth = bounded(s.borderWidth, 0, 8); out.borderStyle = "solid"; out.borderColor = s.borderColor ?? "currentColor"; }

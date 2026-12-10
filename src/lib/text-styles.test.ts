@@ -15,7 +15,9 @@ describe("menu element visibility and free movement", () => {
   it("preserves dragged positions beyond the old 96px limit in either direction", () => {
     expect(menuOffset(520)).toBe(520);
     expect(menuOffset(-340)).toBe(-340);
-    expect(textStyle({ detail_title: { x: 520, y: -340 } }, "detail_title").transform).toBe("translate(var(--menu-safe-x, 520px), -340px)");
+    expect(textStyle({ bk_title: { x: 520, y: -340 } }, "bk_title").transform).toBe("translate(var(--menu-safe-x, 520px), -340px)");
+    // The product page is guided too: an old free position on its header never applies.
+    expect(textStyle({ detail_title: { x: 520, y: -340 } }, "detail_title").transform).toBeUndefined();
     // Menu sections are guided: a free position saved on a menu item never applies.
     expect(textStyle({ nav: { x: 520, y: -340 } }, "nav").transform).toBeUndefined();
   });

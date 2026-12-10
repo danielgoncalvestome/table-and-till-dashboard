@@ -3,7 +3,7 @@ import { ChevronDown, Copy, ImageIcon, Loader2, Trash2, Upload } from "lucide-re
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useEditorGroupCopy, useMenuAreaCopy, useMenuBlockCopy, useVisualDesignCopy } from "@/lib/i18n";
+import { useEditorGroupCopy, useMenuAreaCopy, useMenuBlockCopy, useProductDetailCopy, useVisualDesignCopy } from "@/lib/i18n";
 import { coverGeometry, LOGO_POSITIONS, type MenuArea } from "@/lib/menu-sections";
 import type { MenuDesign } from "@/lib/menu-design";
 import type { TextStyle } from "@/lib/text-styles";
@@ -13,19 +13,15 @@ import { safeMenuHref } from "./MenuExtraElements";
 /** A section stays selected; individual controls are chosen here, never by dragging pixels in the preview. */
 export function MenuSectionInspector({ area, f, onChange, onUpload, uploading, item, setItem }: { area: Exclude<MenuArea, "products">; f: MenuDesign; onChange: (f: MenuDesign) => void; onUpload: (file: File) => Promise<string>; uploading: boolean; item: string | null; setItem: (item: string | null) => void }) {
   const g = useEditorGroupCopy();
-  const c = useMenuAreaCopy(), b = useMenuBlockCopy(), v = useVisualDesignCopy();
+  const c = useMenuAreaCopy(), v = useVisualDesignCopy();
   const file = useRef<HTMLInputElement>(null);
   const [media, setMedia] = useState<"cover" | "logo">("cover");
   const styles = f.text_styles;
   const set = (key: string, patch: Partial<TextStyle>) => onChange({ ...f, text_styles: { ...styles, [key]: { ...styles[key], ...patch } } });
-  const value = item ? styles[item] ?? {} : styles[area] ?? {};
-  const custom = item?.startsWith("custom:") === true;
-  const title = (key: string) => key in c ? c[key as keyof typeof c] : styles[key]?.text || (styles[key]?.element ? b[styles[key]!.element!] : v.text);
   const upload = async (fl: File) => {
     const url = await onUpload(fl);
     if (!url) return;
     if (area === "cover") onChange({ ...f, [media === "cover" ? "cover_url" : "logo_url"]: url });
-    else if (item) set(item, { imageUrl: url });
   };
   const pick = (kind: "cover" | "logo") => { setMedia(kind); file.current?.click(); };
   return <div className="editor-area-controls">
@@ -58,31 +54,45 @@ export function MenuSectionInspector({ area, f, onChange, onUpload, uploading, i
       </div></details>
     </> : <>
       <p className="editor-products-hint">{c.guided}</p>
-      {item ? <>
-        <span className="editor-group-title">{title(item)}</span>
-        <InspectorGroup title={g.layout}>
-        <div className="editor-anchor-grid">{(["left", "center", "right"] as const).map((align) => <div key={align} className="editor-anchor-cell" data-active={(value.align ?? "left") === align}><Button variant="ghost" aria-label={`${c.position}: ${c[align]}`} aria-pressed={(value.align ?? "left") === align} onClick={() => set(item, { align })}>{c[align]}</Button></div>)}</div>
-        <Range label={c.size} value={value.width ?? 100} min={20} max={100} unit="%" onChange={(width) => set(item, { width })} />
-        <label className="editor-switch-row"><span>{c.show}</span><Switch aria-label={c.show} checked={!value.hidden} onCheckedChange={(on) => set(item, { hidden: !on })} /></label>
-        </InspectorGroup>
-        {custom && value.element === "image" && <InspectorGroup title={g.images}><div className="editor-image-preview">{value.imageUrl ? <img src={value.imageUrl} alt="" /> : <ImageIcon />}</div><Button variant="outline" size="sm" disabled={uploading} onClick={() => file.current?.click()}><Upload />{v.replace}</Button></InspectorGroup>}
-        {custom && value.element === "button" && <label className="editor-field"><span>{c.href}</span><input aria-label={c.href} value={value.href ?? ""} aria-invalid={!!value.href && !safeMenuHref(value.href)} onChange={(e) => set(item, { href: e.target.value })} />{!!value.href && !safeMenuHref(value.href) && <small className="text-destructive">{b.invalidLink}</small>}</label>}
-        {value.element !== "image" && value.element !== "divider" && <TextControls value={value} font={styles[area]?.font ?? f.font} color={styles[area]?.color || f.primary_color} size={14} onChange={(patch) => set(item, patch)}>
-          {custom && ["text", "notice", "button", "booking"].includes(value.element ?? "") && <label className="editor-field"><span>{c.text}</span><textarea aria-label={c.text} rows={3} value={value.text ?? ""} onChange={(e) => set(item, { text: e.target.value })} /></label>}
-        </TextControls>}
-        <InspectorGroup title={g.appearance}><Colour label={c.background} value={value.background || f.background_color} onChange={(background) => set(item, { background })} clear={() => set(item, { background: "" })} /></InspectorGroup>
-        <details className="editor-detail"><summary>{c.advanced}<ChevronDown size={13} /></summary><div className="space-y-4 pt-3">
-          <Range label={v.lineHeight} value={value.lineHeight ?? 1.3} min={0.9} max={2.5} step={0.1} onChange={(lineHeight) => set(item, { lineHeight })} />
-          <Range label={v.spacing} value={value.spacing ?? 0} max={40} unit="px" onChange={(spacing) => set(item, { spacing })} />
-          <Range label={v.radius} value={value.radius ?? 8} max={32} unit="px" onChange={(radius) => set(item, { radius })} />
-          {value.element === "image" && <Range label={v.height} value={value.height ?? 180} min={40} max={400} unit="px" onChange={(height) => set(item, { height })} />}
-          <Select value={area} onValueChange={(section) => { set(item, { section: section as "header" | "footer", placement: section === "header" ? "top" : "bottom" }); setItem(null); }} disabled={!custom}><SelectTrigger aria-label={b.destination}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="header">{c.header}</SelectItem><SelectItem value="footer">{c.footer}</SelectItem></SelectContent></Select>
-        </div></details>
-        {custom && <div className="flex gap-2"><Button variant="ghost" size="sm" onClick={() => { const key = `custom:${crypto.randomUUID()}`; onChange({ ...f, text_styles: { ...styles, [key]: { ...value, order: (value.order ?? 100) + .5 } } }); setItem(key); }}><Copy />{c.duplicate}</Button><Button variant="ghost" size="sm" onClick={() => { const next = { ...styles }; delete next[item]; onChange({ ...f, text_styles: next }); setItem(null); }}><Trash2 />{c.delete}</Button></div>}
-      </> : <>
+      {item ? <SectionItemControls area={area} item={item} setItem={setItem} f={f} onChange={onChange} onUpload={onUpload} uploading={uploading} move />
+      : <>
         <TextControls value={styles[area] ?? {}} font={f.font} color={f.primary_color} size={14} onChange={(patch) => set(area, patch)} />
         <p className="editor-products-hint">{c.empty}</p>
       </>}
     </>}
   </div>;
+}
+
+/** Settings of one orderable element, shared by the menu sections and the product page header. */
+export function SectionItemControls({ area, item, setItem, f, onChange, onUpload, uploading, move = false, ink, ground }: { area: string; item: string; setItem: (item: string | null) => void; f: MenuDesign; onChange: (f: MenuDesign) => void; onUpload: (file: File) => Promise<string>; uploading: boolean; move?: boolean; ink?: string; ground?: string }) {
+  const g = useEditorGroupCopy(), c = useMenuAreaCopy(), b = useMenuBlockCopy(), v = useVisualDesignCopy(), d = useProductDetailCopy();
+  const file = useRef<HTMLInputElement>(null);
+  const styles = f.text_styles;
+  const set = (key: string, patch: Partial<TextStyle>) => onChange({ ...f, text_styles: { ...styles, [key]: { ...styles[key], ...patch } } });
+  const value = styles[item] ?? {};
+  const custom = item.startsWith("custom:");
+  const title = item in c ? c[item as keyof typeof c] : item in d ? d[item as keyof typeof d] : value.text || (value.element ? b[value.element] : v.text);
+  return <>
+    <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { const fl = e.target.files?.[0]; if (fl) void onUpload(fl).then((url) => { if (url) set(item, { imageUrl: url }); }); e.target.value = ""; }} />
+    <span className="editor-group-title">{title}</span>
+    <InspectorGroup title={g.layout}>
+      <div className="editor-anchor-grid">{(["left", "center", "right"] as const).map((align) => <div key={align} className="editor-anchor-cell" data-active={(value.align ?? "left") === align}><Button variant="ghost" aria-label={`${c.position}: ${c[align]}`} aria-pressed={(value.align ?? "left") === align} onClick={() => set(item, { align })}>{c[align]}</Button></div>)}</div>
+      <Range label={c.size} value={value.width ?? 100} min={20} max={100} unit="%" onChange={(width) => set(item, { width })} />
+      <label className="editor-switch-row"><span>{c.show}</span><Switch aria-label={c.show} checked={!value.hidden} onCheckedChange={(on) => set(item, { hidden: !on })} /></label>
+    </InspectorGroup>
+    {custom && value.element === "image" && <InspectorGroup title={g.images}><div className="editor-image-preview">{value.imageUrl ? <img src={value.imageUrl} alt="" /> : <ImageIcon />}</div><Button variant="outline" size="sm" disabled={uploading} onClick={() => file.current?.click()}><Upload />{v.replace}</Button></InspectorGroup>}
+    {custom && value.element === "button" && <label className="editor-field"><span>{c.href}</span><input aria-label={c.href} value={value.href ?? ""} aria-invalid={!!value.href && !safeMenuHref(value.href)} onChange={(e) => set(item, { href: e.target.value })} />{!!value.href && !safeMenuHref(value.href) && <small className="text-destructive">{b.invalidLink}</small>}</label>}
+    {value.element !== "image" && value.element !== "divider" && <TextControls value={value} font={styles[area]?.font ?? f.font} color={styles[area]?.color || ink || f.primary_color} size={14} onChange={(patch) => set(item, patch)}>
+      {custom && ["text", "notice", "button", "booking"].includes(value.element ?? "") && <label className="editor-field"><span>{c.text}</span><textarea aria-label={c.text} rows={3} value={value.text ?? ""} onChange={(e) => set(item, { text: e.target.value })} /></label>}
+    </TextControls>}
+    <InspectorGroup title={g.appearance}><Colour label={c.background} value={value.background || ground || f.background_color} onChange={(background) => set(item, { background })} clear={() => set(item, { background: "" })} /></InspectorGroup>
+    <details className="editor-detail"><summary>{c.advanced}<ChevronDown size={13} /></summary><div className="space-y-4 pt-3">
+      <Range label={v.lineHeight} value={value.lineHeight ?? 1.3} min={0.9} max={2.5} step={0.1} onChange={(lineHeight) => set(item, { lineHeight })} />
+      <Range label={v.spacing} value={value.spacing ?? 0} max={40} unit="px" onChange={(spacing) => set(item, { spacing })} />
+      <Range label={v.radius} value={value.radius ?? 8} max={32} unit="px" onChange={(radius) => set(item, { radius })} />
+      {value.element === "image" && <Range label={v.height} value={value.height ?? 180} min={40} max={400} unit="px" onChange={(height) => set(item, { height })} />}
+      {move && <Select value={area} onValueChange={(section) => { set(item, { section: section as "header" | "footer", placement: section === "header" ? "top" : "bottom" }); setItem(null); }} disabled={!custom}><SelectTrigger aria-label={b.destination}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="header">{c.header}</SelectItem><SelectItem value="footer">{c.footer}</SelectItem></SelectContent></Select>}
+    </div></details>
+    {custom && <div className="flex gap-2"><Button variant="ghost" size="sm" onClick={() => { const key = `custom:${crypto.randomUUID()}`; onChange({ ...f, text_styles: { ...styles, [key]: { ...value, order: (value.order ?? 100) + .5 } } }); setItem(key); }}><Copy />{c.duplicate}</Button><Button variant="ghost" size="sm" onClick={() => { const next = { ...styles }; delete next[item]; onChange({ ...f, text_styles: next }); setItem(null); }}><Trash2 />{c.delete}</Button></div>}
+  </>;
 }

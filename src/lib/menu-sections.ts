@@ -5,31 +5,47 @@ export const MENU_AREAS = ["cover", "header", "products", "footer"] as const;
 export type MenuArea = typeof MENU_AREAS[number];
 export const HEADER_ITEMS = ["languages", "menus", "nav", "search", "contacts"] as const;
 export const FOOTER_ITEMS = ["footer_info", "footer_hours", "footer_contacts", "footer_brand"] as const;
+/** The product page is edited in three guided sections; only its header holds orderable elements. */
+export const DETAIL_AREAS = ["detail_header", "detail_gallery", "detail_info"] as const;
+export type DetailArea = typeof DETAIL_AREAS[number];
+export const DETAIL_HEADER_ITEMS = ["detail_title", "detail_price", "detail_description", "detail_rating", "detail_rate"] as const;
+export const DETAIL_ELEMENTS = ["text", "notice", "image", "button", "divider"] as const;
+export const DETAIL_INFO_PARTS = ["detail_tags", "detail_options", "detail_pairs", "detail_ingredients"] as const;
+export const GALLERY_LAYOUTS = ["featured", "carousel", "grid", "stack"] as const;
+export type GalleryLayout = typeof GALLERY_LAYOUTS[number];
+export type ListArea = "header" | "footer" | "detail_header";
+const LIST_AREAS: readonly string[] = ["header", "footer", "detail_header"];
+const GALLERY_ASPECTS = { square: "1 / 1", landscape: "4 / 3", photo: "3 / 2", wide: "16 / 9", portrait: "3 / 4" } as const;
 export const LOGO_POSITIONS = ["top-left", "top-center", "top-right", "center-left", "center", "center-right", "bottom-left", "bottom-center", "bottom-right"] as const;
 export type LogoPosition = typeof LOGO_POSITIONS[number];
 export const clampMenu = (n: number, min: number, max: number) => Math.max(min, Math.min(max, Number.isFinite(n) ? n : min));
 
-export function areaForItem(id: string, styles: TextStyles): MenuArea | undefined {
+export function areaForItem(id: string, styles: TextStyles): MenuArea | DetailArea | undefined {
   const base = id.split(":")[0] ?? "";
   if ((MENU_AREAS as readonly string[]).includes(id)) return id as MenuArea;
+  if ((DETAIL_AREAS as readonly string[]).includes(id)) return id as DetailArea;
+  if ((DETAIL_HEADER_ITEMS as readonly string[]).includes(base)) return "detail_header";
+  if (base === "detail_image") return "detail_gallery";
+  if ((DETAIL_INFO_PARTS as readonly string[]).includes(base)) return "detail_info";
+  if (base === "custom" && styles[id]?.section === "detail") return "detail_header";
   if (base === "logo") return "cover";
   if ((HEADER_ITEMS as readonly string[]).includes(base) || base === "intro") return "header";
   if (base.startsWith("footer_")) return "footer";
   if (["card", "image", "dish", "description", "price", "section", "category", "featured"].includes(base)) return "products";
-  if (base === "custom") return styles[id]?.section ?? (styles[id]?.placement === "top" ? "header" : "footer");
+  if (base === "custom") { const section = styles[id]?.section; return section === "header" || section === "footer" ? section : styles[id]?.placement === "top" ? "header" : "footer"; }
   return undefined;
 }
 
-export function areaItems(styles: TextStyles, area: "header" | "footer"): string[] {
-  const defaults: readonly string[] = area === "header" ? HEADER_ITEMS : FOOTER_ITEMS;
+export function areaItems(styles: TextStyles, area: ListArea): string[] {
+  const defaults: readonly string[] = area === "header" ? HEADER_ITEMS : area === "footer" ? FOOTER_ITEMS : DETAIL_HEADER_ITEMS;
   const extras = Object.keys(styles).filter((id) => id.startsWith("custom:") && !!styles[id]?.element && areaForItem(id, styles) === area);
   return [...defaults, ...extras].sort((a, b) => (styles[a]?.order ?? defaults.indexOf(a) * 10 + (extras.indexOf(a) >= 0 ? 100 + extras.indexOf(a) : 0)) - (styles[b]?.order ?? defaults.indexOf(b) * 10 + (extras.indexOf(b) >= 0 ? 100 + extras.indexOf(b) : 0)));
 }
 
 /** Only move within an editable section; no coordinates and no cross-section accidental drops. */
-export function reorderAreaItems(styles: TextStyles, area: MenuArea, source: string, target: string): TextStyles {
-  if (area !== "header" && area !== "footer") return styles;
-  const list = areaItems(styles, area);
+export function reorderAreaItems(styles: TextStyles, area: string, source: string, target: string): TextStyles {
+  if (!LIST_AREAS.includes(area)) return styles;
+  const list = areaItems(styles, area as ListArea);
   if (!list.includes(source) || !list.includes(target) || source === target) return styles;
   const from = list.indexOf(source), to = list.indexOf(target);
   list.splice(from, 1); list.splice(to, 0, source);
@@ -45,4 +61,19 @@ export function coverGeometry(styles: TextStyles, fallback = 140): { height: num
 
 export function guidedItemStyle(style?: TextStyle): CSSProperties {
   return { width: `${clampMenu(style?.width ?? 100, 20, 100)}%`, alignSelf: style?.align === "right" ? "flex-end" : style?.align === "center" ? "center" : "flex-start" };
+}
+
+/** Where the product header sits and whether it shows at all. */
+export function detailHeader(styles: TextStyles): { hidden: boolean; below: boolean } {
+  const s = styles["detail_header"] ?? {};
+  return { hidden: s.hidden === true, below: s.placement === "bottom" };
+}
+
+/** Gallery geometry: a layout the venue picks, never free coordinates. An unset ratio follows the layout. */
+export function detailGallery(styles: TextStyles): { layout: GalleryLayout; ratio: string; radius: number; gap: number; margin: number; fit: "cover" | "contain"; hidden: boolean } {
+  const s = styles["detail_gallery"] ?? {};
+  const layout = (GALLERY_LAYOUTS as readonly string[]).includes(s.gallery ?? "") ? s.gallery as GalleryLayout : "featured";
+  const fallback = layout === "stack" ? "" : layout === "grid" ? GALLERY_ASPECTS.square : GALLERY_ASPECTS.landscape;
+  const ratio = s.aspect === "auto" ? "" : s.aspect ? GALLERY_ASPECTS[s.aspect] : fallback;
+  return { layout, ratio, radius: clampMenu(s.radius ?? 0, 0, 32), gap: clampMenu(s.gap ?? 6, 0, 24), margin: clampMenu(s.spacing ?? 0, 0, 32), fit: s.fit === "contain" ? "contain" : "cover", hidden: s.hidden === true };
 }

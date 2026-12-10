@@ -81,3 +81,8 @@
 - [x] Definições «Emails aos clientes»: ligar/desligar cada email, reservas da equipa e endereço de resposta
 - [x] Ligar o envio a todas as confirmações de reserva e ao estado «Pronto» dos pedidos; email opcional no fecho do take-away
 - [ ] Confirmar a pré-visualização e o envio de teste dentro da conta — depende de sessão iniciada na pré-visualização
+
+## Detalhe do produto
+- [x] Editar o detalhe por secções (Cabeçalho, Galeria, Informação) com elementos ordenáveis e adicionáveis no cabeçalho
+- [x] Galeria com destaque e miniaturas, carrossel, grelha ou lista
+- [ ] Confirmar o editor dentro da conta com produtos reais — depende de sessão iniciada na pré-visualização

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { areaForItem, areaItems, coverGeometry, guidedItemStyle, reorderAreaItems } from "@/lib/menu-sections";
+import { areaForItem, areaItems, coverGeometry, detailGallery, detailHeader, guidedItemStyle, reorderAreaItems } from "@/lib/menu-sections";
 import { resolvedStyle } from "@/lib/text-styles";
 import type { TextStyles } from "@/lib/text-styles";
 
@@ -45,5 +45,30 @@ describe("guided menu sections", () => {
   it("fits item size into the section and applies a predefined alignment", () => {
     expect(guidedItemStyle({ width: 60, align: "right", x: 900 })).toEqual({ width: "60%", alignSelf: "flex-end" });
     expect(guidedItemStyle({ width: 500 })).toMatchObject({ width: "100%" });
+  });
+});
+
+describe("guided product page", () => {
+  it("lists the product header elements in order, with the venue's own elements last", () => {
+    const styles: TextStyles = { "custom:n": { element: "notice", section: "detail", order: 1000 }, "custom:h": { element: "text", section: "header" } };
+    expect(areaItems(styles, "detail_header")).toEqual(["detail_title", "detail_price", "detail_description", "detail_rating", "detail_rate", "custom:n"]);
+    expect(areaItems(styles, "header")).not.toContain("custom:n");
+    expect(areaItems(styles, "footer")).not.toContain("custom:n");
+    expect(areaForItem("custom:n", styles)).toBe("detail_header");
+  });
+  it("reorders product header elements without touching their styling", () => {
+    const next = reorderAreaItems({ detail_price: { color: "#123456" } }, "detail_header", "detail_rate", "detail_title");
+    expect(areaItems(next, "detail_header")[0]).toBe("detail_rate");
+    expect(next["detail_price"]).toMatchObject({ color: "#123456" });
+  });
+  it("shows the header before the photos unless the venue hides or moves it", () => {
+    expect(detailHeader({})).toEqual({ hidden: false, below: false });
+    expect(detailHeader({ detail_header: { hidden: true, placement: "bottom" } })).toEqual({ hidden: true, below: true });
+  });
+  it("defaults the gallery to a featured photo with thumbnails and bounds its geometry", () => {
+    expect(detailGallery({})).toMatchObject({ layout: "featured", ratio: "4 / 3", fit: "cover", hidden: false });
+    expect(detailGallery({ detail_gallery: { gallery: "stack" } }).ratio).toBe("");
+    expect(detailGallery({ detail_gallery: { gallery: "grid", aspect: "wide", radius: 90, gap: -4 } })).toMatchObject({ layout: "grid", ratio: "16 / 9", radius: 32, gap: 0 });
+    expect(detailGallery({ detail_gallery: { aspect: "auto" } }).ratio).toBe("");
   });
 });

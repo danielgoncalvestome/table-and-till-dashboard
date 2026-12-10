@@ -196,8 +196,7 @@ function VisualEditor({ f, onChange, editing, children, onUpload, uploading, mod
     <div className="creative-canvas-toolbar">
       <div className="flex min-w-0 items-center gap-1">
         {editing && <>
-          {surface === "menu" && (!guided || area === "header" || area === "footer") && <Button variant="ghost" size="icon" title={blocksCopy.add} aria-label={blocksCopy.add} aria-pressed={tool === "add" && inspectorOpen} onClick={() => { setTool("add"); setInspectorOpen(true); }}><Plus /></Button>}
-          <Button variant="ghost" size="icon" title={ecopy.layers} aria-label={ecopy.layers} aria-pressed={layersOpen} onClick={() => setLayersOpen(!layersOpen)}><Layers /></Button>
+          {surface !== "menu" && <Button variant="ghost" size="icon" title={ecopy.layers} aria-label={ecopy.layers} aria-pressed={layersOpen} onClick={() => setLayersOpen(!layersOpen)}><Layers /></Button>}
           {tools.filter((t) => (surface === "detail" ? ["colours", "type"] : ["models", "colours", "type"]).includes(t.id)).map((item) => <Button key={item.id} variant="ghost" size="icon" title={item.label} aria-label={item.label} aria-pressed={inspectorOpen && tool === item.id} onClick={() => { setTool(item.id); setInspectorOpen(!(inspectorOpen && tool === item.id)); }}><item.icon /></Button>)}
           <span className="creative-divider" />
           {!guided && <Button variant="ghost" size="icon" title={ecopy.grid} aria-label={ecopy.grid} aria-pressed={grid} onClick={() => setGrid(!grid)}><Grid2X2 /></Button>}

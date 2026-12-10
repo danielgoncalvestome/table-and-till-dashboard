@@ -71,4 +71,4 @@
 - [x] Corrigir o alinhamento da pré-visualização com janelas à esquerda.
 - [x] Abrir os elementos por baixo do botão, numa lista compacta ajustada ao ecrã, sem substituir os ajustes à direita.
 - [x] Retirar da barra do editor do menu os botões «Adicionar elemento» e «Camadas».
-- [ ] Terceiro botão a eliminar (Modelos, Cores ou Tipografia): à espera da resposta do utilizador.
+- [x] Retirar o botão «Tipografia» da barra do editor do menu.

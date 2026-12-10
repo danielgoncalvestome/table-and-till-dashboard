@@ -158,7 +158,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
     if (!stage) return;
     const observer = new ResizeObserver(fitCanvas); observer.observe(stage); fitCanvas();
     return () => observer.disconnect();
-  }, [device, inspectorOpen, layersOpen, editing]);
+  }, [device, guided ? false : inspectorOpen, guided ? false : layersOpen, editing, guided]);
   function reorder(source: string, target: string) {
     if (guided) { onChange({ ...f, text_styles: reorderAreaItems(f.text_styles, area, source, target) }); return; }
     if (!content) return;

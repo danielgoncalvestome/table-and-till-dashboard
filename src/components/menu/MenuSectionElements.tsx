@@ -1,16 +1,19 @@
-import { useRef } from "react";
-import { ArrowDown, ArrowUp, GripVertical, Plus } from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowDown, ArrowUp, GripVertical, Plus, Type, ImageIcon, SquareMousePointer, Megaphone, Clock, Contact, SeparatorHorizontal, CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { useEditorGroupCopy, useMenuAreaCopy, useMenuBlockCopy, useVisualDesignCopy } from "@/lib/i18n";
 import { areaItems, reorderAreaItems } from "@/lib/menu-sections";
 import type { MenuDesign } from "@/lib/menu-design";
+import type { TextStyle } from "@/lib/text-styles";
 import { InspectorGroup } from "./EditorControls";
 
 /** Left-hand structure list shares selection with the right-hand inspector. */
-export function MenuSectionElements({ area, f, onChange, item, setItem, onAdd }: { area: "header" | "footer"; f: MenuDesign; onChange: (f: MenuDesign) => void; item: string | null; setItem: (item: string | null) => void; onAdd: () => void }) {
+export function MenuSectionElements({ area, f, onChange, item, setItem, onAdd }: { area: "header" | "footer"; f: MenuDesign; onChange: (f: MenuDesign) => void; item: string | null; setItem: (item: string | null) => void; onAdd: (element: NonNullable<TextStyle["element"]>) => void }) {
   const c = useMenuAreaCopy(), b = useMenuBlockCopy(), v = useVisualDesignCopy(), g = useEditorGroupCopy();
   const styles = f.text_styles;
   const drag = useRef<string | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
   const items = areaItems(styles, area);
   const title = (key: string) => key in c ? c[key as keyof typeof c] : styles[key]?.text || (styles[key]?.element ? b[styles[key]!.element!] : v.text);
   const chooseItem = (key: string) => setItem(item === key ? null : key);
@@ -22,7 +25,12 @@ export function MenuSectionElements({ area, f, onChange, item, setItem, onAdd }:
         <Button variant="ghost" size="icon" disabled={index === 0} aria-label={`${c.up}: ${title(key)}`} onClick={() => { const target = items[index - 1]; if (target) move(key, target); }}><ArrowUp /></Button>
         <Button variant="ghost" size="icon" disabled={index === items.length - 1} aria-label={`${c.down}: ${title(key)}`} onClick={() => { const target = items[index + 1]; if (target) move(key, target); }}><ArrowDown /></Button>
       </div>)}</div>
-      <div className="editor-area-add"><Button variant="ghost" onClick={onAdd}><Plus />{c.add}</Button></div>
+      <div className="editor-area-add"><Popover open={addOpen} onOpenChange={setAddOpen}>
+        <PopoverTrigger asChild><Button variant="ghost"><Plus />{c.add}</Button></PopoverTrigger>
+        <PopoverContent side="bottom" align="start" sideOffset={6} avoidCollisions={false} aria-label={c.add} className="editor-add-elements-window w-[260px] rounded-xl p-2">
+          <div className="editor-block-catalog">{([["text", Type], ["image", ImageIcon], ["button", SquareMousePointer], ["notice", Megaphone], ["hours", Clock], ["contacts", Contact], ["divider", SeparatorHorizontal], ["booking", CalendarDays]] as const).map(([element, Icon]) => <Button key={element} variant="ghost" onClick={() => { setAddOpen(false); onAdd(element); }}><Icon /><span>{b[element]}</span><Plus size={12} /></Button>)}</div>
+        </PopoverContent>
+      </Popover></div>
       </InspectorGroup>
   </div>;
 }

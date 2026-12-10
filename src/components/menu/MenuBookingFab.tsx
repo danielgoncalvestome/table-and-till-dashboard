@@ -7,8 +7,8 @@ import { BOOKING_FAB } from "@/lib/menu-design";
 import { FabPill } from "./MenuFabs";
 
 export const BOOKING_FAB_COPY = {
-  pt: { label: "Reservar mesa", option: "Botão de reservas", hint: "Botão flutuante no fundo do menu que abre as reservas", colour: "Cor do botão", ink: "Cor do texto" },
-  en: { label: "Book a table", option: "Booking button", hint: "Floating button at the bottom of the menu that opens bookings", colour: "Button colour", ink: "Text colour" },
+  pt: { label: "Reservar", option: "Botão de reservas", hint: "Botão flutuante no fundo do menu que abre as reservas", colour: "Cor do botão", ink: "Cor do texto" },
+  en: { label: "Book", option: "Booking button", hint: "Floating button at the bottom of the menu that opens bookings", colour: "Button colour", ink: "Text colour" },
 } as const;
 
 /** Floating button on the public menu: opens the booking form as a sheet over the menu, without leaving the page. */

@@ -180,10 +180,11 @@ function DesignWorkspace({ r, refresh }: { r: Row; refresh: () => void }) {
       if (event.key.toLowerCase() === "s") { event.preventDefault(); void save(true); }
     }; window.addEventListener("keydown", keydown); return () => window.removeEventListener("keydown", keydown);
   }, [history.current, baseline]);
-  async function publishMenu() {
-    if (busy || uploading || !(await save(true))) return;
+  /** Turning it on saves the design first; turning it off only takes the menu offline and keeps every change. */
+  async function publishMenu(on: boolean) {
+    if (busy || uploading || (on && !(await save(true)))) return;
     setBusy(true);
-    try { const { error } = await supabase.from("restaurants").update({ published: true }).eq("id", r.id).select("id").single(); if (error) throw error; refresh(); toast.success(ec.published); }
+    try { const { error } = await supabase.from("restaurants").update({ published: on }).eq("id", r.id).select("id").single(); if (error) throw error; refresh(); toast.success(on ? ec.published : lang === "pt" ? "Menu não publicado" : "Menu not published"); }
     catch { toast.error(c.savedError); } finally { setBusy(false); }
   }
   return <div ref={workspaceRef} className="design-workspace creative-workspace">
@@ -203,7 +204,7 @@ function DesignWorkspace({ r, refresh }: { r: Row; refresh: () => void }) {
         <Button variant="ghost" size="icon" title={c.redo} aria-label={c.redo} disabled={!history.future.length || busy} onClick={redo}><Redo2 /></Button>
         <Button variant="ghost" size="icon" title={c.discard} aria-label={c.discard} disabled={!dirty || busy} onClick={() => { lastEdit.current = 0; setHistory((h) => recordDesign(h, baseline)); }}><RotateCcw /></Button>
         <Button size="sm" disabled={!dirty || busy || uploading} onClick={() => void save(true)}>{busy ? <Loader2 className="animate-spin" /> : <Check />}{saveError ? ec.retry : c.save}</Button>
-        <Button variant="outline" size="sm" className="creative-publish" disabled={busy || uploading} onClick={() => void publishMenu()}><Globe /><span>{r.published ? ec.published : ec.publish}</span></Button>
+        <span className="editor-fab-toggle creative-publish-switch" data-active={r.published === true}><Button variant="ghost" size="sm" role="switch" aria-checked={r.published === true} aria-label={ec.publish} disabled={busy || uploading} onClick={() => void publishMenu(!r.published)}><Globe /><span>{r.published ? ec.published : lang === "pt" ? "Não publicado" : "Not published"}</span><i aria-hidden="true" /></Button></span>
       </div>
     </header>
     {target === "reservas" ? <BookingDesignEditor f={f} onChange={change} onUpload={upload} uploading={uploading} editing={editing}><BookingPreview f={f} name={r.name} logoUrl={history.current.menu.logo_url} simple={r.booking_simple_mode === true} /></BookingDesignEditor> : isError ? <div className="grid min-h-96 place-content-center gap-3 text-center"><p className="text-sm text-muted-foreground">{c.loadError}</p><Button variant="ghost" onClick={() => void refetch()}>{c.retry}</Button></div> : isLoading ? <div className="grid min-h-96 place-items-center"><Loader2 className="animate-spin text-muted-foreground" aria-label={c.loading} /></div> : <MenuVisualEditor key={target} surface={target === "detail" ? "detail" : "menu"} f={f} onChange={change} editing={editing} onUpload={upload} uploading={uploading} mode={mode} content={actions}>{target === "detail" ? <DetailPreview f={f} r={r} lang={lang} data={catalog} selected={detailProduct} onSelect={setDetailProduct} /> : <LivePreview f={f} r={r} pt={lang === "pt"} data={catalog} />}</MenuVisualEditor>}

@@ -2166,6 +2166,8 @@ html.panel .creative-mode-switch { display: flex; gap: 2px; padding: 3px; backgr
 html.panel .creative-mode-switch button[aria-pressed="true"] { background: var(--background); box-shadow: var(--shadow-control); outline: none; }
 html.panel .creative-workspace button[aria-pressed="true"] { background: var(--muted); outline: none; }
 html.panel .creative-workspace .creative-publish { border-color: var(--border); }
+html.panel .design-toolbar .creative-publish-switch > button { width: auto; height: 29px; padding: 0 9px; gap: 6px; border-radius: inherit; font-size: 12px; font-weight: 500; white-space: nowrap; }
+html.panel .design-toolbar .creative-publish-switch svg { width: 15px; height: 15px; }
 html.panel .creative-editor { flex: 1; min-height: 0; height: auto; display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); overflow: hidden; }
 html.panel .creative-editor.has-inspector { grid-template-columns: minmax(0,1fr) 270px; }
 html.panel .creative-editor.has-layers { grid-template-columns: 196px minmax(0,1fr); }

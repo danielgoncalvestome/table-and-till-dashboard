@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ArrowDown, ArrowUp, GripVertical, Plus, Type, ImageIcon, SquareMousePointer, Megaphone, Clock, Contact, SeparatorHorizontal, CalendarDays } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical, Plus, Type, ImageIcon, SquareMousePointer, Megaphone, Clock, Contact, SeparatorHorizontal, CalendarDays, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { useEditorGroupCopy, useMenuAreaCopy, useMenuBlockCopy, useVisualDesignCopy } from "@/lib/i18n";
@@ -18,12 +18,15 @@ export function MenuSectionElements({ area, f, onChange, item, setItem, onAdd }:
   const title = (key: string) => key in c ? c[key as keyof typeof c] : styles[key]?.text || (styles[key]?.element ? b[styles[key]!.element!] : v.text);
   const chooseItem = (key: string) => setItem(item === key ? null : key);
   const move = (source: string, target: string) => onChange({ ...f, text_styles: reorderAreaItems(styles, area, source, target) });
+  /** Only elements the venue added can be deleted; the built-in ones are switched off in their settings. */
+  const remove = (key: string) => { const next = { ...styles }; delete next[key]; if (item === key) setItem(null); onChange({ ...f, text_styles: next }); };
   return <div className="editor-elements-body">
       <InspectorGroup title={g.elements}>
       <div className="editor-area-list">{items.map((key, index) => <div key={key} className="editor-area-row" data-active={item === key} draggable onDragStart={() => { drag.current = key; }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (drag.current) move(drag.current, key); drag.current = null; }}>
         <Button variant="ghost" aria-pressed={item === key} onClick={() => chooseItem(key)}><GripVertical /><span>{title(key)}</span></Button>
         <Button variant="ghost" size="icon" disabled={index === 0} aria-label={`${c.up}: ${title(key)}`} onClick={() => { const target = items[index - 1]; if (target) move(key, target); }}><ArrowUp /></Button>
         <Button variant="ghost" size="icon" disabled={index === items.length - 1} aria-label={`${c.down}: ${title(key)}`} onClick={() => { const target = items[index + 1]; if (target) move(key, target); }}><ArrowDown /></Button>
+        {key.startsWith("custom:") && <Button variant="ghost" size="icon" className="editor-area-remove" aria-label={`${c.remove}: ${title(key)}`} title={c.remove} onClick={() => remove(key)}><Trash2 /></Button>}
       </div>)}</div>
       <div className="editor-area-add"><Popover open={addOpen} onOpenChange={setAddOpen}>
         <PopoverTrigger asChild><Button variant="ghost"><Plus />{c.add}</Button></PopoverTrigger>

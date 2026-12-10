@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { FONTS } from "@/lib/menu";
 
 export type TextStyle = {
-  font?: string; color?: string; size?: number; upper?: boolean;
+  font?: string; color?: string; size?: number; upper?: boolean; lower?: boolean;
   text?: string; background?: string; weight?: number; italic?: boolean;
   align?: "left" | "center" | "right"; lineHeight?: number;
   x?: number; y?: number; width?: number; height?: number; radius?: number;
@@ -107,7 +107,8 @@ export function textStyle(styles: unknown, id: string): CSSProperties {
   if (f) out.fontFamily = f;
   if (s.color) out.color = s.color;
   if (s.size) out.fontSize = `${bounded(s.size, 8, 120)}px`;
-  if (s.upper !== undefined) out.textTransform = s.upper ? "uppercase" : "none";
+  if (s.lower) out.textTransform = "lowercase";
+  else if (s.upper !== undefined || s.lower !== undefined) out.textTransform = s.upper ? "uppercase" : "none";
   if (s.background) out.backgroundColor = s.background;
   if (s.weight) out.fontWeight = s.weight;
   if (s.italic !== undefined) out.fontStyle = s.italic ? "italic" : "normal";

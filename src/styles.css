@@ -3289,6 +3289,12 @@ html.panel .editor-anchor-cell[data-active="true"] { border-color: var(--ring); 
 html.panel .editor-anchor-cell button { width: 100%; height: 32px; padding: 7px; }
 html.panel .editor-anchor-cell i { display: block; width: 7px; height: 7px; background: currentColor; border-radius: 2px; }
 html.panel .editor-area-controls { display: flex; flex-direction: column; gap: 16px; }
+html.panel .editor-settings-group { border: 1px solid var(--border); border-radius: 12px; min-width: 0; padding: 12px; background: color-mix(in srgb,var(--foreground) 2%,transparent); }
+html.panel .editor-settings-group > h3 { margin: 0 0 12px; font-size: 12px; font-weight: 650; }
+html.panel .editor-settings-group > div { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+html.panel .editor-text-toolbar { display: flex; gap: 4px; flex-wrap: wrap; }
+html.panel .editor-text-toolbar button { width: 32px; height: 30px; border-radius: 7px; }
+html.panel .editor-text-toolbar button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--foreground); color: var(--foreground); }
 html.panel .editor-area-add { border: 1px dashed var(--border); border-radius: 10px; }
 html.panel .editor-area-add > button { width: 100%; justify-content: center; font-size: 12px; }
 html.panel .menu-section-header [data-menu-item], html.panel .menu-section-footer [data-menu-item] { touch-action: pan-y; }

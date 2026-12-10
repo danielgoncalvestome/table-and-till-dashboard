@@ -2,14 +2,14 @@ import { MenuSectionInspector } from "./MenuSectionInspector";
 import { MENU_AREAS, areaForItem, reorderAreaItems, type MenuArea } from "@/lib/menu-sections";
 import { MenuBlockInspector } from "./MenuBlockInspector";
 import { MenuProductsInspector } from "./MenuProductsInspector";
-import { Colour, FontPicker, Range } from "./EditorControls";
+import { Colour, FontPicker, Range, TextControls } from "./EditorControls";
 import { extraElements } from "./MenuExtraElements";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Rnd } from "react-rnd";
 import { TransformWrapper, TransformComponent, type ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
 import { BOOKING_FAB_COPY } from "./MenuBookingFab";
 import { MenuContentInspector, type EditorContentActions } from "./MenuContentInspector";
-import { AlignCenter, AlignLeft, AlignRight, Bold, CaseUpper, Check, ChevronDown, ChevronsDownUp, Eye, EyeOff, GripHorizontal, ImageIcon, Italic, LayoutTemplate, Loader2, Maximize2, Monitor, Move, Palette, Pencil, RotateCcw, Smartphone, Type, Upload, X, Grid2X2, Layers, PanelRightClose, PanelRightOpen, Minus, Plus, Scan, Hand, Copy, Trash2, Columns2, Columns3, List, Rows2, RectangleHorizontal, CalendarDays, Clock, Contact, Megaphone, SeparatorHorizontal, SquareMousePointer, LayoutGrid } from "lucide-react";
+import { Check, ChevronDown, ChevronsDownUp, Eye, EyeOff, GripHorizontal, ImageIcon, LayoutTemplate, Loader2, Maximize2, Monitor, Move, Palette, Pencil, RotateCcw, Smartphone, Type, Upload, X, Grid2X2, Layers, PanelRightClose, PanelRightOpen, Minus, Plus, Scan, Hand, Copy, Trash2, Columns2, Columns3, List, Rows2, RectangleHorizontal, CalendarDays, Clock, Contact, Megaphone, SeparatorHorizontal, SquareMousePointer, LayoutGrid } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FONTS, LAYOUT_LABEL, TEMPLATES, layoutOf } from "@/lib/menu";
@@ -407,10 +407,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
             <Range label={c.focalY} value={value.focalY ?? 50} max={100} unit="%" onChange={(focalY) => patch({ focalY })} />
           </> : <>
             {!['card', 'page', 'section', 'detail_page', 'detail_header', 'detail_info', 'detail_rating'].includes(base) && <>
-              <FontPicker value={value.font ?? f.font} onChange={(font) => patch({ font })} />
-              <Range label={c.size} value={value.size ?? (selected.node ? parseFloat(getComputedStyle(selected.node).fontSize) : 16)} min={8} max={120} unit="px" onChange={(size) => patch({ size })} />
-              <div className="flex justify-between gap-1">{[{ icon: Bold, name: c.bold, on: value.weight === 700, action: () => patch({ weight: value.weight === 700 ? 400 : 700 }) }, { icon: Italic, name: c.italic, on: value.italic === true, action: () => patch({ italic: !value.italic }) }, { icon: CaseUpper, name: c.upper, on: value.upper === true, action: () => patch({ upper: !value.upper }) }].map((b) => <Button key={b.name} variant="ghost" size="icon" aria-label={b.name} title={b.name} aria-pressed={b.on} onClick={b.action}><b.icon /></Button>)}<span className="mx-1 border-l" />{([["left", AlignLeft, c.left], ["center", AlignCenter, c.center], ["right", AlignRight, c.right]] as const).map(([align, Icon, label]) => <Button key={align} variant="ghost" size="icon" aria-label={label} title={label} aria-pressed={value.align === align} onClick={() => patch({ align })}><Icon /></Button>)}</div>
-              <Colour label={c.colour} value={value.color ?? f.primary_color} onChange={(color) => patch({ color })} />
+              <TextControls value={value} font={f.font} color={f.primary_color} size={selected.node ? parseFloat(getComputedStyle(selected.node).fontSize) : 16} onChange={patch} />
               <Range label={c.lineHeight} value={value.lineHeight ?? 1.3} min={0.9} max={2.5} step={0.1} onChange={(lineHeight) => patch({ lineHeight })} />
             </>}
             <Colour label={c.background} value={value.background ?? f.background_color} onChange={(background) => patch({ background })} clear={() => patch({ background: "" })} />

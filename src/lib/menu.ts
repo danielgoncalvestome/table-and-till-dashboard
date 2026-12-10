@@ -70,6 +70,12 @@ export const FONTS = [
   { id: "press-start", label: "Press Start 2P · Pixel", css: "'Press Start 2P', monospace" },
   { id: "rubik-glitch", label: "Rubik Glitch · Glitch", css: "'Rubik Glitch', sans-serif" },
   { id: "unifraktur", label: "UnifrakturCook · Gótica", css: "'UnifrakturCook', cursive" },
+  { id: "monoton", label: "Monoton · Art Déco", css: "'Monoton', sans-serif" },
+  { id: "fredericka", label: "Fredericka the Great · Gravura", css: "'Fredericka the Great', serif" },
+  { id: "wet-paint", label: "Rubik Wet Paint · Tinta", css: "'Rubik Wet Paint', sans-serif" },
+  { id: "rye", label: "Rye · Western", css: "'Rye', serif" },
+  { id: "megrim", label: "Megrim · Geométrica", css: "'Megrim', sans-serif" },
+  { id: "rampart", label: "Rampart One · Tridimensional", css: "'Rampart One', sans-serif" },
 ] as const;
 
 export const TEMPLATES = [

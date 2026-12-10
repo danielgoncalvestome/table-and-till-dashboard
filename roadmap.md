@@ -50,3 +50,8 @@
 - [x] Recuperar fundo subtil dos botões do painel ao passar o rato, sem mudar o estado em repouso
 
 - [ ] Confirmar gravação e restauro no espaço real — depende de sessão na pré-visualização; apresentação verificada com dados demonstrativos sem escrever no espaço
+
+## Ajustes agrupados do editor
+- [x] Agrupar Texto, Disposição, Imagens e Botões; formatação de texto nos essenciais
+- [x] Acrescentar mais fontes visualmente distintas
+- [x] Verificar os controlos e a aplicação na pré-visualização

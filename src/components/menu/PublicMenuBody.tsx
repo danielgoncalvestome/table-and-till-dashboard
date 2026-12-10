@@ -8,7 +8,7 @@ import { DAY_NAMES, formatHoursEntry } from "@/lib/venue-hours";
 import { mediaStyle, mediaUrl, menuText, textStyle } from "@/lib/text-styles";
 import { MenuLanguageSwitch, MenuContacts } from "./MenuPublicControls";
 import { MenuBrandMedia } from "./MenuBrandMedia";
-import { MenuExtraElements } from "./MenuExtraElements";
+import { MenuHeader, MenuFooter } from "./MenuSections";
 import logoDark from "@/assets/crumb-mark.png.asset.json";
 import logoLight from "@/assets/crumb-mark-light.png.asset.json";
 
@@ -66,25 +66,11 @@ export function PublicMenuBody(p: {
   const { r, lang, u } = p;
   return (
     <MenuCanvas styles={r.text_styles}><div data-menu-edit="page" style={textStyle(r.text_styles, "page")}>
-      <MenuExtraElements r={r} lang={lang} placement="top" />
       <MenuBrandMedia r={r} height={p.heroH} />
-      <header>
-        <div className="mx-auto max-w-4xl px-5 pt-5">
-          <div className={`flex items-start gap-4 ${r.logo_url ? "justify-end" : "justify-between"}`}>
-            {!r.logo_url && <MenuElement key={"name"} id={"name"} styles={r.text_styles}><h1 className="text-3xl @3xl:text-4xl" data-menu-edit={"name"} style={{ fontFamily: "var(--m-font)", ...textStyle(r.text_styles, "name") }}>{menuText(r.text_styles, "name", r.name)}</h1></MenuElement>}
-            <MenuLanguageSwitch r={r} lang={lang} onChange={p.changeLang} />
-          </div>
-          {r.description && <MenuElement key={"intro"} id={"intro"} styles={r.text_styles}><p data-menu-edit="intro" className="mt-3 max-w-2xl text-sm opacity-80" style={textStyle(r.text_styles, "intro")}>{menuText(r.text_styles, "intro", tr(r.description, r.description_i18n, lang))}</p></MenuElement>}
-          {p.searchOpen && (
-            <div className="mt-3 flex items-center gap-2 border-b border-[var(--m-primary)]/30 pb-2">
-              <input autoFocus value={p.q} onChange={(e) => p.setQ(e.target.value)} placeholder={u.search} className="flex-1 bg-transparent text-sm outline-none placeholder:opacity-50" />
-              {p.q && <button onClick={() => p.setQ("")} aria-label="Clear"><X className="h-4 w-4" /></button>}
-            </div>
-          )}
-        </div>
-      </header>
-
-      {p.menus.length > 1 && (
+      <MenuHeader r={r} lang={lang} items={{
+        name: <>{!r.logo_url && <MenuElement id="name" styles={r.text_styles}><h1 data-menu-edit="name" className="text-3xl" style={{ fontFamily: "var(--m-font)", ...textStyle(r.text_styles, "name") }}>{menuText(r.text_styles, "name", r.name)}</h1></MenuElement>}{r.description && <MenuElement id="intro" styles={r.text_styles}><p data-menu-edit="intro" className="mt-3 text-sm opacity-80" style={textStyle(r.text_styles, "intro")}>{menuText(r.text_styles, "intro", tr(r.description, r.description_i18n, lang))}</p></MenuElement>}</>,
+        languages: <MenuLanguageSwitch r={r} lang={lang} onChange={p.changeLang} />,
+        menus: <>{p.menus.length > 1 && (
         <div className="mx-auto mt-5 flex max-w-4xl gap-2 overflow-x-auto px-5">
           {p.menus.map((m) => (
             <MenuElement key={`menus:${m.id}`} id={`menus:${m.id}`} styles={r.text_styles}><button key={m.id} onClick={() => p.setMenuId(m.id)} className={`whitespace-nowrap rounded-full border px-3 py-1 text-xs ${p.activeMenu?.id === m.id ? "border-[var(--m-primary)] bg-[var(--m-primary)] text-[var(--m-bg)]" : "border-[var(--m-primary)]/30"}`} data-menu-edit={`menus:${m.id}`} style={textStyle(r.text_styles, `menus:${m.id}`)}>
@@ -92,19 +78,15 @@ export function PublicMenuBody(p: {
             </button></MenuElement>
           ))}
         </div>
-      )}
-
-      <nav style={{ top: 0 }} className="sticky z-10 mt-4 border-y border-[var(--m-primary)]/15 bg-[var(--m-bg)]">
-        <div className="mx-auto flex max-w-4xl items-center gap-2 px-3 py-2">
-          <MenuElement id="search" styles={r.text_styles}><button data-menu-edit="search" style={textStyle(r.text_styles, "search")} aria-label={u.search} onClick={() => p.setSearchOpen(!p.searchOpen)} className="grid h-8 w-8 shrink-0 place-items-center rounded-full"><Search className="h-4 w-4" /></button></MenuElement>
-          <div className="flex min-w-0 flex-1 gap-5 overflow-x-auto py-1 text-xs font-semibold uppercase tracking-wider">
+      )}</>,
+        nav: <div className="flex min-w-0 flex-1 gap-5 overflow-x-auto py-1 text-xs font-semibold uppercase tracking-wider">
             {p.cats.filter((c) => menuText(r.text_styles, `category:${c.id}`, tr(c.name, c.name_i18n, lang)).trim()).map((c) => (
               <MenuElement key={`nav:${c.id}`} id={`nav:${c.id}`} styles={r.text_styles}><a key={c.id} href={`#c-${c.id}`} onClick={() => p.onTrack("category_view", { category_id: c.id, lang })} className="whitespace-nowrap opacity-70 hover:opacity-100" data-menu-edit={`nav:${c.id}`} style={textStyle(r.text_styles, `nav:${c.id}`)}>{menuText(r.text_styles, `nav:${c.id}`, menuText(r.text_styles, `category:${c.id}`, tr(c.name, c.name_i18n, lang)))}</a></MenuElement>
             ))}
-          </div>
-          <MenuContacts r={r} lang={lang} onTrack={(event) => p.onTrack(event)} />
-        </div>
-      </nav>
+          </div>,
+        search: <div className="flex items-center gap-2"><MenuElement id="search" styles={r.text_styles}><button data-menu-edit="search" style={textStyle(r.text_styles, "search")} aria-label={u.search} onClick={() => p.setSearchOpen(!p.searchOpen)} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg"><Search className="h-4 w-4" /></button></MenuElement>{p.searchOpen && <input autoFocus value={p.q} onChange={(e) => p.setQ(e.target.value)} placeholder={u.search} className="min-w-0 flex-1 border-b bg-transparent text-sm outline-none" />}{p.q && <button onClick={() => p.setQ("")} aria-label="Clear"><X size={16} /></button>}</div>,
+        contacts: <MenuContacts r={r} lang={lang} onTrack={(event) => p.onTrack(event)} />,
+      }} />
 
       <main className="mx-auto max-w-4xl px-5 pb-16">
         {!p.ql && p.featured.length > 0 && (
@@ -126,7 +108,7 @@ export function PublicMenuBody(p: {
           return (
             <section key={c.id} id={`c-${c.id}`} data-menu-edit={`section:${c.id}`} style={textStyle(r.text_styles, `section:${c.id}`)} className="scroll-mt-14 pt-8">
               {menuText(r.text_styles, `category:${c.id}`, tr(c.name, c.name_i18n, lang)).trim() && <MenuElement key={`category:${c.id}`} id={`category:${c.id}`} styles={r.text_styles}><h2 className="text-2xl" data-menu-edit={`category:${c.id}`} style={{ fontFamily: "var(--m-font)", ...textStyle(r.text_styles, `category:${c.id}`) }}>{menuText(r.text_styles, `category:${c.id}`, tr(c.name, c.name_i18n, lang))}</h2></MenuElement>}
-              <div data-menu-products className="mt-4 grid grid-cols-2 gap-x-5 gap-y-8">
+              <div data-menu-products data-menu-section="products" data-section-label={p.lang === "pt" ? "Produtos" : "Items"} className="mt-4 grid grid-cols-2 gap-x-5 gap-y-8">
                 {list.map((d) => {
                   const rt = p.ratingOf(d.id);
                   return (
@@ -158,22 +140,8 @@ export function PublicMenuBody(p: {
         })}
         {p.ql && p.cats.every((c) => p.dishesOf(c.id).length === 0) && <p className="pt-10 text-center text-sm opacity-60">{u.none}</p>}
 
-        {(p.hoursEntries.length || p.holiday || r.opening_hours || r.phone || r.email || r.address) && (
-          <MenuElement id="footer" styles={r.text_styles}><footer data-menu-edit="footer" style={textStyle(r.text_styles, "footer")} className="mt-16 border-t border-[var(--m-primary)]/15 pt-6 text-sm opacity-80">
-            {r.address && <p className="mb-1 flex items-center gap-2"><MapPin className="h-4 w-4" />{r.address}</p>}
-            {p.hoursEntries.length ? p.hoursEntries.map((e, i) => <p key={i} className="flex items-center gap-2"><Clock className="h-4 w-4" />{formatHoursEntry(e, DAY_NAMES[lang])}</p>) : r.opening_hours && <p className="flex items-center gap-2"><Clock className="h-4 w-4" />{r.opening_hours}</p>}
-            {p.holiday && p.holiday.mode !== "normal" && <p className="flex items-center gap-2"><Clock className="h-4 w-4" />{lang === "en" ? "Public holidays" : "Feriados"}: {p.holiday.mode === "closed" ? (lang === "en" ? "Closed" : "Fechado") : `${p.holiday.open}–${p.holiday.close}`}</p>}
-            {r.phone && <p className="mt-1">{r.phone}</p>}
-            {r.email && <p className="mt-1">{r.email}</p>}
-            <img
-              src={isDarkColor(r.background_color) ? logoLight.url : logoDark.url}
-              alt="Crumb"
-              className="mt-6 h-4 w-auto opacity-60"
-            />
-          </footer></MenuElement>
-        )}
       </main>
-      <MenuExtraElements r={r} lang={lang} placement="bottom" />
+      <MenuFooter r={r} lang={lang} />
     </div></MenuCanvas>
   );
 }

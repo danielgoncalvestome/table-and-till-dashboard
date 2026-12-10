@@ -13,6 +13,7 @@ export type TextStyle = {
   gap?: number; borderWidth?: number; borderColor?: string; aspect?: "square" | "landscape" | "photo" | "wide" | "portrait" | "auto";
   /** Products block only: one size for every product (percent) and the colour of its add buttons. */
   scale?: number; addColor?: string;
+  section?: "header" | "footer"; sticky?: boolean; anchor?: import("./menu-sections").LogoPosition;
   element?: "text" | "image" | "button" | "notice" | "hours" | "contacts" | "divider" | "booking";
   href?: string; order?: number; placement?: "top" | "bottom"; icon?: "arrow" | "phone" | "instagram" | "calendar";
 };
@@ -45,7 +46,11 @@ export function resolvedStyle(styles: unknown, id: string): TextStyle {
   const all = (styles ?? {}) as TextStyles;
   const base = all[id.split(":")[0] ?? ""];
   const merged = { ...base, ...all[id] };
-  if (!isProductPart(id)) return merged;
+  if (!isProductPart(id)) {
+    if (id.startsWith("detail_") || id.startsWith("bk_")) return merged;
+    const { x: _x, y: _y, ...guided } = merged;
+    return guided;
+  }
   // Products stay on the block's grid: a position or size saved on one of them never applies.
   const { x: _x, y: _y, width: _width, height: _height, aspect: _aspect, size: _size, ...rest } = merged;
   return base?.size ? { ...rest, size: base.size } : rest;
@@ -109,7 +114,7 @@ export function textStyle(styles: unknown, id: string): CSSProperties {
   if (s.align) out.textAlign = s.align;
   if (s.lineHeight) out.lineHeight = bounded(s.lineHeight, 0.9, 2.5);
   if (s.x || s.y) { out.transform = `translate(var(--menu-safe-x, ${menuOffset(s.x)}px), ${menuOffset(s.y)}px)`; out.position = "relative"; out.zIndex = 2; }
-  if (s.width !== undefined) { out.width = `${bounded(s.width, 10, 100)}%`; out.maxWidth = "100%"; out.display = "inline-block"; }
+  if (s.width !== undefined && !["name", "languages", "menus", "nav", "search", "contacts", "footer_info", "footer_hours", "footer_contacts", "footer_brand"].includes(id.split(":")[0] ?? "")) { out.width = `${bounded(s.width, 10, 100)}%`; out.maxWidth = "100%"; out.display = "inline-block"; }
   if (s.radius !== undefined) out.borderRadius = bounded(s.radius, 0, 80);
   if (s.height !== undefined && ["section", "card"].includes(id.split(":")[0] ?? "")) out.minHeight = bounded(s.height, 24, 700);
   if (s.borderWidth !== undefined) { out.borderWidth = bounded(s.borderWidth, 0, 8); out.borderStyle = "solid"; out.borderColor = s.borderColor ?? "currentColor"; }

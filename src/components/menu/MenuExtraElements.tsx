@@ -4,6 +4,7 @@ import { useMenuBlockCopy } from "@/lib/i18n";
 import { mediaStyle, textStyle, type TextStyles, type TextStyle } from "@/lib/text-styles";
 import { DAY_NAMES, formatHoursEntry, normalizeHoursEntries } from "@/lib/venue-hours";
 import type { Lang } from "@/lib/i18n";
+import { areaForItem } from "@/lib/menu-sections";
 import { MenuElement } from "./MenuElement";
 
 export function safeMenuHref(value?: string): string | undefined {
@@ -15,9 +16,9 @@ export function safeMenuHref(value?: string): string | undefined {
 export function extraElements(styles: unknown) {
   return Object.entries((styles ?? {}) as TextStyles).filter((entry): entry is [string, TextStyle] => entry[0].startsWith("custom:") && !!entry[1]?.element).sort((a, b) => (a[1].order ?? 0) - (b[1].order ?? 0));
 }
-export function MenuExtraElements({ r, lang, placement }: { r: any; lang: Lang; placement: "top" | "bottom" }) {
+export function MenuExtraElements({ r, lang, placement, only }: { r: any; lang: Lang; placement: "top" | "bottom"; only?: string }) {
   const c = useMenuBlockCopy();
-  const blocks = extraElements(r.text_styles).filter(([, style]) => (style.placement ?? "bottom") === placement);
+  const blocks = extraElements(r.text_styles).filter(([id]) => (areaForItem(id, r.text_styles ?? {}) === (placement === "top" ? "header" : "footer")) && (!only || id === only));
   if (!blocks.length) return null;
   return <div className="menu-extra-elements">{blocks.map(([id, s]) => {
     const Icon = s.icon === "phone" ? Phone : s.icon === "instagram" ? Instagram : s.icon === "calendar" ? CalendarDays : ArrowUpRight;

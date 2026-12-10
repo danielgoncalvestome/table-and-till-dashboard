@@ -39,3 +39,14 @@
 - [x] Painel: widget "Resumo do menu" que junta as estatísticas rápidas, interativo
 - [x] Painel: ajustar todos os widgets ao espaço disponível, sem conteúdo cortado nem scroll interno; listas compridas com setas
 - [x] Homepage: fixar os três cartões «Mudou um preço?», «Acabou o polvo?» e «Novo menu de jantar?» sempre abertos
+
+## Editor por secções
+- [x] Dividir seleção e painel direito em Capa, Cabeçalho, Produtos e Rodapé
+- [x] Capa só com imagem/logótipo: altura, tamanho, posições e fixação opcional
+- [x] Cabeçalho com chamadas rápidas e elementos reordenáveis; Rodapé com elementos contextuais
+- [x] Bloquear edição direta dos produtos e manter opções rápidas/Avançado
+- [x] Verificar seleção, controlos, ordem e comportamento no menu público
+
+- [x] Recuperar fundo subtil dos botões do painel ao passar o rato, sem mudar o estado em repouso
+
+- [ ] Confirmar gravação e restauro no espaço real — depende de sessão na pré-visualização; apresentação verificada com dados demonstrativos sem escrever no espaço

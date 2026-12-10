@@ -1668,8 +1668,8 @@ html.panel.dark .venue-onboarding { --venue-action: oklch(0.96 0.006 255); --ven
 .week-hours-times { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 @media (prefers-reduced-motion: reduce) { .week-hours > summary .venue-chevron { transition: none; } }
 
-/* Buttons are unfilled in every shell and state. Native binary controls retain
-   their own indicators; filling a selection requires explicit opt-in. */
+/* Panel buttons stay unfilled at rest; interaction gets a subtle neutral tint.
+   Native binary controls retain their own indicators. */
 html.panel :where(button, [data-ui="button"], [role="button"]):where(:not([role="switch"]):not([role="checkbox"]):not([role="radio"])):not(.menu-preview-box *),
 html.panel :where(button, [data-ui="button"], [role="button"]):where(:not([role="switch"]):not([role="checkbox"]):not([role="radio"])):not(.menu-preview-box *):where(:hover, :active, :focus-visible) {
   background: transparent !important;
@@ -3241,3 +3241,78 @@ html, body { max-width: 100%; overflow-x: clip; overscroll-behavior-x: none; }
 .home-switch > button:hover { color: var(--foreground); }
 .home-switch > button[aria-selected="true"] { color: var(--primary-foreground); }
 @media (prefers-reduced-motion: reduce) { .home-switch-thumb { transition: none; } }
+
+/* Menu sections: shared by the public menu and its guided editor. */
+.menu-section { position: relative; min-width: 0; max-width: 100%; }
+.menu-section-items { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.menu-section-item { min-width: 0; max-width: 100%; }
+.menu-section-item:has([hidden]), .menu-section-item:empty, .menu-section-item:has(> div:empty) { display: none; }
+.menu-section-header .menu-section-items { gap: 10px; }
+.menu-section-header [data-menu-item="languages"] { align-self: flex-end; width: auto !important; }
+.menu-section-header [data-menu-item="contacts"] [data-menu-edit="contacts"] { flex-wrap: wrap; justify-content: inherit; }
+.menu-section-header [data-menu-item="nav"] > div { margin: 0; padding-inline: 0; }
+.menu-section-header [data-menu-item="menus"] > div { margin: 0; padding-inline: 0; }
+.menu-section-header [data-menu-item="nav"] [data-menu-edit^="nav:"] { max-width: 100%; }
+.menu-section-item .menu-extra-elements { padding: 0; margin: 0; display: block; }
+.menu-section-item .menu-extra-block { width: 100% !important; }
+.menu-section-cover { width: 100%; }
+.menu-cover-pinned { position: sticky; top: 0; z-index: 20; }
+.menu-cover-media { position: relative; width: 100%; overflow: hidden; }
+.menu-cover-photo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.menu-logo-slot { position: absolute; inset: 12px; display: flex; align-items: center; justify-content: center; }
+.menu-cover-logo { display: block; min-width: 0; max-width: 100%; }
+.menu-logo-slot[data-anchor^="top"] { align-items: flex-start; }
+.menu-logo-slot[data-anchor^="bottom"] { align-items: flex-end; }
+.menu-logo-slot[data-anchor$="left"] { justify-content: flex-start; }
+.menu-logo-slot[data-anchor$="right"] { justify-content: flex-end; }
+html.panel .creative-editor.is-editing[data-mode="design"][data-surface="menu"] .menu-preview-box [data-menu-edit]:hover { outline: none; }
+html.panel .creative-editor.is-editing[data-mode="design"][data-surface="menu"] .menu-section:hover,
+html.panel .creative-editor.is-editing[data-mode="design"][data-surface="menu"] [data-menu-products]:hover { outline: 1px dashed var(--ring); outline-offset: -2px; cursor: pointer; }
+html.panel .creative-editor.is-editing[data-mode="design"][data-surface="menu"] .menu-section:hover::before,
+html.panel .creative-editor.is-editing[data-mode="design"][data-surface="menu"] [data-menu-section][data-active="true"]::before { content: attr(data-section-label); position: absolute; top: 3px; left: 3px; z-index: 25; border-radius: 6px; padding: 3px 7px; font: 500 11px/1.4 system-ui; color: var(--foreground); background: var(--background); box-shadow: var(--shadow-card); pointer-events: none; }
+html.panel .creative-editor.is-editing[data-mode="design"][data-surface="menu"] [data-menu-section][data-active="true"] { outline: 2px solid var(--ring); outline-offset: -2px; }
+html.panel .editor-area-tabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 3px; padding: 8px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+html.panel .editor-area-tab { border: 1px solid transparent; border-radius: 9px; min-width: 0; }
+html.panel .editor-area-tab[data-active="true"] { border-color: var(--ring); background: var(--muted); }
+html.panel .editor-area-tab button { width: 100%; height: 48px; display: flex; flex-direction: column; gap: 3px; font-size: 9px; padding: 4px 0; }
+html.panel .editor-area-tab svg { width: 15px; height: 15px; }
+html.panel .editor-area-list { display: flex; flex-direction: column; gap: 6px; }
+html.panel .editor-area-row { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 10px; min-width: 0; }
+html.panel .editor-area-row[data-active="true"] { border-color: var(--ring); background: var(--muted); }
+html.panel .editor-area-row > button:first-child { justify-content: flex-start; flex: 1; min-width: 0; height: 37px; font-size: 11px; gap: 7px; }
+html.panel .editor-area-row > button:first-child span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.panel .editor-area-row > button:not(:first-child) { height: 28px; width: 24px; padding: 0; flex-shrink: 0; }
+html.panel .editor-area-row svg { width: 12px; height: 12px; }
+html.panel .editor-anchor-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 8px; }
+html.panel .editor-anchor-cell { border: 1px solid var(--border); border-radius: 8px; display: flex; }
+html.panel .editor-anchor-cell[data-active="true"] { border-color: var(--ring); background: var(--muted); }
+html.panel .editor-anchor-cell button { width: 100%; height: 32px; padding: 7px; }
+html.panel .editor-anchor-cell i { display: block; width: 7px; height: 7px; background: currentColor; border-radius: 2px; }
+html.panel .editor-area-controls { display: flex; flex-direction: column; gap: 16px; }
+html.panel .editor-area-add { border: 1px dashed var(--border); border-radius: 10px; }
+html.panel .editor-area-add > button { width: 100%; justify-content: center; font-size: 12px; }
+html.panel .menu-section-header [data-menu-item], html.panel .menu-section-footer [data-menu-item] { touch-action: pan-y; }
+html.panel .creative-editor[data-mode="design"] .menu-section-items [data-menu-item][draggable="true"] { cursor: grab; }
+@media(prefers-reduced-motion:no-preference) { html.panel .editor-area-controls { animation: menu-reveal 140ms ease-out; } }
+
+.menu-cover-empty { display: none; }
+html.panel .creative-editor.is-editing .menu-cover-empty { display: block; }
+html.panel .creative-editor.is-editing .menu-cover-empty .menu-cover-media { background: color-mix(in srgb,var(--m-primary) 5%,var(--m-bg)); }
+.menu-section-header [data-menu-item="contacts"]:has([data-menu-edit="contacts"]:empty) { display: none; }
+.menu-section-header [data-menu-item="languages"] { width: fit-content !important; }
+.menu-section-header [data-menu-item="languages"]:has([style*="text-align: left"]) { align-self: flex-start; }
+.menu-section-header [data-menu-item="contacts"] [data-menu-edit="contacts"] { justify-content: inherit; }
+.menu-section-item[style*="flex-end"] [data-menu-edit="contacts"] { justify-content: flex-end; }
+.menu-section-item[style*="align-self: center"] [data-menu-edit="contacts"] { justify-content: center; }
+
+html.panel .editor-area-controls .editor-image-preview { height: 76px; min-height: 0; }
+html.panel .editor-area-controls .editor-image-preview img { height: 100%; width: 100%; object-fit: contain; }
+html.panel .editor-area-controls > .space-y-2 { display: grid; grid-template-columns: 74px minmax(0,1fr); gap: 6px; align-items: center; }
+html.panel .editor-area-controls > .space-y-2 > .editor-group-title { grid-column: 1/-1; }
+html.panel .editor-area-controls > .space-y-2 > .editor-image-preview { grid-row: span 2; }
+html.panel .editor-area-controls > .space-y-2 > button { font-size: 11px; }
+.menu-section-cover { padding: 0; }
+
+html.panel :where(button, [data-ui="button"], [role="button"]):where(:not([role="switch"]):not([role="checkbox"]):not([role="radio"]):not(:disabled)):not(.menu-preview-box *):where(:hover, :active, :focus-visible) {
+  background: color-mix(in srgb,var(--foreground) 7%,transparent) !important;
+}

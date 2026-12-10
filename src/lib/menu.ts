@@ -65,6 +65,11 @@ export const FONTS = [
   { id: "syne", label: "Syne", css: "'Syne', system-ui, sans-serif" },
   { id: "bagel", label: "Bagel Fat One", css: "'Bagel Fat One', 'Archivo', system-ui, sans-serif" },
   { id: "poppins", label: "Poppins", css: "'Poppins', system-ui, sans-serif" },
+  { id: "black-ops", label: "Black Ops One · Stencil", css: "'Black Ops One', sans-serif" },
+  { id: "bungee-shade", label: "Bungee Shade · Sombreada", css: "'Bungee Shade', sans-serif" },
+  { id: "press-start", label: "Press Start 2P · Pixel", css: "'Press Start 2P', monospace" },
+  { id: "rubik-glitch", label: "Rubik Glitch · Glitch", css: "'Rubik Glitch', sans-serif" },
+  { id: "unifraktur", label: "UnifrakturCook · Gótica", css: "'UnifrakturCook', cursive" },
 ] as const;
 
 export const TEMPLATES = [

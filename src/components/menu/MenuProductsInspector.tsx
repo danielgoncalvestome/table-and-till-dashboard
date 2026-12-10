@@ -23,6 +23,7 @@ export function MenuProductsInspector({ f, onChange, sizeOf }: { f: MenuDesign; 
   };
   return <div className="editor-products">
     <p className="editor-products-hint">{p.hint}</p>
+    <FontPicker value={of("dish").font ?? f.font} onChange={(font) => set("dish", { font })} />
     <div className="editor-layout-options"><span className="editor-group-title">{ec.layout}</span><div>
       <Button variant="ghost" aria-pressed={!page.productLayout} onClick={() => layout()}><Sparkles /><span>{ec.original}</span></Button>
       {LAYOUTS.map(([id, Icon]) => <Button key={id} variant="ghost" aria-pressed={page.productLayout === id} onClick={() => layout(id)}><Icon /><span>{ec[id]}</span></Button>)}
@@ -39,7 +40,6 @@ export function MenuProductsInspector({ f, onChange, sizeOf }: { f: MenuDesign; 
     <label className="editor-switch-row"><span>{p.prices}</span><Switch aria-label={p.prices} checked={!of("price").hidden} onCheckedChange={(on) => set("price", { hidden: !on })} /></label>
     <details className="editor-detail"><summary>{p.advanced}<ChevronDown size={13} /></summary><div className="space-y-4 pt-3">
       <span className="editor-group-title">{p.name}</span>
-      <FontPicker value={of("dish").font ?? f.font} onChange={(font) => set("dish", { font })} />
       <Range label={c.size} value={of("dish").size ?? sizeOf("dish")} min={8} max={40} unit="px" onChange={(size) => set("dish", { size })} />
       <Colour label={c.colour} value={of("dish").color || block.color || f.primary_color} onChange={(color) => set("dish", { color })} clear={() => set("dish", { color: "" })} />
       <span className="editor-group-title">{p.description}</span>

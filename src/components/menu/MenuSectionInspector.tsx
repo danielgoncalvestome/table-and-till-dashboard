@@ -65,6 +65,7 @@ export function MenuSectionInspector({ area, f, onChange, onUpload, uploading, o
       <div className="editor-area-add"><Button variant="ghost" onClick={onAdd}><Plus />{c.add}</Button></div>
       {item ? <>
         <span className="editor-group-title">{title(item)}</span>
+        <FontPicker value={value.font ?? styles[area]?.font ?? f.font} onChange={(font) => set(item, { font })} />
         <div className="editor-anchor-grid">{(["left", "center", "right"] as const).map((align) => <div key={align} className="editor-anchor-cell" data-active={(value.align ?? "left") === align}><Button variant="ghost" aria-label={`${c.position}: ${c[align]}`} aria-pressed={(value.align ?? "left") === align} onClick={() => set(item, { align })}>{c[align]}</Button></div>)}</div>
         <Range label={c.size} value={value.width ?? 100} min={20} max={100} unit="%" onChange={(width) => set(item, { width })} />
         <label className="editor-switch-row"><span>{c.show}</span><Switch aria-label={c.show} checked={!value.hidden} onCheckedChange={(on) => set(item, { hidden: !on })} /></label>
@@ -73,7 +74,6 @@ export function MenuSectionInspector({ area, f, onChange, onUpload, uploading, o
         {custom && value.element === "button" && <label className="editor-field"><span>{c.href}</span><input aria-label={c.href} value={value.href ?? ""} aria-invalid={!!value.href && !safeMenuHref(value.href)} onChange={(e) => set(item, { href: e.target.value })} />{!!value.href && !safeMenuHref(value.href) && <small className="text-destructive">{b.invalidLink}</small>}</label>}
         <Colour label={c.ink} value={value.color || f.primary_color} onChange={(color) => set(item, { color })} />
         <details className="editor-detail"><summary>{c.advanced}<ChevronDown size={13} /></summary><div className="space-y-4 pt-3">
-          <FontPicker value={value.font ?? f.font} onChange={(font) => set(item, { font })} />
           <Range label={v.size} value={value.size ?? 14} min={9} max={48} unit="px" onChange={(size) => set(item, { size })} />
           <Colour label={c.background} value={value.background || f.background_color} onChange={(background) => set(item, { background })} clear={() => set(item, { background: "" })} />
           <Range label={v.spacing} value={value.spacing ?? 0} max={40} unit="px" onChange={(spacing) => set(item, { spacing })} />
@@ -83,6 +83,7 @@ export function MenuSectionInspector({ area, f, onChange, onUpload, uploading, o
         </div></details>
         {custom && <div className="flex gap-2"><Button variant="ghost" size="sm" onClick={() => { const key = `custom:${crypto.randomUUID()}`; onChange({ ...f, text_styles: { ...styles, [key]: { ...value, order: (value.order ?? 100) + .5 } } }); setItem(key); }}><Copy />{c.duplicate}</Button><Button variant="ghost" size="sm" onClick={() => { const next = { ...styles }; delete next[item]; onChange({ ...f, text_styles: next }); setItem(null); }}><Trash2 />{c.delete}</Button></div>}
       </> : <>
+        <FontPicker value={styles[area]?.font ?? f.font} onChange={(font) => set(area, { font })} />
         <Colour label={c.ink} value={styles[area]?.color || f.primary_color} onChange={(color) => set(area, { color })} />
         <Colour label={c.background} value={styles[area]?.background || f.background_color} onChange={(background) => set(area, { background })} clear={() => set(area, { background: "" })} />
         <p className="editor-products-hint">{c.empty}</p>

@@ -49,9 +49,10 @@ export type FabPosition = typeof FAB_POSITIONS[number];
 export const FAB_ICONS = ["calendar", "calendar-check", "clock", "utensils", "bell", "bag", "cart", "basket", "receipt", "star", "heart", "phone"] as const;
 export type FabIcon = typeof FAB_ICONS[number];
 export type FabContent = "both" | "icon" | "text";
-const FAB_DEFAULTS: Record<FabId, { position: FabPosition; icon: FabIcon }> = {
-  booking_fab: { position: "bottom-center", icon: "calendar" },
-  cart_fab: { position: "bottom-right", icon: "bag" },
+/** The look every menu starts with: «Reservar» as text in the centre, the cart as a bag icon on the right. Colours and font come from the palette. */
+const FAB_DEFAULTS: Record<FabId, { position: FabPosition; icon: FabIcon; content: FabContent }> = {
+  booking_fab: { position: "bottom-center", icon: "calendar", content: "text" },
+  cart_fab: { position: "bottom-right", icon: "bag", content: "icon" },
 };
 /** What a floating button shows and where it sits; anything the venue did not choose keeps the default. */
 export function fabSettings(styles: unknown, id: FabId): { position: FabPosition; icon: FabIcon; content: FabContent; text: string } {
@@ -60,7 +61,7 @@ export function fabSettings(styles: unknown, id: FabId): { position: FabPosition
   return {
     position: (FAB_POSITIONS as readonly string[]).includes(s?.fabPosition ?? "") ? s!.fabPosition as FabPosition : d.position,
     icon: (FAB_ICONS as readonly string[]).includes(s?.fabIcon ?? "") ? s!.fabIcon as FabIcon : d.icon,
-    content: s?.fabContent === "icon" || s?.fabContent === "text" ? s.fabContent : "both",
+    content: s?.fabContent === "icon" || s?.fabContent === "text" || s?.fabContent === "both" ? s.fabContent : d.content,
     text: (s?.text ?? "").trim().slice(0, 40),
   };
 }

@@ -37,6 +37,12 @@ describe("floating buttons placement", () => {
     const { fabSettings } = await import("@/lib/menu-design");
     const styles = { booking_fab: { element: "booking", fabIcon: "bell", text: "Marcar", fabContent: "text" }, cart_fab: { fabIcon: "nope" } };
     expect(fabSettings(styles, "booking_fab")).toEqual({ position: "bottom-center", icon: "bell", content: "text", text: "Marcar" });
-    expect(fabSettings(styles, "cart_fab")).toEqual({ position: "bottom-right", icon: "bag", content: "both", text: "" });
+    expect(fabSettings(styles, "cart_fab")).toEqual({ position: "bottom-right", icon: "bag", content: "icon", text: "" });
+  });
+  it("starts every menu with a text-only booking button and an icon-only cart, until the venue chooses otherwise", async () => {
+    const { fabSettings } = await import("@/lib/menu-design");
+    expect(fabSettings({}, "booking_fab")).toEqual({ position: "bottom-center", icon: "calendar", content: "text", text: "" });
+    expect(fabSettings({}, "cart_fab")).toEqual({ position: "bottom-right", icon: "bag", content: "icon", text: "" });
+    expect(fabSettings({ cart_fab: { fabContent: "both" } }, "cart_fab").content).toBe("both");
   });
 });

@@ -12,7 +12,8 @@ import { PublicMenuBody, UI } from "@/components/menu/PublicMenuBody";
 import { DishDialog } from "@/components/dash/DishDialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import type { EditorContentActions } from "@/components/menu/MenuContentInspector";
-import { MenuBookingFabPreview } from "@/components/menu/MenuBookingFab";
+import { BOOKING_FAB_COPY } from "@/components/menu/MenuBookingFab";
+import { FAB_COPY, FabDock, FabPill } from "@/components/menu/MenuFabs";
 import { MenuVisualEditor } from "@/components/menu/MenuVisualEditor";
 import { BookingAppearance, BookingFirstStep } from "@/components/menu/BookingAppearance";
 import { BookingDesignEditor } from "@/components/menu/BookingDesignEditor";
@@ -242,9 +243,13 @@ function LivePreview({ f, r, pt, data }: { f: F; r: Row; pt: boolean; data?: Pre
   const add = (dish: Row) => { if (dish.available) setQuantities((p) => ({ ...p, [dish.id]: (p[dish.id] ?? 0) + 1 })); };
   const remove = (dish: Row) => setQuantities((p) => ({ ...p, [dish.id]: Math.max(0, (p[dish.id] ?? 0) - 1) }));
   if (open) return <DishDetail key={open.id} dish={open} data={{ r: rr, dishes: src.dishes, ratings: src.ratings, recs: [] }} lang={lang} onClose={() => setOpen(null)} onOpen={setOpen} onRated={() => {}} preview />;
-  const fab = bookingFabOn(f.text_styles) ? <MenuBookingFabPreview lang={lang} styles={f.text_styles} /> : null;
+  const fabs = (edge: "top" | "bottom") => <FabDock preview edge={edge} styles={f.text_styles} items={{
+    booking_fab: bookingFabOn(f.text_styles) ? <FabPill id="booking_fab" styles={f.text_styles} label={BOOKING_FAB_COPY[lang].label} /> : null,
+    cart_fab: <FabPill id="cart_fab" styles={f.text_styles} label={FAB_COPY[lang].cartLabel} />,
+  }} />;
   if (layout === "classic") {
     return (<>
+      {fabs("top")}
       <PublicMenuBody
         r={rr} lang={lang} u={u}
         menus={src.menus} activeMenu={activeMenu} setMenuId={setMenuId}
@@ -256,17 +261,18 @@ function LivePreview({ f, r, pt, data }: { f: F; r: Row; pt: boolean; data?: Pre
         hoursEntries={normalizeHoursEntries(rr.hours)} holiday={rr.holiday_hours != null ? normalizeHolidayHours(rr.holiday_hours) : null}
         heroH={140} changeLang={() => {}} onTrack={() => {}}
       />
-      {fab}
+      {fabs("bottom")}
     </>);
   }
   return (<>
+    {fabs("top")}
     <MenuLayoutView
       layout={layout as Exclude<MenuLayout, "classic">}
       r={rr} lang={lang} cats={cats} featured={featured} dishesOf={dishesOf}
       q={q} setQ={setQ} qtyOf={qtyOf} add={add} remove={remove} open={setOpen} ratingOf={ratingOf}
       langSwitch={<MenuLanguageSwitch r={rr} lang={lang} onChange={() => {}} />} contacts={<MenuContacts r={rr} lang={lang} />} menuTabs={<MenuTabs r={rr} menus={src.menus} lang={lang} activeId={activeMenu?.id} onChange={setMenuId} />} u={u}
     />
-    {fab}
+    {fabs("bottom")}
   </>);
 }
 

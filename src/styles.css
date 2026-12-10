@@ -3052,28 +3052,41 @@ html.panel .support-field textarea, .support-field textarea {
 .support-attachment > button { display: grid; width: 24px; height: 24px; flex-shrink: 0; place-items: center; border-radius: 9999px; }
 
 /* Floating booking button on the digital menu, and the booking form opened as a sheet over it. */
-.menu-booking-fab { position: fixed; left: 0; right: 0; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 40; display: flex; justify-content: center; padding: 0 20px; pointer-events: none; animation: menu-booking-fab-in .5s cubic-bezier(.22, 1, .36, 1) .15s both; }
-/* Design preview: pinned to the bottom of the phone frame while the menu scrolls behind it (top pushes it down on short menus, bottom holds it on long ones). */
-.menu-booking-fab[data-preview="true"] { position: sticky; top: calc(100% - 82px); bottom: 0; height: 82px; padding: 0 20px 20px; align-items: flex-end; animation: none; }
-.visual-editor[data-fab-selected="true"] .menu-booking-fab-pill { outline: 2px solid var(--ring); outline-offset: 3px; }
-.public-menu:has(.public-order-trigger) .menu-booking-fab { justify-content: flex-start; }
-.public-menu:has(.menu-booking-fab:not([data-preview="true"])) { padding-bottom: 84px; }
-.menu-booking-fab-pill { pointer-events: auto; display: inline-flex; max-width: 100%; border-radius: 9999px; background: var(--fab-bg, var(--m-primary)); color: var(--fab-ink, var(--m-bg)); box-shadow: none; transition: transform .2s ease; }
-.menu-booking-fab-pill:hover { transform: translateY(-2px); }
-.menu-booking-fab-pill:active { transform: scale(.97); }
-.menu-booking-fab-pill > button { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 22px; border: 0; border-radius: inherit; background: transparent; color: inherit; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.menu-fab-bar { position: fixed; left: 0; right: 0; z-index: 40; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 0 20px; pointer-events: none; animation: menu-booking-fab-in .5s cubic-bezier(.22, 1, .36, 1) .15s both; }
+.menu-fab-bar[data-edge="bottom"] { bottom: max(20px, env(safe-area-inset-bottom)); }
+.menu-fab-bar[data-edge="top"] { top: max(20px, env(safe-area-inset-top)); }
+/* Buttons sharing a place sit side by side with a gap; a full row grows its side instead of overlapping. */
+.menu-fab-bar > div { display: flex; align-items: center; gap: 10px; }
+.menu-fab-bar > [data-side="center"] { justify-content: center; }
+.menu-fab-bar > [data-side="right"] { justify-content: flex-end; }
+.menu-fab-bar[data-preview="true"] { position: sticky; animation: none; }
+.menu-fab-bar[data-preview="true"][data-edge="bottom"] { top: calc(100% - 82px); bottom: 0; height: 82px; padding-bottom: 20px; align-items: end; }
+.menu-fab-bar[data-preview="true"][data-edge="top"] { top: 0; height: 0; align-items: start; }
+.menu-fab-bar[data-preview="true"][data-edge="top"] > div { transform: translateY(20px); }
+.visual-editor[data-fab-selected="booking_fab"] [data-menu-edit="booking_fab"], .visual-editor[data-fab-selected="cart_fab"] [data-menu-edit="cart_fab"] { outline: 2px solid var(--ring); outline-offset: 3px; }
+.public-menu:has(.menu-fab-bar[data-edge="bottom"]:not([data-preview="true"]) .menu-fab-pill) { padding-bottom: 84px; }
+.menu-fab-pill { pointer-events: auto; display: inline-flex; flex-shrink: 0; border-radius: 14px; background: var(--fab-bg, var(--m-primary)); color: var(--fab-ink, var(--m-bg)); box-shadow: none; transition: transform .2s ease; }
+.menu-fab-pill:hover { transform: translateY(-2px); }
+.menu-fab-pill:active { transform: scale(.97); }
+.menu-fab-pill > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 46px; height: 46px; padding: 0 20px; border: 0; border-radius: inherit; background: transparent; color: inherit; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.menu-fab-pill[data-content="icon"] > button { padding: 0 14px; }
 @keyframes menu-booking-fab-in { from { opacity: 0; transform: translateY(16px); } }
 .booking-reference[data-overlay] { position: fixed; inset: 0; z-index: 60; animation: booking-sheet-in .46s cubic-bezier(.22, 1, .36, 1) both; }
 .booking-reference[data-overlay="closing"] { pointer-events: none; animation: booking-sheet-out .26s ease-in both; }
 @keyframes booking-sheet-in { from { opacity: 0; transform: translateY(40px); } }
 @keyframes booking-sheet-out { to { opacity: 0; transform: translateY(40px); } }
-@media (prefers-reduced-motion: reduce) { .menu-booking-fab, .booking-reference[data-overlay] { animation-duration: 1ms; } }
+@media (prefers-reduced-motion: reduce) { .menu-fab-bar, .booking-reference[data-overlay] { animation-duration: 1ms; } }
 /* Design editor: the switch that turns the floating booking button on. The surface is on the wrapper (panel buttons are transparent). */
 .editor-fab-toggle { display: inline-flex; margin-left: 6px; border-radius: 9999px; border: 1px solid var(--border); background: color-mix(in srgb, var(--primary) 8%, transparent); transition: background .2s ease, border-color .2s ease; }
 .editor-fab-toggle[data-active="true"] { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 16%, transparent); }
 .editor-fab-toggle { flex-shrink: 0; }
 html.panel .creative-canvas-toolbar .editor-fab-toggle > button { width: auto; height: 27px; padding: 0 9px; gap: 6px; border-radius: inherit; font-weight: 500; white-space: nowrap; }
 @media (max-width: 900px) { .editor-fab-toggle > button > span { display: none; } }
+html.panel .editor-fab-content { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+html.panel .editor-fab-content button { height: 30px; padding: 0 4px; border: 1px solid var(--border); border-radius: 8px; font-size: 11px; white-space: nowrap; }
+html.panel .editor-fab-content button[aria-pressed="true"], html.panel .editor-fab-icons button[aria-pressed="true"] { border-color: var(--ring); background: var(--muted) !important; }
+html.panel .editor-fab-icons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 8px; }
+html.panel .editor-fab-icons button { width: 100%; height: 32px; border: 1px solid var(--border); border-radius: 8px; }
 .editor-fab-toggle i { position: relative; width: 26px; height: 15px; flex-shrink: 0; border-radius: 9999px; background: color-mix(in srgb, currentColor 28%, transparent); transition: background .2s ease; }
 .editor-fab-toggle i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 9999px; background: var(--background); transition: transform .2s ease; }
 .editor-fab-toggle[data-active="true"] i { background: var(--primary); }

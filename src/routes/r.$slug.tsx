@@ -15,6 +15,7 @@ import { mediaUrl, menuText, textStyle } from "@/lib/text-styles";
 import { MenuContacts, MenuLanguageSwitch, MenuTabs } from "@/components/menu/MenuPublicControls";
 import { MenuLayoutView } from "@/components/menu/MenuLayouts";
 import { MenuBookingFab } from "@/components/menu/MenuBookingFab";
+import { FabDock } from "@/components/menu/MenuFabs";
 import { bookingFabOn } from "@/lib/menu-design";
 import { GoogleG, PublicMenuBody, UI, noEuro } from "@/components/menu/PublicMenuBody";
 
@@ -171,8 +172,10 @@ export function PublicMenu({ slug }: { slug: string }) {
         />
       )}
 
-      {r.booking_enabled && bookingFabOn(r.text_styles) && <MenuBookingFab slug={slug} lang={lang} styles={r.text_styles} />}
-      <TableOrdering slug={slug} options={r.order_options} cart={cart} setCart={setCart} lang={lang} style={style} />
+      <FabDock styles={r.text_styles} items={{
+        booking_fab: r.booking_enabled && bookingFabOn(r.text_styles) ? <MenuBookingFab slug={slug} lang={lang} styles={r.text_styles} /> : null,
+        cart_fab: <TableOrdering slug={slug} options={r.order_options} cart={cart} setCart={setCart} lang={lang} style={style} styles={r.text_styles} />,
+      }} />
       {open && (
         <div style={style} className="fixed inset-0 z-50 overflow-y-auto bg-[var(--m-bg)] text-[var(--m-primary)]" role="dialog" aria-modal="true">
           <DishDetail key={open.id} dish={open} data={data} lang={lang} onClose={() => setOpen(null)} onOpen={(d) => { track(r.id, "rec_click", { dish_id: d.id, lang }); openDish(d); }} onRated={() => qc.invalidateQueries({ queryKey: ["public-menu", slug] })} />

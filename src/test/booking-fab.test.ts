@@ -22,3 +22,21 @@ describe("floating booking button on the digital menu", () => {
     expect(bookingFabOn(revealMenuItems({ name: { hidden: true } }))).toBe(false);
   });
 });
+
+describe("floating buttons placement", () => {
+  it("keeps the booking button centred and the cart on the right by default", async () => {
+    const { fabSlots } = await import("@/lib/menu-design");
+    expect(fabSlots({}, ["booking_fab", "cart_fab"])).toEqual({ "bottom-center": ["booking_fab"], "bottom-right": ["cart_fab"] });
+  });
+  it("puts two buttons with the same position side by side in one place", async () => {
+    const { fabSlots } = await import("@/lib/menu-design");
+    const styles = { booking_fab: { element: "booking", fabPosition: "top-left" }, cart_fab: { fabPosition: "top-left" } };
+    expect(fabSlots(styles, ["booking_fab", "cart_fab"])).toEqual({ "top-left": ["booking_fab", "cart_fab"] });
+  });
+  it("edits each button on its own: icon, text and what it shows", async () => {
+    const { fabSettings } = await import("@/lib/menu-design");
+    const styles = { booking_fab: { element: "booking", fabIcon: "bell", text: "Marcar", fabContent: "text" }, cart_fab: { fabIcon: "nope" } };
+    expect(fabSettings(styles, "booking_fab")).toEqual({ position: "bottom-center", icon: "bell", content: "text", text: "Marcar" });
+    expect(fabSettings(styles, "cart_fab")).toEqual({ position: "bottom-right", icon: "bag", content: "both", text: "" });
+  });
+});

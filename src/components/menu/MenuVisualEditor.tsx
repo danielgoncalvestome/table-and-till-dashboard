@@ -9,14 +9,16 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { Rnd } from "react-rnd";
 import { TransformWrapper, TransformComponent, type ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
 import { BOOKING_FAB_COPY } from "./MenuBookingFab";
+import { FAB_COPY } from "./MenuFabs";
+import { MenuFabInspector } from "./MenuFabInspector";
 import { MenuContentInspector, type EditorContentActions } from "./MenuContentInspector";
-import { Check, ChevronDown, ChevronsDownUp, Eye, EyeOff, GripHorizontal, ImageIcon, LayoutTemplate, Loader2, Maximize2, Monitor, Move, Palette, Pencil, RotateCcw, Smartphone, Type, Upload, X, Grid2X2, Layers, PanelRightClose, PanelRightOpen, Minus, Plus, Scan, Hand, Copy, Trash2, Columns2, Columns3, List, Rows2, RectangleHorizontal, CalendarDays, Clock, Contact, Megaphone, SeparatorHorizontal, SquareMousePointer, LayoutGrid } from "lucide-react";
+import { Check, ChevronDown, ChevronsDownUp, Eye, EyeOff, GripHorizontal, ImageIcon, LayoutTemplate, Loader2, Maximize2, Monitor, Move, Palette, Pencil, RotateCcw, Smartphone, Type, Upload, X, Grid2X2, Layers, PanelRightClose, PanelRightOpen, Minus, Plus, Scan, Hand, Copy, Trash2, Columns2, Columns3, List, Rows2, RectangleHorizontal, CalendarDays, ShoppingBag, Clock, Contact, Megaphone, SeparatorHorizontal, SquareMousePointer, LayoutGrid } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FONTS, LAYOUT_LABEL, TEMPLATES, layoutOf } from "@/lib/menu";
 import { useBookingVisualCopy, useI18n, useVisualDesignCopy, useCreativeEditorCopy, useMenuBlockCopy, useProductDetailCopy, useProductsBlockCopy, useMenuAreaCopy } from "@/lib/i18n";
 import { PRODUCTS, canHideMenuElement, isProductPart, menuOffset, resolvedStyle, type TextStyle } from "@/lib/text-styles";
-import { BOOKING_FAB, bookingFabOn, revealMenuItems, withBookingFab, type MenuDesign } from "@/lib/menu-design";
+import { BOOKING_FAB, CART_FAB, bookingFabOn, isFab, revealMenuItems, withBookingFab, type MenuDesign } from "@/lib/menu-design";
 
 type Tool = "models" | "colours" | "type" | "images" | "page" | "selection" | "add";
 type Selection = { id: string; text: string; node: HTMLElement | null };
@@ -65,6 +67,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
     const b = key.split(":")[0];
     if ((MENU_AREAS as readonly string[]).includes(key)) return acopy[key as MenuArea];
     if (key === BOOKING_FAB) return BOOKING_FAB_COPY[lang].option;
+    if (key === CART_FAB) return FAB_COPY[lang].cart;
     if (key === PRODUCTS) return pcopy.title;
     const element = f.text_styles[key]?.element;
     if (element) return blocksCopy[element];
@@ -130,7 +133,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
       if ((event.key === "Delete" || event.key === "Backspace") && itemId && content?.products.some((p) => p.id === itemId)) { event.preventDefault(); content.onArchive(itemId); return; }
       if ((event.key === "Delete" || event.key === "Backspace") && base === "custom") { event.preventDefault(); const styles = { ...f.text_styles }; delete styles[selected.id]; onChange({ ...f, text_styles: styles }); setSelected(null); return; }
       if (event.key === "Escape") { setSelected(null); return; }
-      if (surface === "menu" || mode !== "design" || base === BOOKING_FAB || base === PRODUCTS || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+      if (surface === "menu" || mode !== "design" || isFab(base) || base === PRODUCTS || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
       event.preventDefault(); const step = event.shiftKey ? 10 : 1;
       patch({ x: menuOffset(value.x) + (event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0), y: menuOffset(value.y) + (event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0) });
     };
@@ -186,7 +189,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
   }
   function deleteBlock() { const styles = { ...f.text_styles }; delete styles[id]; onChange({ ...f, text_styles: styles }); setSelected(null); }
   function duplicateBlock() { const key = `custom:${crypto.randomUUID()}`; onChange({ ...f, text_styles: { ...f.text_styles, [key]: { ...value, order: (value.order ?? 0) + .5 } } }); select(key); }
-  return <div data-surface={surface} data-mode={mode} data-products-selected={editing && mode === "design" && tool === "selection" && base === PRODUCTS} data-fab-selected={editing && tool === "selection" && base === BOOKING_FAB} className={`visual-editor creative-editor ${editing ? "is-editing" : "is-preview"} ${inspectorOpen && editing ? "has-inspector" : ""} ${showLeftWindow ? "has-section-elements" : ""} ${layersOpen && !showLeftWindow && editing ? "has-layers" : ""}`}>
+  return <div data-surface={surface} data-mode={mode} data-products-selected={editing && mode === "design" && tool === "selection" && base === PRODUCTS} data-fab-selected={editing && tool === "selection" && isFab(base) ? base : undefined} className={`visual-editor creative-editor ${editing ? "is-editing" : "is-preview"} ${inspectorOpen && editing ? "has-inspector" : ""} ${showLeftWindow ? "has-section-elements" : ""} ${layersOpen && !showLeftWindow && editing ? "has-layers" : ""}`}>
     <div className="creative-canvas-toolbar">
       <div className="flex min-w-0 items-center gap-1">
         {editing && <>
@@ -196,7 +199,8 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
           <span className="creative-divider" />
           {!guided && <Button variant="ghost" size="icon" title={ecopy.grid} aria-label={ecopy.grid} aria-pressed={grid} onClick={() => setGrid(!grid)}><Grid2X2 /></Button>}
           {!guided && <Button variant="ghost" size="icon" title={ecopy.hand} aria-label={ecopy.hand} aria-pressed={hand} onClick={() => setHand(!hand)}><Hand /></Button>}
-          {surface === "menu" && <span className="editor-fab-toggle" data-active={bookingFabOn(f.text_styles)}><Button variant="ghost" size="sm" role="switch" title={BOOKING_FAB_COPY[lang].hint} aria-checked={bookingFabOn(f.text_styles)} onClick={() => onChange({ ...f, text_styles: withBookingFab(f.text_styles, !bookingFabOn(f.text_styles)) })}><CalendarDays /><span>{BOOKING_FAB_COPY[lang].option}</span><i aria-hidden="true" /></Button></span>}
+          {surface === "menu" && <span className="editor-fab-toggle" data-active={bookingFabOn(f.text_styles)}><Button variant="ghost" size="sm" role="switch" title={BOOKING_FAB_COPY[lang].hint} aria-checked={bookingFabOn(f.text_styles)} onClick={() => { const on = !bookingFabOn(f.text_styles); onChange({ ...f, text_styles: withBookingFab(f.text_styles, on) }); if (on) select(BOOKING_FAB); else if (base === BOOKING_FAB) setSelected(null); }}><CalendarDays /><span>{BOOKING_FAB_COPY[lang].option}</span><i aria-hidden="true" /></Button></span>}
+          {surface === "menu" && <span className="editor-fab-toggle" data-active={tool === "selection" && base === CART_FAB}><Button variant="ghost" size="sm" title={FAB_COPY[lang].cartHint} aria-pressed={tool === "selection" && base === CART_FAB} onClick={() => select(CART_FAB)}><ShoppingBag /><span>{FAB_COPY[lang].cart}</span></Button></span>}
         </>}
       </div>
       <div className="flex items-center gap-1">
@@ -235,7 +239,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
             const key = node?.dataset["menuEdit"];
             if (!node || !key || key === "page" || node.isContentEditable) return;
             select(key, node);
-            if (key === BOOKING_FAB) return;
+            if (isFab(key)) return;
             const startX = e.clientX, startY = e.clientY;
             const style = resolvedStyle(f.text_styles, key);
             const rootBounds = documentRef.current?.getBoundingClientRect();
@@ -330,7 +334,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
             {guide?.x !== undefined && <span className="editor-align-guide" style={{ left: guide.x }} />}
             {guide?.y !== undefined && <span className="editor-align-guide horizontal" style={{ top: guide.y }} />}
             {guide?.distance !== undefined && <span className="editor-distance" style={{ left: rect?.x ?? 0, top: (rect?.y ?? 0) + (rect?.height ?? 0) + 8 }}>{guide.distance} px</span>}
-            {editing && !guided && mode === "design" && !hand && selected && !["page", "detail_page", BOOKING_FAB, PRODUCTS].includes(base) && rect && <Rnd key={selected.id} scale={zoom} {...(grid ? { dragGrid: [gridSize, gridSize] as [number, number], resizeGrid: [gridSize, gridSize] as [number, number] } : {})} className="editor-selection" size={{ width: Math.max(20, rect.width), height: Math.max(20, rect.height) }} position={{ x: rect.x, y: rect.y }} dragHandleClassName="editor-drag" enableResizing={{ bottomRight: base !== "page" }} minWidth={20} minHeight={20} resizeHandleComponent={{ bottomRight: <span className="editor-resize" aria-label={c.resize}><Maximize2 size={11} /></span> }} onDragStart={() => setGesture(true)} onDrag={(_e, d) => {
+            {editing && !guided && mode === "design" && !hand && selected && !["page", "detail_page", BOOKING_FAB, CART_FAB, PRODUCTS].includes(base) && rect && <Rnd key={selected.id} scale={zoom} {...(grid ? { dragGrid: [gridSize, gridSize] as [number, number], resizeGrid: [gridSize, gridSize] as [number, number] } : {})} className="editor-selection" size={{ width: Math.max(20, rect.width), height: Math.max(20, rect.height) }} position={{ x: rect.x, y: rect.y }} dragHandleClassName="editor-drag" enableResizing={{ bottomRight: base !== "page" }} minWidth={20} minHeight={20} resizeHandleComponent={{ bottomRight: <span className="editor-resize" aria-label={c.resize}><Maximize2 size={11} /></span> }} onDragStart={() => setGesture(true)} onDrag={(_e, d) => {
               const node = [...(documentRef.current?.querySelectorAll<HTMLElement>("[data-menu-edit]") ?? [])].find((n) => n.dataset["menuEdit"] === selected.id);
               if (node) { node.style.removeProperty("--menu-safe-x"); node.style.transform = `translate(${menuOffset(value.x) + d.x - rect.x}px, ${menuOffset(value.y) + d.y - rect.y}px)`; }
             }} onDragStop={(_e, d) => { patch({ x: menuOffset(value.x) + d.x - rect.x, y: menuOffset(value.y) + d.y - rect.y }); setGesture(false); }} onResizeStart={() => setGesture(true)} onResizeStop={(_e, _dir, el) => {
@@ -389,15 +393,10 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
         {tool === "images" && <div className="space-y-2">{["logo", "cover"].map((key) => <Button key={key} variant="ghost" className="h-auto w-full justify-start gap-3 py-3" onClick={() => select(key)}><ImageIcon /><span>{key === "logo" ? c.logo : c.cover}</span>{f[key === "logo" ? "logo_url" : "cover_url"] && <Check className="ml-auto" />}</Button>)}</div>}
         {tool === "selection" && mode === "content" && content && !custom && <MenuContentInspector selected={selected?.id ?? null} actions={content} />}
         {tool === "selection" && !selected && mode === "design" && <Button variant="ghost" size="sm" onClick={() => select(surface === "detail" ? "detail_page" : "page")}><Move />{c.page}</Button>}
-        {tool === "selection" && base === BOOKING_FAB && <>
-          <Colour label={BOOKING_FAB_COPY[lang].colour} value={value.background ?? f.primary_color} onChange={(background) => patch({ background })} />
-          <Colour label={BOOKING_FAB_COPY[lang].ink} value={value.color ?? f.background_color} onChange={(color) => patch({ color })} />
-          <FontPicker value={value.font ?? f.font} onChange={(font) => patch({ font })} />
-          <Button variant="ghost" size="sm" className="w-full justify-start text-muted-foreground" onClick={() => onChange({ ...f, text_styles: withBookingFab(f.text_styles, true) })}><RotateCcw />{c.reset}</Button>
-        </>}
+        {tool === "selection" && isFab(base) && <MenuFabInspector key={base} id={base} f={f} onChange={onChange} label={base === BOOKING_FAB ? BOOKING_FAB_COPY[lang].label : FAB_COPY[lang].cartLabel} />}
         {tool === "selection" && base === PRODUCTS && mode === "design" && <MenuProductsInspector f={f} onChange={onChange} sizeOf={(part) => { const node = documentRef.current?.querySelector<HTMLElement>(`[data-menu-products] [data-menu-edit^="${part}:"]`); return node ? parseFloat(getComputedStyle(node).fontSize) : 14; }} />}
         {tool === "selection" && guided && ["cover", "header", "footer"].includes(base) && <MenuSectionInspector key={area} area={area as "cover" | "header" | "footer"} f={f} onChange={onChange} onUpload={onUpload} uploading={uploading} item={sectionItem} setItem={setSectionItem} />}
-        {tool === "selection" && !guided && selected && base !== BOOKING_FAB && base !== PRODUCTS && (mode === "design" || custom) && <>
+        {tool === "selection" && !guided && selected && !isFab(base) && base !== PRODUCTS && (mode === "design" || custom) && <>
           {custom && <MenuBlockInspector value={value} patch={patch} onDuplicate={duplicateBlock} onDelete={deleteBlock} />}
           {canHideMenuElement(id) && <div className="flex items-center gap-2"><Button variant="ghost" size="sm" aria-label={value.hidden ? c.show : c.hide} onClick={() => patch({ hidden: !value.hidden })}>{value.hidden ? <Eye /> : <EyeOff />}{value.hidden ? c.show : c.hide}</Button><Button variant="ghost" size="sm" aria-label={c.collapse} aria-pressed={value.collapsed === true} onClick={() => patch({ collapsed: !value.collapsed })}><ChevronsDownUp />{c.collapse}</Button></div>}
           {selected.id.includes(":") && <Select value={all ? "all" : "only"} onValueChange={(v) => setAll(v === "all")}><SelectTrigger aria-label={c.selection}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="only">{c.only}</SelectItem><SelectItem value="all">{c.all}</SelectItem></SelectContent></Select>}

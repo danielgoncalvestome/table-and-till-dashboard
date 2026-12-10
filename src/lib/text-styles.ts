@@ -15,6 +15,8 @@ export type TextStyle = {
   scale?: number; addColor?: string;
   section?: "header" | "footer"; sticky?: boolean; anchor?: import("./menu-sections").LogoPosition;
   element?: "text" | "image" | "button" | "notice" | "hours" | "contacts" | "divider" | "booking";
+  /** Floating buttons only: chosen icon, what the button shows and its fixed place on the page. */
+  fabIcon?: string; fabContent?: "both" | "icon" | "text"; fabPosition?: string;
   href?: string; order?: number; placement?: "top" | "bottom"; icon?: "arrow" | "phone" | "instagram" | "calendar";
 };
 export type TextStyles = Record<string, TextStyle | undefined>;
@@ -93,7 +95,7 @@ export function mediaUrl(styles: unknown, id: string, fallback: string | null | 
 const bounded = (n: number, min: number, max: number) => Math.min(max, Math.max(min, Number.isFinite(n) ? n : min));
 
 export function canHideMenuElement(id: string): boolean {
-  return !["dish", "card", "page", "detail_page", "booking_fab", PRODUCTS].includes(id.split(":")[0] ?? "");
+  return !["dish", "card", "page", "detail_page", "booking_fab", "cart_fab", PRODUCTS].includes(id.split(":")[0] ?? "");
 }
 
 export function menuOffset(n: number | undefined): number {

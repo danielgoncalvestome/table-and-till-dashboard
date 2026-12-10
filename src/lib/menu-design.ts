@@ -39,9 +39,41 @@ export function withBookingFab(styles: TextStyles, on: boolean): TextStyles {
   const { [BOOKING_FAB]: _current, ...rest } = styles;
   return on ? { ...rest, [BOOKING_FAB]: { element: "booking" } } : rest;
 }
-/** The venue's own colours and font for the floating button; anything not chosen falls back to the menu's palette in CSS. */
-export function bookingFabStyle(styles: unknown): Record<string, string> {
-  const s = ((styles ?? {}) as TextStyles)[BOOKING_FAB];
+/** The cart button is always present where ordering is; this entry only holds how the venue styled it. */
+export const CART_FAB = "cart_fab";
+export const FABS = [BOOKING_FAB, CART_FAB] as const;
+export type FabId = typeof FABS[number];
+export const isFab = (id: string): id is FabId => (FABS as readonly string[]).includes(id);
+export const FAB_POSITIONS = ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"] as const;
+export type FabPosition = typeof FAB_POSITIONS[number];
+export const FAB_ICONS = ["calendar", "calendar-check", "clock", "utensils", "bell", "bag", "cart", "basket", "receipt", "star", "heart", "phone"] as const;
+export type FabIcon = typeof FAB_ICONS[number];
+export type FabContent = "both" | "icon" | "text";
+const FAB_DEFAULTS: Record<FabId, { position: FabPosition; icon: FabIcon }> = {
+  booking_fab: { position: "bottom-center", icon: "calendar" },
+  cart_fab: { position: "bottom-right", icon: "bag" },
+};
+/** What a floating button shows and where it sits; anything the venue did not choose keeps the default. */
+export function fabSettings(styles: unknown, id: FabId): { position: FabPosition; icon: FabIcon; content: FabContent; text: string } {
+  const s = ((styles ?? {}) as TextStyles)[id];
+  const d = FAB_DEFAULTS[id];
+  return {
+    position: (FAB_POSITIONS as readonly string[]).includes(s?.fabPosition ?? "") ? s!.fabPosition as FabPosition : d.position,
+    icon: (FAB_ICONS as readonly string[]).includes(s?.fabIcon ?? "") ? s!.fabIcon as FabIcon : d.icon,
+    content: s?.fabContent === "icon" || s?.fabContent === "text" ? s.fabContent : "both",
+    text: (s?.text ?? "").trim().slice(0, 40),
+  };
+}
+/** Buttons grouped by their place on the page: two in the same place share it, side by side, in a fixed order. */
+export function fabSlots(styles: unknown, ids: readonly FabId[]): Partial<Record<FabPosition, FabId[]>> {
+  const out: Partial<Record<FabPosition, FabId[]>> = {};
+  for (const id of FABS) if (ids.includes(id)) (out[fabSettings(styles, id).position] ??= []).push(id);
+  return out;
+}
+/** The venue's own colours and font for a floating button; anything not chosen falls back to the menu's palette in CSS. */
+export function fabStyle(styles: unknown, id: FabId): Record<string, string> {
+  const s = ((styles ?? {}) as TextStyles)[id];
   const font = FONTS.find((x) => x.id === s?.font)?.css;
   return { ...(s?.background ? { "--fab-bg": s.background } : {}), ...(s?.color ? { "--fab-ink": s.color } : {}), ...(font ? { fontFamily: font } : {}) };
 }
+export const bookingFabStyle = (styles: unknown) => fabStyle(styles, BOOKING_FAB);

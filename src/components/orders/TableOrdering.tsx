@@ -6,6 +6,8 @@ import { TAKEAWAY_COPY, type Lang } from "@/lib/i18n";
 import { formatPrice } from "@/lib/menu";
 import { ORDER_STATUS_LABEL, orderOptions, cartTotal, canUseTakeaway, type CartLine } from "@/lib/orders";
 import { Button } from "@/components/ui/button";
+import { FabPill } from "@/components/menu/MenuFabs";
+import { CART_FAB } from "@/lib/menu-design";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
@@ -15,7 +17,7 @@ const T = {
 };
 
 /** One cart, mutually exclusive channels: table token or general-menu take-away. */
-export function TableOrdering({ slug, options, cart, setCart, lang, style }: { slug: string; options: unknown; cart: CartLine[]; setCart: React.Dispatch<React.SetStateAction<CartLine[]>>; lang: Lang; style: React.CSSProperties }) {
+export function TableOrdering({ slug, options, cart, setCart, lang, style, styles }: { slug: string; options: unknown; cart: CartLine[]; setCart: React.Dispatch<React.SetStateAction<CartLine[]>>; lang: Lang; style: React.CSSProperties; styles?: unknown }) {
   const [search, setSearch] = useState<string | null>(null);
   const [tracking, setTracking] = useState<string | null>(null);
   const requestToken = useRef<string | null>(null);
@@ -73,10 +75,7 @@ export function TableOrdering({ slug, options, cart, setCart, lang, style }: { s
   }
 
   return <>
-    <Button variant="ghost" onClick={() => { setMsg(""); setOpen(true); }} aria-label={title} style={style} className={`public-order-trigger fixed bottom-5 right-5 z-40 h-12 gap-2 rounded-xl ${takeaway ? "px-4" : "w-12 p-0"}`}>
-      <ShoppingBag />{takeaway && <span>{c.title}</span>}
-      {count > 0 && <span className="tabular-nums">{count}</span>}
-    </Button>
+    <FabPill id={CART_FAB} styles={styles} label={title} onClick={() => { setMsg(""); setOpen(true); }} badge={count > 0 ? <span className="tabular-nums">{count}</span> : null} />
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent style={style} className="public-menu public-order-dialog flex max-h-[85dvh] max-w-lg flex-col gap-0 overflow-hidden p-0">
         <header className="border-b border-current/10 px-5 py-4 pr-12">

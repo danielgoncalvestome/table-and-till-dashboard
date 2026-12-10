@@ -55,6 +55,16 @@ html.panel .editor-swatch { display: inline-block; position: relative; width: 22
 html.panel .editor-swatch input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 html.panel .editor-colour > input { width: 72px; min-height: 26px; height: 26px; padding: 0 3px; border: none; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; font-family: monospace; font-size: 11px; text-align: right; }
 html.panel .editor-colour > button { width: 20px; height: 20px; }
+html.panel .editor-colour-picker { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+html.panel .editor-colour-heading { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+html.panel .editor-colour-heading > span:first-child { flex: 1; }
+html.panel .editor-colour-heading > button { width: 22px; height: 22px; }
+html.panel .editor-colour-palette { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 7px; }
+html.panel .editor-colour-palette > span { height: 25px; border: 1px solid color-mix(in srgb,var(--foreground) 20%,transparent); border-radius: 6px; position: relative; }
+html.panel .editor-colour-palette > span[data-selected="true"] { outline: 2px solid var(--foreground); outline-offset: 2px; }
+html.panel .editor-colour-palette button { width: 100%; height: 100%; border-radius: 5px; }
+html.panel .editor-colour-custom > summary { font-size: 11px; color: var(--muted-foreground); cursor: pointer; }
+html.panel .editor-colour-custom > div { margin-top: 9px; }
 html.panel .editor-range { display: flex; flex-direction: column; gap: 8px; }
 html.panel .editor-range > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; }
 html.panel .editor-range > div:first-child > span { display: flex; align-items: center; gap: 3px; color: var(--muted-foreground); }

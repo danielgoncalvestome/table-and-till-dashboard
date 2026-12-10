@@ -48,3 +48,5 @@ use the editor.
 - The guided menu editor selects Capa/Header/Products/Footer areas and stores order, alignment, size and cover pinning in text_styles through menu-sections helpers; only header/footer items reorder. Why: one public/editor model prevents per-product geometry drift.
 
 - Group menu inspectors by setting type and reuse TextControls for essential typography; case changes are CSS-only in text_styles. Why: consistent controls without rewriting venue content.
+
+- Shared Colour controls present presets first and keep native picking/HEX entry behind an optional disclosure. Why: quick choices without losing precision or existing colours.

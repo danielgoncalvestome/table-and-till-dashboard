@@ -1144,7 +1144,7 @@ export const MENU_AREA_COPY = {
 export const useMenuAreaCopy = () => MENU_AREA_COPY[useI18n().lang];
 
 const EDITOR_GROUP_COPY = {
-  pt: { fontSize: "Tamanho da letra", formatting: "Formatação", lower: "Minúsculas", alignment: "Alinhamento do texto", textTarget: "Texto a editar", layout: "Disposição", images: "Imagens", buttons: "Botões", visibility: "Visibilidade", appearance: "Aparência", elements: "Elementos", content: "Conteúdo", allText: "Cor geral do bloco" },
-  en: { fontSize: "Font size", formatting: "Formatting", lower: "Lowercase", alignment: "Text alignment", textTarget: "Text to edit", layout: "Layout", images: "Images", buttons: "Buttons", visibility: "Visibility", appearance: "Appearance", elements: "Elements", content: "Content", allText: "Block text colour" },
+  pt: { fontSize: "Tamanho da letra", formatting: "Formatação", lower: "Minúsculas", alignment: "Alinhamento do texto", textTarget: "Texto a editar", layout: "Disposição", images: "Imagens", buttons: "Botões", visibility: "Visibilidade", appearance: "Aparência", elements: "Elementos", content: "Conteúdo", commonColours: "Cores comuns", otherColour: "Outra cor…", customColour: "Escolher cor" },
+  en: { fontSize: "Font size", formatting: "Formatting", lower: "Lowercase", alignment: "Text alignment", textTarget: "Text to edit", layout: "Layout", images: "Images", buttons: "Buttons", visibility: "Visibility", appearance: "Appearance", elements: "Elements", content: "Content", commonColours: "Common colours", otherColour: "Other colour…", customColour: "Choose colour" },
 } as const;
 export const useEditorGroupCopy = () => EDITOR_GROUP_COPY[useI18n().lang];

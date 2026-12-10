@@ -1,0 +1,28 @@
+import { useRef } from "react";
+import { ArrowDown, ArrowUp, GripVertical, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useEditorGroupCopy, useMenuAreaCopy, useMenuBlockCopy, useVisualDesignCopy } from "@/lib/i18n";
+import { areaItems, reorderAreaItems } from "@/lib/menu-sections";
+import type { MenuDesign } from "@/lib/menu-design";
+import { InspectorGroup } from "./EditorControls";
+
+/** Left-hand structure list shares selection with the right-hand inspector. */
+export function MenuSectionElements({ area, f, onChange, item, setItem, onAdd }: { area: "header" | "footer"; f: MenuDesign; onChange: (f: MenuDesign) => void; item: string | null; setItem: (item: string | null) => void; onAdd: () => void }) {
+  const c = useMenuAreaCopy(), b = useMenuBlockCopy(), v = useVisualDesignCopy(), g = useEditorGroupCopy();
+  const styles = f.text_styles;
+  const drag = useRef<string | null>(null);
+  const items = areaItems(styles, area);
+  const title = (key: string) => key in c ? c[key as keyof typeof c] : styles[key]?.text || (styles[key]?.element ? b[styles[key]!.element!] : v.text);
+  const chooseItem = (key: string) => setItem(item === key ? null : key);
+  const move = (source: string, target: string) => onChange({ ...f, text_styles: reorderAreaItems(styles, area, source, target) });
+  return <div className="editor-elements-body">
+      <InspectorGroup title={g.elements}>
+      <div className="editor-area-list">{items.map((key, index) => <div key={key} className="editor-area-row" data-active={item === key} draggable onDragStart={() => { drag.current = key; }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (drag.current) move(drag.current, key); drag.current = null; }}>
+        <Button variant="ghost" aria-pressed={item === key} onClick={() => chooseItem(key)}><GripVertical /><span>{title(key)}</span></Button>
+        <Button variant="ghost" size="icon" disabled={index === 0} aria-label={`${c.up}: ${title(key)}`} onClick={() => { const target = items[index - 1]; if (target) move(key, target); }}><ArrowUp /></Button>
+        <Button variant="ghost" size="icon" disabled={index === items.length - 1} aria-label={`${c.down}: ${title(key)}`} onClick={() => { const target = items[index + 1]; if (target) move(key, target); }}><ArrowDown /></Button>
+      </div>)}</div>
+      <div className="editor-area-add"><Button variant="ghost" onClick={onAdd}><Plus />{c.add}</Button></div>
+      </InspectorGroup>
+  </div>;
+}

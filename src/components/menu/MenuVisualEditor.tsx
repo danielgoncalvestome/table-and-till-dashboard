@@ -1,3 +1,4 @@
+import { MenuSectionElements } from "./MenuSectionElements";
 import { MenuSectionInspector } from "./MenuSectionInspector";
 import { MENU_AREAS, areaForItem, reorderAreaItems, type MenuArea } from "@/lib/menu-sections";
 import { MenuBlockInspector } from "./MenuBlockInspector";
@@ -29,6 +30,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
   const acopy = useMenuAreaCopy(); const pcopy = useProductsBlockCopy(); const detailCopy = useProductDetailCopy(); const blocksCopy = useMenuBlockCopy(); const ecopy = useCreativeEditorCopy(); const c = useVisualDesignCopy(); const { lang } = useI18n(); const bc = useBookingVisualCopy();
   const [tool, setTool] = useState<Tool>("selection");
   const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [sectionItem, setSectionItem] = useState<string | null>(null);
   const [layersOpen, setLayersOpen] = useState(surface !== "menu");
   const [grid, setGrid] = useState(false);
   const [gridSize, setGridSize] = useState(8);
@@ -50,6 +52,8 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
   const suppressClick = useRef(false);
   const area = (MENU_AREAS as readonly string[]).includes(selected?.id ?? "") ? selected!.id as MenuArea : "header";
   const guided = surface === "menu" && mode === "design";
+  const showSectionElements = guided && editing && tool === "selection" && (area === "header" || area === "footer") && inspectorOpen;
+  useEffect(() => setSectionItem(null), [area]);
   const base = selected?.id.split(":")[0] ?? "page";
   const id = all ? base : selected?.id ?? "page";
   const value = resolvedStyle(f.text_styles, id);
@@ -180,7 +184,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
   }
   function deleteBlock() { const styles = { ...f.text_styles }; delete styles[id]; onChange({ ...f, text_styles: styles }); setSelected(null); }
   function duplicateBlock() { const key = `custom:${crypto.randomUUID()}`; onChange({ ...f, text_styles: { ...f.text_styles, [key]: { ...value, order: (value.order ?? 0) + .5 } } }); select(key); }
-  return <div data-surface={surface} data-mode={mode} data-products-selected={editing && mode === "design" && tool === "selection" && base === PRODUCTS} data-fab-selected={editing && tool === "selection" && base === BOOKING_FAB} className={`visual-editor creative-editor ${editing ? "is-editing" : "is-preview"} ${inspectorOpen && editing ? "has-inspector" : ""} ${layersOpen && editing ? "has-layers" : ""}`}>
+  return <div data-surface={surface} data-mode={mode} data-products-selected={editing && mode === "design" && tool === "selection" && base === PRODUCTS} data-fab-selected={editing && tool === "selection" && base === BOOKING_FAB} className={`visual-editor creative-editor ${editing ? "is-editing" : "is-preview"} ${inspectorOpen && editing ? "has-inspector" : ""} ${layersOpen && !showSectionElements && editing ? "has-layers" : ""}`}>
     <div className="creative-canvas-toolbar">
       <div className="flex min-w-0 items-center gap-1">
         {editing && <>
@@ -204,7 +208,8 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
         {editing && <Button variant="ghost" size="icon" title={ecopy.inspector} aria-label={ecopy.inspector} aria-pressed={inspectorOpen} onClick={() => setInspectorOpen(!inspectorOpen)}>{inspectorOpen ? <PanelRightClose /> : <PanelRightOpen />}</Button>}
       </div>
     </div>
-    {editing && layersOpen && <aside className="editor-layers" aria-label={ecopy.layers}>
+    {showSectionElements && <aside className="editor-layers editor-section-elements" aria-label={c.elements}><MenuSectionElements area={area as "header" | "footer"} f={f} onChange={onChange} item={sectionItem} setItem={setSectionItem} onAdd={() => { setTool("add"); setInspectorOpen(true); }} /></aside>}
+    {editing && layersOpen && !showSectionElements && <aside className="editor-layers" aria-label={ecopy.layers}>
       <header><Layers size={15} /><span>{ecopy.layers}</span><Button variant="ghost" size="icon" aria-label={c.close} onClick={() => setLayersOpen(false)}><X /></Button></header>
       <div className="editor-layer-list">
         {guided && MENU_AREAS.map((key) => <div key={key} className="editor-layer" data-selected={area === key}><Button variant="ghost" onClick={() => selectArea(key)}><LayoutGrid size={12} /><span>{acopy[key]}</span></Button></div>)}
@@ -388,7 +393,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
           <Button variant="ghost" size="sm" className="w-full justify-start text-muted-foreground" onClick={() => onChange({ ...f, text_styles: withBookingFab(f.text_styles, true) })}><RotateCcw />{c.reset}</Button>
         </>}
         {tool === "selection" && base === PRODUCTS && mode === "design" && <MenuProductsInspector f={f} onChange={onChange} sizeOf={(part) => { const node = documentRef.current?.querySelector<HTMLElement>(`[data-menu-products] [data-menu-edit^="${part}:"]`); return node ? parseFloat(getComputedStyle(node).fontSize) : 14; }} />}
-        {tool === "selection" && guided && ["cover", "header", "footer"].includes(base) && <MenuSectionInspector key={area} area={area as "cover" | "header" | "footer"} f={f} onChange={onChange} onUpload={onUpload} uploading={uploading} onAdd={() => { setTool("add"); setInspectorOpen(true); }} />}
+        {tool === "selection" && guided && ["cover", "header", "footer"].includes(base) && <MenuSectionInspector key={area} area={area as "cover" | "header" | "footer"} f={f} onChange={onChange} onUpload={onUpload} uploading={uploading} item={sectionItem} setItem={setSectionItem} />}
         {tool === "selection" && !guided && selected && base !== BOOKING_FAB && base !== PRODUCTS && (mode === "design" || custom) && <>
           {custom && <MenuBlockInspector value={value} patch={patch} onDuplicate={duplicateBlock} onDelete={deleteBlock} />}
           {canHideMenuElement(id) && <div className="flex items-center gap-2"><Button variant="ghost" size="sm" aria-label={value.hidden ? c.show : c.hide} onClick={() => patch({ hidden: !value.hidden })}>{value.hidden ? <Eye /> : <EyeOff />}{value.hidden ? c.show : c.hide}</Button><Button variant="ghost" size="sm" aria-label={c.collapse} aria-pressed={value.collapsed === true} onClick={() => patch({ collapsed: !value.collapsed })}><ChevronsDownUp />{c.collapse}</Button></div>}

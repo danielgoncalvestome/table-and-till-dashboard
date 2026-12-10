@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest";
 import { menuText, textStyle } from "./text-styles";
 
 describe("essential menu typography", () => {
+  it("keeps page sections on the central background but preserves local element fills", () => {
+    for (const id of ["page", "header", "footer", "products", "cover"]) {
+      expect(textStyle({ [id]: { background: "#ff0000" } }, id).backgroundColor).toBeUndefined();
+    }
+    expect(textStyle({ card: { background: "#ffffff" } }, "card:1").backgroundColor).toBe("#ffffff");
+    expect(textStyle({ "custom:button": { background: "#18352b" } }, "custom:button").backgroundColor).toBe("#18352b");
+  });
   it("applies bold without changing the product text", () => {
     expect(textStyle({ dish: { weight: 700 } }, "dish:1").fontWeight).toBe(700);
     expect(textStyle({ dish: { weight: 400 } }, "dish:1").fontWeight).toBe(400);

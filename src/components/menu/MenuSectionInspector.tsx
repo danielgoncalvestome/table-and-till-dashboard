@@ -1,29 +1,26 @@
 import { useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ChevronDown, Copy, GripVertical, ImageIcon, Loader2, Plus, Trash2, Upload } from "lucide-react";
+import { ChevronDown, Copy, ImageIcon, Loader2, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useEditorGroupCopy, useMenuAreaCopy, useMenuBlockCopy, useVisualDesignCopy } from "@/lib/i18n";
-import { areaItems, coverGeometry, LOGO_POSITIONS, reorderAreaItems, type MenuArea } from "@/lib/menu-sections";
+import { coverGeometry, LOGO_POSITIONS, type MenuArea } from "@/lib/menu-sections";
 import type { MenuDesign } from "@/lib/menu-design";
 import type { TextStyle } from "@/lib/text-styles";
 import { Colour, InspectorGroup, Range, TextControls } from "./EditorControls";
 import { safeMenuHref } from "./MenuExtraElements";
 
 /** A section stays selected; individual controls are chosen here, never by dragging pixels in the preview. */
-export function MenuSectionInspector({ area, f, onChange, onUpload, uploading, onAdd }: { area: Exclude<MenuArea, "products">; f: MenuDesign; onChange: (f: MenuDesign) => void; onUpload: (file: File) => Promise<string>; uploading: boolean; onAdd: () => void }) {
+export function MenuSectionInspector({ area, f, onChange, onUpload, uploading, item, setItem }: { area: Exclude<MenuArea, "products">; f: MenuDesign; onChange: (f: MenuDesign) => void; onUpload: (file: File) => Promise<string>; uploading: boolean; item: string | null; setItem: (item: string | null) => void }) {
   const g = useEditorGroupCopy();
   const c = useMenuAreaCopy(), b = useMenuBlockCopy(), v = useVisualDesignCopy();
-  const [item, setItem] = useState<string | null>(null);
-  const drag = useRef<string | null>(null), file = useRef<HTMLInputElement>(null);
+  const file = useRef<HTMLInputElement>(null);
   const [media, setMedia] = useState<"cover" | "logo">("cover");
   const styles = f.text_styles;
   const set = (key: string, patch: Partial<TextStyle>) => onChange({ ...f, text_styles: { ...styles, [key]: { ...styles[key], ...patch } } });
   const value = item ? styles[item] ?? {} : styles[area] ?? {};
   const custom = item?.startsWith("custom:") === true;
   const title = (key: string) => key in c ? c[key as keyof typeof c] : styles[key]?.text || (styles[key]?.element ? b[styles[key]!.element!] : v.text);
-  const move = (source: string, target: string) => onChange({ ...f, text_styles: reorderAreaItems(styles, area, source, target) });
-  const items = area === "cover" ? [] : areaItems(styles, area);
   const upload = async (fl: File) => {
     const url = await onUpload(fl);
     if (!url) return;
@@ -31,7 +28,6 @@ export function MenuSectionInspector({ area, f, onChange, onUpload, uploading, o
     else if (item) set(item, { imageUrl: url });
   };
   const pick = (kind: "cover" | "logo") => { setMedia(kind); file.current?.click(); };
-  const chooseItem = (key: string) => setItem(item === key ? null : key);
   return <div className="editor-area-controls">
     <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { const fl = e.target.files?.[0]; if (fl) void upload(fl); e.target.value = ""; }} />
     {area === "cover" ? <>
@@ -43,7 +39,6 @@ export function MenuSectionInspector({ area, f, onChange, onUpload, uploading, o
       <Range label={c.height} value={coverGeometry(styles).height} min={64} max={400} unit="px" onChange={(height) => set("cover", { height })} />
       <label className="editor-switch-row"><span>{c.sticky}</span><Switch aria-label={c.sticky} checked={styles["cover"]?.sticky === true} onCheckedChange={(sticky) => set("cover", { sticky })} /></label>
       <p className="editor-products-hint">{c.stickyHint}</p>
-      <Colour label={c.background} value={f.cover_color || f.background_color} onChange={(cover_color) => onChange({ ...f, cover_color })} clear={() => onChange({ ...f, cover_color: "" })} />
       </InspectorGroup>
       <InspectorGroup title={v.logo}>
         {f.logo_url && <div className="editor-image-preview"><img src={f.logo_url} alt="" /></div>}
@@ -63,14 +58,6 @@ export function MenuSectionInspector({ area, f, onChange, onUpload, uploading, o
       </div></details>
     </> : <>
       <p className="editor-products-hint">{c.guided}</p>
-      <InspectorGroup title={g.elements}>
-      <div className="editor-area-list">{items.map((key, index) => <div key={key} className="editor-area-row" data-active={item === key} draggable onDragStart={() => { drag.current = key; }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (drag.current) move(drag.current, key); drag.current = null; }}>
-        <Button variant="ghost" aria-pressed={item === key} onClick={() => chooseItem(key)}><GripVertical /><span>{title(key)}</span></Button>
-        <Button variant="ghost" size="icon" disabled={index === 0} aria-label={`${c.up}: ${title(key)}`} onClick={() => { const target = items[index - 1]; if (target) move(key, target); }}><ArrowUp /></Button>
-        <Button variant="ghost" size="icon" disabled={index === items.length - 1} aria-label={`${c.down}: ${title(key)}`} onClick={() => { const target = items[index + 1]; if (target) move(key, target); }}><ArrowDown /></Button>
-      </div>)}</div>
-      <div className="editor-area-add"><Button variant="ghost" onClick={onAdd}><Plus />{c.add}</Button></div>
-      </InspectorGroup>
       {item ? <>
         <span className="editor-group-title">{title(item)}</span>
         <InspectorGroup title={g.layout}>
@@ -94,9 +81,6 @@ export function MenuSectionInspector({ area, f, onChange, onUpload, uploading, o
         {custom && <div className="flex gap-2"><Button variant="ghost" size="sm" onClick={() => { const key = `custom:${crypto.randomUUID()}`; onChange({ ...f, text_styles: { ...styles, [key]: { ...value, order: (value.order ?? 100) + .5 } } }); setItem(key); }}><Copy />{c.duplicate}</Button><Button variant="ghost" size="sm" onClick={() => { const next = { ...styles }; delete next[item]; onChange({ ...f, text_styles: next }); setItem(null); }}><Trash2 />{c.delete}</Button></div>}
       </> : <>
         <TextControls value={styles[area] ?? {}} font={f.font} color={f.primary_color} size={14} onChange={(patch) => set(area, patch)} />
-        <InspectorGroup title={g.appearance}>
-        <Colour label={c.background} value={styles[area]?.background || f.background_color} onChange={(background) => set(area, { background })} clear={() => set(area, { background: "" })} />
-        </InspectorGroup>
         <p className="editor-products-hint">{c.empty}</p>
       </>}
     </>}

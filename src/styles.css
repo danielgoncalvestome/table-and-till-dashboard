@@ -3332,3 +3332,10 @@ html.panel .editor-area-controls > .space-y-2 > button { font-size: 11px; }
 html.panel :where(button, [data-ui="button"], [role="button"]):where(:not([role="switch"]):not([role="checkbox"]):not([role="radio"]):not(:disabled)):not(.menu-preview-box *):where(:hover, :active, :focus-visible) {
   background: color-mix(in srgb,var(--foreground) 7%,transparent) !important;
 }
+
+html.panel .creative-editor { position: relative; }
+html.panel .creative-editor .editor-section-elements { position: absolute; top: 58px; left: 16px; bottom: auto; width: min(280px,calc(100% - 32px)); max-height: calc(100% - 74px); z-index: 35; border: none; border-radius: 14px; background: var(--background); box-shadow: var(--shadow-card); }
+html.panel .editor-elements-body { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; }
+html.panel .editor-section-elements .editor-settings-group { padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--background); }
+html.panel .editor-section-elements .editor-area-row { grid-template-columns: minmax(0,1fr) 22px 22px; }
+html.panel .editor-section-elements .editor-area-row > button:first-child { padding-inline: 3px; }

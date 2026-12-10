@@ -55,3 +55,9 @@
 - [x] Agrupar Texto, Disposição, Imagens e Botões; formatação de texto nos essenciais
 - [x] Acrescentar mais fontes visualmente distintas
 - [x] Verificar os controlos e a aplicação na pré-visualização
+
+## Fundo e elementos do editor
+- [x] Centralizar fundo da página e retirar Aparência das secções
+- [x] Mover a lista de elementos para a esquerda da pré-visualização e verificar seleção/reordenação
+- [x] Deixar apenas a janela Elementos flutuante e mais larga
+- [x] Usar na janela Elementos a cor do painel direito

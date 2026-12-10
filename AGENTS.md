@@ -50,3 +50,7 @@ use the editor.
 - Group menu inspectors by setting type and reuse TextControls for essential typography; case changes are CSS-only in text_styles. Why: consistent controls without rewriting venue content.
 
 - Shared Colour controls present presets first and keep native picking/HEX entry behind an optional disclosure. Why: quick choices without losing precision or existing colours.
+
+- Menu page sections and cover fallback share background_color; ignore legacy section fills while retaining card/button fills and cover images. Why: the central colour controls both the menu and its web surround.
+
+- MenuSectionElements is a floating left-hand window using the inspector surface token; MenuVisualEditor holds its selection for MenuSectionInspector on the right. Why: consistent surfaces and one state for selection, reordering and edits.

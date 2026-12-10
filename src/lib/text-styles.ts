@@ -109,7 +109,8 @@ export function textStyle(styles: unknown, id: string): CSSProperties {
   if (s.size) out.fontSize = `${bounded(s.size, 8, 120)}px`;
   if (s.lower) out.textTransform = "lowercase";
   else if (s.upper !== undefined || s.lower !== undefined) out.textTransform = s.upper ? "uppercase" : "none";
-  if (s.background) out.backgroundColor = s.background;
+  // Page sections share the central menu background; local cards and buttons keep their own fills.
+  if (s.background && !["page", "header", "footer", "products", "cover"].includes(id)) out.backgroundColor = s.background;
   if (s.weight) out.fontWeight = s.weight;
   if (s.italic !== undefined) out.fontStyle = s.italic ? "italic" : "normal";
   if (s.align) out.textAlign = s.align;

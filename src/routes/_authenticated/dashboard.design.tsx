@@ -1,6 +1,6 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DishDetail } from "@/components/menu/DishDetail";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useBlocker } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -56,6 +56,14 @@ function DesignWorkspace({ r, refresh }: { r: Row; refresh: () => void }) {
   const [uploading, setUploading] = useState(false);
   const f = history.current[target === "detail" ? "menu" : target];
   const dirty = JSON.stringify(history.current) !== JSON.stringify(baseline);
+  // Automatic saving is the venue's choice on this device; read after mount so server and browser render the same.
+  const [autoSave, setAutoSave] = useState(true);
+  useEffect(() => { try { if (localStorage.getItem("crumb-design-autosave") === "off") setAutoSave(false); } catch { /* storage unavailable */ } }, []);
+  const toggleAutoSave = () => setAutoSave((on) => { try { localStorage.setItem("crumb-design-autosave", on ? "off" : "on"); } catch { /* storage unavailable */ } return !on; });
+  const leave = useBlocker({ shouldBlockFn: ({ current, next }) => dirty && current.pathname !== next.pathname, enableBeforeUnload: () => dirty, withResolver: true });
+  const lc = lang === "pt"
+    ? { auto: "Guardar automaticamente", title: "Sair sem guardar?", text: "Tem alterações ao design por guardar. Se sair agora, perdem-se.", stay: "Continuar a editar", saveLeave: "Guardar e sair", leave: "Sair sem guardar" }
+    : { auto: "Save automatically", title: "Leave without saving?", text: "You have unsaved design changes. If you leave now, they are lost.", stay: "Keep editing", saveLeave: "Save and leave", leave: "Leave without saving" };
   const { data: pv, isLoading, isError, refetch } = useQuery({
     queryKey: ["design-menu-preview", r.id],
     queryFn: async () => {
@@ -162,10 +170,10 @@ function DesignWorkspace({ r, refresh }: { r: Row; refresh: () => void }) {
     finally { savingRef.current = false; setBusy(false); }
   }
   useEffect(() => {
-    if (!dirty || busy || uploading || saveError) return;
+    if (!autoSave || !dirty || busy || uploading || saveError) return;
     const timer = window.setTimeout(() => { void save(); }, 1400);
     return () => window.clearTimeout(timer);
-  }, [history.current, baseline, busy, uploading, saveError]);
+  }, [history.current, baseline, busy, uploading, saveError, autoSave]);
   useEffect(() => {
     const node = workspaceRef.current; if (!node) return;
     const update = () => { const top = node.getBoundingClientRect().top; const dock = document.querySelector(".dock-bar")?.getBoundingClientRect(); const bottom = dock && dock.top > top ? window.innerHeight - dock.top + 12 : 20; node.style.setProperty("--design-height", `${Math.max(180, window.innerHeight - top - bottom)}px`); };
@@ -199,6 +207,7 @@ function DesignWorkspace({ r, refresh }: { r: Row; refresh: () => void }) {
         </div>
       </div>
       <div className="flex items-center gap-1">
+        <span className="editor-fab-toggle creative-publish-switch" data-active={autoSave}><Button variant="ghost" size="sm" role="switch" aria-checked={autoSave} aria-label={lc.auto} title={lc.auto} onClick={toggleAutoSave}><span>{lc.auto}</span><i aria-hidden="true" /></Button></span>
         <span className="design-save-state" aria-live="polite">{busy ? ec.saving : saveError ? ec.failed : dirty ? ec.unsaved : ec.saved}</span>
         <Button variant="ghost" size="icon" title={c.undo} aria-label={c.undo} disabled={!history.past.length || busy} onClick={undo}><Undo2 /></Button>
         <Button variant="ghost" size="icon" title={c.redo} aria-label={c.redo} disabled={!history.future.length || busy} onClick={redo}><Redo2 /></Button>
@@ -208,6 +217,16 @@ function DesignWorkspace({ r, refresh }: { r: Row; refresh: () => void }) {
       </div>
     </header>
     {target === "reservas" ? <BookingDesignEditor f={f} onChange={change} onUpload={upload} uploading={uploading} editing={editing}><BookingPreview f={f} name={r.name} logoUrl={history.current.menu.logo_url} simple={r.booking_simple_mode === true} /></BookingDesignEditor> : isError ? <div className="grid min-h-96 place-content-center gap-3 text-center"><p className="text-sm text-muted-foreground">{c.loadError}</p><Button variant="ghost" onClick={() => void refetch()}>{c.retry}</Button></div> : isLoading ? <div className="grid min-h-96 place-items-center"><Loader2 className="animate-spin text-muted-foreground" aria-label={c.loading} /></div> : <MenuVisualEditor key={target} surface={target === "detail" ? "detail" : "menu"} f={f} onChange={change} editing={editing} onUpload={upload} uploading={uploading} mode={mode} content={actions}>{target === "detail" ? <DetailPreview f={f} r={r} lang={lang} data={catalog} selected={detailProduct} onSelect={setDetailProduct} /> : <LivePreview f={f} r={r} pt={lang === "pt"} data={catalog} />}</MenuVisualEditor>}
+    <AlertDialog open={leave.status === "blocked"} onOpenChange={(open) => { if (!open) leave.reset?.(); }}>
+      <AlertDialogContent className="design-leave-dialog">
+        <AlertDialogHeader><AlertDialogTitle>{lc.title}</AlertDialogTitle><AlertDialogDescription>{lc.text}</AlertDialogDescription></AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{lc.stay}</AlertDialogCancel>
+          <Button variant="ghost" disabled={busy} onClick={() => { void save(true).then((ok) => { if (ok) leave.proceed?.(); }); }}>{lc.saveLeave}</Button>
+          <AlertDialogAction onClick={() => leave.proceed?.()}>{lc.leave}</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
     {productDialog !== undefined && <DishDialog dish={productDialog ? catalog.dishes.find((row) => row.id === productDialog) ?? null : null} cats={catalog.cats} restaurantId={r.id} defaultCategoryId={catalog.cats[0]?.id ?? ""} open onClose={() => setProductDialog(undefined)} onSaved={() => { initialCatalog.current = null; const empty = { dishes: {}, categories: {} }; setHistory((h) => ({ past: [], current: { ...h.current, content: empty }, future: [] })); setBaseline((b) => ({ ...b, content: empty })); void refetch(); }} />}
     <AlertDialog open={archiveId !== null} onOpenChange={(open) => { if (!open) setArchiveId(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{ec.confirmArchive}</AlertDialogTitle><AlertDialogDescription>{ec.archiveNote}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{ec.cancel}</AlertDialogCancel><AlertDialogAction onClick={() => { if (archiveId) changeContent("dishes", archiveId, { archived: true }); setArchiveId(null); }}>{ec.archive}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </div>;

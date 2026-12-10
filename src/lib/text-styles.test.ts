@@ -15,7 +15,9 @@ describe("menu element visibility and free movement", () => {
   it("preserves dragged positions beyond the old 96px limit in either direction", () => {
     expect(menuOffset(520)).toBe(520);
     expect(menuOffset(-340)).toBe(-340);
-    expect(textStyle({ name: { x: 520, y: -340 } }, "name").transform).toBe("translate(var(--menu-safe-x, 520px), -340px)");
+    expect(textStyle({ detail_title: { x: 520, y: -340 } }, "detail_title").transform).toBe("translate(var(--menu-safe-x, 520px), -340px)");
+    // Menu sections are guided: a free position saved on a menu item never applies.
+    expect(textStyle({ nav: { x: 520, y: -340 } }, "nav").transform).toBeUndefined();
   });
   it("inherits collapsed visibility and allows an individual item to override it", () => {
     expect(resolvedStyle({ nav: { collapsed: true }, "nav:1": { collapsed: false } }, "nav:1").collapsed).toBe(false);

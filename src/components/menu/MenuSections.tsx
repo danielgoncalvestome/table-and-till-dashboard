@@ -19,7 +19,7 @@ function SectionItems({ area, r, lang, items }: { area: "header" | "footer"; r: 
 }
 
 export function MenuHeader({ r, lang, items }: { r: any; lang: Lang; items: Partial<Record<string, ReactNode>> }) {
-  return <MenuSection area="header" styles={r.text_styles} className="mx-auto max-w-4xl px-5 pt-5"><div><SectionItems area="header" r={r} lang={lang} items={items} /></div></MenuSection>;
+  return <MenuSection area="header" styles={r.text_styles} className="mx-auto max-w-4xl px-5 pt-5"><div><h1 className="sr-only">{r.name}</h1><SectionItems area="header" r={r} lang={lang} items={items} /></div></MenuSection>;
 }
 
 export function MenuFooter({ r, lang }: { r: any; lang: Lang }) {

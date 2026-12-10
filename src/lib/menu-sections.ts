@@ -3,7 +3,7 @@ import type { TextStyle, TextStyles } from "./text-styles";
 
 export const MENU_AREAS = ["cover", "header", "products", "footer"] as const;
 export type MenuArea = typeof MENU_AREAS[number];
-export const HEADER_ITEMS = ["name", "languages", "menus", "nav", "search", "contacts"] as const;
+export const HEADER_ITEMS = ["languages", "menus", "nav", "search", "contacts"] as const;
 export const FOOTER_ITEMS = ["footer_info", "footer_hours", "footer_contacts", "footer_brand"] as const;
 export const LOGO_POSITIONS = ["top-left", "top-center", "top-right", "center-left", "center", "center-right", "bottom-left", "bottom-center", "bottom-right"] as const;
 export type LogoPosition = typeof LOGO_POSITIONS[number];

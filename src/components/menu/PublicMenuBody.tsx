@@ -68,7 +68,6 @@ export function PublicMenuBody(p: {
     <MenuCanvas styles={r.text_styles}><div data-menu-edit="page" style={textStyle(r.text_styles, "page")}>
       <MenuBrandMedia r={r} height={p.heroH} />
       <MenuHeader r={r} lang={lang} items={{
-        name: <><h1 className="sr-only">{r.name}</h1>{r.description && <MenuElement id="intro" styles={r.text_styles}><p data-menu-edit="intro" className="mt-3 text-sm opacity-80" style={textStyle(r.text_styles, "intro")}>{menuText(r.text_styles, "intro", tr(r.description, r.description_i18n, lang))}</p></MenuElement>}</>,
         languages: <MenuLanguageSwitch r={r} lang={lang} onChange={p.changeLang} />,
         menus: <>{p.menus.length > 1 && (
         <div className="mx-auto mt-5 flex max-w-4xl gap-2 overflow-x-auto px-5">

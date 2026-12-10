@@ -83,7 +83,7 @@ export function MenuVisualEditor({ f, onChange, editing, children, onUpload, upl
   useEffect(() => {
     const root = documentRef.current;
     if (!root) return;
-    for (const node of root.querySelectorAll<HTMLElement>("[data-menu-section]")) node.dataset["active"] = String(guided && editing && tool === "selection" && node.dataset["menuSection"] === area);
+    for (const node of root.querySelectorAll<HTMLElement>("[data-menu-section]")) node.dataset["active"] = String(guided && editing && tool === "selection" && node.dataset["menuSection"] === selected?.id);
     for (const node of root.querySelectorAll<HTMLElement>("[data-menu-item]")) node.draggable = editing && guided;
   }, [children, f, selected, editing, mode, tool]);
   /** In design the products are one block: anything inside it selects the block, edited in the side panel only. */

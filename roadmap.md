@@ -61,3 +61,5 @@
 - [x] Mover a lista de elementos para a esquerda da pré-visualização e verificar seleção/reordenação
 - [x] Deixar apenas a janela Elementos flutuante e mais larga
 - [x] Usar na janela Elementos a cor do painel direito
+
+- [x] Retirar molduras de seleção e desfocar apenas as outras secções no editor de menu.

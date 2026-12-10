@@ -3277,10 +3277,14 @@ html, body { max-width: 100%; overflow-x: clip; overscroll-behavior-x: none; }
 .menu-logo-slot[data-anchor$="right"] { justify-content: flex-end; }
 html.panel .creative-editor.is-editing[data-mode="design"][data-surface="menu"] .menu-preview-box [data-menu-edit]:hover { outline: none; }
 html.panel .creative-editor.is-editing[data-mode="design"][data-surface="menu"] .menu-section:hover,
-html.panel .creative-editor.is-editing[data-mode="design"][data-surface="menu"] [data-menu-products]:hover { outline: 1px dashed var(--ring); outline-offset: -2px; cursor: pointer; }
-html.panel .creative-editor.is-editing[data-mode="design"][data-surface="menu"] .menu-section:hover::before,
-html.panel .creative-editor.is-editing[data-mode="design"][data-surface="menu"] [data-menu-section][data-active="true"]::before { content: attr(data-section-label); position: absolute; top: 3px; left: 3px; z-index: 25; border-radius: 6px; padding: 3px 7px; font: 500 11px/1.4 system-ui; color: var(--foreground); background: var(--background); box-shadow: var(--shadow-card); pointer-events: none; }
-html.panel .creative-editor.is-editing[data-mode="design"][data-surface="menu"] [data-menu-section][data-active="true"] { outline: 2px solid var(--ring); outline-offset: -2px; }
+html.panel .creative-editor.is-editing[data-mode="design"][data-surface="menu"] [data-menu-products]:hover { outline: none; cursor: pointer; }
+html.panel .creative-editor.is-editing[data-mode="design"][data-surface="menu"] [data-menu-section] { outline: none; filter: none; transition: filter 160ms ease; }
+html.panel .creative-editor.is-editing[data-mode="design"][data-surface="menu"] [data-menu-section][data-active="true"],
+html.panel .creative-editor.is-editing[data-mode="design"][data-surface="menu"] [data-menu-products] { outline: none; }
+html.panel .creative-editor.is-editing[data-mode="design"][data-surface="menu"] .menu-preview-box:has([data-menu-section][data-active="true"]) [data-menu-section][data-active="false"] { filter: blur(3px); }
+@media (prefers-reduced-motion: reduce) {
+  html.panel .creative-editor [data-menu-section] { transition: none; }
+}
 html.panel .editor-area-tabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 3px; padding: 8px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
 html.panel .editor-area-tab { border: 1px solid transparent; border-radius: 9px; min-width: 0; }
 html.panel .editor-area-tab[data-active="true"] { border-color: var(--ring); background: var(--muted); }

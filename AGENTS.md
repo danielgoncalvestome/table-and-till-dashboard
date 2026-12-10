@@ -45,7 +45,7 @@ use the editor.
 
 - Wrap dashboard and catalogue widgets in WidgetFit; render long lists through WidgetList with bounded arrow pages. Why: one live sizing boundary prevents clipped or scrolling widget content at every viewport without changing saved layouts or data.
 
-- The guided menu editor selects Capa/Header/Products/Footer areas and stores order, alignment, size and cover pinning in text_styles through menu-sections helpers; only header/footer items reorder. Why: one public/editor model prevents per-product geometry drift.
+- The guided menu editor selects Capa/Header/Products/Footer areas without outlines and blurs only unselected sections while a section is selected; stores order, alignment, size and cover pinning through menu-sections helpers, with only header/footer reordering. Why: clear selection without changing the public menu or product geometry.
 
 - Group menu inspectors by setting type and reuse TextControls for essential typography; case changes are CSS-only in text_styles. Why: consistent controls without rewriting venue content.
 

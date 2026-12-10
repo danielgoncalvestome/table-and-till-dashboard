@@ -68,7 +68,7 @@ export function PublicMenuBody(p: {
     <MenuCanvas styles={r.text_styles}><div data-menu-edit="page" style={textStyle(r.text_styles, "page")}>
       <MenuBrandMedia r={r} height={p.heroH} />
       <MenuHeader r={r} lang={lang} items={{
-        name: <>{!r.logo_url && <MenuElement id="name" styles={r.text_styles}><h1 data-menu-edit="name" className="text-3xl" style={{ fontFamily: "var(--m-font)", ...textStyle(r.text_styles, "name") }}>{menuText(r.text_styles, "name", r.name)}</h1></MenuElement>}{r.description && <MenuElement id="intro" styles={r.text_styles}><p data-menu-edit="intro" className="mt-3 text-sm opacity-80" style={textStyle(r.text_styles, "intro")}>{menuText(r.text_styles, "intro", tr(r.description, r.description_i18n, lang))}</p></MenuElement>}</>,
+        name: <><h1 className="sr-only">{r.name}</h1>{r.description && <MenuElement id="intro" styles={r.text_styles}><p data-menu-edit="intro" className="mt-3 text-sm opacity-80" style={textStyle(r.text_styles, "intro")}>{menuText(r.text_styles, "intro", tr(r.description, r.description_i18n, lang))}</p></MenuElement>}</>,
         languages: <MenuLanguageSwitch r={r} lang={lang} onChange={p.changeLang} />,
         menus: <>{p.menus.length > 1 && (
         <div className="mx-auto mt-5 flex max-w-4xl gap-2 overflow-x-auto px-5">

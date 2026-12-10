@@ -69,7 +69,7 @@ function Poster(p: LayoutProps) {
   return (
     <div className="mx-auto max-w-3xl px-3 pb-24 pt-6">
       <MenuHeader r={p.r} lang={p.lang} items={{
-        name: <><MenuElement key={"name"} id={"name"} styles={p.r.text_styles}><h1 className="mt-2 text-center uppercase leading-[0.85] text-[var(--m-accent)]" data-menu-edit={"name"} style={{ fontFamily: "var(--m-font)", fontSize: `min(${Math.max(9, 90 / Math.max(nm.length, 4))}cqw, 7rem)`, ...textStyle(p.r.text_styles, "name") }}>{menuText(p.r.text_styles, "name", nm)}</h1></MenuElement><div className="mt-2 flex justify-between text-[11px] uppercase"><span>{p.r.city ?? ""}</span><span>{p.r.postal_code ?? ""}</span></div></>,
+        name: <><h1 className="sr-only">{nm}</h1><div className="mt-2 flex justify-between text-[11px] uppercase"><span>{p.r.city ?? ""}</span><span>{p.r.postal_code ?? ""}</span></div></>,
         languages: p.langSwitch, menus: p.menuTabs, contacts: p.contacts,
         nav: <div className="mt-5 grid grid-cols-3 gap-1 @xl:grid-cols-6">
         {tabs.map((t) => (
@@ -113,7 +113,7 @@ function AppList(p: LayoutProps) {
   return (
     <div className="mx-auto max-w-2xl px-5 pb-24 pt-6">
       <MenuHeader r={p.r} lang={p.lang} items={{
-        name: <><MenuElement key={"name"} id={"name"} styles={p.r.text_styles}><h1 className="min-w-0 truncate text-2xl font-semibold" data-menu-edit={"name"} style={{ fontFamily: "var(--m-font)", ...textStyle(p.r.text_styles, "name") }}>{menuText(p.r.text_styles, "name", p.r.name)}</h1></MenuElement></>,
+        name: <><h1 className="sr-only">{p.r.name}</h1></>,
         languages: p.langSwitch, menus: p.menuTabs, contacts: p.contacts,
         nav: <div className="-mx-5 mt-5 flex gap-2 overflow-x-auto px-5 pb-1">
         {[{ id: null, label: p.lang === "pt" ? "Tudo" : "All" }, ...p.cats.filter((c) => titleOf(p, c)).map((c) => ({ id: c.id as string | null, label: tr(c.name, c.name_i18n, p.lang) }))].map((t) => (
@@ -157,7 +157,7 @@ function Editorial(p: LayoutProps) {
   return (
     <div className="mx-auto max-w-2xl px-6 pb-24 pt-10 text-center">
       <MenuHeader r={p.r} lang={p.lang} items={{
-        name: <><MenuElement key={"name"} id={"name"} styles={p.r.text_styles}><h1 className="mt-2 text-5xl italic" data-menu-edit={"name"} style={{ fontFamily: "var(--m-font)", ...textStyle(p.r.text_styles, "name") }}>{menuText(p.r.text_styles, "name", p.r.name)}</h1></MenuElement></>,
+        name: <><h1 className="sr-only">{p.r.name}</h1></>,
         languages: p.langSwitch, menus: p.menuTabs, contacts: p.contacts,
         nav: <nav className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] uppercase tracking-[0.2em]">
         {p.cats.filter((c) => titleOf(p, c)).map((c) => <MenuElement key={`nav:${c.id}`} id={`nav:${c.id}`} styles={p.r.text_styles}><a key={c.id} href={`#c-${c.id}`} className="opacity-60 hover:opacity-100" data-menu-edit={`nav:${c.id}`} style={textStyle(p.r.text_styles, `nav:${c.id}`)}>{menuText(p.r.text_styles, `nav:${c.id}`, tr(c.name, c.name_i18n, p.lang))}</a></MenuElement>)}
@@ -197,7 +197,7 @@ function Magazine(p: LayoutProps) {
   return (
     <div className="mx-auto max-w-2xl pb-24">
       <MenuHeader r={p.r} lang={p.lang} items={{
-        name: <><MenuElement key={"name"} id={"name"} styles={p.r.text_styles}><h1 className="mt-1 text-4xl leading-none" data-menu-edit={"name"} style={{ fontFamily: "var(--m-font)", ...textStyle(p.r.text_styles, "name") }}>{menuText(p.r.text_styles, "name", p.r.name)}</h1></MenuElement></>,
+        name: <><h1 className="sr-only">{p.r.name}</h1></>,
         languages: p.langSwitch, menus: p.menuTabs, contacts: p.contacts,
         nav: <div className="-mx-5 mt-6 flex gap-5 overflow-x-auto border-b border-[var(--m-primary)]/15 px-5">
           {tabs.map((t) => <MenuElement key={`nav:${t.id ?? "all"}`} id={`nav:${t.id ?? "all"}`} styles={p.r.text_styles}><button key={t.id} onClick={() => setSel(t.id)} className={`-mb-px whitespace-nowrap border-b-2 pb-2.5 text-sm ${active === t.id ? "border-[var(--m-accent)]" : "border-transparent opacity-50"}`} data-menu-edit={`nav:${t.id ?? "all"}`} style={textStyle(p.r.text_styles, `nav:${t.id ?? "all"}`)}>{menuText(p.r.text_styles, `nav:${t.id ?? "all"}`, t.label)}</button></MenuElement>)}

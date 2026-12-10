@@ -4,3 +4,4 @@
 - Store suggested booking times in booking_design and intersect them with public_slots for the selected date/party; never infer table availability in the browser.
 
 - Menu areas share MenuSections and menu-sections helpers; cover only holds bounded media/logo with preset anchors and optional sticky positioning, header owns quick actions, and products only edit through their inspector. Why: public and editor render the same geometry.
+- Menu templates never show the venue name in the header; each keeps one `sr-only` h1 with it. Why: the owner removed the visible name from every template, while pages still need a heading.

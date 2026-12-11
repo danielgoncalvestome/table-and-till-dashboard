@@ -1517,6 +1517,43 @@ export type Database = {
           },
         ]
       }
+      venue_email_notices: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string | null
+          id: string
+          restaurant_ids: string[]
+          sent_count: number
+          skipped_count: number
+          target_all: boolean
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          restaurant_ids?: string[]
+          sent_count?: number
+          skipped_count?: number
+          target_all?: boolean
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          restaurant_ids?: string[]
+          sent_count?: number
+          skipped_count?: number
+          target_all?: boolean
+          title?: string
+        }
+        Relationships: []
+      }
       venue_notification_preferences: {
         Row: {
           intelligence_enabled: boolean

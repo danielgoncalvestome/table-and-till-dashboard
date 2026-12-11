@@ -281,6 +281,13 @@
       "when": 1796925226644,
       "tag": "0039_customer_emails",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797002479193,
+      "tag": "0040_venue_email_notices",
+      "breakpoints": true
     }
   ]
 }

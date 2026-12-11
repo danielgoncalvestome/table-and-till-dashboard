@@ -19,6 +19,7 @@ export interface TemplateEntry {
  */
 import { contactAlert, subscriptionAlert } from './owner-alerts'
 import { reservationConfirmed, takeawayReady, takeawayReceived } from './customer-email'
+import { venueNotice, venueOrder, venueReservation, venueSupport, venueTest } from './venue-notification'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'owner-contact-alert': contactAlert,
@@ -26,6 +27,11 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'reservation-confirmed': reservationConfirmed,
   'takeaway-received': takeawayReceived,
   'takeaway-ready': takeawayReady,
+  'venue-reservation': venueReservation,
+  'venue-order': venueOrder,
+  'venue-support': venueSupport,
+  'venue-notice': venueNotice,
+  'venue-test': venueTest,
   // Add templates here as they are created, e.g.:
   // 'welcome': welcomeTemplate,
 }

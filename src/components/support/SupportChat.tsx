@@ -1,3 +1,4 @@
+import { emailVenueSupport } from "@/lib/venue-email-notify";
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowUp, ImagePlus, Loader2, X } from "lucide-react";
@@ -78,6 +79,7 @@ export function SupportChat({ restaurantId, asSupport, autoFocus = true }: { res
     setSending(true);
     try {
       await sendSupportMessage(restaurantId, text, asSupport, image);
+      if (asSupport) emailVenueSupport(restaurantId);
       setText("");
       setImage(null);
       await queryClient.invalidateQueries({ queryKey: ["support"] });

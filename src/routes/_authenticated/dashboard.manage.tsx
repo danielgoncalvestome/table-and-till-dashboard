@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Bell, Mail, CalendarCheck, ShoppingBag, Users, CreditCard, Store, LifeBuoy, Search, ChevronRight, Sparkles, type LucideIcon } from "lucide-react";
+import { Bell, Mail, MailCheck, CalendarCheck, ShoppingBag, Users, CreditCard, Store, LifeBuoy, Search, ChevronRight, Sparkles, type LucideIcon } from "lucide-react";
 import { useRestaurant } from "@/lib/restaurant";
 import { canAccess } from "@/lib/team-rules";
 import { Team } from "@/components/manage/Team";
@@ -10,11 +10,13 @@ import { BookingSettings } from "@/components/manage/BookingSettings";
 import { useBookingCopy, useEmailEditorCopy, useNotificationCopy, useTakeawayCopy } from "@/lib/i18n";
 import { CustomerEmailSettings } from "@/components/manage/CustomerEmailSettings";
 import { NotificationSettings } from "@/components/manage/NotificationSettings";
+import { VenueEmailSettings } from "@/components/manage/VenueEmailSettings";
+import { VENUE_EMAIL_COPY } from "@/lib/venue-email-options";
 import { OrderSettings } from "@/components/manage/OrderSettings";
 import { Help } from "@/components/manage/Help";
 
-type Key = "reservations" | "orders" | "restaurant" | "notifications" | "emails" | "team" | "subscription" | "help";
-const KEYS: Key[] = ["restaurant", "reservations", "orders", "notifications", "emails", "team", "subscription", "help"];
+type Key = "reservations" | "orders" | "restaurant" | "notifications" | "venue-emails" | "emails" | "team" | "subscription" | "help";
+const KEYS: Key[] = ["restaurant", "reservations", "orders", "notifications", "venue-emails", "emails", "team", "subscription", "help"];
 
 export const Route = createFileRoute("/_authenticated/dashboard/manage")({
   head: () => ({ meta: [{ title: "Definições — Crumb" }, { name: "description", content: "Espaço, equipa, subscrição e ajuda num só lugar." }, { property: "og:title", content: "Definições — Crumb" }, { property: "og:description", content: "Espaço, equipa, subscrição e ajuda num só lugar." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
@@ -27,6 +29,7 @@ const SECTIONS: { key: Key; icon: LucideIcon; title: string; desc: string; tags:
   { key: "reservations", icon: CalendarCheck, title: "Reservas", desc: "Regras e confirmação de reservas", tags: "reservas regras confirmação horários antecedência duração", perm: "settings" },
   { key: "orders", icon: ShoppingBag, title: "Pedidos", desc: "Pedidos das mesas e take-away", tags: "pedidos take-away takeaway recolha", perm: "settings" },
   { key: "notifications", icon: Bell, title: "Notificações", desc: "Alertas do espaço e sugestões", tags: "notificações alertas intelligence estatísticas", perm: "settings" },
+  { key: "venue-emails", icon: MailCheck, title: "Notificações por email", desc: "Avisos enviados para o email do espaço", tags: "email emails notificações avisos reservas pedidos apoio receber endereço", perm: "settings" },
   { key: "emails", icon: Mail, title: "Emails aos clientes", desc: "Avisos de reservas e take-away", tags: "email emails confirmação reserva take-away recolha cliente remetente respostas", perm: "settings" },
   { key: "team", icon: Users, title: "Equipa e locais", desc: "Funcionários, permissões e locais", tags: "membros permissões staff funcionário locais morada", perm: "team" },
   { key: "subscription", icon: CreditCard, title: "Subscrição", desc: "Plano, pagamentos e faturas", tags: "plano pagamento fatura trial experimental preço", perm: "subscription" },
@@ -38,11 +41,12 @@ function Manage() {
   const orderCopy = useTakeawayCopy();
   const notificationCopy = useNotificationCopy();
   const emailCopy = useEmailEditorCopy();
+  const venueEmailCopy = VENUE_EMAIL_COPY[useI18n().lang];
   const { restaurant: r } = useRestaurant();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const [q, setQ] = useState("");
-  const allowed = SECTIONS.map(s => s.key === "reservations" ? { ...s, title: bookingCopy.title, desc: bookingCopy.description } : s.key === "orders" ? { ...s, title: orderCopy.settings, desc: orderCopy.settingsDescription } : s.key === "notifications" ? { ...s, title: notificationCopy.title, desc: notificationCopy.description } : s.key === "emails" ? { ...s, title: emailCopy.settings, desc: emailCopy.settingsDescription } : s).filter((s) => !s.perm || canAccess(r.role, r.permissions, s.perm));
+  const allowed = SECTIONS.map(s => s.key === "reservations" ? { ...s, title: bookingCopy.title, desc: bookingCopy.description } : s.key === "orders" ? { ...s, title: orderCopy.settings, desc: orderCopy.settingsDescription } : s.key === "notifications" ? { ...s, title: notificationCopy.title, desc: notificationCopy.description } : s.key === "venue-emails" ? { ...s, title: venueEmailCopy.title, desc: venueEmailCopy.description } : s.key === "emails" ? { ...s, title: emailCopy.settings, desc: emailCopy.settingsDescription } : s).filter((s) => !s.perm || canAccess(r.role, r.permissions, s.perm));
   const active = allowed.find((s) => s.key === search.s) ?? allowed[0];
   const filtered = useMemo(() => {
     const n = q.trim().toLowerCase();
@@ -91,6 +95,7 @@ function Manage() {
             {active.key === "reservations" && <BookingSettings />}
             {active.key === "orders" && <OrderSettings />}
             {active.key === "notifications" && <NotificationSettings />}
+            {active.key === "venue-emails" && <VenueEmailSettings />}
             {active.key === "emails" && <CustomerEmailSettings />}
             {active.key === "team" && <Team embedded />}
             {active.key === "subscription" && <Subscription embedded />}

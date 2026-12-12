@@ -1,4 +1,5 @@
 import { emailReservationConfirmed } from "@/lib/customer-email-notify";
+import { emailVenueReservation } from "@/lib/venue-email-notify";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { CalendarCheck } from "lucide-react";
@@ -44,6 +45,7 @@ export function BookingFlow({ slug, onClose, overlay }: { slug: string; onClose:
     const { data: booked, error } = await supabase.rpc("public_book", { _slug: slug, _date: date, _time: time, _party: party, _name: f.name.trim(), _phone: f.phone.trim(), _email: f.email.trim(), _notes: f.notes });
     setBusy(false);
     if (error) { setErr(resError(error.message) ?? c.invalid); return; }
+    emailVenueReservation(booked);
     emailReservationConfirmed(booked, document.documentElement.lang === "en" ? "en" : "pt");
     setStep(4);
   }

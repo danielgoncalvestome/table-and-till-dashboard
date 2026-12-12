@@ -1,4 +1,5 @@
 import { emailTakeawayPlaced } from "@/lib/customer-email-notify";
+import { emailVenueOrder } from "@/lib/venue-email-notify";
 import { validEmailAddress } from "@/lib/email-design";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -68,17 +69,19 @@ export function TableOrdering({ slug, options, cart, setCart, lang, style, style
       if (takeaway) {
         const key = requestToken.current ?? crypto.randomUUID();
         requestToken.current = key;
-        const { error } = await supabase.rpc("public_place_takeaway", { _slug: slug, _items: items, _name: name.trim(), _phone: phone.trim(), _tracking: key });
+        const { data: placed, error } = await supabase.rpc("public_place_takeaway", { _slug: slug, _items: items, _name: name.trim(), _phone: phone.trim(), _tracking: key });
         if (error) { requestToken.current = null; setMsg(error.message); return; }
         setTracking(key);
         try { localStorage.setItem(`crumb-takeaway:${slug}`, key); } catch { /* optional persistence */ }
         requestToken.current = null;
+        emailVenueOrder(placed);
         if (askEmail) emailTakeawayPlaced(key, email, lang);
         setCart([]); setName(""); setPhone(""); setEmail(""); setMsg(c.sent);
         void refetchTracked();
       } else if (token) {
-        const { error } = await supabase.rpc("public_place_order", { _token: token, _items: items });
+        const { data: placed, error } = await supabase.rpc("public_place_order", { _token: token, _items: items });
         if (error) return setMsg(error.message);
+        emailVenueOrder(placed);
         setCart([]); setMsg(u.sent); void refetch();
       }
     } catch { setMsg(c.retry); }

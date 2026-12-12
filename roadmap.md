@@ -91,3 +91,9 @@
 - [x] Botão flutuante de adicionar no detalhe (ícone, texto, ambos, preço e posição)
 - [x] Botões de adicionar e carrinho: sempre nos links das mesas; no link geral só com take-away ligado
 - [x] Configuração atual do detalhe como predefinição inicial de todos os espaços
+
+## Emails para os espaços
+- [x] Definições «Notificações por email»: endereço, escolha das notificações e envio de teste
+- [x] Administração «Avisos por email»: envio a todos ou a espaços escolhidos, teste e histórico
+- [x] Ligar o envio às reservas online, aos pedidos das mesas e take-away e às respostas do apoio
+- [ ] Confirmar os envios dentro da conta — depende de sessão iniciada na pré-visualização

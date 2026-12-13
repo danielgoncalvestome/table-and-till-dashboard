@@ -7,7 +7,7 @@ import { Team } from "@/components/manage/Team";
 import { Subscription } from "@/components/manage/Subscription";
 import { RestaurantSettings } from "@/components/manage/RestaurantSettings";
 import { BookingSettings } from "@/components/manage/BookingSettings";
-import { useBookingCopy, useEmailEditorCopy, useNotificationCopy, useTakeawayCopy } from "@/lib/i18n";
+import { useI18n, useBookingCopy, useEmailEditorCopy, useNotificationCopy, useTakeawayCopy } from "@/lib/i18n";
 import { CustomerEmailSettings } from "@/components/manage/CustomerEmailSettings";
 import { NotificationSettings } from "@/components/manage/NotificationSettings";
 import { VenueEmailSettings } from "@/components/manage/VenueEmailSettings";

@@ -13,7 +13,8 @@ import { hhmm } from "@/lib/reservations";
 import { formatPrice } from "@/lib/menu";
 import { ORDER_STATUS_LABEL } from "@/lib/orders";
 import { insightAllowed, notificationGroup, sortPinned } from "@/lib/notification-rules";
-import { useVenueNotificationPreferences } from "@/lib/notification-preferences";
+import { notificationMuteUntil, notificationsMuted } from "@/lib/notification-mute";
+import { useNotificationMute, useVenueNotificationPreferences } from "@/lib/notification-preferences";
 import { eventOption, feedbackOption, notificationEnabled, optionEnabled, type NotificationOption } from "@/lib/notification-options";
 export { useVenueNotificationPreferences } from "@/lib/notification-preferences";
 
@@ -36,7 +37,7 @@ function useVenueAlerts(restaurantId: string) {
   });
 }
 
-type Context = { overview: ReturnType<typeof useOverviewData>; alerts: ReturnType<typeof useVenueAlerts>; history: HistoryEntry[]; items: HistoryEntry[]; log: (HistoryEntry & { pinned: boolean })[]; togglePin: (id: string | number) => void; dismiss: (ids: (string | number)[]) => void; centerOpen: boolean; setCenterOpen: (open: boolean | ((open: boolean) => boolean)) => void; canCreate: boolean };
+type Context = { overview: ReturnType<typeof useOverviewData>; alerts: ReturnType<typeof useVenueAlerts>; history: HistoryEntry[]; items: HistoryEntry[]; log: (HistoryEntry & { pinned: boolean })[]; togglePin: (id: string | number) => void; dismiss: (ids: (string | number)[]) => void; centerOpen: boolean; setCenterOpen: (open: boolean | ((open: boolean) => boolean)) => void; canCreate: boolean; muted: boolean };
 const NotificationContext = createContext<Context | null>(null);
 export function useNotifications() {
   const context = useContext(NotificationContext);
@@ -52,6 +53,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const alerts = useVenueAlerts(r.id);
   const preferences = useVenueNotificationPreferences(r.id);
+  const { muted } = useNotificationMute(r.id);
   const prefs = useRef(preferences.data);
   prefs.current = preferences.data;
   const { data: admin } = useIsAdmin();
@@ -143,7 +145,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         // The whole notification opens its subject: the click is matched through a marker class.
         const marker = destination ? `notification-link-${links.current.size}` : null;
         if (marker && destination) links.current.set(marker, { id: toastId, to: destination });
-        if (optionEnabled(prefs.current, "popups")) toast(entry.title, { id: toastId, description: entry.detail, icon: <Icon className="h-4 w-4" />, className: `notification-event${marker ? ` notification-link ${marker}` : ""}` });
+        if (optionEnabled(prefs.current, "popups") && !notificationsMuted(notificationMuteUntil(prefs.current?.options))) toast(entry.title, { id: toastId, description: entry.detail, icon: <Icon className="h-4 w-4" />, className: `notification-event${marker ? ` notification-link ${marker}` : ""}` });
         timer = setTimeout(advance, 4350);
       } catch { queued.current.delete(entry.id); advance(); }
     })();
@@ -268,8 +270,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const hiddenFeedback = (["success", "error", "info", "warning", "loading", "normal"] as const).filter((type) => !notificationEnabled(preferences.data, feedbackOption(type)));
   const hiddenSelectors = hiddenFeedback.map((type) => `html.panel .apple-notifications [data-sonner-toast][data-type="${type}"]:not(.notification-event)`);
   if (!notificationEnabled(preferences.data, "information")) hiddenSelectors.push("html.panel .apple-notifications [data-sonner-toast]:not([data-type]):not(.notification-event)");
-  if (!optionEnabled(preferences.data, "enabled") || !optionEnabled(preferences.data, "popups")) hiddenSelectors.push("html.panel .apple-notifications");
-  return <NotificationContext.Provider value={{ overview, alerts, history, items, log, togglePin, dismiss, centerOpen, setCenterOpen, canCreate: canAccess(r.role, r.permissions, "settings") }}>
+  if (muted || !optionEnabled(preferences.data, "enabled") || !optionEnabled(preferences.data, "popups")) hiddenSelectors.push("html.panel .apple-notifications");
+  return <NotificationContext.Provider value={{ overview, alerts, history, items, log, togglePin, dismiss, centerOpen, setCenterOpen, canCreate: canAccess(r.role, r.permissions, "settings"), muted }}>
     {hiddenSelectors.length > 0 && <style>{`${hiddenSelectors.join(",")} { display: none !important; }`}</style>}
     {children}
   </NotificationContext.Provider>;

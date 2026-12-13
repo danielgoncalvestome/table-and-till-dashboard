@@ -2769,6 +2769,7 @@ html.panel .room-mode-stage .room-canvas { border: 0; border-radius: 0; backgrou
 .notification-center.is-closing .notification-center-list > * { animation: notification-center-rise 220ms cubic-bezier(.4,0,1,1) both; animation-delay: 0ms; }
 .notification-card-reveal { animation: notification-card-reveal 380ms cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 1) * 35ms); }
 [data-sonner-toast].notification-link { cursor: pointer; }
+.notification-center-actions { margin-top: 6px; border-top: 1px solid var(--border); padding-top: 10px; }
 .notification-center-empty { padding: 28px 0; text-align: center; font-size: 13px; color: var(--muted-foreground); }
 .notification-card {
   position: relative;

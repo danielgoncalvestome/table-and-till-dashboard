@@ -97,3 +97,8 @@
 - [x] Administração «Avisos por email»: envio a todos ou a espaços escolhidos, teste e histórico
 - [x] Ligar o envio às reservas online, aos pedidos das mesas e take-away e às respostas do apoio
 - [ ] Confirmar os envios dentro da conta — depende de sessão iniciada na pré-visualização
+
+## Controlos das notificações
+- [ ] Mover Criar alertas para baixo de todas as notificações
+- [ ] Silenciar avisos no ecrã e som com quatro durações e reativação
+- [ ] Verificar durações, controlos e manutenção do histórico

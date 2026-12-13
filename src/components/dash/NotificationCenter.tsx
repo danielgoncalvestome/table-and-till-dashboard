@@ -1,8 +1,13 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { useNavigate } from "@tanstack/react-router";
-import { Bell, ChevronUp, X } from "lucide-react";
-import { useNotificationCopy } from "@/lib/i18n";
+import { Bell, BellOff, BellPlus, ChevronUp, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useNotificationMute } from "@/lib/notification-preferences";
+import { MUTE_COPY, muteDeadline, type MuteDuration } from "@/lib/notification-mute";
+import { VenueAlertDialog } from "./VenueAlerts";
+import { useI18n, useNotificationCopy } from "@/lib/i18n";
 import { groupNotifications } from "@/lib/notification-rules";
 import { useNotifications, type HistoryEntry } from "./NotificationProvider";
 
@@ -76,8 +81,21 @@ function Card({ item, extra, reveal, onOpen, onClose, closeLabel }: { item: Hist
 
 /** Notification screen: recent notifications stacked by subject under the top bar, over a blurred page. */
 export function NotificationCenter() {
-  const { items, dismiss, centerOpen, setCenterOpen } = useNotifications();
+  const { items, dismiss, centerOpen, setCenterOpen, canCreate, overview: { r } } = useNotifications();
   const c = useNotificationCopy();
+  const { lang } = useI18n();
+  const m = MUTE_COPY[lang];
+  const mute = useNotificationMute(r.id);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [muteOpen, setMuteOpen] = useState(false);
+  const [muteError, setMuteError] = useState(false);
+  const changeMute = async (duration: MuteDuration | null) => {
+    setMuteError(false);
+    try {
+      await mute.save.mutateAsync(duration ? muteDeadline(duration, r.timezone) : null);
+      setMuteOpen(false);
+    } catch { setMuteError(true); }
+  };
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState<string[]>([]);
   const [bar, setBar] = useState<Bar>({ left: 0, bottom: 0 });
@@ -101,7 +119,7 @@ export function NotificationCenter() {
       setBar(rect && rect.height ? { left: Math.max(0, rect.left), bottom: Math.max(0, rect.bottom) } : { left: 0, bottom: 0 });
     };
     measure();
-    const onKey = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape") setCenterOpen(false); };
+    const onKey = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape" && !document.querySelector("[role=dialog]")) setCenterOpen(false); };
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", measure, true);
     window.addEventListener("keydown", onKey);
@@ -146,8 +164,27 @@ export function NotificationCenter() {
               </div>
             );
           })}
+          <div className="notification-center-actions" data-testid="notification-center-actions">
+            {mute.muted && <p role="status" className="mb-2 text-center text-xs text-muted-foreground">{m.active}{mute.until && mute.until !== "forever" ? ` · ${m.until} ${new Date(mute.until).toLocaleString(lang === "pt" ? "pt-PT" : "en-GB", { timeZone: r.timezone, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""}</p>}
+            <div className="flex flex-wrap items-center justify-center gap-1">
+              <Button type="button" variant="ghost" size="sm" disabled={!canCreate} title={canCreate ? c.create : c.permission} onClick={() => setCreateOpen(true)}><BellPlus className="h-4 w-4" />{c.create}</Button>
+              <Button type="button" variant="ghost" size="sm" disabled={!canCreate || !mute.ready} title={!canCreate ? c.permission : undefined} onClick={() => { setMuteError(false); setMuteOpen(true); }}>{mute.muted ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}{mute.muted ? m.resume : m.title}</Button>
+            </div>
+          </div>
         </div>
       </div>
+      <VenueAlertDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <Dialog open={muteOpen} onOpenChange={setMuteOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogTitle className="flex items-center gap-2 pr-6"><BellOff className="h-5 w-5" />{m.title}</DialogTitle>
+          <DialogDescription>{m.description}</DialogDescription>
+          <div className="grid gap-1">
+            {(Object.keys(m.duration) as MuteDuration[]).map((duration) => <Button key={duration} type="button" variant="ghost" className="justify-start" disabled={mute.save.isPending} onClick={() => void changeMute(duration)}>{m.duration[duration]}</Button>)}
+            {mute.muted && <Button type="button" variant="ghost" className="justify-start" disabled={mute.save.isPending} onClick={() => void changeMute(null)}><Bell className="h-4 w-4" />{m.resume}</Button>}
+          </div>
+          {muteError && <p role="alert" className="text-sm text-destructive">{m.failed}</p>}
+        </DialogContent>
+      </Dialog>
     </div>,
     document.body,
   );

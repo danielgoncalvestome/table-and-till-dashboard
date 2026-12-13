@@ -1,5 +1,5 @@
 import { emailTakeawayReady } from "@/lib/customer-email-notify";
-import { Bell, ChefHat, Info, ShoppingBag, Settings, X } from "lucide-react";
+import { ChefHat, Info, ShoppingBag, Settings, X } from "lucide-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -12,6 +12,8 @@ import { useRestaurant } from "@/lib/restaurant";
 import { formatPrice } from "@/lib/menu";
 import { ORDER_STATUSES, ORDER_STATUS_LABEL, orderOptions, matchesOrderSource, orderGroupKey, type OrderSource, type CartLine } from "@/lib/orders";
 import { useTakeawayCopy } from "@/lib/i18n";
+import { useNotificationMute } from "@/lib/notification-preferences";
+import { notificationsMuted } from "@/lib/notification-mute";
 import { canAccess } from "@/lib/team-rules";
 
 export const Route = createFileRoute("/_authenticated/dashboard/orders")({
@@ -84,11 +86,13 @@ function Orders() {
   const { data: hasPlan } = useQuery({ queryKey: ["orders-plan", r.id], queryFn: async () => (await supabase.rpc("has_orders_plan", { _restaurant_id: r.id })).data ?? false });
   const { data: orders, refetch } = useQuery({ queryKey: ["orders", r.id], refetchInterval: 15000, queryFn: async () => (await supabase.from("table_orders").select("*").eq("restaurant_id", r.id).eq("cleared", false).order("created_at")).data ?? [] });
   const soundRef = useRef(opt.sound); soundRef.current = opt.sound;
+  const mute = useNotificationMute(r.id);
+  const muteRef = useRef(mute.until); muteRef.current = mute.until;
 
   useEffect(() => {
     const ch = supabase.channel(`orders-${r.id}-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "table_orders", filter: `restaurant_id=eq.${r.id}` }, (p) => {
-        if (p.eventType === "INSERT") { if (soundRef.current) beep(); const order = p.new as { table_label: string; order_type: string }; toast(`${c.newOrder} · ${order.order_type === "takeaway" ? c.title : `Mesa ${order.table_label}`}`, { icon: <Bell className="h-4 w-4" /> }); }
+        if (p.eventType === "INSERT" && soundRef.current && !notificationsMuted(muteRef.current)) beep();
         refetch();
       }).subscribe();
     return () => { supabase.removeChannel(ch); };

@@ -2,7 +2,7 @@ import * as React from 'react'
 import { Body, Container, Head, Heading, Html, Preview, Section, Text } from '@react-email/components'
 import type { TemplateEntry } from './registry'
 
-const OWNER = 'danielgoncalvestome@gmail.com'
+const OWNER = 'c74221918@gmail.com'
 const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif', color: '#202622' }
 const container = { padding: '28px 24px', maxWidth: '560px' }
 const brand = { color: '#18352B', fontSize: '22px', fontWeight: 700, margin: '0 0 18px' }

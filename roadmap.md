@@ -102,3 +102,11 @@
 - [ ] Mover Criar alertas para baixo de todas as notificações
 - [ ] Silenciar avisos no ecrã e som com quatro durações e reativação
 - [ ] Verificar durações, controlos e manutenção do histórico
+
+## Novo email da Crumb
+- [x] Substituir os destinatários privados dos avisos pelo novo Gmail; contactos públicos apenas @crumb.pt
+- [x] Verificar os testes dos avisos; confirmar o contacto público na página de privacidade
+- [ ] Configurar reencaminhamento de @crumb.pt — depende da criação da conta no ImprovMX pelo proprietário
+- [x] Manter o email da conta de acesso, por escolha do proprietário
+- [x] Separar o Gmail privado do endereço público @crumb.pt
+- [x] Usar suporte@crumb.pt como contacto público por escolha do proprietário

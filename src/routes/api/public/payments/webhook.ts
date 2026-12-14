@@ -29,7 +29,7 @@ async function notifyOwner(supabaseAdmin: any, data: any, userId: string, priceI
     const { data: u } = await supabaseAdmin.auth.admin.getUserById(userId);
     const email = u?.user?.email && !String(u.user.email).endsWith('.invalid') ? u.user.email : (u?.user?.user_metadata?.username ?? userId);
     const { sendTemplateEmail } = await import('@/lib/email-templates/send-email');
-    await sendTemplateEmail('owner-subscription-alert', 'danielgoncalvestome@gmail.com', { templateData: { plan, email, status: data.status, environment: env }, idempotencyKey: `owner-sub-${data.id}` });
+    await sendTemplateEmail('owner-subscription-alert', 'c74221918@gmail.com', { templateData: { plan, email, status: data.status, environment: env }, idempotencyKey: `owner-sub-${data.id}` });
   } catch (e) { console.error('subscription alert failed', e instanceof Error ? e.message : e); }
 }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

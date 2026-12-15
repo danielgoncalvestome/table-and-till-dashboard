@@ -266,12 +266,16 @@ export function DockConfigurator() {
   );
 }
 
-export function AddWidgetsButton() {
+export function AddWidgetsButton({ floating = false }: { floating?: boolean } = {}) {
   const { editing, catalogueOpen, setCatalogueOpen } = useDashboardCustomization();
   const c = useWorkspaceCopy();
   if (!editing) return null;
-  return (
-    <div className="dock-mini dock-add-widgets absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-full">
+  const pill = (
+    <div
+      className={`dock-mini dock-add-widgets rounded-full ${
+        floating ? "" : "absolute bottom-full left-1/2 mb-2 -translate-x-1/2"
+      }`}
+    >
       <Button
         variant="ghost"
         data-selection="plain"
@@ -282,6 +286,12 @@ export function AddWidgetsButton() {
         <Plus className="h-3.5 w-3.5" />
         {c.addWidgets}
       </Button>
+    </div>
+  );
+  if (!floating) return pill;
+  return (
+    <div className="dock-wrap pointer-events-none fixed inset-x-0 bottom-3 z-40 flex justify-center">
+      <div className="pointer-events-auto">{pill}</div>
     </div>
   );
 }

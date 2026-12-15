@@ -1,12 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, BarChart3, Check, ChevronDown, ChevronUp, Brain, Image as ImageIcon, Languages, Layers, Leaf, Palette, Plus, QrCode, ShieldCheck, Smartphone, Sparkles, Star, ToggleRight, TrendingUp, UserPlus, Users, UtensilsCrossed, Zap } from "lucide-react";
+import { ArrowRight, BarChart3, Check, ChevronDown, ChevronUp, Brain, Image as ImageIcon, Languages, Layers, Leaf, Palette, Plus, QrCode, ShieldCheck, ShoppingBag, Smartphone, Sparkles, Star, Sun, Tag, ToggleRight, TrendingUp, UserPlus, Users, UtensilsCrossed, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { SitePage } from "@/components/site/SiteLayout";
 import { useI18n } from "@/lib/i18n";
 import { PhonePreview } from "@/components/site/PhonePreview";
 import { TablesLanding } from "@/components/site/TablesLanding";
+import { DailyDemo, LangDemo, PromoDemo, TakeawayDemo } from "@/components/site/MenuLandingDemos";
 import mark from "@/assets/crumb-mark.png.asset.json";
 
 export const Route = createFileRoute("/")({
@@ -35,16 +36,22 @@ const C = {
     ideaD: "Cada espaço recebe um link próprio —\u00a0coloque o QR ou a etiqueta NFC na mesa, no balcão ou na parede — e é por trás dele que o menu muda sempre que precisar.",
     ideas: [["Mudou um preço?", "Já está no menu dos clientes.\u00a0"], ["Acabou o polvo?", "Marque o prato como indisponível e o menu público reflete-o de imediato, sem recarregar a página."], ["Novo menu de jantar?", "Crie-o no painel. Sem regravar etiquetas NFC, sem reimprimir QR, sem refazer a carta."]],
     howEy: "Como funciona", howT: "Do primeiro prato à primeira mesa, em seis passos simples.",
-    steps: [["Crie a sua conta", "Registo em segundos, sem cartão. Os 10 dias grátis só começam quando publicar o menu."], ["Crie o menu", "Categorias, pratos, preços e fotografias num painel simples. Alergénios, etiquetas alimentares e tradução para inglês — tudo num clique."], ["Personalize", "Logótipo, cores, perfil - a nossa app inclui um programa avançado de edição do menu para que a sua página seja única."], ["Obtenha o seu link", "Um link permanente, para usar em QR code e em dispositivos NFC compatíveis."], ["Os clientes leem ou tocam", "Coloque-o na mesa, no balcão ou na parede — o menu abre de imediato no telemóvel, sem app nem conta."], ["Gestão de tudo em tempo real", "Preços, pratos e disponibilidade atualizados no mesmo endereço. Receba avaliações e estatísticas para melhorar o serviço e reforçar a reputação."]],
+    steps: [["Crie a sua conta", "Registo em segundos, sem cartão. Os 10 dias grátis só começam quando publicar o menu."], ["Crie o menu", "Categorias, pratos, preços e fotografias num painel simples. Alergénios, etiquetas alimentares e tradução automática para cinco idiomas — tudo num clique."], ["Personalize", "Logótipo, cores, perfil - a nossa app inclui um programa avançado de edição do menu para que a sua página seja única."], ["Obtenha o seu link", "Um link permanente, para usar em QR code e em dispositivos NFC compatíveis."], ["Os clientes leem ou tocam", "Coloque-o na mesa, no balcão ou na parede — o menu abre de imediato no telemóvel, sem app nem conta."], ["Gestão de tudo em tempo real", "Preços, pratos e disponibilidade atualizados no mesmo endereço. Receba avaliações e estatísticas para melhorar o serviço e reforçar a reputação."]],
     featEy: "Funcionalidades", featT: "Pensado para quem serve. Claro para quem se senta.", featD: "Um painel privado para a sua equipa gerir tudo, e um menu público que cada cliente percebe em segundos.",
     feats: [
       ["Vários menus, a sua ordem", "Almoço, jantar, bebidas — cada menu com as suas categorias e pratos. Reordene e arquive o que já não está em uso.", ["Entradas", "Pratos de peixe", "Sobremesas"]],
       ["Disponível ou não, num toque", "Qualquer membro da equipa marca um prato como indisponível. Os clientes veem-no logo.", ["Caldo verde", "Bacalhau à Brás", "!Polvo à lagareiro", "!Sopa da pedra"]],
       ["Os 14 alergénios da UE", "Indique-os em cada prato. No menu, o cliente exclui os que não pode comer e vê apenas o que lhe serve.", ["Glúten", "Crustáceos", "Ovos", "Peixe", "Amendoins", "Soja", "Leite", "Frutos de casca rija", "Aipo", "Mostarda", "Sésamo", "Sulfitos", "Tremoço", "Moluscos"]],
       ["Etiquetas dietéticas bem visíveis", "Distintivos de alto contraste em cada prato, e filtros que se mantêm enquanto o cliente navega.", ["Vegetariano", "Vegan", "Sem glúten", "Sem lactose", "Picante", "Biológico"]],
-      ["Tradução em inglês", "Cada prato tem campos próprios para o nome e a descrição também em inglês. Se faltar uma tradução, o menu mostra o português.", ["Nome EN", "Descrição EN"]],
-      ["Fotos que carregam depressa", "Carregue fotos dos pratos, logótipo e imagem de capa, otimizadas para abrir rápido no telemóvel.", []],
+      ["Seis idiomas, tradução automática", "Escreva o menu uma vez em português. Inglês, espanhol, francês, alemão e italiano são traduzidos sozinhos, sem trabalho manual.", []],
+      ["Fotos que carregam depressa", "Várias fotos por prato, ordenadas a arrastar, além de logótipo e capa — otimizadas para abrir rápido no telemóvel.", []],
+      ["Especiais do dia", "Ative os pratos de hoje num toque. Aparecem no topo do menu e os anteriores ficam no histórico, prontos a reutilizar.", []],
+      ["Promoções e destaques", "Defina um preço promocional e o menu mostra o desconto. Destaque os pratos que quer recomendar.", []],
+      ["Pedidos take-away", "O cliente pede pelo menu para recolher no espaço e acompanha o estado do pedido.", []],
     ] as [string, string, string[]][],
+    tkEy: "Pedidos take-away", tkT: "O menu também recebe pedidos.",
+    tkD: "Ative o take-away e o mesmo menu passa a aceitar pedidos para recolha. O cliente escolhe, envia e acompanha — sem app e sem conta.",
+    tk: ["Pedido feito no próprio menu, só com nome e telefone", "Recolha no espaço, pagamento na recolha", "Recebido, em preparação e pronto, em tempo real", "Emails de confirmação e de pedido pronto com a marca do seu espaço"],
     anEy: "ANÁLISES E ESTATÍSTICA", anT: "Perceba o que os clientes procuram.",
     an: ["Visualizações do menu por dia, semana e mês e os pratos mais vistos", "Avaliações rápidas que permitem melhorar o serviço e reforçar a reputação"], anNote: "Sem cookies de rastreio. Sem dados pessoais de quem consulta o menu.",
     anStats: [["66%", "preferem menus com fotografias dos pratos"], ["59%", "consultam frequentemente ou sempre o menu antes"], ["77%", "dos 18-24 anos preferem menus com fotografias"]] as [string, string][],
@@ -69,16 +76,22 @@ const C = {
     ideaD: "Every venue gets its own address. That address lives on the table QR and the NFC tag — and behind it, your menu changes whenever you need.",
     ideas: [["Changed a price?", "It's already on your guests' menu. The printed code stays the same."], ["Out of octopus?", "Mark the dish unavailable and the public menu reflects it instantly."], ["New dinner menu?", "Create it in the dashboard. No re-writing NFC tags, no reprinting QR codes."]],
     howEy: "How it works", howT: "From first dish to first table, in six simple steps.",
-    steps: [["Create your account", "Sign up in seconds, no card. The 10 free days only start when you publish your menu."], ["Build the menu", "Categories, dishes, prices and photos in a simple dashboard. Allergens, dietary tags and English translation — all in one click."], ["Customise", "Logo, colours and venue profile: phone, Instagram and Google reviews within the guest's reach."], ["Get your link", "A permanent link for your QR code and compatible NFC tags, never to be reprinted."], ["Guests scan or tap", "Place it on the table, counter or wall — the menu opens instantly on the phone, no app or account."], ["Manage everything live", "Prices, dishes and availability update at the same address. Get reviews and stats to improve service and reputation."]],
+    steps: [["Create your account", "Sign up in seconds, no card. The 10 free days only start when you publish your menu."], ["Build the menu", "Categories, dishes, prices and photos in a simple dashboard. Allergens, dietary tags and automatic translation into five languages — all in one click."], ["Customise", "Logo, colours and venue profile: phone, Instagram and Google reviews within the guest's reach."], ["Get your link", "A permanent link for your QR code and compatible NFC tags, never to be reprinted."], ["Guests scan or tap", "Place it on the table, counter or wall — the menu opens instantly on the phone, no app or account."], ["Manage everything live", "Prices, dishes and availability update at the same address. Get reviews and stats to improve service and reputation."]],
     featEy: "Features", featT: "Built for those who serve. Clear for those who sit.", featD: "A private dashboard for your team, and a public menu every guest understands in seconds.",
     feats: [
       ["Multiple menus, your order", "Lunch, dinner, drinks — each with its own categories and dishes. Reorder and archive.", ["Starters", "Fish dishes", "Desserts"]],
       ["Available or not, in one tap", "Any team member can mark a dish unavailable. Guests see it right away.", ["Caldo verde", "Bacalhau à Brás", "!polvo à lagareiro", "!sopa da pedra"]],
       ["The 14 EU allergens", "Set them per dish. Guests exclude what they can't eat.", ["Gluten", "Crustaceans", "Eggs", "Fish", "Peanuts", "Soy", "Milk", "Tree nuts", "Celery", "Mustard", "Sesame", "Sulphites", "Lupin", "Molluscs"]],
       ["Clear dietary labels", "High-contrast badges on every dish, with filters that persist.", ["Vegetarian", "Vegan", "Gluten-free", "Lactose-free", "Spicy", "Organic"]],
-      ["English translation", "Each dish has its own fields for the name and description in English too. If a translation is missing, the menu shows Portuguese.", ["Name EN", "Description EN"]],
-      ["Fast-loading photos", "Upload dish photos, logo and cover, optimised for mobile.", []],
+      ["Six languages, translated automatically", "Write the menu once in Portuguese. English, Spanish, French, German and Italian are translated for you.", []],
+      ["Fast-loading photos", "Several photos per dish, reordered by dragging, plus logo and cover — optimised for mobile.", []],
+      ["Daily specials", "Switch on today's dishes in one tap. They show at the top of the menu and past ones stay in the history, ready to reuse.", []],
+      ["Promotions and highlights", "Set a promotional price and the menu shows the discount. Highlight the dishes you want to recommend.", []],
+      ["Take-away orders", "Guests order from the menu to pick up at the venue and follow the order status.", []],
     ] as [string, string, string[]][],
+    tkEy: "Take-away orders", tkT: "Your menu takes orders too.",
+    tkD: "Switch on take-away and the same menu starts accepting pickup orders. Guests choose, send and follow along — no app, no account.",
+    tk: ["Ordered right on the menu, with just a name and phone", "Pickup at the venue, pay on pickup", "Received, preparing and ready, in real time", "Confirmation and order-ready emails in your venue's name"],
     anEy: "Analytics", anT: "Understand what your guests look for.",
     an: ["Menu views by day, week and month", "Sessions and chosen languages", "Most-viewed dishes"], anNote: "No tracking cookies. No personal data from menu visitors.",
     anStats: [["66%", "prefer menus with photos of the dishes"], ["59%", "check the menu often or always beforehand"], ["77%", "of 18-24s prefer menus with photos"]] as [string, string][],
@@ -178,6 +191,8 @@ function Index() {  const { lang } = useI18n();
             <Reveal className="delay-100"><AvailabilityDemo dishes={c.feats[1]?.[2] ?? []} /></Reveal>
             <Reveal><LangDemo /></Reveal>
             <Reveal className="lg:col-span-2 delay-100"><MenusDemo cats={c.feats[0]?.[2] ?? []} /></Reveal>
+            <Reveal className="lg:col-span-2"><DailyDemo /></Reveal>
+            <Reveal className="delay-100"><PromoDemo /></Reveal>
           </div>
           <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {c.feats.map(([t, d], i) => {
@@ -193,6 +208,20 @@ function Index() {  const { lang } = useI18n();
               );
             })}
           </div>
+        </div>
+      </section>
+
+      <section id="take-away" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <Reveal>
+            <Eyebrow>{c.tkEy}</Eyebrow>
+            <h2 className="mt-3 text-4xl">{c.tkT}</h2>
+            <p className="mt-4 text-muted-foreground">{c.tkD}</p>
+            <ul className="mt-6 space-y-3">
+              {c.tk.map((x) => <li key={x} className="flex gap-3"><Check className="h-5 w-5 shrink-0 text-primary" />{x}</li>)}
+            </ul>
+          </Reveal>
+          <Reveal className="delay-100"><TakeawayDemo /></Reveal>
         </div>
       </section>
 
@@ -362,7 +391,7 @@ function Steps({ steps }: { steps: string[][] }) {
     </div>
   );
 }
-const FEAT_ICONS = [Layers, ToggleRight, ShieldCheck, Leaf, Languages, ImageIcon];
+const FEAT_ICONS = [Layers, ToggleRight, ShieldCheck, Leaf, Languages, ImageIcon, Sun, Tag, ShoppingBag];
 const DISHES = [
   { n: "Bacalhau à Brás", p: "14,50", a: ["Peixe", "Ovos", "Fish", "Eggs"], d: [] as string[] },
   { n: "Risotto de cogumelos", p: "12,00", a: ["Leite", "Milk"], d: ["Vegetariano", "Sem glúten", "Vegetarian", "Gluten-free"] },
@@ -403,21 +432,6 @@ function AvailabilityDemo({ dishes }: { dishes: string[] }) {
         ))}
       </ul>
       <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground"><Zap className="h-3 w-3 text-primary" />O menu público atualiza de imediato.</p>
-    </div>
-  );
-}
-function LangDemo() {
-  const [en, setEn] = useState(false);
-  return (
-    <div className="h-full rounded-xl border bg-background p-5">
-      <div className="flex items-center gap-2 text-sm font-semibold"><Languages className="h-4 w-4 text-primary" />PT / EN
-        <div className="ml-auto inline-flex rounded-full border p-0.5 text-xs">{["PT", "EN"].map((l, i) => <button key={l} onClick={() => setEn(!!i)} className={`rounded-full px-2.5 py-0.5 transition-colors ${en === !!i ? "bg-primary text-primary-foreground" : ""}`}>{l}</button>)}</div>
-      </div>
-      <div key={String(en)} className="mt-4 rounded-md border bg-card p-3 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95">
-        <p className="font-medium">{en ? "Octopus lagareiro style" : "Polvo à lagareiro"}</p>
-        <p className="mt-1 text-xs text-muted-foreground">{en ? "Roasted octopus, punched potatoes, garlic and olive oil." : "Polvo assado, batata a murro, alho e azeite."}</p>
-        <p className="mt-2 text-sm">18,50 €</p>
-      </div>
     </div>
   );
 }

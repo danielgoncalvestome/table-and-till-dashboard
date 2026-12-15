@@ -1,0 +1,10 @@
+
+- The product editor keeps a dish's photos as one ordered list (dish-images helpers: first = `image_url`, rest = `gallery`); the editor has no preview pane. Why: the main photo follows the order the venue drags.
+- The menus page product row takes its facts, promotion rule and copy from the dish-quick helpers; DishPromoButton only edits `promo_price`. Why: row information and the promotion rule stay testable outside the panel.
+- A dish has one description (`description`, edited in the product editor's Essencial section); `long_description` columns are no longer read or written. Why: the venue asked for a single description everywhere.
+- On the menus page the filters sit under the QR card in `.menu-side`, which stretches to the daily specials height; they have no card surface. Why: both columns end level without a second row of tiles.
+- WidgetList pages are chosen through a numbered selector (`pageNumbers` in widget-page) between a back and a forward arrow; page size still comes from the widget's measured height. Why: every list widget pages the same way without scroll.
+- The daily specials dashboard widget (`daily` SectionId, hidden by default) reuses `useDailyDays`/`setDailyDay` and the venue-day helpers. Why: the same activation rule as the menus page.
+- Wrap dashboard and catalogue widgets in WidgetFit; render long lists through WidgetList with bounded arrow pages. Why: one live sizing boundary prevents clipped or scrolling widget content at every viewport without changing saved layouts or data.
+- Dashboard menu widgets (dish grid, menu statistics) read the shared overview data plus `useDishRatings`, keep their maths in pure helpers (`menu-stats`, `dishOrderCounts`), and are registered as SectionIds in overview-layout, hidden by default. Why: saved layouts pick new widgets up through normalizeLayout, and figures stay testable outside the panel.
+- Allergen selections are optional and independent of the legacy verification column; the widget lists products with allergens, not pending confirmations. Why: no checkbox or confirmation-reminder workflow.

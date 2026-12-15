@@ -274,7 +274,7 @@ function TrialDaysCard() {
     const { error } = await supabase.from("platform_settings").update({ trial_days: days, updated_at: new Date().toISOString() }).eq("id", 1);
     if (error) { toast.error(t("common.error")); return; }
     await audit("platform.settings", null, { trial_days: days });
-    toast.success(t("common.saved"));
+
     qc.invalidateQueries({ queryKey: ["platform_settings"] });
   }
   return (
@@ -309,7 +309,7 @@ function PlanPricesCard() {
         await audit("platform.plan_price", null, { price_id: p.priceId, cents, result: r });
         if (r["live"] !== "ok") toast.message(`${p.name}: atualizado no modo de teste; no modo real fica ativo depois de publicar.`);
       }
-      toast.success("Preços guardados");
+
       qc.invalidateQueries({ queryKey: ["plan_prices"] });
     } catch (e) { toast.error(e instanceof Error ? e.message : "Erro"); }
     finally { setBusy(false); }

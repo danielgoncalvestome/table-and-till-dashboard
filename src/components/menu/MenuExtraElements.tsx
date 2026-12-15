@@ -1,3 +1,4 @@
+import { uiLang, type MenuLang } from "@/lib/menu-langs";
 import { ArrowUpRight, CalendarDays, Clock, ImageIcon, Instagram, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMenuBlockCopy } from "@/lib/i18n";
@@ -16,7 +17,7 @@ export function safeMenuHref(value?: string): string | undefined {
 export function extraElements(styles: unknown) {
   return Object.entries((styles ?? {}) as TextStyles).filter((entry): entry is [string, TextStyle] => entry[0].startsWith("custom:") && !!entry[1]?.element).sort((a, b) => (a[1].order ?? 0) - (b[1].order ?? 0));
 }
-export function MenuExtraElements({ r, lang, placement, only }: { r: any; lang: Lang; placement?: "top" | "bottom"; only?: string }) {
+export function MenuExtraElements({ r, lang, placement, only }: { r: any; lang: MenuLang; placement?: "top" | "bottom"; only?: string }) {
   const c = useMenuBlockCopy();
   const blocks = extraElements(r.text_styles).filter(([id]) => only ? id === only : areaForItem(id, r.text_styles ?? {}) === (placement === "top" ? "header" : "footer"));
   if (!blocks.length) return null;

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertTriangle, Armchair, CalendarDays, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Clock, Mail, Minus, Pencil, Phone, Plus, Repeat2, Search, StickyNote, Trash2, UserRound, Users, UsersRound, X } from "lucide-react";
+import { AlertTriangle, Armchair, CalendarDays, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Clock, Mail, Minus, Pencil, Phone, Plus, Repeat2, Search, StickyNote, Trash2, UserRound, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +17,8 @@ import { normalizeHoursEntries } from "@/lib/venue-hours";
 import { dayLoad, findConflicts, isBlocking, matchesSearch, moveProblem, occupancySlots, resKind, snapMinutes } from "@/lib/reservation-calendar";
 import { FloorPlan } from "./FloorPlan";
 import { NewReservation } from "./RoomShared";
-import { Waitlist } from "./Panels";
+import { AddEventButton, EventChips, EventDialog, useCalendarEvents, type EventTarget } from "./CalendarEvents";
+import type { CalendarEvent } from "@/lib/calendar-events";
 import { useResData, useResRange } from "./data";
 
 type Res = Tables<"reservations">;
@@ -80,8 +81,10 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
   const monthRes = useResRange(d0(weekStart(ms)).toISOString(), d0(addDays(weekStart(ms), 42)).toISOString(), `grid-${ms}`).data ?? [];
   const ws = weekStart(date);
   const weekRes = useResRange(d0(ws).toISOString(), d0(addDays(ws, 7)).toISOString(), `week-${ws}`).data ?? [];
-  const [waitOpen, setWaitOpen] = useState(false);
-  const waitCount = useQuery({ queryKey: ["waitlist", r.id], queryFn: async () => (await supabase.from("waitlist").select("*").eq("restaurant_id", r.id).eq("status", "waiting").order("created_at")).data ?? [] }).data?.length ?? 0;
+  const [eventTarget, setEventTarget] = useState<EventTarget | null>(null);
+  const eventsFrom = weekStart(monthStart(date));
+  const events = useCalendarEvents(r.id, d0(eventsFrom).toISOString(), d0(addDays(eventsFrom, 42)).toISOString()).data ?? [];
+  const openEvent = (event: CalendarEvent) => setEventTarget({ event, date });
   const ordersCount = useQuery({ queryKey: ["orders-count", r.id], refetchInterval: 30000, queryFn: async () => (await supabase.from("table_orders").select("id", { count: "exact", head: true }).eq("restaurant_id", r.id).eq("cleared", false)).count ?? 0 }).data ?? 0;
   const term = q.trim().replace(/[%,()*\\]/g, "");
   const remote = useQuery({ enabled: term.length >= 2, queryKey: ["res-search", r.id, term], queryFn: async () => (await supabase.from("reservations").select("*").eq("restaurant_id", r.id).or(`name.ilike.%${term}%,phone.ilike.%${term}%,email.ilike.%${term}%`).order("starts_at", { ascending: false }).limit(20)).data ?? [] }).data ?? [];
@@ -142,7 +145,7 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
         <MiniCalendar month={miniMonth} date={date} res={monthRes.filter(inZone)} seats={seats} openH={openH} closeH={closeH} openDays={[...new Set(normalizeHoursEntries((r as { hours?: unknown }).hours).flatMap((e) => e.days))]} onMonth={setMiniMonth} onPick={(d) => { setDate(d); if (view === "rooms") return; }} />
         <nav className="space-y-0.5 text-sm" aria-label="Atalhos">
           <div className="flex items-center gap-3 rounded-xl bg-muted/70 px-3 py-2 font-medium"><CalendarDays className="h-4 w-4" /><span className="flex-1">Reservas</span><span className="tabular-nums text-muted-foreground">{live.length}</span></div>
-          <Button type="button" variant="ghost" data-selection="filled" aria-pressed={waitOpen} aria-expanded={waitOpen} onClick={() => setWaitOpen(!waitOpen)} className={`h-auto w-full justify-start gap-3 rounded-xl px-3 py-2 text-left ${waitOpen ? "font-semibold" : "font-normal"}`}><UsersRound className="h-4 w-4" /><span className="flex-1">Lista de espera</span><span className="tabular-nums opacity-70">{waitCount}</span></Button>
+          <AddEventButton onClick={() => setEventTarget({ date })} />
           <Link to="/dashboard/orders" className="flex items-center gap-3 rounded-xl px-3 py-2 text-foreground/80 hover:bg-muted/50"><ClipboardList className="h-4 w-4" /><span className="flex-1">Pedidos de mesa</span><span className="tabular-nums text-muted-foreground">{ordersCount}</span></Link>
         </nav>
         {!simple && <div>
@@ -158,23 +161,17 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
         }
         {sidebarFooter && <div className="mt-auto flex flex-col gap-2">{sidebarFooter}</div>}
         </aside>
-        {waitOpen && (
-          <section className="dash-card min-h-0 shrink overflow-y-auto p-4" aria-label="Lista de espera">
-            <div className="mb-3 flex items-center justify-between"><h3 className="text-sm font-semibold">Lista de espera</h3><Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Fechar lista de espera" onClick={() => setWaitOpen(false)}><X className="h-4 w-4" /></Button></div>
-            <Waitlist compact />
-          </section>
-        )}
       </div>
 
       <div className={`grid min-h-0 min-w-0 gap-4 ${selected ? "xl:grid-cols-[minmax(0,1fr)_300px]" : ""}`}>
         <div className="flex min-h-0 min-w-0 flex-col gap-4">
           {/* Header */}
-          <header className="dash-card flex shrink-0 flex-wrap items-center gap-2 px-3 py-1.5 pl-4">
-            <label className="relative flex cursor-pointer items-center gap-1.5 text-lg font-semibold tracking-tight">
-              {view === "month" ? monthTitle(date) : view === "week" ? `Semana de ${d0(ws).toLocaleDateString("pt-PT", { day: "numeric", month: "short" })}` : title(date)}<ChevronDown className="h-4 w-4 text-muted-foreground" />
+          <header className="res-cal-head dash-card flex shrink-0 flex-wrap items-center gap-2 px-3 py-1.5 pl-4 sm:flex-nowrap">
+            <label className="relative flex min-w-0 cursor-pointer items-center gap-1.5 text-lg font-semibold tracking-tight sm:shrink">
+              <span className="min-w-0 truncate">{view === "month" ? monthTitle(date) : view === "week" ? `Semana de ${d0(ws).toLocaleDateString("pt-PT", { day: "numeric", month: "short" })}` : title(date)}</span><ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
               <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Escolher data" />
             </label>
-            <div className="relative order-last w-full sm:order-none sm:ml-auto sm:w-64">
+            <div className="relative order-last w-full sm:order-none sm:ml-auto sm:w-64 sm:min-w-[120px] sm:shrink">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cliente, telefone ou nº reserva" aria-label="Procurar reservas" className="h-9 rounded-xl border-0 bg-transparent pl-9 shadow-none focus-visible:ring-0" style={{ background: "transparent", border: "none", boxShadow: "none" }} />
               {term && (
@@ -188,7 +185,7 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
                 </div>
               )}
             </div>
-            <div className="flex items-center gap-1 p-1" role="tablist" aria-label="Vista do calendário">
+            <div className="flex shrink-0 items-center gap-1 p-1" role="tablist" aria-label="Vista do calendário">
               {VIEWS.filter(([key]) => !simple || key !== "rooms").map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`rounded-lg px-3 py-1.5 text-sm ${view === k ? "font-semibold" : "text-muted-foreground"}`} style={view === k ? { color: "var(--foreground)", fontWeight: 700 } : { color: "var(--muted-foreground)" }}>{l}</button>)}
             </div>
           </header>
@@ -219,9 +216,10 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
 
           {/* Body */}
           <div className={`flex min-h-0 flex-1 flex-col ${view === "day" && !simple ? "overflow-hidden" : "overflow-auto"}`}>
+          {view !== "week" && view !== "month" && <EventChips events={events} date={date} onOpen={openEvent} />}
           {view === "day" && !simple && <DayTimeline date={date} tables={shownTables} res={dayRes} openH={openH} closeH={closeH} zoom={zoom} setZoom={setZoom} now={now} selectedId={selectedId} conflicts={conflicts} counts={counts} onSelect={setSelectedId} onCreate={(tableId) => setNewOpen({ tableId })} onMove={move} />}
-          {view === "week" && <WeekView start={ws} res={weekRes.filter(inZone)} tables={simple ? [] : tables} selectedId={selectedId} onDay={(d) => { setDate(d); setView("day"); }} onSelect={(x) => setSelectedId(x.id)} />}
-          {view === "month" && <MonthView date={date} res={monthRes.filter(inZone)} seats={seats} onDay={(d) => { setDate(d); setView("day"); }} />}
+          {view === "week" && <WeekView events={events} onEvent={openEvent} start={ws} res={weekRes.filter(inZone)} tables={simple ? [] : tables} selectedId={selectedId} onDay={(d) => { setDate(d); setView("day"); }} onSelect={(x) => setSelectedId(x.id)} />}
+          {view === "month" && <MonthView events={events} onEvent={openEvent} date={date} res={monthRes.filter(inZone)} seats={seats} onDay={(d) => { setDate(d); setView("day"); }} />}
           {(view === "agenda" || (simple && view === "day")) && <AgendaView res={dayRes} tables={activeTables} conflicts={conflicts} selectedId={selectedId} onSelect={(x) => setSelectedId(x.id)} onNew={() => setNewOpen({})} />}
           {view === "rooms" && <div className="dash-card p-4"><FloorPlan date={date} live={date === todayStr()} onBook={(tableId) => setNewOpen({ tableId })} /></div>}
           </div>
@@ -230,6 +228,7 @@ export function ReservationCalendar({ initialView = "day", initialNew = false, c
         {selected && <Details x={selected} tables={activeTables} dayRes={dateOf(selected.starts_at) === date ? res : [...res, selected]} conflict={conflicts.get(selected.id)} buffer={r.buffer_minutes} onClose={() => setSelectedId(null)} onEdit={() => setEditing(selected)} onStatus={setStatus} onMove={move} />}
       </div>
 
+      <EventDialog restaurantId={r.id} target={eventTarget} onClose={() => setEventTarget(null)} />
       {newOpen && <NewReservation date={date} tableId={newOpen.tableId} walkin={newOpen.walkin} onClose={() => { setNewOpen(null); inv(); }} />}
       {editing && <EditReservation x={editing} tables={activeTables} restaurantId={rest.id} onClose={() => setEditing(null)} onSaved={inv} onMove={move} />}
     </div>
@@ -371,7 +370,7 @@ function DayTimeline({ date, tables, res, openH, closeH, zoom, setZoom, now, sel
   );
 }
 
-function WeekView({ start, res, tables, selectedId, onDay, onSelect }: { start: string; res: Res[]; tables: Table[]; selectedId: string | null; onDay: (d: string) => void; onSelect: (x: Res) => void }) {
+function WeekView({ events, onEvent, start, res, tables, selectedId, onDay, onSelect }: { events: CalendarEvent[]; onEvent: (e: CalendarEvent) => void; start: string; res: Res[]; tables: Table[]; selectedId: string | null; onDay: (d: string) => void; onSelect: (x: Res) => void }) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
   const today = todayStr();
   return (
@@ -387,6 +386,7 @@ function WeekView({ start, res, tables, selectedId, onDay, onSelect }: { start: 
               <span className="block text-[11px] text-muted-foreground">{live.length} res · {live.reduce((a, x) => a + x.party, 0)} pax</span>
             </button>
             <div className="flex-1 space-y-1.5 p-2">
+              <EventChips compact events={events} date={d} onOpen={onEvent} />
               {items.map((x) => (
                 <div key={x.id} tabIndex={0} onClick={() => onSelect(x)} onKeyDown={(e) => e.key === "Enter" && onSelect(x)} className={`cursor-pointer rounded-md border px-2 py-1 text-[11px] leading-tight ${KIND_CLS[resKind(x)]} ${selectedId === x.id ? "ring-2 ring-primary" : ""}`}>
                   <p className="truncate font-semibold">{hhmm(x.starts_at)} {x.name}</p>
@@ -401,7 +401,7 @@ function WeekView({ start, res, tables, selectedId, onDay, onSelect }: { start: 
   );
 }
 
-function MonthView({ date, res, seats, onDay }: { date: string; res: Res[]; seats: number; onDay: (d: string) => void }) {
+function MonthView({ events, onEvent, date, res, seats, onDay }: { events: CalendarEvent[]; onEvent: (e: CalendarEvent) => void; date: string; res: Res[]; seats: number; onDay: (d: string) => void }) {
   const today = todayStr();
   return (
     <div className="dash-card overflow-hidden">
@@ -414,6 +414,7 @@ function MonthView({ date, res, seats, onDay }: { date: string; res: Res[]; seat
           return (
             <button key={d} type="button" onClick={() => onDay(d)} aria-label={`${title(d)}: ${live.length} reservas`} className={`flex min-h-[92px] flex-col items-start gap-1 border-b border-r p-2 text-left ${out ? "opacity-40" : ""}`}>
               <span className={`text-sm ${d === today ? "font-bold text-primary" : d === date ? "font-bold" : ""}`}>{Number(d.slice(8))}</span>
+              <EventChips compact events={events} date={d} onOpen={onEvent} />
               {live.length > 0 && <><span className="text-xs font-medium">{live.length} reservas</span><span className="text-[11px] text-muted-foreground">{pax} pessoas</span><span className="mt-auto h-1 w-full overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-primary" style={{ width: `${pct}%` }} /></span></>}
             </button>
           );

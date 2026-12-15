@@ -1,7 +1,7 @@
 import { describe,expect,it } from 'vitest';
 import { creationStep,venueSlug,isPostalCode,formatPostalCode,formatHoursLine,DEFAULT_VENUE_LANGUAGES } from '@/lib/venue-creation';
 describe('venue creation',()=>{
- it('starts new venues in both languages',()=>expect(DEFAULT_VENUE_LANGUAGES).toEqual(['pt','en']));
+ it('starts new venues in every menu language',()=>expect(DEFAULT_VENUE_LANGUAGES).toEqual(['pt','en','es','fr','de','it']));
  it('requires a name',()=>expect(creationStep('  ','Rua 1','1000-001','Lisboa')).toBe(0));
  it('requires an address',()=>expect(creationStep('Café','  ','1000-001','Lisboa')).toBe(1));
  it('requires a postal code',()=>expect(creationStep('Café','Rua 1',' ','Lisboa')).toBe(1));

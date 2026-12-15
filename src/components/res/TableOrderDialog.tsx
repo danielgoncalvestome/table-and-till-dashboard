@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+import { DAILY, dailyTitle, venueToday } from "@/lib/daily-dishes";
+import { bookingRules } from "@/lib/booking-rules";
 
 const eur = (n: number) => n.toLocaleString("pt-PT", { style: "currency", currency: "EUR" });
 
@@ -26,12 +28,17 @@ export function TableOrderDialog({ restaurantId, table, takeaway = false, onClos
         supabase.from("categories").select("id,name,position").eq("restaurant_id", restaurantId).order("position"),
         supabase.from("dishes").select("id,name,price,promo_price,category_id,available,position").eq("restaurant_id", restaurantId).eq("archived", false).order("position"),
       ]);
-      return { cats: c.data ?? [], dishes: d.data ?? [] };
+      const { data: venue } = await supabase.from("restaurants").select("timezone,booking_rules,text_styles").eq("id", restaurantId).maybeSingle();
+      const today = venueToday(bookingRules(venue?.booking_rules ?? null).timezone ?? venue?.timezone);
+      const { data: days } = await supabase.from("daily_dish_days").select("dish_id").eq("restaurant_id", restaurantId).eq("day", today);
+      return { cats: c.data ?? [], dishes: d.data ?? [], daily: (days ?? []).map((x) => x.dish_id), dailyName: dailyTitle(venue?.text_styles, "pt") };
     },
   });
   const groups = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return (data?.cats ?? []).map((c) => ({ c, items: (data?.dishes ?? []).filter((d) => d.category_id === c.id && (!s || d.name.toLowerCase().includes(s))) })).filter((g) => g.items.length);
+    const match = (d: { name: string }) => !s || d.name.toLowerCase().includes(s);
+    const daily = { c: { id: DAILY, name: data?.dailyName ?? "" }, items: (data?.dishes ?? []).filter((d) => d.category_id === null && data?.daily.includes(d.id) && match(d)) };
+    return [daily, ...(data?.cats ?? []).map((c) => ({ c: { id: c.id, name: c.name }, items: (data?.dishes ?? []).filter((d) => d.category_id === c.id && match(d)) }))].filter((g) => g.items.length);
   }, [data, q]);
   const priceOf = (d: { price: number; promo_price: number | null }) => Number(d.promo_price ?? d.price);
   const lines = (data?.dishes ?? []).filter((d) => cart[d.id]);

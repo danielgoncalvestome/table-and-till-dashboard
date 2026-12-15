@@ -1,0 +1,1 @@
+- Homepage demos (components/site: MenuLandingDemos, RoomModeHero, TablesLanding) are self-contained illustrations with local state and sample data, never app queries; copy must match what the app really does. Why: the public pages stay fast, signed-out and truthful.

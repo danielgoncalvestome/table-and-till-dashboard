@@ -231,8 +231,6 @@ const pt = {
   "dish.promo": "Preço promocional (€)",
   "dish.image": "Fotografia",
   "dish.allergens": "Alergénios",
-  "dish.allergensVerified":
-    "Confirmo que a informação de alergénios foi verificada pelo espaço",
   "dish.dietary": "Etiquetas alimentares",
   "dish.featured": "Destaque",
   "dish.available": "Disponível",
@@ -324,7 +322,6 @@ const pt = {
   "pub.noResults": "Sem resultados.",
   "pub.allergenNote":
     "Informação fornecida pelo espaço. Em caso de alergia, confirme com a equipa.",
-  "pub.unverified": "Alergénios por confirmar com o espaço",
   "admin.title": "Administração da plataforma",
   "admin.price": "Preço mensal (cêntimos)",
   "admin.trial": "Dias de experiência",
@@ -589,7 +586,6 @@ const en: Record<Key, string> = {
   "dish.promo": "Promo price (€)",
   "dish.image": "Photo",
   "dish.allergens": "Allergens",
-  "dish.allergensVerified": "I confirm the allergen information was verified by the venue",
   "dish.dietary": "Dietary labels",
   "dish.featured": "Featured",
   "dish.available": "Available",
@@ -679,7 +675,6 @@ const en: Record<Key, string> = {
   "pub.noResults": "No results.",
   "pub.allergenNote":
     "Information provided by the venue. If you have an allergy, please check with staff.",
-  "pub.unverified": "Allergens to be confirmed with the venue",
   "admin.title": "Platform administration",
   "admin.price": "Monthly price (cents)",
   "admin.trial": "Trial days",
@@ -789,6 +784,7 @@ export const WORKSPACE_COPY = {
     availability: "Disponibilidade",
     menu: "Controlo do menu",
     dishes: "Pratos",
+    daily: "Especiais do dia",
     menuOverview: "Resumo do menu",
     menuViews: "Visitas ao menu",
     menuHours: "Horas de maior procura",
@@ -851,7 +847,6 @@ export const WORKSPACE_COPY = {
     phone: "Telefone",
     party: "Pessoas",
     confirmRelease: "Confirma que quer concluir o serviço desta mesa?",
-    allergensPending: "produtos por confirmar",
     unavailable: "indisponíveis",
     available: "Disponível",
     published: "Menu publicado",
@@ -911,6 +906,7 @@ export const WORKSPACE_COPY = {
     availability: "Availability",
     menu: "Menu control",
     dishes: "Dishes",
+    daily: "Daily specials",
     menuOverview: "Menu summary",
     menuViews: "Menu visits",
     menuHours: "Busiest times",
@@ -973,7 +969,6 @@ export const WORKSPACE_COPY = {
     phone: "Phone",
     party: "Guests",
     confirmRelease: "Confirm that service is complete for this table?",
-    allergensPending: "items to verify",
     unavailable: "unavailable",
     available: "Available",
     published: "Menu published",
@@ -1050,7 +1045,7 @@ export const useBookingCopy = () => BOOKING_COPY[useI18n().lang];
 export const MENU_EDITOR_COPY = {
   pt: {
     mainPhoto: 'Fotografia principal',
-    unnamedCategory: 'Sem nome', newDish: 'Novo produto', editDish: 'Editar produto', search: 'Procurar produtos…', options: 'Mais ações', rename: 'Alterar nome', renameMenu: 'Nome do menu', renameCategory: 'Nome da categoria', moveUp: 'Mover para cima', moveDown: 'Mover para baixo', reorder: 'Reordenar produto', optional: 'Opcional', details: 'Descrição e ingredientes', gallery: 'Galeria', extraImages: 'Adicionar fotografias', longDescription: 'Descrição detalhada', ingredients: 'Ingredientes', recommendations: 'Combina bem com', noRecommendations: 'Ainda não existem outros produtos.', nutrition: 'Preparação e nutrição', visibility: 'Disponibilidade e destaque', promotion: 'Promoção', labels: 'Etiquetas', newLabel: 'Nova etiqueta', translations: 'Traduções', dishName: 'Nome do produto', categoryName: 'Nome da categoria', menuName: 'Nome do menu', dishes: 'produtos', noResults: 'Nenhum produto encontrado.', viewCards: 'Vista em cartões', viewList: 'Vista em lista', saving: 'A guardar…', create: 'Criar produto', createMenu: 'Criar menu', createCategory: 'Criar categoria', menuActions: 'Ações do menu', categoryActions: 'Ações da categoria', archived: 'Mostrar arquivados', verified: 'Verificado', deleteMenu: 'Eliminar menu', deleteCategory: 'Eliminar categoria', nameEn: 'Nome em inglês', categoryTranslation: 'Tradução da categoria', selected: 'Selecionados', photo: 'Fotografia e galeria', content: 'Detalhes preenchidos', price: 'Preço', promo: 'Preço promocional', noMenus: 'Ainda não existem menus', noCats: 'Ainda não existem categorias',
+    unnamedCategory: 'Sem nome', newDish: 'Novo produto', editDish: 'Editar produto', search: 'Procurar produtos…', options: 'Mais ações', rename: 'Alterar nome', renameMenu: 'Nome do menu', renameCategory: 'Nome da categoria', moveUp: 'Mover para cima', moveDown: 'Mover para baixo', reorder: 'Reordenar produto', optional: 'Opcional', details: 'Ingredientes', gallery: 'Galeria', extraImages: 'Adicionar fotografias', longDescription: 'Descrição detalhada', ingredients: 'Ingredientes', recommendations: 'Combina bem com', noRecommendations: 'Ainda não existem outros produtos.', nutrition: 'Preparação e nutrição', visibility: 'Disponibilidade e destaque', promotion: 'Promoção', labels: 'Etiquetas', newLabel: 'Nova etiqueta', translations: 'Traduções', dishName: 'Nome do produto', categoryName: 'Nome da categoria', menuName: 'Nome do menu', dishes: 'produtos', noResults: 'Nenhum produto encontrado.', viewCards: 'Vista em cartões', viewList: 'Vista em lista', saving: 'A guardar…', create: 'Criar produto', createMenu: 'Criar menu', createCategory: 'Criar categoria', menuActions: 'Ações do menu', categoryActions: 'Ações da categoria', archived: 'Mostrar arquivados', verified: 'Verificado', deleteMenu: 'Eliminar menu', deleteCategory: 'Eliminar categoria', nameEn: 'Nome em inglês', categoryTranslation: 'Tradução da categoria', selected: 'Selecionados', photo: 'Fotografia e galeria', content: 'Detalhes preenchidos', price: 'Preço', promo: 'Preço promocional', noMenus: 'Ainda não existem menus', noCats: 'Ainda não existem categorias',
   },
   en: {
     mainPhoto: 'Main photo',
@@ -1127,12 +1122,12 @@ const NOTIFICATION_SETTINGS_COPY = {
   pt: {
     general: "Geral", reservations: "Reservas e sala", orders: "Pedidos", menus: "Menu e análise", messages: "Mensagens e apoio", system: "Avisos da app",
     enabled: "Permitir notificações", popups: "Notificações flutuantes", reservation_pending: "Reservas por confirmar", reservation_confirmed: "Reservas confirmadas", reservation_seated: "Clientes sentados", reservation_completed: "Reservas concluídas", reservation_cancelled: "Reservas canceladas ou recusadas", reservation_no_show: "Clientes que não compareceram", upcoming: "Reservas a começar", late_reservation: "Atrasos nas reservas", waitlist: "Clientes em lista de espera",
-    table_orders: "Novos pedidos das mesas", takeaway_orders: "Novos pedidos take-away", order_preparing: "Pedidos em preparação", order_ready: "Pedidos prontos", order_delivered: "Pedidos entregues", order_cancelled: "Pedidos cancelados", late_order: "Pedidos em atraso", allergens: "Alergénios por verificar", unavailable: "Produtos indisponíveis", intelligence_enabled: "Sugestões de Menu Intelligence", statistics_enabled: "Sugestões de estatísticas", scheduled: "Alertas agendados do espaço", announcements: "Novidades e comunicados da Crumb", support: "Mensagens de apoio por ler", contacts: "Mensagens de contacto por ler (administração)", success: "Confirmações de ações", errors: "Erros nas ações", information: "Avisos informativos e de progresso", saveError: "Não foi possível guardar as preferências. Tente novamente.", loading: "A carregar…",
+    table_orders: "Novos pedidos das mesas", takeaway_orders: "Novos pedidos take-away", order_preparing: "Pedidos em preparação", order_ready: "Pedidos prontos", order_delivered: "Pedidos entregues", order_cancelled: "Pedidos cancelados", late_order: "Pedidos em atraso", unavailable: "Produtos indisponíveis", intelligence_enabled: "Sugestões de Menu Intelligence", statistics_enabled: "Sugestões de estatísticas", scheduled: "Alertas agendados do espaço", announcements: "Novidades e comunicados da Crumb", support: "Mensagens de apoio por ler", contacts: "Mensagens de contacto por ler (administração)", success: "Confirmações de ações", errors: "Erros nas ações", information: "Avisos informativos e de progresso", saveError: "Não foi possível guardar as preferências. Tente novamente.", loading: "A carregar…",
   },
   en: {
     general: "General", reservations: "Bookings and room", orders: "Orders", menus: "Menu and analytics", messages: "Messages and support", system: "App feedback",
     enabled: "Allow notifications", popups: "Floating notifications", reservation_pending: "Bookings awaiting confirmation", reservation_confirmed: "Confirmed bookings", reservation_seated: "Seated guests", reservation_completed: "Completed bookings", reservation_cancelled: "Cancelled or rejected bookings", reservation_no_show: "No-shows", upcoming: "Upcoming bookings", late_reservation: "Late bookings", waitlist: "Guests on the waiting list",
-    table_orders: "New table orders", takeaway_orders: "New take-away orders", order_preparing: "Orders in preparation", order_ready: "Ready orders", order_delivered: "Delivered orders", order_cancelled: "Cancelled orders", late_order: "Late orders", allergens: "Unverified allergens", unavailable: "Unavailable products", intelligence_enabled: "Menu Intelligence suggestions", statistics_enabled: "Statistics suggestions", scheduled: "Scheduled venue alerts", announcements: "Crumb news and announcements", support: "Unread support messages", contacts: "Unread contact messages (administration)", success: "Action confirmations", errors: "Action errors", information: "Information and progress notices", saveError: "Could not save preferences. Please try again.", loading: "Loading…",
+    table_orders: "New table orders", takeaway_orders: "New take-away orders", order_preparing: "Orders in preparation", order_ready: "Ready orders", order_delivered: "Delivered orders", order_cancelled: "Cancelled orders", late_order: "Late orders", unavailable: "Unavailable products", intelligence_enabled: "Menu Intelligence suggestions", statistics_enabled: "Statistics suggestions", scheduled: "Scheduled venue alerts", announcements: "Crumb news and announcements", support: "Unread support messages", contacts: "Unread contact messages (administration)", success: "Action confirmations", errors: "Action errors", information: "Information and progress notices", saveError: "Could not save preferences. Please try again.", loading: "Loading…",
   },
 } as const;
 export const useNotificationSettingsCopy = () => NOTIFICATION_SETTINGS_COPY[useI18n().lang];
@@ -1144,8 +1139,8 @@ const SUPPORT_COPY = {
 export const useSupportCopy = () => SUPPORT_COPY[useI18n().lang];
 
 export const MENU_AREA_COPY = {
- pt: { cover: "Capa", header: "Cabeçalho", products: "Produtos", footer: "Rodapé", areas: "Secções do menu", add: "Adicionar elemento", height: "Altura da capa", logoSize: "Tamanho do logótipo", logoPosition: "Posição do logótipo", sticky: "Fixar capa ao fazer scroll", stickyHint: "A capa permanece no topo enquanto percorre o menu.", position: "Posição", size: "Tamanho", left: "Esquerda", center: "Centro", right: "Direita", advanced: "Avançado", text: "Texto", ink: "Cor do texto", background: "Cor de fundo", empty: "Selecione um elemento para editar.", guided: "Arraste para mudar a ordem. A posição mantém-se ajustada ao ecrã.", coverHint: "A capa contém apenas a imagem e o logótipo.", name: "Nome e apresentação", languages: "Idiomas", menus: "Menus", nav: "Categorias", search: "Pesquisa", contacts: "Chamadas rápidas", footer_info: "Morada", footer_hours: "Horário", footer_contacts: "Contactos", footer_brand: "Marca Crumb", replaceCover: "Escolher capa", replaceLogo: "Escolher logótipo", remove: "Remover", show: "Mostrar elemento", href: "Ligação", up: "Mover para cima", down: "Mover para baixo", delete: "Eliminar elemento", duplicate: "Duplicar elemento", reset: "Repor secção", top: "Topo", bottom: "Fundo" },
- en: { cover: "Cover", header: "Header", products: "Items", footer: "Footer", areas: "Menu sections", add: "Add element", height: "Cover height", logoSize: "Logo size", logoPosition: "Logo position", sticky: "Pin cover while scrolling", stickyHint: "The cover stays at the top while browsing the menu.", position: "Position", size: "Size", left: "Left", center: "Centre", right: "Right", advanced: "Advanced", text: "Text", ink: "Text colour", background: "Background colour", empty: "Select an element to edit.", guided: "Drag to reorder. Positions stay fitted to the screen.", coverHint: "The cover only contains the image and logo.", name: "Name and introduction", languages: "Languages", menus: "Menus", nav: "Categories", search: "Search", contacts: "Quick actions", footer_info: "Address", footer_hours: "Opening hours", footer_contacts: "Contacts", footer_brand: "Crumb brand", replaceCover: "Choose cover", replaceLogo: "Choose logo", remove: "Remove", show: "Show element", href: "Link", up: "Move up", down: "Move down", delete: "Delete element", duplicate: "Duplicate element", reset: "Reset section", top: "Top", bottom: "Bottom" },
+ pt: { cover: "Capa", header: "Cabeçalho", products: "Produtos", footer: "Rodapé", areas: "Secções do menu", add: "Adicionar elemento", height: "Altura da capa", logoSize: "Tamanho do logótipo", logoPosition: "Posição do logótipo", sticky: "Fixar capa ao fazer scroll", stickyHint: "A capa permanece no topo enquanto percorre o menu.", position: "Posição", size: "Tamanho", left: "Esquerda", center: "Centro", right: "Direita", advanced: "Avançado", text: "Texto", ink: "Cor do texto", background: "Cor de fundo", empty: "Selecione um elemento para editar.", nothing: "Este elemento não tem nada para mostrar neste momento, por isso não aparece no menu.", navMode: "Categorias no menu", navAll: "Todas seguidas", navSingle: "Uma de cada vez", navHint: "Todas seguidas: o cliente percorre o menu inteiro. Uma de cada vez: vê só a categoria que escolher na barra.", guided: "Arraste para mudar a ordem. A posição mantém-se ajustada ao ecrã.", coverHint: "A capa contém apenas a imagem e o logótipo.", name: "Nome e apresentação", languages: "Idiomas", menus: "Menus", nav: "Categorias", search: "Pesquisa", contacts: "Chamadas rápidas", footer_info: "Morada", footer_hours: "Horário", footer_contacts: "Contactos", footer_brand: "Marca Crumb", replaceCover: "Escolher capa", replaceLogo: "Escolher logótipo", remove: "Remover", show: "Mostrar elemento", href: "Ligação", up: "Mover para cima", down: "Mover para baixo", delete: "Eliminar elemento", duplicate: "Duplicar elemento", reset: "Repor secção", top: "Topo", bottom: "Fundo" },
+ en: { cover: "Cover", header: "Header", products: "Items", footer: "Footer", areas: "Menu sections", add: "Add element", height: "Cover height", logoSize: "Logo size", logoPosition: "Logo position", sticky: "Pin cover while scrolling", stickyHint: "The cover stays at the top while browsing the menu.", position: "Position", size: "Size", left: "Left", center: "Centre", right: "Right", advanced: "Advanced", text: "Text", ink: "Text colour", background: "Background colour", empty: "Select an element to edit.", nothing: "This element has nothing to show right now, so it does not appear on the menu.", navMode: "Categories on the menu", navAll: "All in sequence", navSingle: "One at a time", navHint: "All in sequence: the customer scrolls the whole menu. One at a time: only the category picked in the bar shows.", guided: "Drag to reorder. Positions stay fitted to the screen.", coverHint: "The cover only contains the image and logo.", name: "Name and introduction", languages: "Languages", menus: "Menus", nav: "Categories", search: "Search", contacts: "Quick actions", footer_info: "Address", footer_hours: "Opening hours", footer_contacts: "Contacts", footer_brand: "Crumb brand", replaceCover: "Choose cover", replaceLogo: "Choose logo", remove: "Remove", show: "Show element", href: "Link", up: "Move up", down: "Move down", delete: "Delete element", duplicate: "Duplicate element", reset: "Reset section", top: "Top", bottom: "Bottom" },
 } as const;
 export const useMenuAreaCopy = () => MENU_AREA_COPY[useI18n().lang];
 

@@ -4,7 +4,7 @@ export const NOTIFICATION_SECTIONS = {
   general: ["enabled", "popups"],
   reservations: ["reservation_pending", "reservation_confirmed", "reservation_seated", "reservation_completed", "reservation_cancelled", "reservation_no_show", "upcoming", "late_reservation", "waitlist"],
   orders: ["table_orders", "takeaway_orders", "order_preparing", "order_ready", "order_delivered", "order_cancelled", "late_order"],
-  menus: ["allergens", "unavailable", "intelligence_enabled", "statistics_enabled"],
+  menus: [ "unavailable", "intelligence_enabled", "statistics_enabled"],
   messages: ["scheduled", "announcements", "support", "contacts"],
   system: ["success", "errors", "information"],
 } as const;
@@ -36,7 +36,7 @@ export function eventOption(id: string): NotificationOption {
   if (id.startsWith("statistics:")) return "statistics_enabled";
   const prefix = id.split(":")[0];
   if (prefix === "announcement") return "announcements";
-  if (prefix === "upcoming" || prefix === "waitlist" || prefix === "allergens" || prefix === "unavailable" || prefix === "scheduled" || prefix === "contacts") return prefix;
+  if (prefix === "upcoming" || prefix === "waitlist" || prefix === "unavailable" || prefix === "scheduled" || prefix === "contacts") return prefix;
   return "information";
 }
 export function feedbackOption(type?: string): NotificationOption {

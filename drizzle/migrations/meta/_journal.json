@@ -288,6 +288,20 @@
       "when": 1797002479193,
       "tag": "0040_venue_email_notices",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797351969858,
+      "tag": "0041_daily_dishes",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797352016620,
+      "tag": "0042_calendar_events",
+      "breakpoints": true
     }
   ]
 }

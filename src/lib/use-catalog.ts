@@ -28,3 +28,22 @@ export function useCatalog(restaurantId: string) {
     },
   });
 }
+
+/** Days on which each daily dish was activated, newest first (today's activations and the history). */
+export function useDailyDays(restaurantId: string) {
+  return useQuery({
+    queryKey: ["daily-days", restaurantId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("daily_dish_days").select("dish_id,day").eq("restaurant_id", restaurantId).order("day", { ascending: false }).order("dish_id").limit(1000);
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+/** Turns a daily dish on or off for one day. */
+export async function setDailyDay(restaurantId: string, dishId: string, day: string, on: boolean) {
+  const q = supabase.from("daily_dish_days");
+  const { error } = on ? await q.upsert({ restaurant_id: restaurantId, dish_id: dishId, day }, { onConflict: "dish_id,day", ignoreDuplicates: true }) : await q.delete().eq("dish_id", dishId).eq("day", day);
+  if (error) throw error;
+}

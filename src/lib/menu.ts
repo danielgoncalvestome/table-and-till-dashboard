@@ -1,30 +1,31 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Lang } from "./i18n";
+import { translatedText, type MenuLang } from "./menu-langs";
 
 export const ALLERGENS = [
-  { id: "gluten", pt: "Glúten", en: "Gluten" },
-  { id: "crustaceans", pt: "Crustáceos", en: "Crustaceans" },
-  { id: "eggs", pt: "Ovos", en: "Eggs" },
-  { id: "fish", pt: "Peixe", en: "Fish" },
-  { id: "peanuts", pt: "Amendoins", en: "Peanuts" },
-  { id: "soy", pt: "Soja", en: "Soy" },
-  { id: "milk", pt: "Leite", en: "Milk" },
-  { id: "nuts", pt: "Frutos de casca rija", en: "Tree nuts" },
-  { id: "celery", pt: "Aipo", en: "Celery" },
-  { id: "mustard", pt: "Mostarda", en: "Mustard" },
-  { id: "sesame", pt: "Sésamo", en: "Sesame" },
-  { id: "sulphites", pt: "Sulfitos", en: "Sulphites" },
-  { id: "lupin", pt: "Tremoço", en: "Lupin" },
-  { id: "molluscs", pt: "Moluscos", en: "Molluscs" },
+  { id: "gluten", pt: "Glúten", en: "Gluten", es: "Gluten", fr: "Gluten", de: "Gluten", it: "Glutine" },
+  { id: "crustaceans", pt: "Crustáceos", en: "Crustaceans", es: "Crustáceos", fr: "Crustacés", de: "Krebstiere", it: "Crostacei" },
+  { id: "eggs", pt: "Ovos", en: "Eggs", es: "Huevos", fr: "Œufs", de: "Eier", it: "Uova" },
+  { id: "fish", pt: "Peixe", en: "Fish", es: "Pescado", fr: "Poisson", de: "Fisch", it: "Pesce" },
+  { id: "peanuts", pt: "Amendoins", en: "Peanuts", es: "Cacahuetes", fr: "Arachides", de: "Erdnüsse", it: "Arachidi" },
+  { id: "soy", pt: "Soja", en: "Soy", es: "Soja", fr: "Soja", de: "Soja", it: "Soia" },
+  { id: "milk", pt: "Leite", en: "Milk", es: "Leche", fr: "Lait", de: "Milch", it: "Latte" },
+  { id: "nuts", pt: "Frutos de casca rija", en: "Tree nuts", es: "Frutos de cáscara", fr: "Fruits à coque", de: "Schalenfrüchte", it: "Frutta a guscio" },
+  { id: "celery", pt: "Aipo", en: "Celery", es: "Apio", fr: "Céleri", de: "Sellerie", it: "Sedano" },
+  { id: "mustard", pt: "Mostarda", en: "Mustard", es: "Mostaza", fr: "Moutarde", de: "Senf", it: "Senape" },
+  { id: "sesame", pt: "Sésamo", en: "Sesame", es: "Sésamo", fr: "Sésame", de: "Sesam", it: "Sesamo" },
+  { id: "sulphites", pt: "Sulfitos", en: "Sulphites", es: "Sulfitos", fr: "Sulfites", de: "Sulfite", it: "Solfiti" },
+  { id: "lupin", pt: "Tremoço", en: "Lupin", es: "Altramuces", fr: "Lupin", de: "Lupinen", it: "Lupini" },
+  { id: "molluscs", pt: "Moluscos", en: "Molluscs", es: "Moluscos", fr: "Mollusques", de: "Weichtiere", it: "Molluschi" },
 ] as const;
 
 export const DIETARY = [
-  { id: "vegetarian", pt: "Vegetariano", en: "Vegetarian" },
-  { id: "vegan", pt: "Vegan", en: "Vegan" },
-  { id: "gluten_free", pt: "Sem glúten", en: "Gluten-free" },
-  { id: "lactose_free", pt: "Sem lactose", en: "Lactose-free" },
-  { id: "spicy", pt: "Picante", en: "Spicy" },
-  { id: "organic", pt: "Biológico", en: "Organic" },
+  { id: "vegetarian", pt: "Vegetariano", en: "Vegetarian", es: "Vegetariano", fr: "Végétarien", de: "Vegetarisch", it: "Vegetariano" },
+  { id: "vegan", pt: "Vegan", en: "Vegan", es: "Vegano", fr: "Végan", de: "Vegan", it: "Vegano" },
+  { id: "gluten_free", pt: "Sem glúten", en: "Gluten-free", es: "Sin gluten", fr: "Sans gluten", de: "Glutenfrei", it: "Senza glutine" },
+  { id: "lactose_free", pt: "Sem lactose", en: "Lactose-free", es: "Sin lactosa", fr: "Sans lactose", de: "Laktosefrei", it: "Senza lattosio" },
+  { id: "spicy", pt: "Picante", en: "Spicy", es: "Picante", fr: "Épicé", de: "Scharf", it: "Piccante" },
+  { id: "organic", pt: "Biológico", en: "Organic", es: "Ecológico", fr: "Bio", de: "Bio", it: "Biologico" },
 ] as const;
 
 export const MENU_KINDS = [
@@ -112,8 +113,9 @@ export const LAYOUT_LABEL: Record<MenuLayout, { pt: string; en: string }> = {
 
 export const WEEKDAYS = { pt: ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"], en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] };
 
-export function labelOf(list: readonly { id: string; pt: string; en: string }[], id: string, lang: Lang) {
-  return list.find((x) => x.id === id)?.[lang] ?? id;
+export function labelOf(list: readonly { id: string; pt: string; en: string }[], id: string, lang: MenuLang) {
+  const x = list.find((y) => y.id === id) as Record<string, string> | undefined;
+  return x?.[lang] ?? x?.["en"] ?? id;
 }
 
 export const REST_TAB = "__rest";
@@ -130,15 +132,16 @@ export function categoryTabs<T extends { id: string }>(cats: T[], titleOf: (c: T
   return { tabs, unnamed };
 }
 
-export function tr(base: string | null | undefined, i18n: unknown, lang: Lang): string {
-  if (lang === "pt") return base ?? "";
-  const v = (i18n as Record<string, string> | null)?.[lang];
-  return v && v.trim() ? v : (base ?? "");
+/** A venue text in the visitor's language (translations are made automatically, see menu-langs). */
+export function tr(base: string | null | undefined, i18n: unknown, lang: MenuLang): string {
+  return translatedText(base, i18n, lang);
 }
 
-export function formatPrice(n: number | string | null | undefined, lang: Lang = "pt") {
+const PRICE_LOCALE: Record<MenuLang, string> = { pt: "pt-PT", en: "en-IE", es: "es-ES", fr: "fr-FR", de: "de-DE", it: "it-IT" };
+
+export function formatPrice(n: number | string | null | undefined, lang: MenuLang = "pt") {
   if (n === null || n === undefined || n === "") return "";
-  return new Intl.NumberFormat(lang === "pt" ? "pt-PT" : "en-IE", { style: "currency", currency: "EUR" }).format(Number(n));
+  return new Intl.NumberFormat(PRICE_LOCALE[lang], { style: "currency", currency: "EUR" }).format(Number(n));
 }
 
 export function formatDate(d: string | Date, lang: Lang = "pt") {
@@ -210,7 +213,7 @@ export function track(restaurantId: string, event_type: EventType, extra: { dish
   try {
     supabase
       .from("analytics_events")
-      .insert({ restaurant_id: restaurantId, event_type, session_id: getSessionId(), ...(extra.dish_id ? { dish_id: extra.dish_id } : {}), ...(extra.category_id ? { category_id: extra.category_id } : {}), ...(extra.lang ? { lang: extra.lang } : {}), ...(extra.source ? { source: extra.source } : {}), query: extra.query?.slice(0, 80) ?? null })
+      .insert({ restaurant_id: restaurantId, event_type, session_id: getSessionId(), ...(extra.dish_id ? { dish_id: extra.dish_id } : {}), ...(extra.category_id && extra.category_id !== "__daily" ? { category_id: extra.category_id } : {}), ...(extra.lang ? { lang: extra.lang } : {}), ...(extra.source ? { source: extra.source } : {}), query: extra.query?.slice(0, 80) ?? null })
       .then(
         ({ error }) => {
           if (error) console.error("analytics track failed:", error.message);

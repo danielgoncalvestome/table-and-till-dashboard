@@ -501,6 +501,13 @@ html.panel :is(input, textarea, select, button, a):not([data-selection="plain"])
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
+/* Fields that already have a frame: the selection colours that frame instead of drawing a wider one. */
+html.panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select, button[role="combobox"]):not([data-selection="plain"]):focus-visible {
+  outline: none;
+  outline-offset: 0;
+  border-color: var(--ring) !important;
+  --tw-ring-shadow: 0 0 #0000;
+}
 html.panel :is(input[type="checkbox"], input[type="radio"]) {
   accent-color: var(--panel-success);
 }
@@ -995,6 +1002,10 @@ html.panel .overview-main {
 html.panel .overview-main.without-dock {
   padding-bottom: 28px;
 }
+/* With the side menu instead of the Dock, the floating "Adicionar Widgets" pill needs its own room. */
+html.panel .workspace-shell:has(.dock-add-widgets) .overview-main.without-dock {
+  padding-bottom: 62px;
+}
 html.panel .workspace-grid {
   height: 100%;
 }
@@ -1112,7 +1123,7 @@ html.panel .kpi-capsule {
 }
 html.panel .workspace-widget:has(> .kpi-capsule) {
   overflow: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
 }
 html.panel .workspace-widget.widget-unframed {
   background: transparent;
@@ -1800,11 +1811,11 @@ html.panel .menu-dish-row .menu-dish-price:focus-visible { background: var(--pan
 @keyframes menu-reveal { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes menu-dismiss { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-3px); } }
 html.panel [role="dialog"].dish-composer { display: flex; flex-direction: column; overflow: hidden; max-height: calc(100dvh - 40px); }
-.dish-composer-scroll { min-height: 0; max-height: calc(100dvh - 210px); overscroll-behavior: contain; scrollbar-width: thin; }
+.dish-composer-scroll { min-height: 0; max-height: calc(100dvh - 210px); overscroll-behavior: contain; scrollbar-width: none; }
 html.panel :is(.dish-composer, .menu-name-dialog) :is(input,textarea,select):focus-visible { outline: none; outline-offset: 0; border-color: var(--ring); box-shadow: inset 0 0 0 1px var(--ring); }
 html.panel .dish-composer :is(input,select) { min-height: 42px; }
 html.panel .dish-composer .dish-name-input { font-size: 14px; height: 30px; font-weight: 500; }
-html.panel .dish-essential-grid { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 20px; align-items: start; --dish-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%238b8b90' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+html.panel .dish-essential-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; --dish-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%238b8b90' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 html.panel .dish-price-category-grid { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; }
 html.panel .dish-field-label { font-size: 10.5px; font-weight: 500; letter-spacing: 0.02em; color: var(--muted-foreground); }
 html.panel .dish-essential-grid :is(input, select) { min-height: 0 !important; font-size: 12.5px; height: 30px; padding-inline: 0; border: 0 !important; border-bottom: 1px solid var(--border) !important; border-radius: 0 !important; background: transparent !important; box-shadow: none; }
@@ -1819,14 +1830,20 @@ html.panel .dish-category-list [role="option"] svg { width: 13px; height: 13px; 
 html.panel .dish-availability-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 14px; padding-top: 2px; }
 html.panel .dish-availability-row .dish-toggle-label { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted-foreground); white-space: nowrap; flex: 0 0 auto; }
 html.panel.dark .dish-essential-grid { --dish-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%23a9a9ae' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
-html.panel .dish-primary-photo > button, html.panel .dish-primary-photo > div > img { height: 138px; }
-html.panel .dish-primary-photo > button { padding: 12px; border-width: 1px; background: var(--panel-field); }
-html.panel .dish-primary-photo > button > span { padding-inline: 0; font-size: 12px; }
-@media (max-width: 479px) {
-  html.panel .dish-essential-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  html.panel .dish-primary-photo { order: 1; }
-  html.panel .dish-primary-photo > button, html.panel .dish-primary-photo > div > img { height: 128px; }
-}
+html.panel .dish-images { display: flex; flex-wrap: wrap; gap: 8px; }
+html.panel .dish-image-tile { position: relative; width: 96px; height: 96px; flex: 0 0 auto; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; cursor: grab; transition: opacity 150ms ease, transform 150ms ease; }
+html.panel .dish-image-tile:first-child { width: 132px; }
+html.panel .dish-image-tile:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+html.panel .dish-image-tile[data-dragging] { opacity: .45; transform: scale(.97); }
+html.panel .dish-image-tile img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+html.panel .dish-image-main { position: absolute; left: 6px; bottom: 6px; padding: 2px 7px; border-radius: 999px; background: rgb(0 0 0 / .62); color: #fff; font-size: 10px; font-weight: 500; }
+html.panel .dish-image-remove { position: absolute; right: 5px; top: 5px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: rgb(0 0 0 / .6); color: #fff; opacity: 0; transition: opacity 150ms ease; }
+html.panel .dish-image-tile:is(:hover, :focus-within) .dish-image-remove { opacity: 1; }
+@media (hover: none) { html.panel .dish-image-remove { opacity: 1; } }
+html.panel .dish-images > button { width: 96px; height: 96px; flex: 0 0 auto; gap: 4px; padding: 8px; border-width: 1px; border-radius: 10px; background: var(--panel-field); }
+html.panel .dish-images > button > span { padding-inline: 0; font-size: 11px; line-height: 1.2; text-align: center; }
+html.panel .dish-availability-row { flex-wrap: wrap; row-gap: 10px; }
+html.panel .dish-composer .dish-promo-input { width: 72px; min-height: 0; height: 28px; padding-inline: 8px; font-size: 12.5px; text-align: right; font-variant-numeric: tabular-nums; }
 html.panel .menu-optional > button { border-radius: 0; font-weight: 450; }
 @media (hover: hover) and (pointer: fine) {
   .menu-drag, .menu-row-actions { opacity: 0.4; transition: opacity 150ms ease; }
@@ -1838,8 +1855,8 @@ html.panel .menu-optional > button { border-radius: 0; font-weight: 450; }
   html.panel .menu-dish-row .menu-dish-image { width: 48px; height: 48px; min-height: 48px; grid-row: span 2; }
   .menu-dish-image > img, .menu-dish-image > span { width: 48px; height: 48px; }
   html.panel .menu-dish-row .menu-dish-price { width: 70px; }
-  .menu-dish-row > [role="switch"] { grid-column: 2; }
-  .menu-row-actions { grid-column: 3; justify-content: flex-end; }
+  .menu-dish-avail { grid-column: 2 / -1; }
+  .menu-row-actions { grid-column: 1 / -1; justify-content: flex-end; }
   html.panel .menu-row-actions button { width: 34px; }
   html.panel .dish-composer { width: calc(100vw - 20px); }
   .dish-composer-scroll { padding-inline: 18px; }
@@ -1994,12 +2011,16 @@ html.booking-page .booking-reference { position: fixed; inset: 0; }
   .booking-reference-content:has(.booking-date-card) .booking-time-card { grid-column: 2; grid-row: 2; }
   .booking-reference-content:has(.booking-date-card) .booking-submit { grid-column: 2; grid-row: 3; }
 }
-.booking-style-option { display: flex; flex-direction: column; gap: 8px; padding: 6px; height: auto; }
-.booking-style-art { width: 100%; height: 80px; background: var(--muted); padding: 10px; display: flex; flex-direction: column; gap: 7px; border-radius: 5px; }
-.booking-style-art i { display: block; height: 24px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
-.booking-style-art[data-card-style="soft"] i { border-radius: 8px; background: var(--secondary); }
-.booking-style-art[data-card-style="square"] i { border-radius: 2px; }
-.booking-style-art[data-card-style="outline"] i { border-radius: 5px; background: transparent; }
+/* Booking models and palettes: thumbnails drawn in the page's current colours. */
+html.panel .booking-presets { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+html.panel .booking-model-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+html.panel .booking-style-option { width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 4px; height: auto; border: 1px solid transparent; border-radius: 10px; }
+html.panel .booking-style-option[aria-pressed="true"] { border-color: var(--ring); }
+.booking-style-art { --art-bg: var(--muted); --art-ink: var(--foreground); width: 100%; height: 68px; background: var(--art-bg); padding: 9px; display: flex; flex-direction: column; justify-content: center; gap: 5px; border-radius: 7px; border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent); }
+.booking-style-art i { display: block; height: 13px; background: color-mix(in srgb, var(--art-ink) 12%, var(--art-bg)); border: 1px solid color-mix(in srgb, var(--art-ink) 22%, transparent); border-radius: 7px; }
+.booking-style-art[data-card-style="soft"] i { border-radius: 5px; border-color: transparent; background: color-mix(in srgb, var(--art-ink) 24%, var(--art-bg)); }
+.booking-style-art[data-card-style="square"] i { border-radius: 1px; }
+.booking-style-art[data-card-style="outline"] i { border-radius: 4px; background: transparent; border-color: color-mix(in srgb, var(--art-ink) 55%, transparent); }
 .booking-background-control { display: flex; align-items: center; gap: 10px; }
 .booking-background-control input { width: 32px; height: 32px; padding: 0; border-radius: 50%; overflow: hidden; }
 @media(max-width:700px) { .booking-design-editor { display: flex; flex-direction: column; height: auto; min-height: 0; } .booking-design-stage { padding: 20px 10px; max-height: 760px; } .booking-design-editor .editor-inspector { max-height: none; } }
@@ -2100,7 +2121,10 @@ html.panel .menu-dish-card .menu-dish-image { grid-area: img; width: 100%; heigh
 html.panel .menu-dish-card .menu-dish-name { grid-area: name; display: flex; }
 html.panel .menu-dish-card .menu-dish-price { grid-area: price; width: 90px; border-color: transparent; background: transparent; padding-inline: 4px; text-align: left; font-weight: 600; }
 html.panel .menu-dish-card .menu-dish-price:focus-visible { background: var(--panel-field); }
-.menu-dish-card > [role="switch"] { grid-area: switch; align-self: center; }
+.menu-dish-card > .menu-dish-avail { grid-area: switch; align-self: center; }
+.menu-dish-card > .menu-dish-avail > span { display: none; }
+.menu-dish-card > .menu-dish-pricing { grid-area: price; align-items: flex-start; }
+html.panel .menu-dish-card .menu-row-actions button { width: 32px; }
 .menu-dish-card .menu-row-actions { grid-area: actions; justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 4px; }
 
 /* Global transitions */
@@ -2125,12 +2149,10 @@ html.panel [role="dialog"].product-editor { height: min(860px, calc(100dvh - 32p
 .product-nav-item { display: flex; align-items: center; gap: 10px; flex-shrink: 0; padding: 8px 12px; border-radius: 10px; font-size: 13px; color: var(--muted-foreground); transition: background-color 160ms ease, color 160ms ease; }
 .product-nav-item:hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); color: var(--foreground); }
 .product-nav-item[aria-current="page"] { background: color-mix(in oklab, var(--primary) 12%, transparent); color: var(--foreground); font-weight: 500; }
-.product-editor-main { min-height: 0; overscroll-behavior: contain; scrollbar-width: thin; }
-.product-editor-preview { display: none; }
+.product-editor-main { min-height: 0; overscroll-behavior: contain; scrollbar-width: none; }
 @media (min-width: 1024px) {
-  .product-editor-grid { grid-template-columns: 210px minmax(0,1fr) 330px; }
+  .product-editor-grid { grid-template-columns: 210px minmax(0,1fr); }
   .product-editor-nav { flex-direction: column; overflow: visible; padding: 16px 12px; border-bottom: 0; border-right: 1px solid var(--border); }
-  .product-editor-preview { display: block; min-height: 0; padding: 16px 16px 16px 0; }
 }
 
 /* Liquid Glass v2: neutral off-white canvas and glass on every workspace card, widget and section (blur on cards is a trial; revert here if scrolling slows). */
@@ -2225,7 +2247,9 @@ html.panel .creative-workspace .booking-design-document .booking-reference { --b
 .menu-canvas[data-product-layout="horizontal"] [data-menu-products] [data-menu-edit^="image:"] { width: 88px; height: 88px; aspect-ratio: 1; float: left; margin-right: 16px; }
 .menu-canvas[data-product-layout="horizontal"] [data-menu-products] [data-menu-edit^="card:"]::after { content: ""; display: block; clear: both; }
 .menu-canvas[data-product-layout="compact"] [data-menu-products] { gap: 0; }
-.menu-canvas[data-product-layout="compact"] [data-menu-products] > [data-menu-edit^="card:"] { padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--m-primary) 12%,transparent); }
+/* A spacing the venue chose also applies while the model keeps its own product layout. */
+.menu-canvas[data-product-gap]:not([data-product-layout]) [data-menu-products] { gap: var(--product-gap); }
+.menu-canvas[data-product-layout="compact"] [data-menu-products] > [data-menu-edit^="card:"] { padding: calc(var(--product-gap) * .875) 0; border-bottom: 1px solid color-mix(in srgb,var(--m-primary) 12%,transparent); }
 .menu-canvas[data-product-layout="compact"] [data-menu-products] [data-menu-edit^="image:"] { display: none; }
 .menu-canvas[data-product-layout="large"] [data-menu-products] [data-menu-edit^="image:"] { width: 100%; height: auto; aspect-ratio: 4 / 3; }
 .menu-canvas[data-product-layout="grid2"] [data-menu-products] [data-menu-edit^="image:"], .menu-canvas[data-product-layout="grid3"] [data-menu-products] [data-menu-edit^="image:"] { width: 100%; height: auto; aspect-ratio: 1; }
@@ -2457,6 +2481,21 @@ html.panel .creative-editor .editor-selection-actions button { width: 26px; heig
  html.panel .creative-workspace .booking-design-editor .editor-inspector { position: static; width: 100%; height: 70px; min-height: 0; max-height: 70px; overflow: auto; border-top: 1px solid var(--border); }
  html.panel .creative-workspace .booking-design-editor .editor-inspector > header { display: none; }
  html.panel .creative-workspace .booking-design-editor .editor-inspector-body { display: grid; grid-template-columns: 1fr 1fr; padding: 8px 12px; gap: 10px; }
+ /* On phones, models and palettes share one swipeable strip above the colour controls. */
+ html.panel .creative-workspace .booking-design-editor .editor-inspector { height: 132px; max-height: 132px; }
+ html.panel .booking-presets { grid-column: 1 / -1; flex-direction: row; gap: 6px; height: 56px; flex: none; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+ html.panel .creative-workspace .booking-design-editor .editor-inspector-body > :is(.booking-text-editor, .editor-settings-group) { grid-column: 1 / -1; }
+ html.panel .booking-presets .editor-settings-group { display: contents; }
+ html.panel .booking-presets .editor-settings-group > h3 { display: none; }
+ html.panel .booking-presets .editor-settings-group > div { display: contents; }
+ html.panel .booking-presets :is(.booking-model-grid, .editor-palette-grid) { display: flex; gap: 6px; }
+ html.panel .booking-presets .booking-model-grid { padding-right: 6px; border-right: 1px solid var(--border); }
+ html.panel .booking-presets :is(.booking-style-option, .editor-palette-option) { flex: 0 0 64px; width: 64px; padding: 3px; gap: 3px; }
+ html.panel .booking-presets :is(.booking-style-art, .editor-palette-art) { height: 32px; }
+ html.panel .booking-presets .booking-style-art { padding: 4px; gap: 2px; }
+ html.panel .booking-presets .booking-style-art i { height: 6px; }
+ html.panel .booking-presets .editor-palette-art > span { font-size: 16px; }
+ html.panel .booking-presets .editor-palette-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
  html.panel .creative-workspace .booking-design-stage { padding: 8px; }
 }
 @media(prefers-reduced-motion:reduce) { .booking-days { animation: none !important; } }
@@ -2474,7 +2513,7 @@ html.panel .creative-editor .editor-selection-actions button { width: 26px; heig
 }
 .booking-reference .booking-time-suggestions button[data-ui="button"], html.panel .booking-reference .booking-time-suggestions button[data-ui="button"] { flex: 0 0 48px; }
 .booking-reference .booking-reference-header, html.panel .booking-reference .booking-reference-header { color: var(--booking-ink) !important; opacity: 1; }
-.booking-reference .booking-reference-header h1, .booking-reference .booking-reference-header p, html.panel .booking-reference .booking-reference-header h1, html.panel .booking-reference .booking-reference-header p { color: var(--booking-ink) !important; }
+.booking-reference .booking-reference-header h1, .booking-reference .booking-reference-header p, html.panel .booking-reference .booking-reference-header h1, html.panel .booking-reference .booking-reference-header p { color: var(--bk-color, var(--booking-ink)) !important; }
 
 /* Spread the booking cards over the available height without enlarging controls. */
 @container (min-height: 471px) {
@@ -2579,7 +2618,7 @@ html.panel .creative-editor .editor-selection-actions button { width: 26px; heig
 .booking-steps::-webkit-scrollbar { display: none; }
 .booking-reference .booking-step { flex-shrink: 0; padding: 0; overflow: hidden; }
 .booking-reference .booking-step-head, html.panel .booking-reference .booking-step-head { display: block; margin: 0; }
-.booking-step-head > button { display: grid; grid-template-columns: 28px auto minmax(0,1fr) 16px; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; text-align: left; font: inherit; font-size: 13px; color: var(--booking-ink); cursor: pointer; }
+.booking-step-head > button { display: grid; grid-template-columns: 28px minmax(min-content,1fr) minmax(0,auto) 16px; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; text-align: left; font: inherit; font-size: 13px; color: var(--booking-ink); cursor: pointer; }
 .booking-step-head > button:focus-visible { outline: 2px solid var(--booking-ink); outline-offset: -3px; }
 .booking-step-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; border: 1px solid var(--booking-hairline); background: var(--booking-choice); transition: background-color .2s ease; }
 .booking-step[data-done="true"] .booking-step-icon { background: var(--booking-selected); color: var(--booking-selected-ink); }
@@ -2617,6 +2656,23 @@ html.panel .creative-editor .editor-selection-actions button { width: 26px; heig
 .booking-reference .booking-reference-content > .booking-error + button.booking-submit[data-ui="button"], html.panel .booking-reference .booking-reference-content > .booking-error + button.booking-submit[data-ui="button"] { margin-top: 0; }
 /* The header and the steps stay put: an entrance animation here replays on every step change. */
 .booking-reference .booking-reference-content > .booking-reference-header, .booking-reference .booking-step { animation: none; }
+/* The venue's message sits under the title, across the first card. */
+.booking-reference .booking-reference-header p.booking-message { grid-column: 1 / -1; margin: 0; font-size: 12px; line-height: 1.45; opacity: .85; white-space: pre-line; overflow-wrap: anywhere; }
+.booking-step-label { min-width: 0; overflow-wrap: anywhere; color: var(--booking-ink); }
+/* Booking editor: colours in the header bar, the text being edited outlined in the preview. */
+html.panel .booking-design-shell { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+html.panel .booking-canvas-toolbar { flex: none; justify-content: flex-start; }
+html.panel .booking-canvas-toolbar .editor-colour-trigger button[data-ui="button"] { height: 27px !important; min-height: 0 !important; }
+/* The editor always shows the first card, also in a short preview, so its title and message can be edited. */
+html.panel .booking-design-document .booking-reference .booking-reference-header { display: grid; }
+.booking-design-stage [data-booking-edit] { cursor: pointer; }
+.booking-design-stage [data-booking-selected] { outline: 1.5px dashed color-mix(in srgb, var(--booking-ink) 60%, transparent); outline-offset: 2px; border-radius: 4px; }
+.booking-design-stage .booking-step[data-booking-selected] { outline-offset: -2px; border-radius: var(--booking-radius); }
+html.panel .booking-text-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+html.panel .booking-text-tabs > button { height: 28px; padding: 0 4px; font-size: 11px; border: 1px solid var(--border); border-radius: 8px; }
+html.panel .booking-text-tabs > button[aria-pressed="true"] { border-color: var(--ring); background: color-mix(in oklab, var(--foreground) 6%, transparent); font-weight: 600; }
+html.panel .booking-text-editor .editor-field :is(input, textarea) { width: 100%; padding: 7px 9px; font-size: 12px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--foreground); }
+html.panel .booking-text-editor .editor-field input { height: 32px; }
 .booking-summary-slot { grid-column: 1 / -1; min-width: 0; margin-top: -10px; }
 .booking-summary-row { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s cubic-bezier(.22,1,.36,1), opacity .22s ease; }
 .booking-summary-row[data-filled="true"] { grid-template-rows: 1fr; opacity: 1; }
@@ -3125,6 +3181,10 @@ html.panel .support-field textarea, .support-field textarea {
 html.panel .creative-canvas-toolbar .editor-fab-toggle > button { width: auto; height: 27px; padding: 0 9px; gap: 6px; border-radius: inherit; font-weight: 500; white-space: nowrap; }
 @media (max-width: 900px) { .editor-fab-toggle > button > span { display: none; } }
 html.panel .creative-canvas-toolbar button.editor-tool-button { width: auto; height: 29px; padding: 0 9px; gap: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+/* The menu's main colours sit in the toolbar as swatches; their names show on hover. */
+html.panel .editor-toolbar-colours { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+html.panel .editor-toolbar-colours .editor-colour-row { min-height: 0; gap: 0; }
+html.panel .editor-toolbar-colours .editor-colour-row > span:first-child { display: none; }
 html.panel .creative-canvas-toolbar button.editor-tool-button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--border); }
 @media (max-width: 900px) { html.panel .creative-canvas-toolbar button.editor-tool-button { width: 25px; height: 27px; padding: 5px; } .editor-tool-button > span { display: none; } }
 html.panel .editor-fab-content { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
@@ -3242,6 +3302,9 @@ html.panel .widget-fit .occupancy-plot { min-height: 64px; }
 .widget-list-pages { display: flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; padding-top: 6px; font-size: 10px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 html.panel .widget-list-pages [data-ui="button"] { width: 26px; height: 26px; min-height: 0; padding: 4px; }
 .widget-list-pages svg { width: 14px; height: 14px; }
+.widget-list-numbers { display: flex; align-items: center; gap: 2px; min-width: 0; }
+html.panel .widget-list-numbers [data-ui="button"] { width: auto; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+html.panel .widget-list-pages .widget-list-numbers [data-ui="button"][aria-current="page"], html.panel .widget-list-pages .widget-list-numbers [data-ui="button"][aria-current="page"]:is(:hover, :active, :focus-visible) { background: var(--foreground) !important; color: var(--background) !important; font-weight: 600; }
 html.panel .widget-fit .dish-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
 html.panel .widget-fit .order-stack { overflow: visible; padding: 2px; }
 html.panel .widget-fit .order-glass-card.is-behind { margin-top: 6px; transform: none; }
@@ -3313,11 +3376,19 @@ html, body { max-width: 100%; overflow-x: clip; overscroll-behavior-x: none; }
 /* Menu sections: shared by the public menu and its guided editor. */
 .menu-section { position: relative; min-width: 0; max-width: 100%; }
 .menu-section-items { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.menu-section-item { min-width: 0; max-width: 100%; }
+.menu-section-item { min-width: 0; max-width: 100%; box-sizing: border-box; }
+/* Alignment belongs to the element's wrapper: left keeps the content's own width, centre and right fit it to its content and move it. */
+.menu-section-item[data-align] > * { min-width: 0; max-width: 100%; }
+.menu-section-item[data-align="left"] { text-align: left; }
+.menu-section-item[data-align="left"] > * { justify-content: flex-start; margin-inline: 0; }
+.menu-section-item:is([data-align="center"], [data-align="right"]) { display: flex; flex-direction: column; }
+.menu-section-item[data-align="center"] { align-items: center; text-align: center; }
+.menu-section-item[data-align="right"] { align-items: flex-end; text-align: right; }
+.menu-section-item:is([data-align="center"], [data-align="right"]) > * { margin-inline: 0; }
+.menu-section-item[data-align] > :is(.menu-extra-elements, details) { align-self: stretch; }
 .menu-section-item:has([hidden]), .menu-section-item:empty, .menu-section-item:has(> div:empty) { display: none; }
 .menu-section-header .menu-section-items { gap: 10px; }
-.menu-section-header [data-menu-item="languages"] { align-self: flex-end; width: auto !important; }
-.menu-section-header [data-menu-item="contacts"] [data-menu-edit="contacts"] { flex-wrap: wrap; justify-content: inherit; }
+.menu-section-header [data-menu-item="contacts"] [data-menu-edit="contacts"] { flex-wrap: wrap; }
 .menu-section-header [data-menu-item="nav"] > div { margin: 0; padding-inline: 0; }
 .menu-section-header [data-menu-item="menus"] > div { margin: 0; padding-inline: 0; }
 .menu-section-header [data-menu-item="nav"] [data-menu-edit^="nav:"] { max-width: 100%; }
@@ -3374,11 +3445,6 @@ html.panel .creative-editor[data-mode="design"] .menu-section-items [data-menu-i
 html.panel .creative-editor.is-editing .menu-cover-empty { display: block; }
 html.panel .creative-editor.is-editing .menu-cover-empty .menu-cover-media { background: color-mix(in srgb,var(--m-primary) 5%,var(--m-bg)); }
 .menu-section-header [data-menu-item="contacts"]:has([data-menu-edit="contacts"]:empty) { display: none; }
-.menu-section-header [data-menu-item="languages"] { width: fit-content !important; }
-.menu-section-header [data-menu-item="languages"]:has([style*="text-align: left"]) { align-self: flex-start; }
-.menu-section-header [data-menu-item="contacts"] [data-menu-edit="contacts"] { justify-content: inherit; }
-.menu-section-item[style*="flex-end"] [data-menu-edit="contacts"] { justify-content: flex-end; }
-.menu-section-item[style*="align-self: center"] [data-menu-edit="contacts"] { justify-content: center; }
 
 html.panel .editor-area-controls .editor-image-preview { height: 76px; min-height: 0; }
 html.panel .editor-area-controls .editor-image-preview img { height: 100%; width: 100%; object-fit: contain; }
@@ -3454,4 +3520,155 @@ html.panel .email-missing { display: block; font-size: 10px; color: var(--muted-
 @media (max-width: 700px) {
   html.panel .email-editor .email-stage { height: 520px; padding: 10px; }
   html.panel .creative-editor.email-editor .editor-section-elements { position: static; width: auto; max-height: none; margin: 10px; }
+}
+
+/* Menus page: daily dishes panel, summary tiles and richer product cards. */
+.menu-workbench .daily-panel { margin-top: 18px; padding: 16px; display: grid; gap: 14px; }
+.daily-sun { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; background: color-mix(in oklab, var(--star) 22%, transparent); color: color-mix(in oklab, var(--star) 70%, var(--foreground)); }
+.daily-live { color: var(--st-free); font-weight: 500; }
+.daily-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.daily-card { display: grid; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); transition: transform 200ms ease, box-shadow 200ms ease; }
+.daily-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px -12px color-mix(in oklab, var(--foreground) 25%, transparent); }
+html.panel .daily-card .daily-card-image { width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px; }
+.daily-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 12px; text-align: center; border: 1px dashed var(--border); border-radius: 14px; }
+.daily-chip { display: inline-flex; border-radius: 9999px; background: var(--panel-field); }
+html.panel .daily-chip > button { border-radius: inherit; }
+.menu-dish-image { position: relative; }
+.menu-soldout-badge { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: 9999px; font-size: 10.5px; font-weight: 600; background: var(--foreground); color: var(--background); }
+.menu-dish-row .menu-soldout-badge { display: none; }
+:is(.menu-dish-card, .menu-dish-row)[data-soldout="true"] .menu-dish-image > :is(img, .menu-no-photo) { opacity: 0.45; filter: grayscale(0.7); transition: opacity 200ms ease, filter 200ms ease; }
+:is(.menu-dish-card, .menu-dish-row)[data-soldout="true"] .menu-dish-name { opacity: 0.6; }
+.menu-dish-card .menu-no-photo { border: 1px dashed var(--border); background: transparent; }
+html.panel .menu-dish-row { grid-template-columns: 16px 56px minmax(0,1fr) 88px 116px 170px; }
+html.panel .menu-dish-row .menu-row-actions button { width: 34px; }
+@media (hover: hover) and (pointer: fine) { .menu-dish-card:is(:hover,:focus-within) :is(.menu-drag,.menu-row-actions) { opacity: 1; } }
+@media (max-width: 639px) {
+  html.panel .menu-dish-row { grid-template-columns: 48px minmax(0,1fr) 88px; }
+  .daily-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .daily-card { transition: none; } }
+.daily-sun { position: relative; }
+html.panel .daily-sun > button { border-radius: inherit; color: inherit; }
+.daily-sun-chevron { position: absolute; right: -5px; bottom: -5px; width: 16px; height: 16px; padding: 2px; border-radius: 9999px; background: var(--card); border: 1px solid var(--border); color: var(--muted-foreground); pointer-events: none; transition: transform 160ms ease; }
+
+/* Product row on the menus page: facts under the name, promotion under the price, labelled availability. */
+.menu-dish-facts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.menu-dish-facts > span { padding: 1px 7px; border: 1px solid var(--border); border-radius: 6px; font-size: 11px; font-weight: 450; line-height: 1.5; color: var(--muted-foreground); white-space: nowrap; }
+.menu-dish-pricing { display: flex; min-width: 0; flex-direction: column; align-items: flex-end; gap: 2px; }
+.menu-dish-pricing[data-promo="true"] .menu-dish-price { color: var(--muted-foreground); text-decoration: line-through; font-weight: 400; }
+.menu-dish-promo { display: inline-flex; align-items: baseline; gap: 6px; padding-inline: 8px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.menu-dish-promo > span { font-size: 11px; font-weight: 500; color: var(--st-free); }
+.menu-dish-card .menu-dish-promo { padding-inline: 4px; }
+.menu-dish-avail { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted-foreground); cursor: pointer; }
+.menu-dish-avail > span { white-space: nowrap; }
+html.panel .menu-promo[aria-pressed="true"] { color: var(--st-free); }
+@media (min-width: 640px) and (max-width: 1099px) {
+  html.panel .menu-dish-row { grid-template-columns: 16px 56px minmax(0,1fr) 88px 36px 170px; }
+  .menu-dish-row > .menu-dish-avail > span { display: none; }
+}
+
+/* Menus page top row: daily specials with the public menu QR card on its right. */
+.menu-top { display: grid; grid-template-columns: minmax(0, 1fr) 208px; align-items: stretch; gap: 14px; margin-top: 18px; }
+.menu-workbench .menu-top > .daily-panel { margin-top: 0; min-width: 0; align-content: start; }
+/* Right column: the QR card keeps its height and the filters take what is left, so both columns end level. */
+.menu-side { display: flex; min-width: 0; flex-direction: column; gap: 10px; }
+/* No card behind the filters: only the chosen one carries a faint neutral tint. */
+.menu-filters { display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-width: 0; }
+.menu-filter { display: flex; flex: 1 1 0; min-height: 30px; border-radius: 8px; transition: background-color 160ms ease; }
+.menu-filter[data-active="true"] { background: color-mix(in oklab, var(--foreground) 7%, transparent); }
+html.panel .menu-filter > button { border-radius: inherit; }
+.menu-filter-count { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+.menu-filter[data-active="true"] .menu-filter-count { color: var(--foreground); }
+.menu-workbench .menu-share { display: grid; justify-items: center; gap: 10px; padding: 14px; min-width: 0; }
+.menu-share-qr { display: grid; place-items: center; width: 112px; height: 112px; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.menu-share-qr > img { width: 100%; height: 100%; }
+.menu-share-actions { display: grid; width: 100%; gap: 2px; }
+html.panel .menu-share-actions > button { justify-content: center; }
+@media (max-width: 899px) {
+  .menu-top { grid-template-columns: minmax(0, 1fr); }
+  .menu-filters { flex-direction: row; }
+  .menu-workbench .menu-share { grid-template-columns: 112px minmax(0, 1fr); justify-items: stretch; align-items: center; column-gap: 14px; }
+  .menu-share > div:first-child { grid-column: 2; text-align: left; }
+  .menu-share-qr { grid-column: 1; grid-row: 1 / span 2; }
+  .menu-share-actions { grid-column: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Price on the product row: no fill or frame at rest, an indicative euro mark, and hover/focus feedback on the wrapper, not the input. */
+.menu-price-field { display: flex; align-items: center; gap: 4px; width: 100%; height: 32px; padding-inline: 9px 4px; border: 1px solid transparent; border-radius: 10px; background: transparent; cursor: text; transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
+.menu-price-field:hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); }
+.menu-price-field:focus-within { border-color: color-mix(in oklab, var(--foreground) 45%, transparent); background: transparent; box-shadow: 0 0 0 3px color-mix(in oklab, var(--foreground) 8%, transparent); }
+.menu-price-field > svg { width: 13px; height: 13px; flex-shrink: 0; color: var(--muted-foreground); }
+html.panel .menu-dish-pricing .menu-price-field input.menu-dish-price:not([type="checkbox"]):not([type="radio"]), html.panel .menu-dish-pricing .menu-price-field input.menu-dish-price:not([type="checkbox"]):not([type="radio"]):focus-visible { width: 100%; min-width: 0; height: 100%; min-height: 0; padding: 0 5px 0 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; text-align: right; font-size: 13.5px; font-weight: 600; }
+html.panel .menu-dish-pricing[data-promo="true"] .menu-price-field .menu-dish-price { font-weight: 400; }
+.menu-dish-card .menu-price-field { width: 96px; }
+
+/* Custom calendar events: quiet chips above a day's reservations. */
+.cal-events { display: flex; flex-wrap: wrap; gap: .375rem; margin-bottom: .75rem; flex-shrink: 0; }
+.cal-events-compact { margin-bottom: 0; flex-direction: column; flex-wrap: nowrap; width: 100%; gap: .25rem; }
+.cal-event { display: inline-flex; min-width: 0; max-width: 100%; align-items: center; gap: .375rem; border-radius: .5rem; border: 1px dashed color-mix(in oklab, var(--primary) 45%, transparent); background: color-mix(in oklab, var(--primary) 8%, transparent); padding: .25rem .625rem; font-size: .75rem; line-height: 1.2; cursor: pointer; }
+.cal-event:hover, .cal-event:focus-visible { background: color-mix(in oklab, var(--primary) 16%, transparent); outline: none; }
+.cal-event-time { flex-shrink: 0; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+.cal-event-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.cal-events-compact .cal-event { padding: .125rem .375rem; font-size: .6875rem; }
+
+/* Analysis summary: every key figure in one card; the figure picked drives the trend beside it. */
+.an-summary { display: grid; gap: 1.25rem; padding: 1rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .an-summary { grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); align-items: stretch; } }
+.an-summary-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; align-content: start; }
+.an-metric { display: flex; min-width: 0; flex-direction: column; gap: .5rem; border-radius: .875rem; border: 1px solid transparent; padding: .75rem; text-align: left; color: var(--foreground); background: transparent; transition: background-color .15s, border-color .15s; }
+button.an-metric { cursor: pointer; }
+button.an-metric:hover, button.an-metric:focus-visible { background: color-mix(in oklab, var(--muted) 60%, transparent); outline: none; }
+button.an-metric[aria-pressed="true"] { border-color: var(--border); background: color-mix(in oklab, var(--muted) 70%, transparent); }
+.an-metric-top { display: flex; align-items: center; gap: .375rem; color: var(--muted-foreground); }
+.an-metric-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .6875rem; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
+.an-metric-row { display: flex; align-items: flex-end; justify-content: space-between; gap: .5rem; }
+.an-metric-value { display: block; font-size: 1.5rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.an-metric-sub { display: block; margin-top: .125rem; font-size: .6875rem; color: var(--muted-foreground); }
+.an-ring { height: 2rem; width: 2rem; flex-shrink: 0; }
+.an-spark { height: 1.5rem; width: 4rem; flex-shrink: 0; color: var(--muted-foreground); }
+button.an-metric[aria-pressed="true"] .an-spark { color: var(--chart-1); }
+.an-summary-trend { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; gap: .5rem; }
+@media (min-width: 900px) { .an-summary-trend { border-left: 1px solid var(--border); padding-left: 1.25rem; } }
+.an-trend-title { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; font-size: .875rem; font-weight: 600; }
+.an-trend-title span { font-size: .6875rem; font-weight: 400; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.an-trend-empty { display: grid; min-height: 168px; place-items: center; font-size: .875rem; color: var(--muted-foreground); }
+
+/* No vertical scrollbars anywhere in the app: content scrolls with the wheel, trackpad or finger.
+   Chromium and Safari hide only the vertical bar; Firefox cannot hide one axis, so it hides both. */
+*::-webkit-scrollbar { width: 0 !important; }
+@supports (-moz-appearance: none) { * { scrollbar-width: none; } }
+
+/* Recommended strip: its own block, with its own settings (featuredBlock in text-styles). */
+.menu-featured-items { margin-top: .75rem; display: flex; gap: var(--featured-gap, 12px); overflow-x: auto; padding-bottom: .5rem; scrollbar-width: none; }
+.menu-featured-items::-webkit-scrollbar { display: none; }
+.menu-featured-card { width: var(--featured-w, 160px); min-width: 0; flex-shrink: 0; }
+.menu-featured-photo { display: block; width: 100%; aspect-ratio: var(--featured-aspect, 4 / 3); object-fit: cover; border-radius: var(--featured-radius, 4px); }
+[data-menu-featured][data-layout="grid2"] .menu-featured-items, [data-menu-featured][data-layout="grid3"] .menu-featured-items { display: grid; overflow: visible; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-menu-featured][data-layout="grid3"] .menu-featured-items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+[data-menu-featured]:is([data-layout="grid2"], [data-layout="grid3"]) .menu-featured-card { width: auto; }
+html.panel .creative-editor.is-editing[data-mode="design"] .menu-preview-box [data-menu-featured] { cursor: pointer; }
+html.panel .creative-editor.is-editing[data-mode="design"] .menu-preview-box [data-menu-featured] [data-menu-edit]:hover { outline: none; }
+html.panel .creative-editor[data-featured-selected="true"] .menu-preview-box [data-menu-featured] { outline: 2px solid var(--ring); outline-offset: 6px; border-radius: 6px; }
+html.panel .editor-part-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+html.panel .editor-part-switch > button { justify-content: center; font-size: 12px; color: var(--muted-foreground); }
+html.panel .editor-part-switch > button[aria-selected="true"] { color: var(--foreground); font-weight: 600; background: color-mix(in oklab, var(--muted) 70%, transparent); }
+
+/* With the side menu showing, the top bar spans the whole window and the side menu starts under it. */
+/* Language switch: a quiet capsule that opens a window from the app's glass family. */
+.menu-lang-switch { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; min-height: 28px; padding: 0 9px; border: 0; border-radius: 9999px; background: color-mix(in srgb, currentColor 6%, transparent); color: inherit; font: inherit; cursor: pointer; transition: background 180ms ease; }
+.menu-lang-switch:is(:hover, [data-state="open"]) { background: color-mix(in srgb, currentColor 11%, transparent); }
+.menu-lang-switch:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.menu-lang-code { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; }
+.menu-lang-chevron { width: 11px; height: 11px; opacity: .4; transition: transform 220ms cubic-bezier(.22, 1, .36, 1); }
+.menu-lang-switch[data-state="open"] .menu-lang-chevron { transform: rotate(180deg); }
+/* `html … [role="menu"]` keeps this above the panel's generic glass rule while staying valid on the public menu. */
+html .menu-language-picker[role="menu"], html.panel .menu-language-picker[role="menu"] { width: 190px; padding: 6px; border-radius: var(--glass-radius, 22px); color: var(--language-ink, var(--foreground)); background: color-mix(in srgb, var(--language-paper, var(--background)) 78%, transparent); backdrop-filter: blur(24px) saturate(140%); border: 1px solid color-mix(in srgb, var(--language-ink, var(--foreground)) 10%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--language-ink, var(--foreground)) 8%, transparent), 0 10px 28px -18px color-mix(in srgb, var(--language-ink, var(--foreground)) 45%, transparent); }
+.menu-language-picker .menu-language-option { min-height: 34px; gap: 8px; border-radius: 12px; padding: 0 10px; font-size: 13px; letter-spacing: -0.01em; color: inherit; cursor: pointer; transition: background 140ms ease; }
+.menu-language-picker .menu-language-option > span.absolute { display: none; }
+.menu-language-picker .menu-language-option[data-highlighted] { background: color-mix(in srgb, var(--language-ink, var(--foreground)) 8%, transparent); color: inherit; }
+.menu-language-check { margin-left: auto; width: 14px; height: 14px; opacity: 0; transition: opacity 140ms ease; }
+.menu-language-option[data-state="checked"] .menu-language-check { opacity: 1; }
+@media (min-width: 768px) {
+  html.panel .workspace-shell > .workspace-sidebar { top: 22px; height: calc(100dvh - 22px); margin-top: 22px; align-self: flex-start; }
+  html.panel .workspace-shell:has(> .workspace-sidebar) .dashboard-menubar { margin-left: -236px; }
 }

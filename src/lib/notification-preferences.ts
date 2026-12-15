@@ -27,7 +27,7 @@ export function useNotificationMute(restaurantId: string) {
     if (!until || until === "forever" || !notificationsMuted(until)) return;
     const timer = setTimeout(() => setNow(Date.now()), Math.min(Date.parse(until) - Date.now(), 2147483647));
     return () => clearTimeout(timer);
-  }, [until, now]);
+  }, [until]);
   const save = useMutation({
     mutationFn: async (value: MuteUntil) => {
       // Re-read before merging so other controls' changes are preserved.

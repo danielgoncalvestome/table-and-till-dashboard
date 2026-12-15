@@ -1,4 +1,22 @@
 export const INSIGHT_INTERVAL = 30 * 60 * 1000;
+export const HISTORY_RETENTION = 7 * 24 * 60 * 60 * 1000;
+
+/** Only identified venue events belong in history; action feedback is transient. */
+export function persistentNotification(id: string | number) {
+  return typeof id === "string" && /^(?:[^:]+:)?(?:reservation|order|upcoming|late-reservation|late-order|waitlist|unavailable|scheduled|contacts|support|announcement|intelligence|statistics):/.test(id);
+}
+
+/** Pinned entries never expire; clearing also preserves them. */
+export function retainedHistory<T extends { id: string | number; at: number }>(items: T[], pinned: (string | number)[], now: number, clear = false) {
+  return items.filter((item) => pinned.includes(item.id) || (!clear && item.at > now - HISTORY_RETENTION));
+}
+
+/** Retire obsolete reminders and save receipts, including entries from an older session. */
+export function retiredNotification(id: string | number, title: unknown, type?: string) {
+  if (/(^|:)allergens:/.test(String(id))) return true;
+  if (type && type !== "success") return false;
+  return typeof title === "string" && /^(guardad[oa]s?|saved|(?:modelo|preços|planta) guardad[oa]s?)\.?$/i.test(title.trim());
+}
 
 export function insightAllowed(enabled: boolean, last: number | null, now: number) {
   return enabled && (last === null || now - last >= INSIGHT_INTERVAL);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { areaForItem, areaItems, coverGeometry, detailBackdrop, detailGallery, detailHeader, detailItemStyle, detailRating, guidedItemStyle, reorderAreaItems } from "@/lib/menu-sections";
+import { areaForItem, areaItems, coverGeometry, detailBackdrop, detailGallery, detailHeader, detailItemStyle, detailRating, guidedItemStyle, itemAlign, navMode, openCategory, reorderAreaItems, sectionItemStyle } from "@/lib/menu-sections";
 import { resolvedStyle, textStyle } from "@/lib/text-styles";
 import type { TextStyles } from "@/lib/text-styles";
 
@@ -45,6 +45,29 @@ describe("guided menu sections", () => {
   it("fits item size into the section and applies a predefined alignment", () => {
     expect(guidedItemStyle({ width: 60, align: "right", x: 900 })).toEqual({ width: "60%", alignSelf: "flex-end" });
     expect(guidedItemStyle({ width: 500 })).toMatchObject({ width: "100%" });
+  });
+});
+
+describe("header and footer elements", () => {
+  it("opens the menu with every category unless the venue chose one at a time", () => {
+    expect(navMode({})).toBe("all");
+    expect(navMode({ nav: { navMode: "single" } })).toBe("single");
+    // Without the category bar nobody could change category, so they all show.
+    expect(navMode({ nav: { navMode: "single", hidden: true } })).toBe("all");
+    expect(openCategory(["a", "b"], null)).toBe("a");
+    expect(openCategory(["a", "b"], "b")).toBe("b");
+    expect(openCategory(["a", "b"], "gone")).toBe("a");
+  });
+  it("puts a built-in element's fill, padding and corners on its wrapper, never on the text inside", () => {
+    const styles: TextStyles = { nav: { background: "#00aa00", spacing: 12, radius: 20, scale: 150, align: "center", width: 40 } };
+    expect(sectionItemStyle("nav", styles["nav"])).toEqual({ width: "100%", zoom: 1.5, backgroundColor: "#00aa00", borderRadius: 20, padding: 12 });
+    const link = textStyle(styles, "nav:1");
+    expect(link.backgroundColor).toBeUndefined(); expect(link.padding).toBeUndefined(); expect(link.borderRadius).toBeUndefined();
+    expect(itemAlign("nav", styles["nav"])).toBe("center");
+    expect(itemAlign("languages", {})).toBe("right");
+    expect(itemAlign("nav", {})).toBeUndefined();
+    // Boxes the venue added keep a width instead of a scale.
+    expect(sectionItemStyle("custom:1", { element: "button", width: 40, align: "right" })).toEqual({ width: "40%", alignSelf: "flex-end" });
   });
 });
 

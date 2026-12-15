@@ -1,3 +1,4 @@
+import { uiLang, type MenuLang } from "@/lib/menu-langs";
 import { MenuCanvas } from "./MenuCanvas";
 import { MenuElement } from "./MenuElement";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import { mediaUrl, menuText, resolvedStyle, textStyle, type TextStyles } from "@
 import { UI, noEuro } from "./PublicMenuBody";
 type Dish = any;
 type Data = { r: any; ratings: any[]; recs: any[]; dishes: Dish[] };
-export function DishDetail({ dish: d, data: raw, lang, onOpen, onRated, onClose, onAdd, qty = 0, preview = false }: { preview?: boolean; onAdd?: (d: Dish) => void; qty?: number; dish: Dish; data: Data; lang: Lang; onOpen: (d: Dish) => void; onRated: () => void; onClose: () => void }) {
+export function DishDetail({ dish: d, data: raw, lang, onOpen, onRated, onClose, onAdd, qty = 0, preview = false }: { preview?: boolean; onAdd?: (d: Dish) => void; qty?: number; dish: Dish; data: Data; lang: MenuLang; onOpen: (d: Dish) => void; onRated: () => void; onClose: () => void }) {
   const data = { ...raw, r: { ...raw.r, text_styles: withDetailDefaults(raw.r.text_styles) as typeof raw.r.text_styles } };
   const u = UI[lang];
   const rt = data.ratings.find((x) => x.dish_id === d.id);
@@ -36,7 +37,7 @@ export function DishDetail({ dish: d, data: raw, lang, onOpen, onRated, onClose,
     return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
   }, [d.id]);
   const recs = data.recs.filter((x) => x.dish_id === d.id).map((x) => ({ rec: x, dish: data.dishes.find((y) => y.id === x.recommended_dish_id) })).filter((x) => x.dish);
-  const desc = menuText(data.r.text_styles, `description:${d.id}`, tr(d.long_description, d.long_description_i18n, lang) || tr(d.description, d.description_i18n, lang));
+  const desc = menuText(data.r.text_styles, `description:${d.id}`, tr(d.description, d.description_i18n, lang));
   const ingredients = tr(d.ingredients, d.ingredients_i18n, lang);
   const gallery = (d.gallery ?? []).filter(Boolean);
 
@@ -49,7 +50,7 @@ export function DishDetail({ dish: d, data: raw, lang, onOpen, onRated, onClose,
   }
 
   const styles = (data.r.text_styles ?? {}) as TextStyles;
-  const head = detailHeader(styles), gal = detailGallery(styles), dc = DETAIL_COPY[lang];
+  const head = detailHeader(styles), gal = detailGallery(styles), dc = DETAIL_COPY[uiLang(lang)];
   const backdrop = detailBackdrop(styles, [...new Set([mediaUrl(styles, `image:${d.id}`, d.image_url), ...gallery].filter(Boolean))] as string[]);
   const photos = backdrop.photos;
   const tint = `color-mix(in srgb, ${resolvedStyle(styles, "detail_header").background || "var(--m-primary)"} ${head.overlay}%, transparent)`;
@@ -74,7 +75,7 @@ export function DishDetail({ dish: d, data: raw, lang, onOpen, onRated, onClose,
   const adding = addFab(styles);
   const price = noEuro(formatPrice(d.promo_price ?? d.price, lang));
   const fab = (edge: "top" | "bottom") => <FabDock preview={preview} edge={edge} styles={styles} items={{
-    add_fab: adding.on && d.available && (onAdd || preview) ? <FabPill id={ADD_FAB} styles={styles} label={FAB_COPY[lang].addLabel} {...(onAdd ? { onClick: () => onAdd(d) } : {})} extra={adding.price ? <span className="menu-fab-price tabular-nums">{price}</span> : null} badge={qty > 0 ? <span key={qty} className="menu-fab-qty tabular-nums">{qty}</span> : null} /> : null,
+    add_fab: adding.on && d.available && (onAdd || preview) ? <FabPill id={ADD_FAB} styles={styles} label={FAB_COPY[uiLang(lang)].addLabel} {...(onAdd ? { onClick: () => onAdd(d) } : {})} extra={adding.price ? <span className="menu-fab-price tabular-nums">{price}</span> : null} badge={qty > 0 ? <span key={qty} className="menu-fab-qty tabular-nums">{qty}</span> : null} /> : null,
   }} />;
 
   return (
@@ -99,11 +100,7 @@ export function DishDetail({ dish: d, data: raw, lang, onOpen, onRated, onClose,
         ))}
         <div className="mt-6">
           <p className="text-[.85em] font-semibold uppercase tracking-wider opacity-70">{u.allergens}</p>
-          {d.allergens_verified ? (
-            <p className="mt-1 text-[1em]">{d.allergens.length ? d.allergens.map((a: string) => labelOf(ALLERGENS, a, lang)).join(" · ") : "—"}</p>
-          ) : (
-            <p className="mt-1 text-[1em] italic opacity-70">{u.unverified}</p>
-          )}
+          <p className="mt-1 text-[1em]">{d.allergens.length ? d.allergens.map((a: string) => labelOf(ALLERGENS, a, lang)).join(" · ") : "—"}</p>
           <p className="mt-1 text-[.8em] opacity-60">{u.note}</p>
         </div>
         {shown("detail_pairs") && recs.length > 0 && (

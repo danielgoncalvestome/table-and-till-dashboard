@@ -13,6 +13,7 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Too
 import { fetchOrders, fetchReservations, menuInsights, reservationInsights, summarizeOrders, summarizeReservations } from "@/lib/insights";
 import { STATUS_LABEL, type ResStatus } from "@/lib/reservations";
 import { formatPrice } from "@/lib/menu";
+import { AnalyticsSummary, type SummaryMetric } from "@/components/dash/AnalyticsSummary";
 import { buildReportPdf, type Report, type ReportSection } from "@/lib/analytics-report";
 
 function downloadCsv(rows: (string | number)[][], name: string) {
@@ -39,8 +40,14 @@ function Analytics() {
     const key = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon" }).format(d);
     const n = Math.min(days, 90);
     const keys = Array.from({ length: n }, (_, i) => key(new Date(Date.now() - (n - 1 - i) * 864e5)));
-    const m = new Map(keys.map((k) => [k, { day: k.slice(5).split("-").reverse().join("/"), views: 0, reservas: 0, pessoas: 0, pedidos: 0, valor: 0 }]));
-    for (const e of ev ?? []) if (e.event_type === "menu_view") { const x = m.get(key(new Date(e.created_at))); if (x) x.views++; }
+    const m = new Map(keys.map((k) => [k, { day: k.slice(5).split("-").reverse().join("/"), views: 0, sessoes: 0, reservas: 0, pessoas: 0, pedidos: 0, valor: 0 }]));
+    const seen = new Set<string>();
+    for (const e of ev ?? []) {
+      const k = key(new Date(e.created_at)), x = m.get(k);
+      if (!x) continue;
+      if (e.event_type === "menu_view") x.views++;
+      if (e.session_id && !seen.has(`${k}|${e.session_id}`)) { seen.add(`${k}|${e.session_id}`); x.sessoes++; }
+    }
     for (const x of resRows ?? []) if (x.status !== "cancelled") { const d = m.get(key(new Date(x.starts_at))); if (d) { d.reservas++; d.pessoas += x.party; } }
     for (const o of ordRows ?? []) if (o.status !== "cancelled") { const d = m.get(key(new Date(o.created_at))); if (d) { d.pedidos++; d.valor += Number(o.total); } }
     return [...m.values()];
@@ -161,6 +168,27 @@ function Analytics() {
     doc.save(`crumb-${r.slug ?? "relatorio"}-${byTab[tab].title.toLowerCase()}-${days}d.pdf`);
   };
 
+  const cancelledShare = os.count + os.cancelled ? os.cancelled / (os.count + os.cancelled) : 0;
+  const summary: Record<typeof tab, SummaryMetric[]> = {
+    menu: [
+      { id: "views", icon: Eye, label: t("ov.views"), value: String(s.views), series: "views" },
+      { id: "sessions", icon: Users, label: t("ov.sessions"), value: String(s.sessions), series: "sessoes" },
+      { id: "ratings", icon: Star, label: t("an.ratings"), value: totalRatings ? avgStars.toFixed(1) : "—", sub: `${totalRatings} ${pt ? "aval." : "ratings"}`, ratio: avgStars / 5 },
+      { id: "recs", icon: TrendingUp, label: pt ? "Cliques em sugestões" : "Suggestion clicks", value: totalImpr ? pct(totalClicks / totalImpr) : "—", sub: `${totalClicks} / ${totalImpr}`, ratio: totalImpr ? totalClicks / totalImpr : 0 },
+    ],
+    res: [
+      { id: "bookings", icon: CalendarDays, label: pt ? "Reservas" : "Bookings", value: String(rs.total), series: "reservas" },
+      { id: "guests", icon: Users, label: pt ? "Pessoas" : "Guests", value: String(rs.covers), sub: pt ? `média ${rs.avgParty.toFixed(1)}` : `avg ${rs.avgParty.toFixed(1)}`, series: "pessoas" },
+      { id: "noshow", icon: TrendingUp, label: pt ? "Não comparência" : "No-show", value: pct(rs.noShowRate), ratio: rs.noShowRate },
+      { id: "cancel", icon: CalendarDays, label: pt ? "Cancelamentos" : "Cancellations", value: pct(rs.cancelRate), ratio: rs.cancelRate },
+    ],
+    orders: [
+      { id: "orders", icon: ChefHat, label: pt ? "Pedidos" : "Orders", value: String(os.count), series: "pedidos" },
+      { id: "value", icon: TrendingUp, label: pt ? "Valor total" : "Total value", value: formatPrice(os.revenue), sub: pt ? `média ${formatPrice(os.avg)}` : `avg ${formatPrice(os.avg)}`, series: "valor", format: (n) => formatPrice(n) },
+      { id: "cancelled", icon: ChefHat, label: pt ? "Cancelados" : "Cancelled", value: String(os.cancelled), sub: pct(cancelledShare), ratio: cancelledShare },
+    ],
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -182,6 +210,8 @@ function Analytics() {
           <button key={k} onClick={() => setTab(k)} className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${tab === k ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}><I className="h-4 w-4" />{l}</button>
         ))}
       </div>
+
+      <AnalyticsSummary key={tab} title={pt ? "Resumo" : "Summary"} data={daily} empty={pt ? "Ainda sem dados neste período." : "No data in this period yet."} metrics={summary[tab]} />
 
       {tab === "menu" && (
         <div className="grid gap-4 md:grid-cols-2">
@@ -213,14 +243,6 @@ function Analytics() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
-        <Kpi icon={Eye} label={t("ov.views")} value={s.views} />
-        <Kpi icon={Users} label={t("ov.sessions")} value={s.sessions} />
-        <Kpi icon={CalendarDays} label={pt ? "Reservas" : "Bookings"} value={rs.total} sub={`${rs.covers} ${pt ? "pessoas" : "guests"}`} />
-        <Kpi icon={TrendingUp} label={pt ? "NO-SHOWS" : "No-show"} value={pct(rs.noShowRate)} />
-        <Kpi icon={ChefHat} label={pt ? "Pedidos" : "Orders"} value={os.count} sub={formatPrice(os.revenue)} />
-        <Kpi icon={Star} label={t("an.ratings")} value={totalRatings ? avgStars.toFixed(1) : "—"} sub={`${totalRatings} ${pt ? "aval." : "ratings"}`} />
-      </div>
 
       <Card title={t("an.insights")} icon={Sparkles}>
         {insights.length ? (
@@ -256,16 +278,6 @@ function Analytics() {
   );
 }
 
-function Kpi({ icon: I, label, value, sub }: { icon: LucideIcon; label: string; value: ReactNode; sub?: string }) {
-  return (
-    <div className="min-w-0 rounded-2xl border bg-card p-4 transition-all hover:-translate-y-0.5 hover:shadow-sm">
-      <span className="grid h-8 w-8 place-items-center rounded-lg bg-secondary text-primary"><I className="h-4 w-4" /></span>
-      <p className="mt-3 font-display text-3xl leading-none">{value}</p>
-      <p className="mt-1 truncate text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
-      {sub && <p className="truncate text-xs text-muted-foreground">{sub}</p>}
-    </div>
-  );
-}
 function Card({ title, icon: I, children, className = "" }: { title: string; icon?: LucideIcon; children: ReactNode; className?: string }) {
   return (
     <section className={`min-w-0 rounded-2xl border bg-card p-4 sm:p-5 ${className}`}>

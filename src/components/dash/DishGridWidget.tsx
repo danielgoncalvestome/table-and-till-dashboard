@@ -1,3 +1,4 @@
+import { DAILY } from "@/lib/daily-dishes";
 import { WidgetList } from "./WidgetList";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -75,7 +76,7 @@ export function DishGridWidget({ data: d }: { data: ReturnType<typeof useOvervie
         })}
         {!d.dishes.length && <div className="widget-empty col-span-full"><Utensils className="h-7 w-7 opacity-40" /><p>{t.empty}</p></div>}
       </WidgetList>
-      {open && d.cat && <DishDialog open dish={open} cats={d.cat.cats} restaurantId={d.r.id} defaultCategoryId={open.category_id} onClose={() => setEditing(null)} onSaved={() => void qc.invalidateQueries({ queryKey: ["catalog", d.r.id] })} />}
+      {open && d.cat && <DishDialog open dish={open} cats={d.cat.cats} restaurantId={d.r.id} defaultCategoryId={open.category_id ?? DAILY} onClose={() => setEditing(null)} onSaved={() => void qc.invalidateQueries({ queryKey: ["catalog", d.r.id] })} />}
     </>
   );
 }

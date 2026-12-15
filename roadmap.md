@@ -110,3 +110,50 @@
 - [x] Manter o email da conta de acesso, por escolha do proprietário
 - [x] Separar o Gmail privado do endereço público @crumb.pt
 - [x] Usar suporte@crumb.pt como contacto público por escolha do proprietário
+
+## Pratos do dia
+- [x] Mostrar os pratos do dia como categoria na pré-visualização do Design
+- [x] Nome predefinido «Especiais do dia»
+
+## Design (Dec 2026)
+- [x] Categorias: opção para o menu abrir com todas as categorias seguidas ou uma de cada vez (ajustes de «Categorias» no cabeçalho)
+- [x] Barra do Design: trocar o botão «Cores» pelos botões das cores principais do menu
+- [x] Ajustes do cabeçalho/rodapé sem efeito (alinhamento, fundo, tamanho) corrigidos; capa e produtos revistos
+- [ ] Rever da mesma forma os ajustes dos editores de Reservas e Emails (não testados)
+- [x] Edição de produto: galeria de imagens toda no Essencial; a primeira imagem é a principal e as imagens arrastam-se para mudar a ordem.
+- [x] Edição de produto: promoção passa a um único campo de preço promocional ao lado do destaque.
+- [x] Edição de produto: a pré-visualização mostra a página de produto real, com o aspeto definido no Design.
+- [x] Edição de produto: pré-visualização removida da janela.
+- [x] Menus: barra de produto reformulada (factos, promoção, disponibilidade com legenda, ações rápidas).
+- [x] Menus: cartão ao lado dos especiais do dia com QR do menu público, copiar link e copiar QR.
+- [x] Menus: filtros (Todos, Destaques, Esgotados) compactos debaixo do cartão do QR, à altura dos especiais do dia; filtro «Sem fotografia» removido.
+- [x] Menus: filtros sem fundo branco.
+- [x] Menus: campo do preço na barra do produto mais moderno, com o símbolo do euro apenas indicativo.
+- [x] Edição de produto: sem «Descrição detalhada»; há uma só descrição, a do Essencial.
+- [x] Menus: campo do preço sem fundo cinzento nem moldura.
+
+- [x] Traduções automáticas: retirar as traduções escritas pelo espaço; menu traduzido sozinho para EN, ES, FR, DE, IT.
+- [x] Calendário de reservas: retirar o botão «Lista de espera» e pôr no lugar um botão para adicionar um evento personalizado ao calendário.
+- [x] Análises: fundir os cartões de números num único cartão com gráficos minimalistas e interativos, próprio de cada separador (menu, reservas, pedidos).
+- [x] Design: nos elementos dos produtos, edição própria dos recomendados/destacados, como o bloco de produtos mas independente dele.
+- [x] Esconder todas as barras de scroll verticais da app (scroll só com o dedo ou o rato).
+
+- [x] Histórico de notificações: seletor de páginas (números + setas) com limite por página conforme o tamanho do widget
+- [x] Painel: widget dos pratos do dia
+- [x] Calendário de reservas: dia, pesquisa e vistas sempre na mesma linha
+- [x] Barra de topo por cima do menu lateral quando este está ativo
+- [x] Menu lateral: compactar os controlos do fundo (modo escuro, notificações, hora, sair, Dock)
+- [x] Modo Sala: botão «Sair do Modo Sala» passa para o topo
+- [x] Menu lateral: legenda nos ícones compactos do fundo
+- [x] Botão «Adicionar Widgets» também com o menu lateral (dock desligada)
+
+- [x] Retirar avisos de «Guardado» e a confirmação dos alergénios, incluindo caixa e alertas pendentes
+
+- [x] Histórico: ícone de limpeza e remoção automática após uma semana, preservando notificações fixadas
+
+- [x] Menu: modernizar o seletor de idiomas
+
+- [x] Notificações: avisos de ações apenas temporários, sem histórico nem painel, incluindo avisos antigos
+- [x] Menu: seletor de idiomas minimalista, em cápsula sem moldura, com lista em janela de vidro e marca de seleção à direita
+- [x] Reservas: modelos de cartões e paletas de cores no Design, incluindo a paleta «Predefinição» com as cores originais
+- [x] Reservas: títulos dos cartões e mensagem editáveis com formatação de texto; cores da página no cabeçalho do editor

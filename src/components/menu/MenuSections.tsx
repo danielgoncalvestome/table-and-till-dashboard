@@ -1,6 +1,7 @@
+import { uiLang, type MenuLang } from "@/lib/menu-langs";
 import type { ReactNode } from "react";
 import { Clock, MapPin } from "lucide-react";
-import { areaItems, guidedItemStyle, type MenuArea } from "@/lib/menu-sections";
+import { areaItems, itemAlign, sectionItemStyle, type MenuArea } from "@/lib/menu-sections";
 import { textStyle, type TextStyles } from "@/lib/text-styles";
 import { useMenuAreaCopy, type Lang } from "@/lib/i18n";
 import { DAY_NAMES, formatHoursEntry, normalizeHoursEntries, normalizeHolidayHours } from "@/lib/venue-hours";
@@ -14,15 +15,15 @@ export function MenuSection({ area, styles, children, className = "" }: { area: 
   return <div data-menu-section={area} data-section-label={c[area]} data-menu-edit={area} className={`menu-section menu-section-${area} ${className}`} style={textStyle(styles, area)}>{children}</div>;
 }
 
-function SectionItems({ area, r, lang, items }: { area: "header" | "footer"; r: any; lang: Lang; items: Partial<Record<string, ReactNode>> }) {
-  return <div className="menu-section-items">{areaItems(r.text_styles ?? {}, area).map((key) => <div key={key} data-menu-item={key} data-menu-item-area={area} style={guidedItemStyle(r.text_styles?.[key])} className="menu-section-item"><MenuElement id={key} styles={r.text_styles}>{key.startsWith("custom:") ? <MenuExtraElements r={r} lang={lang} placement={area === "header" ? "top" : "bottom"} only={key} /> : items[key]}</MenuElement></div>)}</div>;
+function SectionItems({ area, r, lang, items }: { area: "header" | "footer"; r: any; lang: MenuLang; items: Partial<Record<string, ReactNode>> }) {
+  return <div className="menu-section-items">{areaItems(r.text_styles ?? {}, area).map((key) => <div key={key} data-menu-item={key} data-menu-item-area={area} data-align={itemAlign(key, r.text_styles?.[key])} style={sectionItemStyle(key, r.text_styles?.[key])} className="menu-section-item"><MenuElement id={key} styles={r.text_styles}>{key.startsWith("custom:") ? <MenuExtraElements r={r} lang={lang} placement={area === "header" ? "top" : "bottom"} only={key} /> : items[key]}</MenuElement></div>)}</div>;
 }
 
-export function MenuHeader({ r, lang, items }: { r: any; lang: Lang; items: Partial<Record<string, ReactNode>> }) {
+export function MenuHeader({ r, lang, items }: { r: any; lang: MenuLang; items: Partial<Record<string, ReactNode>> }) {
   return <MenuSection area="header" styles={r.text_styles} className="mx-auto max-w-4xl px-5 pt-5"><div><h1 className="sr-only">{r.name}</h1><SectionItems area="header" r={r} lang={lang} items={items} /></div></MenuSection>;
 }
 
-export function MenuFooter({ r, lang }: { r: any; lang: Lang }) {
+export function MenuFooter({ r, lang }: { r: any; lang: MenuLang }) {
   const hours = normalizeHoursEntries(r.hours); const holiday = r.holiday_hours != null ? normalizeHolidayHours(r.holiday_hours) : null;
   const h = (r.background_color ?? "").replace("#", "");
   const dark = h.length === 6 && [0, 2, 4].reduce((total, at, i) => total + parseInt(h.slice(at, at + 2), 16) / 255 * ([.2126, .7152, .0722][i] ?? 0), 0) < .45;

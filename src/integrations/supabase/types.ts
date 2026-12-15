@@ -261,6 +261,51 @@ export type Database = {
         }
         Relationships: []
       }
+      calendar_events: {
+        Row: {
+          all_day: boolean
+          created_at: string
+          created_by: string | null
+          ends_at: string
+          id: string
+          note: string | null
+          restaurant_id: string
+          starts_at: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          all_day?: boolean
+          created_at?: string
+          created_by?: string | null
+          ends_at: string
+          id?: string
+          note?: string | null
+          restaurant_id: string
+          starts_at: string
+          title: string
+        }
+        Update: {
+          all_day?: boolean
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string
+          id?: string
+          note?: string | null
+          restaurant_id?: string
+          starts_at?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calendar_events_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       categories: {
         Row: {
           created_at: string
@@ -334,6 +379,43 @@ export type Database = {
           read?: boolean
         }
         Relationships: []
+      }
+      daily_dish_days: {
+        Row: {
+          created_at: string
+          day: string
+          dish_id: string
+          restaurant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day: string
+          dish_id: string
+          restaurant_id: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          dish_id?: string
+          restaurant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_dish_days_dish_id_fkey"
+            columns: ["dish_id"]
+            isOneToOne: false
+            referencedRelation: "dishes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_dish_days_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       dining_tables: {
         Row: {
@@ -470,7 +552,7 @@ export type Database = {
           archived: boolean
           available: boolean
           calories: number | null
-          category_id: string
+          category_id: string | null
           combo: Json | null
           created_at: string
           description: string | null
@@ -501,7 +583,7 @@ export type Database = {
           archived?: boolean
           available?: boolean
           calories?: number | null
-          category_id: string
+          category_id?: string | null
           combo?: Json | null
           created_at?: string
           description?: string | null
@@ -531,7 +613,7 @@ export type Database = {
           archived?: boolean
           available?: boolean
           calories?: number | null
-          category_id?: string
+          category_id?: string | null
           combo?: Json | null
           created_at?: string
           description?: string | null

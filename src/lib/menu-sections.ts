@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { TextStyle, TextStyles } from "./text-styles";
+import { BOXED_ITEMS, type TextStyle, type TextStyles } from "./text-styles";
 
 export const MENU_AREAS = ["cover", "header", "products", "footer"] as const;
 export type MenuArea = typeof MENU_AREAS[number];
@@ -109,6 +109,37 @@ export const scalesAsText = (style?: TextStyle) => !style?.element || style.elem
 export function detailItemStyle(style?: TextStyle): CSSProperties {
   if (!scalesAsText(style)) return guidedItemStyle(style);
   return { width: "100%", fontSize: `${clampMenu(style?.scale ?? 100, 50, 200)}%` };
+}
+
+/** How the menu opens: every category in sequence, or one at a time. One at a time needs the category bar, so hiding the bar shows them all. */
+export function navMode(styles: unknown): "all" | "single" {
+  const nav = ((styles ?? {}) as TextStyles)["nav"];
+  return nav?.navMode === "single" && nav.hidden !== true ? "single" : "all";
+}
+/** The category on screen in one-at-a-time mode: the one chosen, else the first. */
+export function openCategory(ids: readonly string[], chosen: string | null): string | null {
+  return chosen && ids.includes(chosen) ? chosen : ids[0] ?? null;
+}
+
+/** Where an element sits in its section: the venue's choice, else the element's own start (languages sit on the right). */
+export function itemAlign(key: string, style?: TextStyle): "left" | "center" | "right" | undefined {
+  return style?.align ?? (key === "languages" ? "right" : undefined);
+}
+/**
+ * The wrapper of a header or footer element. Text-like elements keep the full row and their size setting scales them;
+ * boxes the venue added (image, button, notice, divider) keep a width. Built-in elements get their fill, padding and corners here.
+ */
+export function sectionItemStyle(key: string, style?: TextStyle): CSSProperties {
+  if (!scalesAsText(style)) return guidedItemStyle(style);
+  const scale = clampMenu(style?.scale ?? 100, 50, 200);
+  const boxed = BOXED_ITEMS.includes(key);
+  return {
+    width: "100%",
+    ...(scale !== 100 ? { zoom: scale / 100 } : {}),
+    ...(boxed && style?.background ? { backgroundColor: style.background } : {}),
+    ...(boxed && (style?.background || style?.radius !== undefined) ? { borderRadius: clampMenu(style?.radius ?? 8, 0, 32) } : {}),
+    ...(boxed && style?.spacing ? { padding: clampMenu(style.spacing, 0, 40) } : {}),
+  };
 }
 
 /** One rating element: a presentation model for the average, with the stars to rate on unless the venue turns them off. */

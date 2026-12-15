@@ -44,7 +44,7 @@ const CATS: Cat[] = [
       ["Posso editar preços ou esgotar produtos durante o serviço?", "Sim. A mudança fica visível de imediato para os clientes."],
       ["Posso ter vários menus?", "Sim — por exemplo almoço, jantar e bebidas — e reordenar categorias e produtos quando quiser."],
       ["Os clientes podem filtrar alergénios?", "Sim. Cada produto pode ter alergénios e dietas, e o cliente filtra o menu de acordo."],
-      ["Em que idiomas funciona?", "Português e inglês. Os produtos podem ser traduzidos um a um; se faltar uma tradução, mostramos o original."],
+      ["Em que idiomas funciona?", "O menu é escrito em português e traduzido automaticamente para inglês, espanhol, francês, alemão e italiano. Os clientes escolhem o idioma no próprio menu."],
       ["Posso personalizar o aspeto do menu?", "Sim. Em Design escolhe cores, logótipo, fotografias e estilo para o menu ficar com a cara do espaço."],
     ],
     en: [
@@ -52,7 +52,7 @@ const CATS: Cat[] = [
       ["Can I edit prices or mark items sold out during service?", "Yes. Changes are visible to guests immediately."],
       ["Can I have several menus?", "Yes — for example lunch, dinner and drinks — and reorder categories and items anytime."],
       ["Can guests filter allergens?", "Yes. Each item can list allergens and diets, and guests filter the menu accordingly."],
-      ["Which languages are supported?", "Portuguese and English. Items can be translated one by one; if a translation is missing, the original is shown."],
+      ["Which languages are supported?", "The menu is written in Portuguese and translated automatically into English, Spanish, French, German and Italian. Visitors pick their language on the menu."],
       ["Can I customise the menu's look?", "Yes. In Design pick colours, logo, photos and style to match your venue."],
     ] } },
   { id: "res", icon: CalendarDays, pt: "Reservas e sala", en: "Bookings & room", qa: {

@@ -63,7 +63,7 @@ export function RoomSetupDialog({ initial, onClose }: { initial: Kind | 'manage'
       return;
     }
     await Promise.all([qc.invalidateQueries({ queryKey: ['tables', r.id] }), qc.invalidateQueries({ queryKey: ['zones', r.id] })]);
-    toast.success(c.saved);
+
     setEditing(null); setDeleting(false);
   }
   return <Dialog open onOpenChange={o => !o && onClose()}><DialogContent className="room-setup-dialog max-w-lg">

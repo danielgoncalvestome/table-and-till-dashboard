@@ -1,4 +1,5 @@
 import { Settings as SettingsIcon } from "lucide-react";
+import { translateMenu } from "@/lib/menu-translate";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,7 @@ import { entriesFromWeek, normalizeHoursEntries, weekFromEntries } from "@/lib/v
 export function RestaurantSettings({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useI18n();
   const { restaurant: r, refresh } = useRestaurant();
-  const [f, setF] = useState({ name: r.name, description: r.description ?? "", descEn: (r.description_i18n as Record<string, string>)?.["en"] ?? "", address: r.address ?? "", phone: r.phone ?? "", email: r.email ?? "", website: r.website ?? "", instagram_url: r.instagram_url ?? "", google_reviews_url: r.google_reviews_url ?? "", opening_hours: r.opening_hours ?? "", en: r.languages.includes("en") });
+  const [f, setF] = useState({ name: r.name, description: r.description ?? "", address: r.address ?? "", phone: r.phone ?? "", email: r.email ?? "", website: r.website ?? "", instagram_url: r.instagram_url ?? "", google_reviews_url: r.google_reviews_url ?? "", opening_hours: r.opening_hours ?? "" });
   const [week, setWeek] = useState(() => weekFromEntries(normalizeHoursEntries(r.hours), r.holiday_hours));
   const [weekOn, setWeekOn] = useState(() => normalizeHoursEntries(r.hours).length > 0 || r.holiday_hours != null);
   const first = useRef(true);
@@ -28,8 +29,9 @@ export function RestaurantSettings({ embedded = false }: { embedded?: boolean } 
     return () => clearTimeout(id);
   }, [f, week, weekOn]); // eslint-disable-line react-hooks/exhaustive-deps
   async function save() {
-    const { descEn, en, ...rest } = f;
-    const { error } = await supabase.from("restaurants").update({ ...rest, description_i18n: descEn ? { en: descEn } : {}, languages: en ? ["pt", "en"] : ["pt"], ...(weekOn ? { hours: entriesFromWeek(week).length ? entriesFromWeek(week) : null, holiday_hours: week.holidays } : {}) }).eq("id", r.id);
+    const rest = f;
+    const { error } = await supabase.from("restaurants").update({ ...rest, ...(weekOn ? { hours: entriesFromWeek(week).length ? entriesFromWeek(week) : null, holiday_hours: week.holidays } : {}) }).eq("id", r.id);
+    if (!error) translateMenu(r.id);
     if (error) {
       toast.error(t("common.error"));
       return;
@@ -57,12 +59,10 @@ export function RestaurantSettings({ embedded = false }: { embedded?: boolean } 
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <div><Label>{t("f.description")}</Label><Textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
-            <div><Label>{t("f.description")} (EN)</Label><Textarea value={f.descEn} onChange={(e) => setF({ ...f, descEn: e.target.value })} /></div>
             {fld("address", t("f.address"))}{fld("phone", t("f.phone"))}{fld("email", t("f.email"))}{fld("website", t("f.website"))}
             {fld("instagram_url", t("f.instagram"))}{fld("google_reviews_url", t("f.reviews"))}{fld("opening_hours", t("f.hours"))}
           </div>
           <div className="mt-4"><WeeklyHoursEditor value={week} onChange={setWeek} open={weekOn} onOpenChange={setWeekOn} /></div>
-          <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" checked={f.en} onChange={(e) => setF({ ...f, en: e.target.checked })} />{t("f.languages")}: PT + EN</label>
           <div className="mt-6 flex gap-2"><Button type="button" variant="outline" onClick={exportData}>Export (RGPD)</Button></div>
         </Panel>
       </form>

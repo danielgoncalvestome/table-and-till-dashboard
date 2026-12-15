@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FONTS, LAYOUT_LABEL, TEMPLATES, layoutOf } from "@/lib/menu";
 import { useBookingVisualCopy, useI18n, useVisualDesignCopy, useCreativeEditorCopy, useMenuBlockCopy, useProductDetailCopy, useProductsBlockCopy, useMenuAreaCopy, useDetailEditorCopy } from "@/lib/i18n";
+import { MenuFeaturedInspector, FEATURED_COPY } from "./MenuFeaturedInspector";
 import { PRODUCTS, canHideMenuElement, isProductPart, menuOffset, resolvedStyle, type TextStyle } from "@/lib/text-styles";
 import { ADD_FAB, BOOKING_FAB, CART_FAB, bookingFabOn, isFab, revealMenuItems, withBookingFab, type MenuDesign } from "@/lib/menu-design";
 
@@ -37,6 +38,8 @@ function VisualEditor({ f, onChange, editing, children, onUpload, uploading, mod
   const [tool, setTool] = useState<Tool>("selection");
   const [inspectorOpen, setInspectorOpen] = useState(true);
   const [sectionItem, setSectionItem] = useState<string | null>(null);
+  /** Inside the products area: the products block or the recommended strip, each with its own settings. */
+  const [productsPart, setProductsPart] = useState<"products" | "featured">("products");
   const [layersOpen, setLayersOpen] = useState(false);
   const [grid, setGrid] = useState(false);
   const [gridSize, setGridSize] = useState(8);
@@ -64,7 +67,9 @@ function VisualEditor({ f, onChange, editing, children, onUpload, uploading, mod
   const showSectionElements = guided && editing && tool === "selection" && !!listArea && !fabSelected && inspectorOpen;
   const showPalettes = surface === "menu" && editing && tool === "models" && inspectorOpen;
   const showLeftWindow = showSectionElements || showPalettes;
-  useEffect(() => setSectionItem(null), [area]);
+  // A click on an element in the preview opens its settings, also when it changes the section.
+  const pendingItem = useRef<string | null>(null);
+  useEffect(() => { setSectionItem(pendingItem.current); pendingItem.current = null; }, [area]);
   const base = selected?.id.split(":")[0] ?? "page";
   const id = all ? base : selected?.id ?? "page";
   const value = resolvedStyle(f.text_styles, id);
@@ -199,12 +204,20 @@ function VisualEditor({ f, onChange, editing, children, onUpload, uploading, mod
   }
   function deleteBlock() { const styles = { ...f.text_styles }; delete styles[id]; onChange({ ...f, text_styles: styles }); setSelected(null); }
   function duplicateBlock() { const key = `custom:${crypto.randomUUID()}`; onChange({ ...f, text_styles: { ...f.text_styles, [key]: { ...value, order: (value.order ?? 0) + .5 } } }); select(key); }
-  return <div data-surface={surface} data-mode={mode} data-products-selected={editing && mode === "design" && tool === "selection" && base === PRODUCTS} data-fab-selected={editing && tool === "selection" && isFab(base) ? base : undefined} className={`visual-editor creative-editor ${editing ? "is-editing" : "is-preview"} ${inspectorOpen && editing ? "has-inspector" : ""} ${showLeftWindow ? "has-section-elements" : ""} ${layersOpen && !showLeftWindow && editing ? "has-layers" : ""}`}>
+  return <div data-surface={surface} data-mode={mode} data-products-selected={editing && mode === "design" && tool === "selection" && base === PRODUCTS && productsPart === "products"} data-featured-selected={editing && mode === "design" && tool === "selection" && base === PRODUCTS && productsPart === "featured"} data-fab-selected={editing && tool === "selection" && isFab(base) ? base : undefined} className={`visual-editor creative-editor ${editing ? "is-editing" : "is-preview"} ${inspectorOpen && editing ? "has-inspector" : ""} ${showLeftWindow ? "has-section-elements" : ""} ${layersOpen && !showLeftWindow && editing ? "has-layers" : ""}`}>
     <div className="creative-canvas-toolbar">
       <div className="flex min-w-0 items-center gap-1">
         {editing && <>
           {!guided && surface !== "menu" && <Button variant="ghost" size="icon" title={ecopy.layers} aria-label={ecopy.layers} aria-pressed={layersOpen} onClick={() => setLayersOpen(!layersOpen)}><Layers /></Button>}
-          {tools.filter((t) => (surface === "detail" ? ["colours", "type"] : ["models", "colours"]).includes(t.id)).map((item) => <Button key={item.id} variant="ghost" size="sm" className="editor-tool-button" title={item.label} aria-label={item.label} aria-pressed={inspectorOpen && tool === item.id} onClick={() => { setTool(item.id); setInspectorOpen(!(inspectorOpen && tool === item.id)); }}><item.icon /><span>{item.label}</span></Button>)}
+          {tools.filter((t) => (surface === "detail" ? ["type"] : ["models"]).includes(t.id)).map((item) => <Button key={item.id} variant="ghost" size="sm" className="editor-tool-button" title={item.label} aria-label={item.label} aria-pressed={inspectorOpen && tool === item.id} onClick={() => { setTool(item.id); setInspectorOpen(!(inspectorOpen && tool === item.id)); }}><item.icon /><span>{item.label}</span></Button>)}
+          <span className="editor-toolbar-colours" role="group" aria-label={c.colours}>{surface === "detail" ? <>
+            <Colour text label={c.primary} value={resolvedStyle(f.text_styles, "detail_page").color ?? f.primary_color} onChange={(color) => onChange({ ...f, text_styles: { ...f.text_styles, detail_page: { ...f.text_styles["detail_page"], color } } })} />
+            <Colour label={c.background} value={resolvedStyle(f.text_styles, "detail_page").background ?? f.background_color} onChange={(background) => onChange({ ...f, text_styles: { ...f.text_styles, detail_page: { ...f.text_styles["detail_page"], background } } })} />
+          </> : <>
+            <Colour text label={c.primary} value={f.primary_color} onChange={(v) => onChange({ ...f, primary_color: v })} />
+            <Colour label={c.background} value={f.background_color} onChange={(v) => onChange({ ...f, background_color: v })} />
+            <Colour label={c.accent} value={f.accent_color} onChange={(v) => onChange({ ...f, accent_color: v })} />
+          </>}</span>
           <span className="creative-divider" />
           {!guided && <Button variant="ghost" size="icon" title={ecopy.grid} aria-label={ecopy.grid} aria-pressed={grid} onClick={() => setGrid(!grid)}><Grid2X2 /></Button>}
           {!guided && <Button variant="ghost" size="icon" title={ecopy.hand} aria-label={ecopy.hand} aria-pressed={hand} onClick={() => setHand(!hand)}><Hand /></Button>}
@@ -302,9 +315,7 @@ function VisualEditor({ f, onChange, editing, children, onUpload, uploading, mod
               const itemId = key.split(":")[1]; const kind = key.split(":")[0];
               if (mode === "content" && content && itemId && ["dish", "description", "category"].includes(kind ?? "")) {
                 const field = kind === "description" ? "description" : "name";
-                const row = kind === "category" ? content.categories.find((x) => x.id === itemId) : content.products.find((x) => x.id === itemId);
-                const translations = field === "name" ? row?.name_i18n : content.products.find((x) => x.id === itemId)?.description_i18n;
-                const part = lang === "en" ? { [`${field}_i18n`]: { ...translations, en: next } } : { [field]: next };
+                const part = { [field]: next };
                 if (kind === "category") content.onCategory(itemId, part); else content.onProduct(itemId, part);
               } else onChange({ ...f, text_styles: { ...f.text_styles, [key]: { ...f.text_styles[key], text: next } } });
             };
@@ -334,12 +345,17 @@ function VisualEditor({ f, onChange, editing, children, onUpload, uploading, mod
               const target = e.target as HTMLElement;
               const section = target.closest<HTMLElement>("[data-menu-section]")?.dataset["menuSection"];
               const key = section ?? areaForItem(node.dataset["menuEdit"] ?? "", f.text_styles);
-              if (key && (areas as readonly string[]).includes(key)) { select(key); return; }
+              if (key && (areas as readonly string[]).includes(key)) {
+                const itemKey = target.closest<HTMLElement>("[data-menu-item]")?.dataset["menuItem"] ?? null;
+                if (key === area) setSectionItem(itemKey); else pendingItem.current = itemKey;
+                select(key); return;
+              }
               const fabKey = node.dataset["menuEdit"] ?? "";
               if (isFab(fabKey)) { select(fabKey); return; }
               if (surface === "detail") return;
             }
-            if (mode === "design" && inProducts(e.target)) { select(PRODUCTS); return; }
+            if (mode === "design" && surface === "menu" && (e.target as HTMLElement | null)?.closest("[data-menu-featured]")) { setProductsPart("featured"); select(PRODUCTS); return; }
+            if (mode === "design" && inProducts(e.target)) { setProductsPart("products"); select(PRODUCTS); return; }
             select(node.dataset["menuEdit"] ?? "page", node);
           }}>
             <div className="menu-preview-box public-menu" style={{ background: f.background_color, color: f.primary_color, fontFamily: FONTS.find((x) => x.id === f.font)?.css, "--m-primary": f.primary_color, "--m-bg": f.background_color, "--m-accent": f.accent_color, "--m-font": FONTS.find((x) => x.id === f.font)?.css } as React.CSSProperties}>{children}</div>
@@ -388,15 +404,6 @@ function VisualEditor({ f, onChange, editing, children, onUpload, uploading, mod
             <span className="flex w-full items-center justify-between gap-1 text-[11px]">{LAYOUT_LABEL[layoutOf(tp.id)][lang]}{layoutOf(f.template) === layoutOf(tp.id) && <Check size={12} />}</span>
           </Button>)}
         </div>}
-        {tool === "colours" && surface === "detail" && <>
-          <Colour text label={c.primary} value={resolvedStyle(f.text_styles, "detail_page").color ?? f.primary_color} onChange={(color) => onChange({ ...f, text_styles: { ...f.text_styles, detail_page: { ...f.text_styles["detail_page"], color } } })} />
-          <Colour label={c.background} value={resolvedStyle(f.text_styles, "detail_page").background ?? f.background_color} onChange={(background) => onChange({ ...f, text_styles: { ...f.text_styles, detail_page: { ...f.text_styles["detail_page"], background } } })} />
-        </>}
-        {tool === "colours" && surface === "menu" && <>
-          <Colour text label={c.primary} value={f.primary_color} onChange={(v) => onChange({ ...f, primary_color: v })} />
-          <Colour label={c.background} value={f.background_color} onChange={(v) => onChange({ ...f, background_color: v })} />
-          <Colour label={c.accent} value={f.accent_color} onChange={(v) => onChange({ ...f, accent_color: v })} />
-        </>}
         {!guided && (tool === "models" || (tool === "selection" && ["page", "section"].includes(base))) && <>
           <div className="editor-layout-options"><span className="editor-group-title">{ecopy.layout}</span><div>{([ ["grid2", Columns2], ["grid3", Columns3], ["horizontal", List], ["large", RectangleHorizontal], ["compact", Rows2] ] as const).map(([layout, Icon]) => <Button key={layout} variant="ghost" aria-label={ecopy[layout]} aria-pressed={pageStyle.productLayout === layout} onClick={() => onChange({ ...f, text_styles: { ...f.text_styles, page: { ...f.text_styles["page"], productLayout: layout } } })}><Icon /><span>{ecopy[layout]}</span></Button>)}</div><Button variant="ghost" size="sm" className="editor-layout-reset" onClick={() => { const page = { ...f.text_styles["page"] }; delete page.productLayout; onChange({ ...f, text_styles: { ...f.text_styles, page } }); }}>{ecopy.original}</Button></div>
           <Range label={ecopy.gap} value={pageStyle.gap ?? 16} min={4} max={48} unit="px" onChange={(gap) => onChange({ ...f, text_styles: { ...f.text_styles, page: { ...f.text_styles["page"], gap } } })} />
@@ -407,7 +414,12 @@ function VisualEditor({ f, onChange, editing, children, onUpload, uploading, mod
         {tool === "selection" && mode === "content" && content && !custom && <MenuContentInspector selected={selected?.id ?? null} actions={content} />}
         {tool === "selection" && !selected && mode === "design" && <Button variant="ghost" size="sm" onClick={() => select(surface === "detail" ? "detail_header" : "page")}><Move />{surface === "detail" ? detailCopy.detail_header : c.page}</Button>}
         {tool === "selection" && isFab(base) && <MenuFabInspector key={base} id={base} f={f} onChange={onChange} label={base === BOOKING_FAB ? BOOKING_FAB_COPY[lang].label : base === ADD_FAB ? FAB_COPY[lang].addLabel : FAB_COPY[lang].cartLabel} />}
-        {tool === "selection" && base === PRODUCTS && mode === "design" && <MenuProductsInspector f={f} onChange={onChange} sizeOf={(part) => { const node = documentRef.current?.querySelector<HTMLElement>(`[data-menu-products] [data-menu-edit^="${part}:"]`); return node ? parseFloat(getComputedStyle(node).fontSize) : 14; }} />}
+        {tool === "selection" && base === PRODUCTS && mode === "design" && surface === "menu" && <div className="editor-part-switch" role="tablist" aria-label={pcopy.title}>
+          <Button variant="ghost" size="sm" role="tab" aria-selected={productsPart === "products"} onClick={() => setProductsPart("products")}>{pcopy.title}</Button>
+          <Button variant="ghost" size="sm" role="tab" aria-selected={productsPart === "featured"} onClick={() => { setProductsPart("featured"); documentRef.current?.querySelector("[data-menu-featured]")?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }}>{FEATURED_COPY[lang].title}</Button>
+        </div>}
+        {tool === "selection" && base === PRODUCTS && mode === "design" && productsPart === "featured" && surface === "menu" && <MenuFeaturedInspector f={f} onChange={onChange} present={!!documentRef.current?.querySelector("[data-menu-featured]")} sizeOf={(part) => { const node = documentRef.current?.querySelector<HTMLElement>(`[data-menu-featured] [data-featured-part="${part}"]`); return node ? parseFloat(getComputedStyle(node).fontSize) : part === "title" ? 12 : 14; }} />}
+        {tool === "selection" && base === PRODUCTS && mode === "design" && (productsPart === "products" || surface !== "menu") && <MenuProductsInspector f={f} onChange={onChange} sizeOf={(part) => { const node = documentRef.current?.querySelector<HTMLElement>(`[data-menu-products] [data-menu-edit^="${part}:"]`); return node ? parseFloat(getComputedStyle(node).fontSize) : 14; }} />}
         {tool === "selection" && guided && surface === "detail" && (DETAIL_AREAS as readonly string[]).includes(base) && <DetailInspector key={area} area={area as DetailArea} f={f} onChange={onChange} onUpload={onUpload} uploading={uploading} item={sectionItem} setItem={setSectionItem} />}
         {tool === "selection" && guided && ["cover", "header", "footer"].includes(base) && <MenuSectionInspector key={area} area={area as "cover" | "header" | "footer"} f={f} onChange={onChange} onUpload={onUpload} uploading={uploading} item={sectionItem} setItem={setSectionItem} />}
         {tool === "selection" && !guided && selected && !isFab(base) && base !== PRODUCTS && (mode === "design" || custom) && <>

@@ -15,6 +15,7 @@ export const SECTION_IDS = [
   "availability",
   "menu",
   "dishes",
+  "daily",
   "menuOverview",
   "menuViews",
   "menuHours",
@@ -48,7 +49,7 @@ export const WIDGET_MIN_SIZE: Record<SectionId, { w: number; h: number }> = {
   summary: { w: 4, h: 2 }, curve: { w: 4, h: 2 },
   intelligence: { w: 3, h: 2 }, popular: { w: 3, h: 2 },
   allergens: { w: 3, h: 2 }, availability: { w: 3, h: 2 },
-  menu: { w: 3, h: 3 }, dishes: { w: 4, h: 3 },
+  menu: { w: 3, h: 3 }, dishes: { w: 4, h: 3 }, daily: { w: 3, h: 2 },
   menuOverview: { w: 4, h: 3 }, menuViews: { w: 3, h: 2 }, menuHours: { w: 3, h: 2 }, menuTop: { w: 3, h: 2 }, menuAudience: { w: 3, h: 2 }, menuRatings: { w: 3, h: 2 },
   arrivals: { w: 3, h: 2 }, freeing: { w: 3, h: 2 },
 };
@@ -77,6 +78,7 @@ export const WIDGET_TITLES: Record<SectionId, string> = {
   availability: "Disponibilidade",
   menu: "Controlo do menu",
   dishes: "Pratos",
+  daily: "Especiais do dia",
   menuOverview: "Resumo do menu",
   menuViews: "Visitas ao menu",
   menuHours: "Horas de maior procura",
@@ -106,7 +108,7 @@ export const DEFAULT_LAYOUT: LayoutItem[] = [
   item("summary", 0, 6, 6, 2),
   item("curve", 6, 6, 6, 2),
   ...(
-    ["intelligence", "popular", "allergens", "availability", "menu", "dishes", "menuOverview", "menuViews", "menuHours", "menuTop", "menuAudience", "menuRatings", "arrivals", "freeing"] as const
+    ["intelligence", "popular", "allergens", "availability", "menu", "dishes", "daily", "menuOverview", "menuViews", "menuHours", "menuTop", "menuAudience", "menuRatings", "arrivals", "freeing"] as const
   ).map((id) => item(id, 0, 0, 3, 3, true)),
 ];
 const clamp = (v: unknown, min: number, max: number, fallback: number) =>

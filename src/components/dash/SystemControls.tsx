@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Bell, Clock, LogOut, Maximize2, Minimize2, Moon, PanelBottom, PanelLeftOpen, Sun } from "lucide-react";
+import { Bell, LogOut, Maximize2, Minimize2, Moon, PanelBottom, PanelLeftOpen, Sun } from "lucide-react";
 import { usePanelTheme } from "@/lib/panel-theme";
 import { Button } from "@/components/ui/button";
 import { useNotificationCopy } from "@/lib/i18n";
@@ -86,18 +86,17 @@ export function SystemControls({ variant, onSignOut, onCollapse, dockActive }: {
       </>
     );
   }
-  const r = "flex w-full items-center gap-2.5 rounded-md px-2.5 py-[5px] text-left text-[13px] text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground";
+  const r = "flex h-auto min-w-0 flex-1 flex-col items-center gap-1 rounded-md px-0.5 py-1.5 text-[10px] leading-none text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground";
+  const themeLabel = dark ? "Modo claro" : "Modo escuro";
+  const switchLabel = dockActive ? "Mudar para menu lateral" : "Mudar para Dock";
+  const cap = (text: string) => <span className="max-w-full truncate">{text}</span>;
   return (
     <>
-      <button type="button" onClick={toggle} className={r}><ThemeIcon className="h-4 w-4" />{dark ? "Modo claro" : "Modo escuro"}</button>
-      <Button type="button" variant="ghost" onClick={toggleCenter} aria-expanded={centerOpen} className={r}>{bell("h-4 w-4")}{c.title}</Button>
-      <div className={`${r} pointer-events-none`}><Clock className="h-4 w-4" /><span className="tabular-nums">{time}</span></div>
-      <button type="button" onClick={onSignOut} className={r}><LogOut className="h-4 w-4" />Sair</button>
-      {onCollapse && (dockActive ? (
-        <button type="button" onClick={onCollapse} className={r}><PanelLeftOpen className="h-4 w-4" />Mudar para menu lateral</button>
-      ) : (
-        <button type="button" onClick={onCollapse} className={r}><PanelBottom className="h-4 w-4" />Mudar para Dock</button>
-      ))}
+      <button type="button" onClick={toggle} className={r} title={themeLabel} aria-label={themeLabel}><ThemeIcon className="h-4 w-4" />{cap(dark ? "Claro" : "Escuro")}</button>
+      <Button type="button" variant="ghost" onClick={toggleCenter} aria-expanded={centerOpen} className={r} title={c.title} aria-label={c.title}>{bell("h-4 w-4")}{cap("Avisos")}</Button>
+      {onCollapse && <button type="button" onClick={onCollapse} className={r} title={switchLabel} aria-label={switchLabel}>{dockActive ? <PanelLeftOpen className="h-4 w-4" /> : <PanelBottom className="h-4 w-4" />}{cap(dockActive ? "Menu" : "Dock")}</button>}
+      <button type="button" onClick={onSignOut} className={r} title="Sair" aria-label="Sair"><LogOut className="h-4 w-4" />{cap("Sair")}</button>
+      <span className="flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 py-1.5 text-[10px] leading-none text-muted-foreground"><span className="grid h-4 place-items-center text-[11px] font-medium tabular-nums">{time}</span>{cap("Hora")}</span>
     </>
   );
 }

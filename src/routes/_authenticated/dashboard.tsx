@@ -342,7 +342,7 @@ function DashboardLayout() {
           )}
         </div>
       </nav>
-      <div className="space-y-0.5 px-3 pb-4 pt-2">
+      <div className="flex items-center gap-0.5 border-t border-sidebar-border px-3 py-2">
         <SystemControls
           variant="list"
           onSignOut={signOut}
@@ -420,11 +420,11 @@ function DashboardLayout() {
           className={`workspace-shell flex min-h-screen bg-background ${overview ? "workspace-overview" : ""}`}
         >
           {!mini && (
-            <div className="sticky top-0 hidden h-dvh w-[236px] shrink-0 border-r border-sidebar-border md:block">
+            <div className="workspace-sidebar sticky top-0 hidden h-dvh w-[236px] shrink-0 border-r border-sidebar-border md:block">
               {sidebar(false)}
             </div>
           )}
-          {mini && dock}
+          {mini ? dock : <AddWidgetsButton floating />}
           {mobileNav && (
             <div className="fixed inset-0 z-50 flex md:hidden">
               <div className="panel-mobile-nav w-72 max-w-[85vw]">

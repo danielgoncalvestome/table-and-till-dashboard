@@ -1,13 +1,12 @@
 import { useState } from "react";
-import { BookmarkPlus, Check, Copy, GripVertical, Heart, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { BookmarkPlus, Check, Copy, GripVertical, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MOD_TEMPLATES, newGroup, priceWith, toggleSelection, uid, type Combo, type ModGroup } from "@/lib/modifiers";
+import { MOD_TEMPLATES, newGroup, uid, type Combo, type ModGroup } from "@/lib/modifiers";
 
 export type SavedTemplate = { id: string; name: string; data: ModGroup };
-const eur = (n: number) => n.toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 const parse = (v: string) => { const n = Number(v.replace(",", ".")); return Number.isFinite(n) && n >= 0 ? n : 0; };
 const reorder = <T,>(a: T[], from: number, to: number) => { const c = [...a]; const [x] = c.splice(from, 1); if (x === undefined) return c; c.splice(to, 0, x); return c; };
 
@@ -92,33 +91,5 @@ export function ComboBuilder({ combo, onChange, dishes }: { combo: Combo; onChan
       </div>)}
       <Button type="button" variant="outline" size="sm" onClick={() => onChange({ ...combo, steps: [...combo.steps, { id: uid(), name: "", required: false, min: 0, max: 1, items: [] }] })}><Plus />Adicionar passo</Button>
     </div>}
-  </div>;
-}
-
-export function ProductPreview({ name, description, image, price, groups, combo, dishes }: { name: string; description: string; image?: string; price: number; groups: ModGroup[]; combo: Combo; dishes: DishLite[] }) {
-  const [sel, setSel] = useState<Record<string, string[]>>({});
-  const [comboSel, setComboSel] = useState<Record<string, string[]>>({});
-  const [tab, setTab] = useState<"item" | "combo">("item");
-  const valid = groups.filter((g) => g.options.length);
-  const pick = (g: ModGroup) => sel[g.id] ?? g.defaults;
-  const effective = Object.fromEntries(valid.map((g) => [g.id, pick(g)]));
-  const total = priceWith(price, valid, effective);
-  const comboOn = combo.enabled && combo.steps.length > 0;
-  const comboTotal = Math.round((combo.basePrice + combo.steps.reduce((sum, s) => sum + (comboSel[s.id] ?? []).reduce((a, id) => a + (s.items.find((i) => i.dishId === id)?.extra ?? 0), 0), 0)) * 100) / 100;
-  return <div className="product-preview flex h-full flex-col rounded-2xl border bg-card p-3">
-    <div className="mb-3 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 text-xs">
-      <button type="button" onClick={() => setTab("item")} className={`rounded-lg py-1.5 transition-colors ${tab === "item" ? "bg-background font-medium shadow-xs" : "text-muted-foreground"}`}>Pré-visualização</button>
-      <button type="button" disabled={!comboOn} onClick={() => setTab("combo")} className={`rounded-lg py-1.5 transition-colors disabled:opacity-40 ${tab === "combo" ? "bg-background font-medium shadow-xs" : "text-muted-foreground"}`}>Combo</button>
-    </div>
-    <div key={tab} className="menu-enter min-h-0 flex-1 overflow-y-auto">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-muted">{image ? <img src={image} alt="" className="size-full object-cover" /> : <div className="grid size-full place-items-center text-xs text-muted-foreground">Sem fotografia</div>}<span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-background/90"><Heart className="size-3.5" /></span></div>
-      <div className="mt-3 flex items-start justify-between gap-2"><h3 className="min-w-0 text-base font-semibold leading-tight">{name || "Nome do produto"}</h3><span className="shrink-0 text-sm font-medium tabular-nums">{eur(tab === "combo" ? combo.basePrice : price)}</span></div>
-      {description && <p className="mt-1 line-clamp-3 text-xs text-muted-foreground">{description}</p>}
-      {tab === "item" ? valid.map((g) => <div key={g.id} className="mt-4"><p className="mb-1.5 text-xs font-semibold">{g.name || "Grupo"}{g.required && <span className="text-destructive"> *</span>}{g.multi && <span className="ml-1 font-normal text-muted-foreground">até {g.max}</span>}</p>
-        {g.multi ? g.options.map((o) => <label key={o.id} className="flex cursor-pointer items-center gap-2 border-b border-border/50 py-1.5 text-xs last:border-0"><input type="checkbox" checked={pick(g).includes(o.id)} onChange={() => setSel({ ...sel, [g.id]: toggleSelection(g, pick(g), o.id) })} className="accent-[var(--primary)]" /><span className="flex-1">{o.name}</span>{o.price > 0 && <span className="tabular-nums text-muted-foreground">+{eur(o.price)}</span>}</label>)
-          : <div className="flex flex-wrap gap-1.5">{g.options.map((o) => { const on = pick(g).includes(o.id); return <button type="button" key={o.id} onClick={() => setSel({ ...sel, [g.id]: toggleSelection(g, pick(g), o.id) })} className={`rounded-lg border px-2.5 py-1 text-[11px] transition-colors ${on ? "border-primary bg-primary/10 font-medium" : "hover:bg-muted"}`}>{o.name}{o.price > 0 && ` (+${eur(o.price)})`}</button>; })}</div>}
-      </div>) : combo.steps.map((s) => <div key={s.id} className="mt-4"><p className="mb-1.5 text-xs font-semibold">{s.name}{s.required && <span className="text-destructive"> *</span>}</p><div className="flex flex-wrap gap-1.5">{s.items.map((it) => { const d = dishes.find((x) => x.id === it.dishId); const cur = comboSel[s.id] ?? []; const on = cur.includes(it.dishId); return <button type="button" key={it.dishId} onClick={() => setComboSel({ ...comboSel, [s.id]: on ? cur.filter((x) => x !== it.dishId) : s.max === 1 ? [it.dishId] : cur.length < s.max ? [...cur, it.dishId] : cur })} className={`rounded-lg border px-2.5 py-1 text-[11px] transition-colors ${on ? "border-primary bg-primary/10 font-medium" : "hover:bg-muted"}`}>{d?.name ?? "—"}{it.extra > 0 && ` (+${eur(it.extra)})`}</button>; })}</div></div>)}
-    </div>
-    <div className="mt-3 rounded-xl bg-primary py-2.5 text-center text-sm font-medium text-primary-foreground tabular-nums">Adicionar · {eur(tab === "combo" ? comboTotal : total)}</div>
   </div>;
 }

@@ -106,7 +106,7 @@ export function WorkspaceOperation({
       return;
     }
     invalidate();
-    toast.success(copy.success);
+
     onClose();
   }
   async function wait(e: React.FormEvent) {
@@ -148,7 +148,7 @@ export function WorkspaceOperation({
     }
     void qc.invalidateQueries({ queryKey: ["tables", r.id] });
     void qc.invalidateQueries({ queryKey: ["zones", r.id] });
-    toast.success(copy.success);
+
     onClose();
   }
   return (

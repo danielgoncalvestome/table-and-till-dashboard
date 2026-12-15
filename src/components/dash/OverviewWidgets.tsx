@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
+  Trash2,
   ArrowUpRight,
   BarChart3,
   Bell,
@@ -14,8 +15,9 @@ import {
   Clock,
   Flame,
   Users,
-  Utensils, Pin, ExternalLink, Copy, Pencil, Palette,
+  Utensils, Pin, ExternalLink, Copy, Pencil, Palette, Sun,
 } from "lucide-react";
+import { dailyTitle } from "@/lib/daily-dishes";
 import { WidgetList } from "./WidgetList";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -47,6 +49,7 @@ import { ORDER_STATUSES, ORDER_STATUS_LABEL, type CartLine } from "@/lib/orders"
 import type { SectionId } from "@/lib/overview-layout";
 import { RoomWidget } from "./RoomWidget";
 import { DishGridWidget } from "./DishGridWidget";
+import { DailyDishesWidget } from "./DailyDishesWidget";
 import { MENU_STAT_WIDGETS, MenuStatsWidget, type MenuStatId } from "./MenuStatsWidgets";
 
 export function useOverviewData() {
@@ -229,16 +232,6 @@ export function useOverviewData() {
       icon: Users,
       to: "/dashboard/reservations",
     });
-  const unverified = dishes.filter((d) => !d.allergens_verified);
-  if (unverified.length)
-    alerts.push({
-      id: `allergens:${unverified.map((x) => x.id).sort().join(",")}`,
-      title: c.allergens,
-      detail: `${unverified.length} ${c.allergensPending}`,
-      tone: "reserved",
-      icon: AlertTriangle,
-      to: "/dashboard/menus",
-    });
   const unavailable = dishes.filter((d) => !d.available);
   if (unavailable.length)
     alerts.push({
@@ -322,7 +315,6 @@ export function useOverviewData() {
     menuEvents: events ?? [],
     popular,
     alerts,
-    unverified,
     unavailable,
     setStatus,
     cancel,
@@ -394,7 +386,7 @@ function Capsule({
 }
 type WidgetNotification = { id: string | number; title: ReactNode; detail: ReactNode; icon?: typeof Users; to?: string; pinned?: boolean };
 
-export function OverviewWidget({ id, data: d, notifications, onPin }: { id: SectionId; data: Data; notifications: WidgetNotification[]; onPin?: (id: string | number) => void }) {
+export function OverviewWidget({ id, data: d, notifications, onPin, onClearHistory }: { id: SectionId; data: Data; notifications: WidgetNotification[]; onPin?: (id: string | number) => void; onClearHistory?: () => void }) {
   const c = d.c;
   const [selectedOrder, setSelectedOrder] = useState<string | null>(null);
   const [orderOptionsOpen, setOrderOptionsOpen] = useState(false);
@@ -567,7 +559,7 @@ export function OverviewWidget({ id, data: d, notifications, onPin }: { id: Sect
         <WidgetTitle
           icon={Bell}
           title={c.alerts}
-          action={<span className="widget-counter">{notifications.length}</span>}
+          action={<div className="flex shrink-0 items-center gap-1"><span className="widget-counter">{notifications.length}</span>{onClearHistory && <Button type="button" variant="ghost" size="icon" className="!h-6 !w-6" title={d.lang === "pt" ? "Limpar histórico (mantém as fixadas)" : "Clear history (keeps pinned)"} aria-label={d.lang === "pt" ? "Limpar histórico" : "Clear history"} disabled={!notifications.some((item) => !item.pinned)} onClick={onClearHistory}><Trash2 className="h-3.5 w-3.5" /></Button>}</div>}
         />
         <WidgetList>
           {notifications.length ? (
@@ -727,6 +719,13 @@ export function OverviewWidget({ id, data: d, notifications, onPin }: { id: Sect
     );
   if ((MENU_STAT_WIDGETS as readonly string[]).includes(id))
     return <MenuStatsWidget id={id as MenuStatId} data={d} title={c[id]} />;
+  if (id === "daily")
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <WidgetTitle icon={Sun} title={dailyTitle(d.r.text_styles, d.lang)} />
+        <DailyDishesWidget data={d} />
+      </div>
+    );
   if (id === "dishes")
     return (
       <div className="flex h-full min-h-0 flex-col">
@@ -739,7 +738,7 @@ export function OverviewWidget({ id, data: d, notifications, onPin }: { id: Sect
       <div className="flex h-full min-h-0 flex-col">
         <WidgetTitle icon={id === "allergens" ? AlertTriangle : Utensils} title={c[id]} />
         <WidgetList rowHeight={46}>
-          {(id === "allergens" ? d.unverified : d.dishes).map((dish) => (
+          {(id === "allergens" ? d.dishes.filter((dish) => dish.allergens.length > 0) : d.dishes).map((dish) => (
             <div key={dish.id} className="flex items-center gap-2 border-b py-2.5 text-xs">
               {dish.image_url && (
                 <img
@@ -758,11 +757,11 @@ export function OverviewWidget({ id, data: d, notifications, onPin }: { id: Sect
                   onCheckedChange={(v) => void d.availability(dish.id, v)}
                 />
               ) : (
-                <AlertTriangle className="h-3.5 w-3.5 text-st-reserved" />
+                <span className="text-muted-foreground">{dish.allergens.length}</span>
               )}
             </div>
           ))}
-          {id === "allergens" && !d.unverified.length && <Empty>{c.allClear}</Empty>}
+          {id === "allergens" && !d.dishes.filter((dish) => dish.allergens.length > 0).length && <Empty>{d.lang === "pt" ? "Sem produtos com alergénios indicados." : "No products with listed allergens."}</Empty>}
         </WidgetList>
       </div>
     );

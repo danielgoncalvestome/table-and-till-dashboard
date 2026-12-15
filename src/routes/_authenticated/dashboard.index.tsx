@@ -36,7 +36,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
 function Overview() {
   const { layout, editing, setEditing, catalogueOpen, saveLayout, patchWidget, addWidget, draggingWidget, setDraggingWidget } = useDashboardCustomization();
   const c = useWorkspaceCopy();
-  const { overview: data, log: notifications, togglePin } = useNotifications();
+  const { overview: data, log: notifications, togglePin, clearHistory } = useNotifications();
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [mobilePage, setMobilePage] = useState(0);
@@ -100,7 +100,7 @@ function Overview() {
           </Button>
         </div>
       )}
-      <WidgetFit><OverviewWidget id={id} data={data} notifications={notifications} onPin={togglePin} /></WidgetFit>
+      <WidgetFit><OverviewWidget id={id} data={data} notifications={notifications} onPin={togglePin} onClearHistory={clearHistory} /></WidgetFit>
     </div>
     );
   };

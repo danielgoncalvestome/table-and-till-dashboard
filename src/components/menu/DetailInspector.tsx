@@ -22,7 +22,7 @@ export function DetailInspector({ area, f, onChange, onUpload, uploading, item, 
   const pageInk = page.color || f.primary_color, pageGround = page.background || f.background_color;
   if (area === "detail_header") {
     const head = detailHeader(styles), value = styles["detail_header"] ?? {}, rating = detailRating(styles);
-    if (item) return <div className="editor-area-controls"><SectionItemControls area={area} item={item} setItem={setItem} f={f} onChange={onChange} onUpload={onUpload} uploading={uploading} scaleText sectionGround="detail_header" ink={value.color || pageGround} ground={pageInk}>
+    if (item) return <div className="editor-area-controls"><SectionItemControls area={area} item={item} setItem={setItem} f={f} onChange={onChange} onUpload={onUpload} uploading={uploading} sectionGround="detail_header" ink={value.color || pageGround} ground={pageInk}>
       {item === "detail_rating" && <InspectorGroup title={d.ratingModel}>
         <div className="editor-layout-options" data-columns="2"><div>{RATING_MODELS.map((model) => <Button key={model} variant="ghost" aria-label={`${d.ratingModel}: ${d[model]}`} aria-pressed={rating.model === model} onClick={() => set("detail_rating", { rating: model })}><Star /><span>{d[model]}</span></Button>)}</div></div>
         <label className="editor-switch-row"><span>{d.rateButtons}</span><Switch aria-label={d.rateButtons} checked={rating.buttons} onCheckedChange={(rateButtons) => set("detail_rating", { rateButtons })} /></label>

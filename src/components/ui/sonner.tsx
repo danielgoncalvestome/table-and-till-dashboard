@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Toaster as Sonner, toast, useSonner } from "sonner";
 import { NOTIFICATION_DURATION, scheduleNotificationDismiss } from "@/lib/notification-timing";
+import { retiredNotification } from "@/lib/notification-rules";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
@@ -11,7 +12,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
   const { toasts } = useSonner();
   const timers = useRef(new Map<string | number, () => void>());
   useEffect(() => {
-    const active = new Set(toasts.filter((item) => !item.delete && item.type !== "loading").map((item) => item.id));
+    const active = new Set(toasts.filter((item) => {
+      if (retiredNotification(item.id, item.title, item.type)) { toast.dismiss(item.id); return false; }
+      return !item.delete && item.type !== "loading";
+    }).map((item) => item.id));
     for (const [id, cancel] of timers.current) {
       if (!active.has(id)) { cancel(); timers.current.delete(id); }
     }

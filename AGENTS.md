@@ -22,7 +22,7 @@ use the editor.
 - **AI gateway.** Keep model calls on Lovable's gateway, and keep
   `LOVABLE_API_KEY` out of browser code.
 - **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `add_connector` only returns the dashboard link. When a
+  which are enabled; `get_connector_setup_url` only returns the dashboard link. When a
   connector is enabled, calls go through the connector gateway and need
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
@@ -41,9 +41,6 @@ use the editor.
 - The booking form is one accordion in BookingFirstStep, shared by the design preview and the public page: one step open at a time, a choice opens the next, the summary portals into the BookingAppearance header, and the public page submits straight from it through public_book. Why: preview and live stay aligned with a single booking submission path.
 - The menu's floating booking button is the `booking_fab` entry in text_styles (menu-design helpers); on the public menu it opens the shared BookingFlow as a body-portal sheet (`overlay`), the same component the /reservar page renders. Why: one booking form and submission path, no schema change, and the menu keeps its scroll position.
 - Floating menu buttons (`booking_fab`, `cart_fab`) keep icon, text, content mode, colours, font and preset position on their own text_styles entry (menu-design `fabSettings`/`fabSlots`/`fabStyle`); FabDock renders fixed top/bottom bars where buttons sharing a position sit side by side, and MenuFabInspector edits each one with no drag/resize. The cart entry only styles the existing ordering trigger. Why: one layout rule for editor and public menu, no overlap, no schema change.
-- Dashboard menu widgets (dish grid, menu statistics) read the shared overview data plus `useDishRatings`, keep their maths in pure helpers (`menu-stats`, `dishOrderCounts`), and are registered as SectionIds in overview-layout, hidden by default. Why: saved layouts pick new widgets up through normalizeLayout, and figures stay testable outside the panel.
-
-- Wrap dashboard and catalogue widgets in WidgetFit; render long lists through WidgetList with bounded arrow pages. Why: one live sizing boundary prevents clipped or scrolling widget content at every viewport without changing saved layouts or data.
 
 - The guided menu editor selects Capa/Header/Products/Footer with a measured, pointer-transparent full-preview-width frame, never blur; stores geometry through menu-sections helpers, with only header/footer reordering. Why: minimal selection feedback without changing public layout or blocking clicks.
 

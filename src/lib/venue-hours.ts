@@ -1,6 +1,10 @@
 export type HoursEntry = { days: number[]; open: string; close: string };
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
-export const DAY_NAMES: Record<'pt' | 'en', string[]> = {
+export const DAY_NAMES: Record<'pt' | 'en' | 'es' | 'fr' | 'de' | 'it', string[]> = {
+  es: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],
+  fr: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'],
+  de: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'],
+  it: ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'],
  pt: ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'],
  en: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
 };

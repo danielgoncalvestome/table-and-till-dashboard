@@ -1,4 +1,5 @@
 import { withDetailDefaults } from "@/lib/menu-sections";
+import { translateMenu } from '@/lib/menu-translate';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DishDetail } from "@/components/menu/DishDetail";
 import { createFileRoute, useBlocker } from "@tanstack/react-router";
@@ -9,6 +10,7 @@ import { CalendarDays, Check, Mail, Eye, Loader2, Pencil, Redo2, RotateCcw, Undo
 import { Button } from "@/components/ui/button";
 import { MenuContacts, MenuLanguageSwitch, MenuTabs } from "@/components/menu/MenuPublicControls";
 import { MenuLayoutView } from "@/components/menu/MenuLayouts";
+import { DAILY, activeDaily, dailyCategory, venueToday, withDailyTitle } from "@/lib/daily-dishes";
 import { PublicMenuBody, UI } from "@/components/menu/PublicMenuBody";
 import { DishDialog } from "@/components/dash/DishDialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -76,14 +78,15 @@ function DesignWorkspace({ r, refresh, initialTarget }: { r: Row; refresh: () =>
   const { data: pv, isLoading, isError, refetch } = useQuery({
     queryKey: ["design-menu-preview", r.id],
     queryFn: async () => {
-      const [menus, cats, dishes, ratings] = await Promise.all([
+      const [menus, cats, dishes, ratings, daily] = await Promise.all([
         supabase.from("menus").select("*").eq("restaurant_id", r.id).order("position"),
         supabase.from("categories").select("*").eq("restaurant_id", r.id).order("position"),
         supabase.from("dishes").select("*").eq("restaurant_id", r.id).eq("archived", false).order("position"),
         supabase.rpc("dish_rating_summary", { _restaurant_id: r.id }),
+        supabase.from("daily_dish_days").select("dish_id").eq("restaurant_id", r.id).eq("day", venueToday(r.timezone)),
       ]);
       if (menus.error || cats.error || dishes.error) throw new Error("Menu unavailable");
-      const result = { menus: (menus.data ?? []) as Row[], cats: (cats.data ?? []) as Row[], dishes: (dishes.data ?? []) as Row[], ratings: (ratings.data ?? []) as { dish_id: string; avg_stars: number }[] };
+      const result = { menus: (menus.data ?? []) as Row[], cats: (cats.data ?? []) as Row[], dishes: (dishes.data ?? []) as Row[], ratings: (ratings.data ?? []) as { dish_id: string; avg_stars: number }[], daily: (daily.data ?? []).map((x) => x.dish_id) };
       initialCatalog.current ??= result; return result;
     },
   });
@@ -106,7 +109,7 @@ function DesignWorkspace({ r, refresh, initialTarget }: { r: Row; refresh: () =>
   }
   const content = history.current.content ?? { dishes: {}, categories: {} };
   const catalog: PreviewData = {
-    menus: pv?.menus ?? [], ratings: pv?.ratings ?? [],
+    menus: pv?.menus ?? [], ratings: pv?.ratings ?? [], daily: pv?.daily ?? [],
     cats: (pv?.cats ?? []).map((row) => ({ ...row, ...content.categories[row.id] })).sort((a, b) => a.position - b.position),
     dishes: [...(pv?.dishes ?? []).filter((row) => !content.created?.[row.id]), ...Object.values(content.created ?? {})].map((row) => ({ ...row, ...content.dishes[row.id] })).filter((row) => !row.archived).sort((a, b) => a.position - b.position),
   };
@@ -116,7 +119,7 @@ function DesignWorkspace({ r, refresh, initialTarget }: { r: Row; refresh: () =>
   }
   const actions: EditorContentActions = {
     products: catalog.dishes, categories: catalog.cats,
-    onProduct: (id, part) => changeContent("dishes", id, part), onCategory: (id, part) => changeContent("categories", id, part),
+    onProduct: (id, part) => changeContent("dishes", id, part), onCategory: (id, part) => { if (id !== DAILY) changeContent("categories", id, part); else if (typeof part.name === "string" && target !== "reservas") change({ ...stored, text_styles: withDailyTitle(stored.text_styles, part.name) } as MenuDesign); },
     onEdit: (id) => { void save().then((ok) => { if (ok) setProductDialog(id ?? null); }); },
     onArchive: setArchiveId,
     onDuplicate: (id) => {
@@ -128,7 +131,7 @@ function DesignWorkspace({ r, refresh, initialTarget }: { r: Row; refresh: () =>
     },
     onReorder: (kind, sourceId, targetId) => {
       const rows = kind === "product" ? catalog.dishes : catalog.cats; const source = rows.find((x) => x.id === sourceId), target = rows.find((x) => x.id === targetId);
-      if (!source || !target || sourceId === targetId) return;
+      if (!source || !target || sourceId === targetId || (kind === "product" && (source.category_id == null || target.category_id == null))) return;
       const kindKey = kind === "product" ? "dishes" : "categories";
       const group = rows.filter((x) => kind === "product" ? x.category_id === target.category_id : x.menu_id === target.menu_id).filter((x) => x.id !== sourceId);
       group.splice(group.findIndex((x) => x.id === targetId), 0, source);
@@ -179,7 +182,7 @@ function DesignWorkspace({ r, refresh, initialTarget }: { r: Row; refresh: () =>
       if (menuChanged || bookingChanged || emailsChanged) {
         const { error } = await supabase.from("restaurants").update(payload).eq("id", r.id).select("id").single(); if (error) throw error;
       }
-      setBaseline(snapshot); setSaveError(false); if (notify) toast.success(c.saved); refresh();
+      setBaseline(snapshot); setSaveError(false);  refresh(); translateMenu(r.id);
       return true;
     } catch { setSaveError(true); if (notify) toast.error(c.savedError); return false; }
     finally { savingRef.current = false; setBusy(false); }
@@ -249,7 +252,7 @@ function DesignWorkspace({ r, refresh, initialTarget }: { r: Row; refresh: () =>
 
 type F = MenuDesign;
 type Row = any;
-type PreviewData = { menus: Row[]; cats: Row[]; dishes: Row[]; ratings: { dish_id: string; avg_stars: number }[] };
+type PreviewData = { menus: Row[]; cats: Row[]; dishes: Row[]; ratings: { dish_id: string; avg_stars: number }[]; daily: string[] };
 
 /**
  * The dashboard preview renders the same components the public menu renders,
@@ -265,13 +268,15 @@ function LivePreview({ f, r, pt, data }: { f: F; r: Row; pt: boolean; data?: Pre
   const lang: Lang = pt ? "pt" : "en";
   const u = UI[lang];
   const rr = { ...r, ...f } as Row;
-  const src: PreviewData = data ?? { menus: [], cats: [], dishes: [], ratings: [] };
+  const src: PreviewData = data ?? { menus: [], cats: [], dishes: [], ratings: [], daily: [] };
   const activeMenu = src.menus.find((m) => m.id === menuId) ?? src.menus.find((m) => isMenuActive(m)) ?? src.menus[0] ?? null;
-  const cats = src.cats.filter((c) => !activeMenu || c.menu_id === activeMenu.id);
+  // Today's daily dishes come first, as on the customer menu.
+  const dailyDishes = activeDaily(src.dishes, src.daily);
+  const cats = [...(dailyDishes.length && activeMenu ? [dailyCategory(f.text_styles, r.id, activeMenu.id) as Row] : []), ...src.cats.filter((c) => !activeMenu || c.menu_id === activeMenu.id)];
   const ql = q.trim().toLowerCase();
   const dishesOf = (cid: string) =>
-    src.dishes.filter((d) => d.category_id === cid && (!ql || tr(d.name, d.name_i18n, lang).toLowerCase().includes(ql) || tr(d.description, d.description_i18n, lang).toLowerCase().includes(ql)));
-  const featured = src.dishes.filter((d) => d.featured && cats.some((c) => c.id === d.category_id));
+    src.dishes.filter((d) => (cid === DAILY ? dailyDishes.includes(d) : d.category_id === cid) && (!ql || tr(d.name, d.name_i18n, lang).toLowerCase().includes(ql) || tr(d.description, d.description_i18n, lang).toLowerCase().includes(ql)));
+  const featured = src.dishes.filter((d) => d.featured && (dailyDishes.includes(d) || cats.some((c) => c.id === d.category_id)));
   const ratingOf = (id: string) => src.ratings.find((x) => x.dish_id === id);
   const layout = layoutOf(f.template);
   const qtyOf = (id: string) => quantities[id] ?? 0;
@@ -313,7 +318,7 @@ function LivePreview({ f, r, pt, data }: { f: F; r: Row; pt: boolean; data?: Pre
 
 function BookingPreview({ f, name, logoUrl, simple }: { f: F; name: string; logoUrl: string; simple: boolean }) {
   const [party, setParty] = useState(2); const [date, setDate] = useState(todayStr()); const [time, setTime] = useState("");
-  return <BookingAppearance f={f} name={name} logoUrl={logoUrl} onClose={() => {}}><BookingFirstStep preview {...(f.booking_suggested_times ? { suggestedTimes: f.booking_suggested_times } : {})} {...(f.booking_time_style ? { timeStyle: f.booking_time_style } : {})} party={party} date={date} minDate={todayStr()} {...(simple ? {} : { partyMax: 30 })} onParty={setParty} onDate={setDate} onNext={() => {}} slots={["19:00", "19:30", "20:00", "20:30", "21:00", "21:30"]} selectedTime={time} onTime={setTime} /></BookingAppearance>;
+  return <BookingAppearance f={f} name={name} logoUrl={logoUrl} onClose={() => {}}><BookingFirstStep preview styles={f.text_styles} {...(f.booking_suggested_times ? { suggestedTimes: f.booking_suggested_times } : {})} {...(f.booking_time_style ? { timeStyle: f.booking_time_style } : {})} party={party} date={date} minDate={todayStr()} {...(simple ? {} : { partyMax: 30 })} onParty={setParty} onDate={setDate} onNext={() => {}} slots={["19:00", "19:30", "20:00", "20:30", "21:00", "21:30"]} selectedTime={time} onTime={setTime} /></BookingAppearance>;
 }
 
 function DetailPreview({ f, r, lang, data, selected, onSelect }: { f: F; r: Row; lang: Lang; data: PreviewData; selected: string; onSelect: (id: string) => void }) {

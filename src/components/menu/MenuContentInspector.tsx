@@ -16,20 +16,13 @@ export type EditorContentActions = {
 };
 
 export function MenuContentInspector({ selected, actions }: { selected: string | null; actions: EditorContentActions }) {
-  const c = useCreativeEditorCopy(); const { lang } = useI18n();
+  const c = useCreativeEditorCopy();
   const key = selected?.split(":")[1];
   const category = selected?.startsWith("category:") || selected?.startsWith("section:") ? actions.categories.find((x) => x.id === key) : undefined;
   const product = category ? undefined : actions.products.find((x) => x.id === key);
-  function localized(row: EditorProduct | EditorCategory, field: "name" | "description") {
-    const fallback = field === "name" ? row.name : "description" in row ? row.description ?? "" : "";
-    const translations = field === "name" ? row.name_i18n : "description_i18n" in row ? row.description_i18n : undefined;
-    return lang === "en" ? translations?.["en"] ?? fallback : fallback;
-  }
-  function text(row: EditorProduct | EditorCategory, field: "name" | "description", value: string): ContentPatch {
-    if (lang === "pt") return { [field]: value };
-    const translations = field === "name" ? row.name_i18n : "description_i18n" in row ? row.description_i18n : undefined;
-    return { [`${field}_i18n`]: { ...translations, en: value } };
-  }
+  // The venue writes one text; the other languages are translated automatically.
+  const localized = (row: EditorProduct | EditorCategory, field: "name" | "description") => field === "name" ? row.name : "description" in row ? row.description ?? "" : "";
+  const text = (_row: EditorProduct | EditorCategory, field: "name" | "description", value: string): ContentPatch => ({ [field]: value });
   if (category) return <label className="editor-field"><span>{c.category}</span><input aria-label={c.name} value={localized(category, "name")} onChange={(e) => actions.onCategory(category.id, text(category, "name", e.target.value))} /></label>;
   if (!product) return <div className="editor-content-list"><Button variant="ghost" size="sm" onClick={() => actions.onEdit()} disabled={!actions.categories.length}><Plus />{c.newProduct}</Button>{actions.products.map((p) => <Button variant="ghost" key={p.id} className="editor-product-row" onClick={() => actions.onEdit(p.id)}>{p.image_url && <img src={p.image_url} alt="" />}<span>{localized(p, "name")}</span><Pencil size={14} /></Button>)}</div>;
   return <>

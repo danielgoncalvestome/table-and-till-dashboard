@@ -489,6 +489,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
               {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
             </button>
           </div>
+          <ModeItem icon={<Minimize2 />} label={pc.modeExit} onClick={exitMode} />
           <div className="room-mode-date when-open">
             <button type="button" className="room-mode-mini" title={pc.previous} aria-label={pc.previous} onClick={() => roomMode.onShift(-1)}>
               <ChevronLeft />
@@ -572,7 +573,6 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
                 <Plus />
               </button>
             </div>
-            <ModeItem icon={<Minimize2 />} label={pc.modeExit} onClick={exitMode} />
           </div>
         </aside>
         <div className="room-mode-stage">

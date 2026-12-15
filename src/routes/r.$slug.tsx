@@ -1,4 +1,7 @@
+import { pickMenuLang, uiLang, type MenuLang } from "@/lib/menu-langs";
 import { takeawayEmailsOn } from "@/lib/email-design";
+import { DAILY, activeDaily, dailyCategory, venueToday } from "@/lib/daily-dishes";
+import { bookingRules } from "@/lib/booking-rules";
 import { DishDetail } from "@/components/menu/DishDetail";
 import { sanitizeGroups } from "@/lib/modifiers";
 import { CalendarDays } from "lucide-react";
@@ -39,14 +42,16 @@ export const Route = createFileRoute("/r/$slug")({
 async function loadMenu(slug: string) {
   const { data: r } = await supabase.from("restaurants").select("*").eq("slug", slug).maybeSingle(); // RLS: anon sees published only; members can preview drafts
   if (!r) return null;
-  const [menus, cats, dishes, recs, ratings] = await Promise.all([
+  const today = venueToday(bookingRules(r.booking_rules).timezone ?? r.timezone);
+  const [menus, cats, dishes, recs, ratings, daily] = await Promise.all([
     supabase.from("menus").select("*").eq("restaurant_id", r.id).eq("published", true).order("position"),
     supabase.from("categories").select("*").eq("restaurant_id", r.id).order("position"),
     supabase.from("dishes").select("*").eq("restaurant_id", r.id).eq("archived", false).order("position"),
     supabase.from("recommendations").select("*").eq("restaurant_id", r.id),
     supabase.rpc("dish_rating_summary", { _restaurant_id: r.id }),
+    supabase.from("daily_dish_days").select("dish_id").eq("restaurant_id", r.id).eq("day", today),
   ]);
-  return { r, menus: menus.data ?? [], cats: cats.data ?? [], dishes: dishes.data ?? [], recs: recs.data ?? [], ratings: ratings.data ?? [] };
+  return { r, menus: menus.data ?? [], cats: cats.data ?? [], dishes: dishes.data ?? [], recs: recs.data ?? [], ratings: ratings.data ?? [], daily: (daily.data ?? []).map((x) => x.dish_id) };
 }
 type Data = NonNullable<Awaited<ReturnType<typeof loadMenu>>>;
 type Dish = Data["dishes"][number];
@@ -56,7 +61,7 @@ function MenuRoute() { const { slug } = Route.useParams(); return <PublicMenu sl
 export function PublicMenu({ slug }: { slug: string }) {
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ["public-menu", slug], queryFn: () => loadMenu(slug), refetchInterval: 60_000 });
-  const [lang, setLang] = useState<Lang>("pt");
+  const [lang, setLang] = useState<MenuLang>("pt");
   const [menuId, setMenuId] = useState<string | null>(null);
   const heroH = HERO_H;
   const [searchOpen, setSearchOpen] = useState(false);
@@ -68,10 +73,8 @@ export function PublicMenu({ slug }: { slug: string }) {
 
   useEffect(() => {
     if (!data) return;
-    const saved = localStorage.getItem("mt-menu-lang");
-    const browser = navigator.language.slice(0, 2);
-    const pick = (saved && data.r.languages.includes(saved) ? saved : data.r.languages.includes(browser) ? browser : "pt") as Lang;
-    setLang(pick === "en" ? "en" : "pt");
+    const pick = pickMenuLang(localStorage.getItem("mt-menu-lang"), navigator.language);
+    setLang(pick);
     if (!tracked.current) {
       tracked.current = true;
       const src = new URLSearchParams(window.location.search).get("src") ?? undefined;
@@ -121,11 +124,14 @@ export function PublicMenu({ slug }: { slug: string }) {
   const font = FONTS.find((f) => f.id === r.font)?.css ?? FONTS[0].css;
   const style = { "--m-primary": r.primary_color, "--m-bg": r.background_color, "--m-accent": r.accent_color, "--m-font": font } as React.CSSProperties;
   const ratingOf = (id: string) => data.ratings.find((x) => x.dish_id === id);
-  const cats = data.cats.filter((c) => c.menu_id === activeMenu?.id);
+  // Today's daily dishes sit in a stand-in category at the top of the menu.
+  const dailyDishes = activeDaily(data.dishes, data.daily);
+  const dailyCat = dailyDishes.length && activeMenu ? [dailyCategory(r.text_styles, r.id, activeMenu.id)] : [];
+  const cats = [...dailyCat, ...data.cats.filter((c) => c.menu_id === activeMenu?.id)];
   const ql = q.trim().toLowerCase();
   const dishesOf = (cid: string) =>
-    data.dishes.filter((d) => d.category_id === cid && (!ql || tr(d.name, d.name_i18n, lang).toLowerCase().includes(ql) || tr(d.description, d.description_i18n, lang).toLowerCase().includes(ql)));
-  const featured = data.dishes.filter((d) => d.featured && cats.some((c) => c.id === d.category_id));
+    data.dishes.filter((d) => (cid === DAILY ? dailyDishes.includes(d) : d.category_id === cid) && (!ql || tr(d.name, d.name_i18n, lang).toLowerCase().includes(ql) || tr(d.description, d.description_i18n, lang).toLowerCase().includes(ql)));
+  const featured = data.dishes.filter((d) => d.featured && (dailyDishes.includes(d) || cats.some((c) => c.id === d.category_id)));
 
   const qtyOf = (id: string) => cart.filter((l) => l.dish_id === id).reduce((a, l) => a + l.qty, 0);
   function addDish(d: Dish) {
@@ -145,7 +151,7 @@ export function PublicMenu({ slug }: { slug: string }) {
     track(r.id, "dish_view", { dish_id: d.id, lang });
     data?.recs.filter((x) => x.dish_id === d.id).forEach((x) => track(r.id, "rec_impression", { dish_id: x.recommended_dish_id, lang }));
   }
-  function changeLang(l: Lang) {
+  function changeLang(l: MenuLang) {
     setLang(l);
     localStorage.setItem("mt-menu-lang", l);
     track(r.id, "language_change", { lang: l });
@@ -176,8 +182,8 @@ export function PublicMenu({ slug }: { slug: string }) {
       )}
 
       <FabDock styles={r.text_styles} items={{
-        booking_fab: r.booking_enabled && bookingFabOn(r.text_styles) ? <MenuBookingFab slug={slug} lang={lang} styles={r.text_styles} /> : null,
-        cart_fab: !ordering ? null : <TableOrdering slug={slug} options={r.order_options} cart={cart} setCart={setCart} lang={lang} style={style} styles={r.text_styles} askEmail={takeawayEmailsOn(r.email_design)} />,
+        booking_fab: r.booking_enabled && bookingFabOn(r.text_styles) ? <MenuBookingFab slug={slug} lang={uiLang(lang)} styles={r.text_styles} /> : null,
+        cart_fab: !ordering ? null : <TableOrdering slug={slug} options={r.order_options} cart={cart} setCart={setCart} lang={uiLang(lang)} style={style} styles={r.text_styles} askEmail={takeawayEmailsOn(r.email_design)} />,
       }} />
       {open && (
         <div style={style} className="fixed inset-0 z-50 overflow-y-auto bg-[var(--m-bg)] text-[var(--m-primary)]" role="dialog" aria-modal="true">

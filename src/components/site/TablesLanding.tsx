@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode, type PointerEvent as RPE } from "react";
-import { ArrowRight, Brain, CalendarCheck, Check, ChefHat, Clock, DoorOpen, Expand, Gauge, Globe, Hand, LayoutGrid, Map as MapIcon, Minus, Move, Plus, QrCode, RefreshCw, Send, Shield, Smartphone, Sparkles, Star, TrendingUp, Users, Zap } from "lucide-react";
+import { ArrowRight, Brain, CalendarCheck, CalendarPlus, Check, ChefHat, Clock, DoorOpen, Expand, FileText, Gauge, Globe, Hand, LayoutGrid, Mail, Map as MapIcon, Minus, Move, Plus, QrCode, RefreshCw, Send, Shield, ShoppingBag, Smartphone, Sparkles, Star, TrendingUp, Users, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { RoomModeHero } from "@/components/site/RoomModeHero";
 
 type S = "free" | "reserved" | "seated";
 const COLOR: Record<S, string> = { free: "var(--st-free)", reserved: "var(--st-reserved)", seated: "var(--st-seated)" };
@@ -15,33 +16,6 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
   return <div ref={ref} className={`motion-safe-anim transition-all duration-700 ${on ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"} ${className}`}>{children}</div>;
 }
 const Legend = () => <div className="flex gap-3 text-[11px]">{(Object.keys(LABEL) as S[]).map((s) => <span key={s} className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full" style={{ background: COLOR[s] }} />{LABEL[s]}</span>)}</div>;
-
-function HeroDemo() {
-  const reduced = useReduced();
-  const [tables, setTables] = useState<S[]>(["free", "seated", "reserved", "free", "seated", "free", "reserved", "free"]);
-  const [toast, setToast] = useState(false);
-  useEffect(() => {
-    if (reduced) return;
-    const id = setInterval(() => {
-      setTables((t) => { const i = Math.floor(Math.random() * t.length); const n = [...t]; const current = n[i]; if (current) n[i] = NEXT[current]; return n; });
-      setToast(true); setTimeout(() => setToast(false), 2200);
-    }, 3200);
-    return () => clearInterval(id);
-  }, [reduced]);
-  return (
-    <div className="relative rounded-xl border bg-card p-4 shadow-xl" aria-label="Demonstração ilustrativa do painel de mesas" role="img">
-      <div className="mb-3 flex items-center justify-between text-xs"><span className="font-semibold">Sala · Hoje</span><Legend /></div>
-      <div className="grid grid-cols-4 gap-2">
-        {tables.map((s, i) => (
-          <div key={i} className="motion-safe-anim rounded-lg border-2 p-2 transition-colors duration-500" style={{ borderColor: COLOR[s], background: `color-mix(in oklch, ${COLOR[s]} 14%, transparent)` }}>
-            <p className="font-display text-lg leading-none">{i + 1}</p><p className="mt-1 text-[10px] text-muted-foreground">{LABEL[s]}</p>
-          </div>
-        ))}
-      </div>
-      <div className={`motion-safe-anim absolute -bottom-4 right-4 flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-xs shadow-lg transition-all duration-500 ${toast ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}><CalendarCheck className="h-4 w-4 text-primary" />Nova reserva online · 4 pessoas · 20:30</div>
-    </div>
-  );
-}
 
 function SimpleDemo() {
   const [t, setT] = useState<S[]>(["free", "reserved", "seated", "free", "reserved", "free"]);
@@ -299,7 +273,7 @@ function DashboardDemo() {
 
 const FEATURES: [typeof Clock, string, string][] = [
   [MapIcon, "Editor de planta", "Desenhe salas e esplanadas a arrastar mesas, redondas ou retangulares."],
-  [Expand, "Ecrã inteiro", "Controlo da sala e pedidos em ecrã inteiro para tablets e monitores."],
+  [Expand, "Modo Sala", "A sala em ecrã inteiro: salas, estados e pedidos de cada mesa num só toque."],
   [DoorOpen, "Cliente à porta", "Sente quem chega sem reserva em dois toques."],
   [ChefHat, "Pedidos com cartões", "Novo, em preparação, pronto, entregue — com notas e tempos."],
   [Send, "Pedido pelo menu digital ou mesa", "A equipa faz o pedido a partir da mesa ocupada ou o cliente pede pelo Menu."],
@@ -307,9 +281,13 @@ const FEATURES: [typeof Clock, string, string][] = [
   [Gauge, "Dashboard personalizável", "Arraste e redimensione os cartões à sua medida."],
   [Users, "Equipa e permissões", "Convide colaboradores e decida quem edita a sala."],
   [QrCode, "Menu digital incluído", "Menu por QR code e NFC, sempre atualizado."],
-  [Globe, "Português e inglês", "Painel e menus bilingues para os seus clientes."],
+  [Globe, "Seis idiomas", "Menu traduzido automaticamente para inglês, espanhol, francês, alemão e italiano."],
   [Star, "Avaliações", "Receba opiniões e reforce a reputação no Google."],
   [Shield, "Sem reservas duplicadas", "O sistema bloqueia conflitos de mesa automaticamente."],
+  [ShoppingBag, "Take-away", "Pedidos para recolha feitos no menu, acompanhados até estarem prontos."],
+  [CalendarPlus, "Eventos no calendário", "Marque grupos, datas especiais e notas da equipa junto das reservas."],
+  [Mail, "Emails com a sua marca", "Confirmações de reserva e avisos de take-away com o nome e o estilo do espaço."],
+  [FileText, "Relatórios em PDF", "Exporte as análises de menu, reservas e pedidos num documento."],
 ];
 
 function Showcase({ eyebrow, icon: I, title, text, points, demo, flip }: { eyebrow: string; icon: typeof Clock; title: string; text: string; points: string[]; demo: ReactNode; flip?: boolean }) {
@@ -389,9 +367,9 @@ export function TablesLanding({ homeSwitch }: { homeSwitch?: ReactNode }) {
       <>
         <section className="mx-auto max-w-6xl px-5 pb-20">
           {homeSwitch ? <div className="pt-6">{homeSwitch}</div> : null}
-          <div className={`grid items-center gap-12 md:grid-cols-2 ${homeSwitch ? "pt-10 md:pt-14" : "pt-16 md:pt-24"}`}>
+          <div className={`grid grid-cols-1 items-center gap-12 md:grid-cols-2 ${homeSwitch ? "pt-10 md:pt-14" : "pt-16 md:pt-24"}`}>
           <div>
-            <p className="eyebrow text-primary">Mesas e reservas</p>
+            <p className="eyebrow text-primary">Mesas, reservas e Modo Sala</p>
             <h1 className="mt-3 text-4xl leading-tight md:text-6xl">As suas mesas. As suas reservas. Tudo sob controlo.</h1>
             <p className="mt-5 max-w-lg text-lg text-muted-foreground">Uma gestão de mesas e reservas pensada para o seu espaço. Simples quando precisa de simplicidade. Avançada quando precisa de mais.</p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -399,7 +377,7 @@ export function TablesLanding({ homeSwitch }: { homeSwitch?: ReactNode }) {
               <Button size="lg" variant="outline" onClick={() => document.getElementById("modos")?.scrollIntoView({ behavior: "smooth" })}>Explorar funcionalidades</Button>
             </div>
           </div>
-          <div className="tl-float motion-safe-anim"><HeroDemo /></div>
+          <Reveal className="min-w-0"><RoomModeHero /></Reveal>
           </div>
         </section>
 

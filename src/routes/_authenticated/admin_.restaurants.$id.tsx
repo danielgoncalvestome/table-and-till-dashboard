@@ -71,7 +71,7 @@ function AdminRestaurant() {
     const { error } = await supabase.from("restaurants").update({ name, slug: slugify(slug), description, address, phone, email, website, instagram_url, google_reviews_url, opening_hours, primary_color, background_color, accent_color, font, template, status, published, default_lang, languages }).eq("id", id);
     if (error) { toast.error(error.code === "23505" ? "Endereço já usado" : error.message); return; }
     await audit("admin.restaurant.update", id);
-    toast.success("Guardado"); refetch(); qc.invalidateQueries({ queryKey: ["admin-restaurants"] });
+     refetch(); qc.invalidateQueries({ queryKey: ["admin-restaurants"] });
   }
   async function saveTrial(dateStr = trialEnd) {
     if (!dateStr) return;
@@ -174,7 +174,6 @@ function AdminRestaurant() {
           {field("opening_hours", "Horário")}{field("font", "Tipo de letra")}{field("template", "Modelo")}
           {color("primary_color", "Cor principal")}{color("background_color", "Cor de fundo")}{color("accent_color", "Cor de destaque")}
           <div><Label>Idioma predefinido</Label><select className="h-9 w-full rounded-md border bg-card px-2 text-sm" value={f.default_lang ?? "pt"} onChange={(e) => set("default_lang", e.target.value)}><option value="pt">PT</option><option value="en">EN</option></select></div>
-          <label className="flex items-center gap-2 text-sm"><Switch checked={(f.languages ?? []).includes("en")} onCheckedChange={(v) => set("languages", v ? ["pt", "en"] : ["pt"])} />Inglês ativo</label>
           <label className="flex items-center gap-2 text-sm"><Switch checked={!!f.published} onCheckedChange={(v) => set("published", v)} />Publicado</label>
         </div>
         <div className="mt-3"><Label>Descrição</Label><Textarea value={f.description ?? ""} onChange={(e) => set("description", e.target.value)} /></div>

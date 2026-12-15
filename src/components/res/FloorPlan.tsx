@@ -129,7 +129,7 @@ export function FloorPlan({ date, live: operational, onBook, fullscreen = false 
     }
     setDeleted([]); setDirty(false); setHist({ past: [], future: [] });
     qc.invalidateQueries({ queryKey: ["zones", r.id] }); qc.invalidateQueries({ queryKey: ["tables", r.id] });
-    toast.success("Planta guardada");
+
   }
 
   function down(e: React.PointerEvent, it: Item, mode: "move" | "resize") {

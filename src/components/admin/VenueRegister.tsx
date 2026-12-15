@@ -52,7 +52,7 @@ export function VenueRegister({ venues, subscriptions }: { venues: Restaurant[];
   const next = { address: r.address ?? '', postal_code: r.postal_code ?? '', city: r.city ?? '', [field]: value };
   const { error } = await supabase.rpc('admin_update_venue_location', { _restaurant_id: r.id, _address: next.address, _postal_code: next.postal_code, _city: next.city });
   if (error) { toast.error(c.error); return; }
-  toast.success(c.saved); await qc.invalidateQueries({ queryKey: ['admin-restaurants'] });
+   await qc.invalidateQueries({ queryKey: ['admin-restaurants'] });
  }
  async function saveDevices(id: string, input: HTMLInputElement) {
   const count = Number(input.value); const old = data?.devices.find(d => d.restaurant_id === id);
@@ -60,7 +60,7 @@ export function VenueRegister({ venues, subscriptions }: { venues: Restaurant[];
   if (count === (old?.devices_count ?? 0)) return;
   const { error } = await supabase.from('restaurant_devices').upsert({ restaurant_id: id, devices_count: count, all_working: old?.all_working ?? false, updated_at: new Date().toISOString() });
   if (error) { toast.error(c.error); input.value = String(old?.devices_count ?? 0); return; }
-  toast.success(c.saved); await Promise.all([qc.invalidateQueries({ queryKey: ['admin-register'] }), qc.invalidateQueries({ queryKey: ['admin-devices'] }), qc.invalidateQueries({ queryKey: ['admin-alerts'] })]);
+   await Promise.all([qc.invalidateQueries({ queryKey: ['admin-register'] }), qc.invalidateQueries({ queryKey: ['admin-devices'] }), qc.invalidateQueries({ queryKey: ['admin-alerts'] })]);
  }
  async function generate(id: string) {
   setBusy(id);
@@ -109,7 +109,7 @@ export function VenueRegister({ venues, subscriptions }: { venues: Restaurant[];
       <td className="tabular-nums">{date(r.created_at)}</td><td className="tabular-nums" title={end ?? (sub ? c.noEnd : c.pending)}>{date(end)}</td>
       <td><span title={paid ? c.active : c.noSubscription} aria-label={paid ? c.active : c.noSubscription}>{paid ? <Check className="mx-auto size-4 text-primary"/> : <span className="text-muted-foreground">—</span>}</span></td>
       <td className="tabular-nums whitespace-nowrap" title={share===null ? c.revenueUnavailable : accountVenues.length>1 ? c.shared : c.revenueHint}>{revenues.isPending ? '…' : share===null ? '—' : money(share)}</td>
-      <td><div className="flex flex-wrap justify-center gap-1"><RegisterNotes value={record?.notes ?? ''} label={`${c.notes} ${r.name}`} onSave={async value=>{await saveRecord(r.id,{notes:value});toast.success(c.saved);}}/><Button size="icon" variant="ghost" disabled={!missing || busy===r.id} title={`${c.generate} (${missing})`} aria-label={`${c.generate} ${r.name}`} onClick={()=>generate(r.id)}><Link2/></Button><Button size="icon" variant="ghost" aria-pressed={!!record?.needs_review} title={record?.needs_review ? c.reviewed : c.review} aria-label={`${c.review} ${r.name}`} className={record?.needs_review ? 'text-primary' : ''} onClick={()=>void saveRecord(r.id,{needs_review:!record?.needs_review}).catch(()=>{})}><Flag/></Button></div></td>
+      <td><div className="flex flex-wrap justify-center gap-1"><RegisterNotes value={record?.notes ?? ''} label={`${c.notes} ${r.name}`} onSave={async value=>{await saveRecord(r.id,{notes:value});}}/><Button size="icon" variant="ghost" disabled={!missing || busy===r.id} title={`${c.generate} (${missing})`} aria-label={`${c.generate} ${r.name}`} onClick={()=>generate(r.id)}><Link2/></Button><Button size="icon" variant="ghost" aria-pressed={!!record?.needs_review} title={record?.needs_review ? c.reviewed : c.review} aria-label={`${c.review} ${r.name}`} className={record?.needs_review ? 'text-primary' : ''} onClick={()=>void saveRecord(r.id,{needs_review:!record?.needs_review}).catch(()=>{})}><Flag/></Button></div></td>
      </tr>;
     })}</tbody>
    </table>

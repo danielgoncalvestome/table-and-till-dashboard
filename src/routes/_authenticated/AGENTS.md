@@ -1,0 +1,1 @@
+- With the side menu showing (md+), the top bar spans the full window and `.workspace-sidebar` starts under it; this is CSS only (negative margin equal to the sidebar width, sidebar offset by the bar height). Why: the bar stays above the side menu without restructuring the shell.

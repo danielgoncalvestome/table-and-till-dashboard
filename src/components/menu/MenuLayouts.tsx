@@ -1,3 +1,4 @@
+import { uiLang, type MenuLang } from "@/lib/menu-langs";
 import { MenuCanvas } from "./MenuCanvas";
 import { MenuElement } from "./MenuElement";
 import { useState, type ReactNode } from "react";
@@ -14,7 +15,7 @@ type Dish = any;
 type Cat = any;
 export type LayoutProps = {
   layout: Exclude<MenuLayout, "classic">;
-  r: any; lang: Lang; cats: Cat[]; featured: Dish[];
+  r: any; lang: MenuLang; cats: Cat[]; featured: Dish[];
   dishesOf: (cid: string) => Dish[];
   q: string; setQ: (v: string) => void;
   qtyOf: (id: string) => number; add: (d: Dish) => void; remove: (d: Dish) => void; open: (d: Dish) => void;
@@ -23,16 +24,16 @@ export type LayoutProps = {
   u: { search: string; featured: string; sold: string; none: string };
 };
 
-const price = (v: number | string, lang: Lang) => formatPrice(v as number, lang).replace(/\s*€\s*/g, "").trim();
-const name = (d: any, lang: Lang) => tr(d.name, d.name_i18n, lang);
-const desc = (d: any, lang: Lang) => tr(d.description, d.description_i18n, lang);
+const price = (v: number | string, lang: MenuLang) => formatPrice(v as number, lang).replace(/\s*€\s*/g, "").trim();
+const name = (d: any, lang: MenuLang) => tr(d.name, d.name_i18n, lang);
+const desc = (d: any, lang: MenuLang) => tr(d.description, d.description_i18n, lang);
 
 export function MenuLayoutView(p: LayoutProps) {
   const body = p.layout === "poster" ? <Poster {...p} /> : p.layout === "app" ? <AppList {...p} /> : p.layout === "editorial" ? <Editorial {...p} /> : <Magazine {...p} />;
   return <MenuCanvas styles={p.r.text_styles}><div data-menu-edit="page" style={textStyle(p.r.text_styles, "page")}><MenuBrandMedia r={p.r} />{body}<MenuFooter r={p.r} lang={p.lang} /></div></MenuCanvas>;
 }
 
-function Img({ d, lang, className, r }: { d: Dish; lang: Lang; className: string; r: any }) {
+function Img({ d, lang, className, r }: { d: Dish; lang: MenuLang; className: string; r: any }) {
   const url = mediaUrl(r.text_styles, `image:${d.id}`, d.image_url);
   return url
     ? <MenuElement key={`image:${d.id}`} id={`image:${d.id}`} styles={r.text_styles}><img data-menu-edit={`image:${d.id}`} style={mediaStyle(r.text_styles, `image:${d.id}`)} src={url} alt={name(d, lang)} loading="lazy" className={`${className} object-cover`} /></MenuElement>

@@ -1,5 +1,5 @@
 const RESERVED = new Set(['admin','api','auth','contact','dashboard','faq','gestao-de-mesas','index','lovable','pricing','privacy','r','refund','reset-password','terms']);
-export const DEFAULT_VENUE_LANGUAGES = ['pt', 'en'];
+export const DEFAULT_VENUE_LANGUAGES = ['pt', 'en', 'es', 'fr', 'de', 'it'];
 export const POSTAL_CODE_PATTERN = /^\d{4}-\d{3}$/;
 export function venueSlug(name: string) {
  const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');

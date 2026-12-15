@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { FONTS } from "@/lib/menu";
 import { useI18n, useBookingVisualCopy } from "@/lib/i18n";
 import type { MenuDesign } from "@/lib/menu-design";
-import { bookingAppearance } from "@/lib/booking-design";
+import { bookingAppearance, bookingText, bookingTextStyle, type BookingTextId } from "@/lib/booking-design";
 import { availableTimes, shiftedWeek, suggestedAvailableTimes } from "@/lib/booking-picker";
 import { validBookingEmail } from "@/lib/booking-rules";
 
@@ -48,8 +48,9 @@ export function BookingAppearance({ f, name, logoUrl, children, onClose, step = 
     <div className="booking-reference-content">
       <header className="booking-surface booking-reference-header">
         <span className="booking-icon">{logoUrl ? <img src={logoUrl} alt={name} /> : <Store size={18} aria-label={name} />}</span>
-        <div className="min-w-0"><h1>{c.title}</h1><p className="truncate">{name}</p></div>
+        <div className="min-w-0"><h1 data-booking-edit="bk_title" style={bookingTextStyle(d.text_styles, "bk_title")}>{bookingText(d.text_styles, "bk_title", c.title)}</h1><p className="truncate">{name}</p></div>
         {onClose && <Button size="icon" variant="ghost" aria-label={c.close} title={c.close} onClick={onClose}><X /></Button>}
+        {bookingText(d.text_styles, "bk_message") && <p className="booking-message" data-booking-edit="bk_message" style={bookingTextStyle(d.text_styles, "bk_message")}>{bookingText(d.text_styles, "bk_message")}</p>}
         <div ref={setSlot} className="booking-summary-slot" />
       </header>
       <SummarySlot.Provider value={slot}>{children}</SummarySlot.Provider>
@@ -81,11 +82,12 @@ type Contact = { name: string; phone: string; email: string; notes: string };
 type ContactField = keyof Contact;
 type StepId = 'date' | 'party' | 'time' | 'contact';
 
-function Step({ id, open, done, icon, label, value, onToggle, children }: { id: StepId; open: boolean; done: boolean; icon: ReactNode; label: string; value: string; onToggle: () => void; children: ReactNode }) {
-  return <section className="booking-surface booking-step" data-step={id} data-open={open} data-done={done}>
+function Step({ id, open, done, icon, label, value, onToggle, children, styles }: { id: StepId; open: boolean; done: boolean; icon: ReactNode; label: string; value: string; onToggle: () => void; children: ReactNode; styles: unknown }) {
+  const key: BookingTextId = `bk_${id}`;
+  return <section className="booking-surface booking-step" data-booking-edit={key} data-step={id} data-open={open} data-done={done}>
     <h2 className="booking-step-head"><button type="button" aria-expanded={open} aria-controls={`booking-step-${id}`} onClick={onToggle}>
       <span className="booking-step-icon">{icon}</span>
-      <span className="booking-step-label">{label}</span>
+      <span className="booking-step-label" style={bookingTextStyle(styles, key)}>{bookingText(styles, key, label)}</span>
       <span className="booking-step-value">{value}</span>
       <ChevronDown size={15} className="booking-step-chevron" aria-hidden="true" />
     </button></h2>
@@ -93,7 +95,7 @@ function Step({ id, open, done, icon, label, value, onToggle, children }: { id: 
   </section>;
 }
 
-export function BookingFirstStep({ party, date, minDate, maxDate, partyMax, onParty, onDate, onNext, slots = [], loading = false, selectedTime = "", onTime = () => {}, manual = true, preview = false, timeStyle = 'picker', suggestedTimes = [], contact, onContact, busy = false, error = "" }: {
+export function BookingFirstStep({ party, date, minDate, maxDate, partyMax, onParty, onDate, onNext, slots = [], loading = false, selectedTime = "", onTime = () => {}, manual = true, preview = false, timeStyle = 'picker', suggestedTimes = [], styles, contact, onContact, busy = false, error = "" }: {
   suggestedTimes?: string[]; styles?: unknown; party: number; date: string; minDate: string; maxDate?: string; partyMax?: number;
   onParty: (n: number) => void; onDate: (d: string) => void; onNext: () => void;
   slots?: string[]; loading?: boolean; selectedTime?: string; onTime?: (s: string) => void; manual?: boolean; preview?: boolean; timeStyle?: 'picker' | 'slots';
@@ -165,7 +167,7 @@ export function BookingFirstStep({ party, date, minDate, maxDate, partyMax, onPa
   return <>
     {slot && createPortal(<div className="booking-summary-row" data-filled={chips.length > 0} aria-label={c.summary}><div><div className="booking-chips">{chips.map(chip => <span key={chip.id} className="booking-chip">{chip.icon}<span>{chip.text}</span></span>)}</div></div></div>, slot)}
     <div className="booking-steps">
-      <Step id="date" open={open === 'date'} done={showDate} icon={<CalendarDays size={15} />} label={c.date} value={showDate ? dateLabel : ''} onToggle={() => toggle('date')}>
+      <Step id="date" styles={styles} open={open === 'date'} done={showDate} icon={<CalendarDays size={15} />} label={c.date} value={showDate ? dateLabel : ''} onToggle={() => toggle('date')}>
         <div className="booking-date-swipe" onWheel={e => {
           if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
           const now = Date.now();
@@ -182,14 +184,14 @@ export function BookingFirstStep({ party, date, minDate, maxDate, partyMax, onPa
           <div className="booking-days" data-direction={direction} key={week}>{days.map((d) => { const value = fmt(d); return <div key={value}><span>{d.toLocaleDateString(locale, { weekday: "short" }).slice(0, 1).toUpperCase()}</span><Button variant="ghost" aria-label={d.toLocaleDateString(locale)} aria-pressed={touched.date && date === value} disabled={value < minDate || (!!maxDate && value > maxDate)} onClick={() => pickDate(value)}>{d.getDate()}</Button><i aria-hidden="true" /></div>; })}</div>
         </div>
       </Step>
-      <Step id="party" open={open === 'party'} done={showParty} icon={<Users size={15} />} label={c.people} value={showParty ? partyLabel : ''} onToggle={() => toggle('party')}>
+      <Step id="party" styles={styles} open={open === 'party'} done={showParty} icon={<Users size={15} />} label={c.people} value={showParty ? partyLabel : ''} onToggle={() => toggle('party')}>
         {!customParty ? <div className="booking-parties">{[1, 2, 3, 4].map((n) => <Button key={n} variant="ghost" disabled={partyMax != null && n > partyMax} aria-label={`${n} ${c.people}`} aria-pressed={touched.party && party === n} onClick={() => pickParty(n)}><span>{n}</span></Button>)}<Button variant="ghost" aria-label={c.more} title={c.more} onClick={() => setCustomParty(true)}>•••</Button></div>
         : <div className="booking-party-custom"><Button variant="ghost" size="icon" aria-label={c.close} onClick={() => setCustomParty(false)}><X /></Button><Button variant="ghost" size="icon" aria-label={c.fewer} disabled={party <= 1} onClick={() => changeParty(Math.max(1, party - 1))}><Minus /></Button><Input aria-label={c.people} type="number" min={1} max={partyMax} value={party} onChange={(e) => changeParty(Math.max(1, Math.min(partyMax ?? Infinity, Number(e.target.value) || 1)))} /><Button variant="ghost" size="icon" aria-label={c.more} disabled={partyMax != null && party >= partyMax} onClick={() => changeParty(Math.min(partyMax ?? Infinity, party + 1))}><Plus /></Button><Button variant="ghost" size="icon" aria-pressed="true" aria-label={c.continue} title={c.continue} onClick={() => pickParty(party)}><Check /></Button></div>}
       </Step>
-      <Step id="time" open={open === 'time'} done={!!timeLabel} icon={<Clock size={15} />} label={c.time} value={timeLabel} onToggle={() => toggle('time')}>
+      <Step id="time" styles={styles} open={open === 'time'} done={!!timeLabel} icon={<Clock size={15} />} label={c.time} value={timeLabel} onToggle={() => toggle('time')}>
         {loading ? <div className="booking-slot-state"><Loader2 className="animate-spin" size={18} />{c.loading}</div> : times.length ? timeStyle === 'picker' ? <TimePicker times={times} suggestedTimes={suggestedAvailableTimes(times, suggestedTimes)} selected={selectedTime} onChange={pickTime} /> : <div className="booking-slot-pages" key={`${date}-${currentPage}`}><div className="booking-slots">{visibleTimes.map((s) => <Button key={s} variant="ghost" aria-pressed={selectedTime === s} onClick={() => pickTime(s)}>{s.slice(0, 5)}</Button>)}</div>{pageCount > 1 && <nav className="booking-slot-pagination"><Button variant="ghost" size="icon" aria-label={c.previousTimes} disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}><ChevronLeft /></Button><span aria-live="polite">{currentPage + 1} / {pageCount}</span><Button variant="ghost" size="icon" aria-label={c.nextTimes} disabled={currentPage === pageCount - 1} onClick={() => setPage(currentPage + 1)}><ChevronRight /></Button></nav>}</div> : <p className="booking-slot-state">{c.noSlots}</p>}
       </Step>
-      <Step id="contact" open={open === 'contact'} done={!!name && validBookingEmail(details.email)} icon={<User size={15} />} label={c.contact} value={name} onToggle={() => toggle('contact')}>
+      <Step id="contact" styles={styles} open={open === 'contact'} done={!!name && validBookingEmail(details.email)} icon={<User size={15} />} label={c.contact} value={name} onToggle={() => toggle('contact')}>
         <div className="booking-fields">
           <div className="booking-field" style={{ "--i": 0 } as React.CSSProperties} data-invalid={nameMissing} data-ok={!!name}><User aria-hidden="true" /><Input aria-label={c.name} placeholder={c.name} autoComplete="name" required aria-invalid={nameMissing} maxLength={100} value={details.name} onChange={e => changeContact('name', e.target.value)} onKeyDown={onEnter} /><Check className="booking-field-ok" aria-hidden="true" /></div>
           {nameMissing && <p role="alert" className="booking-field-error">{c.nameRequired}</p>}

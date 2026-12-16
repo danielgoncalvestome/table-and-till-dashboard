@@ -1,4 +1,5 @@
 import { withDetailDefaults } from "@/lib/menu-sections";
+import { DesignDeviceGate } from "@/components/menu/DesignDeviceGate";
 import { translateMenu } from '@/lib/menu-translate';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DishDetail } from "@/components/menu/DishDetail";
@@ -39,7 +40,8 @@ type Target = (typeof TARGETS)[number];
 function Design() {
   const { restaurant, refresh } = useRestaurant();
   const { t } = Route.useSearch();
-  return <DesignWorkspace key={restaurant.id} r={restaurant} refresh={refresh} initialTarget={t ?? "menu"} />;
+  const { lang } = useI18n();
+  return <DesignDeviceGate lang={lang}><DesignWorkspace key={restaurant.id} r={restaurant} refresh={refresh} initialTarget={t ?? "menu"} /></DesignDeviceGate>;
 }
 
 function DesignWorkspace({ r, refresh, initialTarget }: { r: Row; refresh: () => void; initialTarget: Target }) {

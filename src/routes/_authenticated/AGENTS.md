@@ -1,1 +1,2 @@
 - With the side menu showing (md+), the top bar spans the full window and `.workspace-sidebar` starts under it; this is CSS only (negative margin equal to the sidebar width, sidebar offset by the bar height). Why: the bar stays above the side menu without restructuring the shell.
+- Below md, the dashboard menubar keeps one page title and moves section links or the widget action into a chevron popover; keep its height and overview offsets aligned. Why: contain phone controls while preserving desktop presentation and action handlers.

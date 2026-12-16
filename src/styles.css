@@ -984,9 +984,14 @@ html.panel .panel-menubar .menubar-word.menubar-name { font-weight: 700 !importa
 html.panel .panel-menubar .menubar-word.menubar-muted { color: oklch(0.755 0.018 255); }
 html.panel .panel-menubar :is(button, a).menubar-word:hover { color: oklch(0.965 0.006 255); }
 @media (max-width: 767px) {
-  html.panel .dashboard-menubar { height: 28px; min-height: 28px; padding-top: 2px; padding-bottom: 2px; }
-  html.panel .dashboard-menubar + .overview-main { height: calc(100dvh - 28px); }
-  html.panel .dashboard-menubar + .overview-main .widget-catalogue { top: 28px; }
+  html.panel .dashboard-menubar { height: 36px; min-height: 36px; padding-top: 0; padding-bottom: 0; }
+  html.panel .dashboard-menubar > div { height: 100%; min-height: 0; }
+  html.panel .dashboard-menubar button { min-height: 0 !important; }
+  html.panel .dashboard-menubar .mobile-page-actions-trigger { width: 24px; height: 28px !important; }
+  html.panel .dashboard-menubar .menubar-word { line-height: 18px; }
+  html.panel .dashboard-menubar + .overview-main { height: calc(100dvh - 36px); }
+  html.panel .dashboard-menubar + .overview-main .widget-catalogue { top: 36px; }
+  html.panel .mobile-page-actions .menubar-word { justify-content: flex-start; height: 34px; padding: 0 12px; font-size: 12px; }
 }
 html.panel .workspace-overview {
   height: 100dvh;

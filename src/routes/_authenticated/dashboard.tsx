@@ -38,6 +38,7 @@ import {
   PanelLeftOpen,
   Gauge,
   Globe,
+  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -86,13 +87,14 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 function DashboardLayout() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { dark } = usePanelTheme();
   const [logoUnavailable, setLogoUnavailable] = useState(false);
   const { data: mine, isLoading } = useMyRestaurants();
   const { data: isAdmin } = useIsAdmin();
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [mobileNav, setMobileNav] = useState(false);
+  const [mobilePageActions, setMobilePageActions] = useState(false);
   const [collapsed, setCollapsed] = useState(true);
   const [publishOpen, setPublishOpen] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -463,8 +465,23 @@ function DashboardLayout() {
                     </span>
                   </Link>
                 </div>
+                <div className="flex min-w-0 items-center gap-1 md:hidden">
+                  <span className="menubar-word min-w-0 truncate">{onRes ? t("dash.reservations") : active?.label ?? (path === "/dashboard/manage" || path.startsWith("/dashboard/manage/") ? settingsItem.label : t("dash.overview"))}</span>
+                  {(onRes || overview) && <Popover key={shownPath} open={mobilePageActions} onOpenChange={setMobilePageActions}>
+                    <PopoverTrigger asChild>
+                      <Button variant="ghost" size="icon" className="mobile-page-actions-trigger shrink-0" aria-label={lang === "pt" ? "Ações da página" : "Page actions"}>
+                        <ChevronDown className="h-3.5 w-3.5" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent align="start" side="bottom" className="mobile-page-actions w-[220px] max-w-[calc(100vw-16px)] rounded-xl p-1.5 md:hidden">
+                      {onRes ? <nav className="flex flex-col" aria-label={t("dash.reservations")}>
+                        {resSections.filter(([k]) => k !== "tables").map(([k, l]) => <Link key={k} to="/dashboard/reservations" search={{ tab: k }} aria-current={resTab === k ? "page" : undefined} onClick={() => setMobilePageActions(false)} className="rounded-lg px-3 py-2 text-xs font-medium hover:bg-muted focus-visible:bg-muted aria-[current=page]:bg-muted">{l}</Link>)}
+                      </nav> : <div className="flex flex-col" onClick={() => setMobilePageActions(false)}><DashboardEditControl /></div>}
+                    </PopoverContent>
+                  </Popover>}
+                </div>
                 {onRes ? (
-                  <div className="flex min-w-0 flex-wrap items-center gap-5 overflow-x-auto sm:flex-nowrap sm:ml-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  <div className="hidden min-w-0 flex-wrap items-center gap-5 overflow-x-auto sm:flex-nowrap sm:ml-3 md:flex [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     {resSections.filter(([k]) => k !== "tables").map(([k, l]) => (
                       <Link
                         key={k}
@@ -478,7 +495,7 @@ function DashboardLayout() {
                     ))}
                   </div>
                 ) : (
-                  <div className="flex min-w-0 items-center gap-5 sm:ml-3">
+                  <div className="hidden min-w-0 items-center gap-5 sm:ml-3 md:flex">
                     <span className="menubar-word min-w-0 truncate">{active?.label ?? (path === "/dashboard/manage" || path.startsWith("/dashboard/manage/") ? settingsItem.label : t("dash.overview"))}</span>
                     {overview && <DashboardEditControl />}
                   </div>

@@ -650,6 +650,41 @@ html.panel .dash-card {
   transform: translateY(-1px);
 }
 
+/* Phone settings: contain content without clipping it, and swipe section buttons. */
+@media (max-width: 767px) {
+  .manage-page,
+  .manage-layout,
+  .manage-navigation {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .manage-layout { grid-template-columns: minmax(0, 1fr); }
+  .manage-sections {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding: 3px 2px 6px;
+  }
+  .manage-sections > li {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    max-width: 100%;
+  }
+  .manage-sections > li > button { width: auto; gap: 8px; padding: 10px 12px; }
+  .manage-sections > li > button > span:nth-child(2) { flex: none; }
+  .manage-sections > li > button > span:nth-child(2) > span:first-child { white-space: nowrap; }
+  .manage-sections > li > button > span:nth-child(2) > span:last-child,
+  .manage-sections > li > button > svg { display: none; }
+  .manage-section-heading > span { flex-shrink: 0; }
+  .manage-section-heading > div,
+  .manage-body :where(div, form, section, label, span, input, textarea, select) { min-width: 0; }
+  .manage-section-heading,
+  .manage-body { overflow-wrap: anywhere; }
+  .manage-body :where(input, textarea, select) { max-width: 100%; }
+}
+
 /* Layout heights set in the dashboard editor apply from the small breakpoint up; on phones cards grow to fit */
 @media (min-width: 640px) {
   .dash-h {

@@ -55,14 +55,14 @@ function Manage() {
   const go = (k: Key) => navigate({ search: { s: k }, replace: true });
 
   return (
-    <div className="mx-auto max-w-6xl">
-      <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-        <aside className="lg:sticky lg:top-20 lg:self-start">
+    <div className="manage-page mx-auto max-w-6xl">
+      <div className="manage-layout grid gap-6 lg:grid-cols-[260px_1fr]">
+        <aside className="manage-navigation lg:sticky lg:top-20 lg:self-start">
           <label className="relative mb-3 block w-full">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Procurar definição…" className="h-10 w-full rounded-xl border bg-card pl-9 pr-3 text-sm shadow-[var(--shadow-card)] outline-none transition focus:ring-2 focus:ring-primary/30" />
           </label>
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+          <ul aria-label="Secções das definições" className="manage-sections grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
             {filtered.map((s) => {
               const on = s.key === active?.key;
               return <li key={s.key}>
@@ -86,7 +86,7 @@ function Manage() {
         </aside>
 
         {active && <section key={active.key} className="min-w-0 animate-in fade-in slide-in-from-bottom-1 duration-300">
-          <div className="mb-4 flex items-center gap-3 rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)]">
+          <div className="manage-section-heading mb-4 flex items-center gap-3 rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)]">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><active.icon className="h-5 w-5" /></span>
             <div><h2 className="text-lg font-semibold tracking-tight">{active.title}</h2><p className="text-xs text-muted-foreground">{active.desc}</p></div>
           </div>

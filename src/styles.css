@@ -1422,12 +1422,12 @@ html.panel .summary-value {
     bottom: 6px;
   }
   html.panel .dock-bar {
-    --dock-icon-size: 30px;
-    --dock-item-size: 34px;
+    --dock-icon-size: 34px;
+    --dock-item-size: 38px;
     gap: 2px;
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 4px 5px 3px;
+    padding: 5px 6px 4px;
     border-radius: 18px;
   }
   html.panel .dock-bar [data-ui="button"].dock-item {

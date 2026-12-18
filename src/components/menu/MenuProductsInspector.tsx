@@ -3,7 +3,8 @@ import { ChevronDown, Columns2, Columns3, List, RectangleHorizontal, RotateCcw, 
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useCreativeEditorCopy, useEditorGroupCopy, useProductsBlockCopy, useVisualDesignCopy } from "@/lib/i18n";
+import { useI18n, useCreativeEditorCopy, useEditorGroupCopy, useProductsBlockCopy, useVisualDesignCopy } from "@/lib/i18n";
+import { layoutOf } from "@/lib/menu";
 import { PRODUCTS, PRODUCT_ASPECTS, resetProducts, type TextStyle } from "@/lib/text-styles";
 import type { MenuDesign } from "@/lib/menu-design";
 import { Colour, InspectorGroup, Range, TextControls } from "./EditorControls";
@@ -15,6 +16,8 @@ const ASPECTS = [["square", "1:1"], ["landscape", "4:3"], ["photo", "3:2"], ["wi
 export function MenuProductsInspector({ f, onChange, sizeOf }: { f: MenuDesign; onChange: (f: MenuDesign) => void; sizeOf: (part: "dish" | "description" | "price") => number }) {
   const p = useProductsBlockCopy(); const c = useVisualDesignCopy(); const ec = useCreativeEditorCopy();
   const g = useEditorGroupCopy();
+  const { lang } = useI18n();
+  const model = layoutOf(f.template);
   const [textPart, setTextPart] = useState<"dish" | "description" | "price">("dish");
   const styles = f.text_styles;
   const of = (key: string): TextStyle => styles[key] ?? {};
@@ -46,6 +49,11 @@ export function MenuProductsInspector({ f, onChange, sizeOf }: { f: MenuDesign; 
     <InspectorGroup title={g.buttons}>
     <Colour label={p.add} value={block.addColor || f.accent_color} onChange={(addColor) => set(PRODUCTS, { addColor })} clear={() => set(PRODUCTS, { addColor: "" })} />
     </InspectorGroup>
+    {["stories", "deck", "bento"].includes(model) && <InspectorGroup title={lang === "pt" ? "Cores do modelo" : "Model colours"}>
+      <Colour label={lang === "pt" ? "Fundo da ficha" : "Panel background"} value={block.panelColor || (model === "bento" ? f.accent_color : f.primary_color)} onChange={(panelColor) => set(PRODUCTS, { panelColor })} clear={() => set(PRODUCTS, { panelColor: "" })} />
+      <Colour text label={lang === "pt" ? "Texto da ficha" : "Panel text"} value={block.panelInk || f.background_color} onChange={(panelInk) => set(PRODUCTS, { panelInk })} clear={() => set(PRODUCTS, { panelInk: "" })} />
+      {model === "bento" && <Colour label={lang === "pt" ? "Cor dos cartões secundários" : "Secondary tile colour"} value={block.tileColor || f.accent_color} onChange={(tileColor) => set(PRODUCTS, { tileColor })} clear={() => set(PRODUCTS, { tileColor: "" })} />}
+    </InspectorGroup>}
     <InspectorGroup title={g.visibility}>
     <label className="editor-switch-row"><span>{p.descriptions}</span><Switch aria-label={p.descriptions} checked={!of("description").hidden} onCheckedChange={(on) => set("description", { hidden: !on })} /></label>
     <label className="editor-switch-row"><span>{p.prices}</span><Switch aria-label={p.prices} checked={!of("price").hidden} onCheckedChange={(on) => set("price", { hidden: !on })} /></label>

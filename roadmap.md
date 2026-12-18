@@ -157,3 +157,8 @@
 - [x] Menu: seletor de idiomas minimalista, em cápsula sem moldura, com lista em janela de vidro e marca de seleção à direita
 - [x] Reservas: modelos de cartões e paletas de cores no Design, incluindo a paleta «Predefinição» com as cores originais
 - [x] Reservas: títulos dos cartões e mensagem editáveis com formatação de texto; cores da página no cabeçalho do editor
+
+## Novos modelos de menu
+- [ ] Acrescentar Histórias, Jornal, Cartas e Mosaico com as interações reais do menu
+- [ ] Disponibilizar modelos e ajustes no Design, mantendo edição partilhada
+- [ ] Verificar interações, apresentação móvel e compatibilidade com os modelos existentes

@@ -1,6 +1,6 @@
 import type { EmailDesign } from "./email-design";
 import type { TextStyles } from "./text-styles";
-import { FONTS } from "./menu";
+import { FONTS, TEMPLATES } from "./menu";
 
 export type MenuDesign = {
   primary_color: string; background_color: string; accent_color: string;
@@ -14,6 +14,14 @@ export type ContentPatch = { name?: string; description?: string | null; price?:
 export type DesignContent = { dishes: Record<string, ContentPatch>; categories: Record<string, Pick<ContentPatch, "name" | "position" | "name_i18n">>; created?: Record<string, Record<string, unknown>> };
 export type DesignPair = { menu: MenuDesign; reservas: MenuDesign; content?: DesignContent; emails?: EmailDesign };
 export type DesignHistory = { past: DesignPair[]; current: DesignPair; future: DesignPair[] };
+
+/** Switching structure keeps content and typography edits, but drops the previous grid override. */
+export function applyMenuTemplate(design: MenuDesign, id: string): MenuDesign {
+  const template = TEMPLATES.find((t) => t.id === id);
+  if (!template) return design;
+  const { productLayout: _layout, ...page } = design.text_styles["page"] ?? {};
+  return { ...design, template: id, primary_color: template.primary, background_color: template.bg, accent_color: template.accent, font: template.font, text_styles: { ...design.text_styles, page } };
+}
 
 export function revealMenuItems(styles: TextStyles): TextStyles {
   return Object.fromEntries(Object.entries(styles).map(([key, style]) => [key, style ? { ...style, hidden: false } : style]));

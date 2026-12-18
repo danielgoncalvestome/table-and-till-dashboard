@@ -15,6 +15,8 @@ export type TextStyle = {
   gap?: number; borderWidth?: number; borderColor?: string; aspect?: "square" | "landscape" | "photo" | "wide" | "portrait" | "auto";
   /** Products block only: one size for every product (percent) and the colour of its add buttons. */
   scale?: number; addColor?: string;
+  /** Interactive menu models: editable panel and secondary tile colours. */
+  panelColor?: string; panelInk?: string; tileColor?: string;
   section?: "header" | "footer" | "detail"; gallery?: "featured" | "carousel" | "grid" | "stack";
   /** Product header only: use the first photo as its background, and how much the header colour covers the image (percent). */
   photoBg?: boolean; overlay?: number;

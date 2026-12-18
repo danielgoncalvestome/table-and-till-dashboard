@@ -9,6 +9,7 @@ import { mediaStyle, mediaUrl, menuText, textStyle } from "@/lib/text-styles";
 
 import { MenuBrandMedia } from "./MenuBrandMedia";
 import { MenuHeader, MenuFooter } from "./MenuSections";
+import { isExperience, MenuExperiences } from "./MenuExperiences";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Dish = any;
@@ -29,7 +30,7 @@ const name = (d: any, lang: MenuLang) => tr(d.name, d.name_i18n, lang);
 const desc = (d: any, lang: MenuLang) => tr(d.description, d.description_i18n, lang);
 
 export function MenuLayoutView(p: LayoutProps) {
-  const body = p.layout === "poster" ? <Poster {...p} /> : p.layout === "app" ? <AppList {...p} /> : p.layout === "editorial" ? <Editorial {...p} /> : <Magazine {...p} />;
+  const body = isExperience(p.layout) ? <MenuExperiences {...p} /> : p.layout === "poster" ? <Poster {...p} /> : p.layout === "app" ? <AppList {...p} /> : p.layout === "editorial" ? <Editorial {...p} /> : <Magazine {...p} />;
   return <MenuCanvas styles={p.r.text_styles}><div data-menu-edit="page" style={textStyle(p.r.text_styles, "page")}><MenuBrandMedia r={p.r} />{body}<MenuFooter r={p.r} lang={p.lang} /></div></MenuCanvas>;
 }
 

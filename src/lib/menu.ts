@@ -100,15 +100,21 @@ export const TEMPLATES = [
   { id: "app", pt: "App", en: "App", primary: "#1C1C1E", bg: "#F7F7F8", accent: "#1C1C1E", font: "poppins" },
   { id: "carta", pt: "Carta clássica", en: "Classic card", primary: "#2B2320", bg: "#F8F3EA", accent: "#9A3B2E", font: "garamond" },
   { id: "revista", pt: "Revista", en: "Magazine", primary: "#F4F1EA", bg: "#0F0F0F", accent: "#E9C46A", font: "dmserif" },
+  { id: "historias", pt: "Histórias", en: "Stories", primary: "#30271B", bg: "#C78F59", accent: "#FAF8F2", font: "dm-sans" },
+  { id: "jornal", pt: "Jornal", en: "Newspaper", primary: "#22231D", bg: "#F5F0E7", accent: "#8D4932", font: "garamond" },
+  { id: "cartas", pt: "Cartas", en: "Deck", primary: "#252A20", bg: "#EBE8DC", accent: "#627133", font: "dm-sans" },
+  { id: "mosaico", pt: "Mosaico", en: "Bento", primary: "#252A20", bg: "#F7F4EB", accent: "#627133", font: "dm-sans" },
 ] as const;
 
 /** Page structure of the public menu; templates not listed use the original grid. */
-export type MenuLayout = "classic" | "poster" | "app" | "editorial" | "magazine";
-const LAYOUTS: Record<string, MenuLayout> = { cartaz: "poster", app: "app", carta: "editorial", revista: "magazine" };
+export type MenuLayout = "classic" | "poster" | "app" | "editorial" | "magazine" | "stories" | "newspaper" | "deck" | "bento";
+const LAYOUTS: Record<string, MenuLayout> = { cartaz: "poster", app: "app", carta: "editorial", revista: "magazine", historias: "stories", jornal: "newspaper", cartas: "deck", mosaico: "bento" };
 export const layoutOf = (template?: string | null): MenuLayout => LAYOUTS[template ?? ""] ?? "classic";
 export const LAYOUT_LABEL: Record<MenuLayout, { pt: string; en: string }> = {
   classic: { pt: "Grelha", en: "Grid" }, poster: { pt: "Cartaz", en: "Poster" }, app: { pt: "Lista app", en: "App list" },
   editorial: { pt: "Só texto", en: "Text only" }, magazine: { pt: "Fotos grandes", en: "Big photos" },
+  stories: { pt: "Histórias", en: "Stories" }, newspaper: { pt: "Jornal", en: "Newspaper" },
+  deck: { pt: "Cartas", en: "Deck" }, bento: { pt: "Mosaico", en: "Bento" },
 };
 
 export const WEEKDAYS = { pt: ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"], en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] };

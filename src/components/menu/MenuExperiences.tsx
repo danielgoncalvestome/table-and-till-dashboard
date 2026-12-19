@@ -13,6 +13,7 @@ export function MenuExperiences(p: LayoutProps) {
   const [category, setCategory] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
   const pointer = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
   const cats = p.cats.filter((c) => !category || c.id === category);
   const list = cats.flatMap((c) => p.dishesOf(c.id));
   const active = Math.min(index, Math.max(0, list.length - 1));
@@ -21,7 +22,7 @@ export function MenuExperiences(p: LayoutProps) {
   const previous = pt ? "Produto anterior" : "Previous item";
   const next = pt ? "Produto seguinte" : "Next item";
   const block = p.r.text_styles?.products ?? {};
-  const vars = { ...(block.panelColor ? { "--experience-panel": block.panelColor } : {}), ...(block.panelInk ? { "--experience-ink": block.panelInk } : {}), ...(block.tileColor ? { "--experience-tile": block.tileColor } : {}) } as CSSProperties;
+  const vars = { ...(block.panelColor ? { "--experience-panel": block.panelColor } : {}), ...(block.panelInk ? { "--experience-ink": block.panelInk } : {}), ...(block.tileColor ? { "--experience-tile": block.tileColor } : {}), ...(block.radius !== undefined ? { "--experience-radius": `${Math.max(0, Math.min(40, block.radius))}px` } : {}) } as CSSProperties;
   const move = (delta: number) => setIndex(Math.max(0, Math.min(list.length - 1, active + delta)));
   const title = (d: LayoutProps["featured"][number]) => menuText(p.r.text_styles, `dish:${d.id}`, tr(d.name, d.name_i18n, p.lang));
   const description = (d: LayoutProps["featured"][number]) => menuText(p.r.text_styles, `description:${d.id}`, tr(d.description, d.description_i18n, p.lang));
@@ -48,7 +49,7 @@ export function MenuExperiences(p: LayoutProps) {
     {(p.layout === "stories" || p.layout === "deck") ? <div data-menu-products data-menu-section="products" data-section-label={pt ? "Produtos" : "Items"}>
       {product ? <>
         {p.layout === "stories" && <div className="experience-progress" aria-hidden="true">{list.map((d, i) => <i key={d.id} data-current={i <= active} />)}</div>}
-        <article key={product.id} className="experience-focus" data-menu-edit={`card:${product.id}`} style={textStyle(p.r.text_styles, `card:${product.id}`)} onPointerDown={(e) => { pointer.current = { x: e.clientX, y: e.clientY }; }} onPointerCancel={() => { pointer.current = null; }} onPointerUp={(e) => { const start = pointer.current; pointer.current = null; if (!start) return; const dx = e.clientX - start.x; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.clientY - start.y) * 1.5) move(dx < 0 ? 1 : -1); }}>
+        <article key={product.id} className="experience-focus" data-menu-edit={`card:${product.id}`} style={textStyle(p.r.text_styles, `card:${product.id}`)} onClickCapture={(e) => { if (swiped.current) { e.preventDefault(); e.stopPropagation(); swiped.current = false; } }} onPointerDown={(e) => { swiped.current = false; pointer.current = { x: e.clientX, y: e.clientY }; }} onPointerCancel={() => { pointer.current = null; }} onPointerUp={(e) => { const start = pointer.current; pointer.current = null; if (!start) return; const dx = e.clientX - start.x; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.clientY - start.y) * 1.5) { swiped.current = true; move(dx < 0 ? 1 : -1); } }}>
           <button type="button" className="experience-photo" aria-label={`${pt ? "Detalhes" : "Details"} ${product.name}`} onClick={() => p.open(product)}>{photo(product, true)}</button>
           <div className="experience-caption">
             {Array.isArray(product.dietary) && product.dietary.length > 0 && <div className="experience-tags">{product.dietary.map((tag: string) => <span key={tag}>{labelOf(DIETARY, tag, p.lang)}</span>)}</div>}

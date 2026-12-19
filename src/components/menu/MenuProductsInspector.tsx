@@ -50,8 +50,8 @@ export function MenuProductsInspector({ f, onChange, sizeOf }: { f: MenuDesign; 
     <Colour label={p.add} value={block.addColor || f.accent_color} onChange={(addColor) => set(PRODUCTS, { addColor })} clear={() => set(PRODUCTS, { addColor: "" })} />
     </InspectorGroup>
     {["stories", "deck", "bento"].includes(model) && <InspectorGroup title={lang === "pt" ? "Cores do modelo" : "Model colours"}>
-      <Colour label={lang === "pt" ? "Fundo da ficha" : "Panel background"} value={block.panelColor || (model === "bento" ? f.accent_color : f.primary_color)} onChange={(panelColor) => set(PRODUCTS, { panelColor })} clear={() => set(PRODUCTS, { panelColor: "" })} />
-      <Colour text label={lang === "pt" ? "Texto da ficha" : "Panel text"} value={block.panelInk || f.background_color} onChange={(panelInk) => set(PRODUCTS, { panelInk })} clear={() => set(PRODUCTS, { panelInk: "" })} />
+      <Colour label={lang === "pt" ? "Fundo da ficha" : "Panel background"} value={block.panelColor || (model === "bento" ? f.accent_color : model === "deck" ? "#FCFCF8" : f.primary_color)} onChange={(panelColor) => set(PRODUCTS, { panelColor })} clear={() => set(PRODUCTS, { panelColor: "" })} />
+      <Colour text label={lang === "pt" ? "Texto da ficha" : "Panel text"} value={block.panelInk || (model === "stories" ? "#FCFCF8" : model === "deck" ? f.primary_color : f.background_color)} onChange={(panelInk) => set(PRODUCTS, { panelInk })} clear={() => set(PRODUCTS, { panelInk: "" })} />
       {model === "bento" && <Colour label={lang === "pt" ? "Cor dos cartões secundários" : "Secondary tile colour"} value={block.tileColor || f.accent_color} onChange={(tileColor) => set(PRODUCTS, { tileColor })} clear={() => set(PRODUCTS, { tileColor: "" })} />}
     </InspectorGroup>}
     <InspectorGroup title={g.visibility}>

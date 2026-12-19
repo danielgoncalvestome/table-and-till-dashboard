@@ -159,6 +159,6 @@
 - [x] Reservas: títulos dos cartões e mensagem editáveis com formatação de texto; cores da página no cabeçalho do editor
 
 ## Novos modelos de menu
-- [ ] Acrescentar Histórias, Jornal, Cartas e Mosaico com as interações reais do menu
-- [ ] Disponibilizar modelos e ajustes no Design, mantendo edição partilhada
-- [ ] Verificar interações, apresentação móvel e compatibilidade com os modelos existentes
+- [x] Acrescentar Histórias, Jornal, Cartas e Mosaico com as interações reais do menu
+- [x] Disponibilizar modelos e ajustes no Design, mantendo edição partilhada
+- [x] Verificar interações, apresentação móvel e compatibilidade com os modelos existentes (dados demonstrativos, sem alterar o espaço)

@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   CalendarDays,
@@ -17,6 +17,8 @@ import {
   MoreHorizontal,
   Plus,
   Users,
+  Pencil,
+  Check,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -39,6 +41,10 @@ import { canAccess } from "@/lib/team-rules";
 import { supabase } from "@/integrations/supabase/client";
 import { WorkspaceOperation } from "./WorkspaceOperations";
 import type { DockActionId } from "@/lib/dock-actions";
+import { planItems, planBounds, type PlanBounds, type PlanItem } from "@/lib/room-plan";
+import { useRoomEditor } from "@/components/res/useRoomEditor";
+import { RoomEditorPanel, RoomEditorExit, useRoomEditorCopy } from "@/components/res/RoomEditorPanel";
+import { useRoomViewport } from "@/components/res/useRoomViewport";
 import type { Database } from "@/integrations/supabase/types";
 type Table = Database["public"]["Tables"]["dining_tables"]["Row"];
 
@@ -90,6 +96,8 @@ export type RoomModeMenu = {
   /** Opens Room Mode from outside, e.g. the Dock quick action. */
   open?: boolean;
   onExit?: () => void;
+  editRequest?: number;
+  onAddZone?: () => void;
 };
 const MODE_COLLAPSED_KEY = "crumb-room-mode-collapsed";
 
@@ -106,12 +114,31 @@ function ModeItem({ icon, label, active = false, pressed, count, onClick }: { ic
   );
 }
 
+function EditHandles({ item: i, editor, viewport }: { item: PlanItem; editor: ReturnType<typeof useRoomEditor>; viewport: ReturnType<typeof useRoomViewport> }) {
+  return <g className="room-edit-handles">
+    <rect x={-4} y={-4} width={i.w + 8} height={i.h + 8} rx={8} fill="none" stroke="var(--primary)" strokeWidth={1.5} />
+    <line x1={i.w / 2} y1={-4} x2={i.w / 2} y2={-25} stroke="var(--primary)" />
+    <circle cx={i.w / 2} cy={-25} r={6} fill="var(--card)" stroke="var(--primary)" role="button" aria-label="Rodar elemento" onPointerDown={(e) => editor.down(e, i, viewport.roomPoint(e.clientX, e.clientY), "rotate")} />
+    <rect x={i.w - 6} y={i.h - 6} width={12} height={12} rx={3} fill="var(--card)" stroke="var(--primary)" role="button" aria-label="Redimensionar elemento" onPointerDown={(e) => editor.down(e, i, viewport.roomPoint(e.clientX, e.clientY), "resize")} />
+  </g>;
+}
+
 export function RoomWidget({ now, expanded = false, date = todayStr(), page = false, roomMode }: { now: number; expanded?: boolean; date?: string; page?: boolean; roomMode?: RoomModeMenu }) {
   const c = useWorkspaceCopy();
   const pc = useRoomPageCopy();
   const { r, zones, tables, res } = useResData(date);
   const pendingOrderTables = useTablesWithUndeliveredOrders(r.id);
   const qc = useQueryClient();
+  const source = useMemo(() => planItems(tables, zones), [tables, zones]);
+  const editor = useRoomEditor(source, r.id, canAccess(r.role, r.permissions, "room_edit"));
+  const ec = useRoomEditorCopy();
+  const [editBounds, setEditBounds] = useState<PlanBounds | null>(null);
+  const editRequest = roomMode?.editRequest ?? 0;
+  const seenRequest = useRef(0);
+  function beginEditing() { setEditBounds(planBounds(source)); setSelected(null); setFilter("all"); setMode(true); editor.begin(); }
+  useEffect(() => {
+    if (editRequest && editRequest !== seenRequest.current && qc.getQueryState(["tables", r.id])?.status === "success") { seenRequest.current = editRequest; beginEditing(); }
+  }, [editRequest, source]);
   const uid = useId().replace(/:/g, "");
   const [zoneId, setZoneId] = useState(page ? "all" : "");
   const [filter, setFilter] = useState("all");
@@ -136,8 +163,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
   }, [wantOpen]);
   const onExit = roomMode?.onExit;
   function exitMode() {
-    setMode(false);
-    onExit?.();
+    editor.requestExit(() => { setMode(false); onExit?.(); });
   }
   useEffect(() => {
     if (!mode) return;
@@ -145,12 +171,11 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
       if (e.key !== "Escape") return;
       // A dialog or list that is open takes the Escape for itself.
       if (document.querySelector('[role="dialog"], [role="listbox"], [role="menu"]')) return;
-      setMode(false);
-      onExit?.();
+      editor.requestExit(() => { setMode(false); onExit?.(); });
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [mode, onExit]);
+  }, [mode, onExit, editor.dirty, editor.save.isPending]);
   const [showOrders, setShowOrders] = useState(false);
   const [showNext, setShowNext] = useState(false);
   const [operation, setOperation] = useState<{ action: DockActionId; tableId: string } | null>(
@@ -158,15 +183,11 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
   );
   const zone = zoneId === "all" ? undefined : zones.find((z) => z.id === zoneId) ?? zones[0];
   const active = tables.filter((t) => t.active && (!zone || t.zone_id === zone.id));
-  const samePosition =
-    active.length > 1 && active.every((t) => t.x === active[0]?.x && t.y === active[0]?.y);
-  const positioned = active.map((t, i) =>
-    samePosition ? { ...t, x: 50 + (i % 4) * 150, y: 50 + Math.floor(i / 4) * 140 } : t,
-  );
-  const minX = Math.min(...positioned.map((t) => t.x - 35)),
-    minY = Math.min(...positioned.map((t) => t.y - 35));
-  const width = Math.max(160, ...positioned.map((t) => t.x + t.w + 35)) - minX,
-    height = Math.max(120, ...positioned.map((t) => t.y + t.h + 35)) - minY;
+  const visibleItems = (editor.editing ? editor.items : source).filter((i) => (!zone || i.zoneId === zone.id) && (editor.editing || i.active));
+  const positioned = visibleItems.filter((i) => i.kind === "table").map((i) => ({ ...tables.find((t) => t.id === i.id), ...i, shape: i.type, zone_id: i.zoneId } as Table));
+  const objects = visibleItems.filter((i) => i.kind === "decor");
+  const bounds = editor.editing && editBounds ? editBounds : planBounds(visibleItems);
+  const { minX, minY, width, height } = bounds;
   // Na página Salas, o anterior 64% é o novo 100%; widget mantém a escala.
   // A grelha ultrapassa a vista para cobrir sempre todo o ecrã.
   // The page also keeps a minimum field of view, so a few tables never fill the screen.
@@ -181,6 +202,8 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
     gridH = worldH * 4,
     gridX = cx - gridW / 2,
     gridY = cy - gridH / 2;
+  const viewport = useRoomViewport(zoom, setZoom, cx, cy);
+  const editPanel = editor.editing && <RoomEditorPanel editor={editor} zones={zones} zoneId={zone?.id ?? null} x={Math.round(cx + editor.items.filter(i => i.id.startsWith("new-")).length * 20)} y={Math.round(cy)} onAddZone={roomMode?.onAddZone} onDone={() => editor.requestExit(() => {})} />;
   const pick = tables.find((t) => t.id === selected);
   const state = pick ? tableState(pick.id, res, r.late_tolerance_minutes, now) : null;
   const counts = { free: 0, seated: 0, reserved: 0 };
@@ -231,9 +254,15 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
   }
   const canvas = (
       <div className="room-canvas relative min-h-0 flex-1 overflow-hidden rounded-xl">
-        {active.length ? (
+        {(visibleItems.length || page || editor.editing) ? (
           <svg
-            className="h-full w-full"
+            ref={viewport.setSvg}
+            className="h-full w-full touch-none"
+            data-editing={editor.editing || undefined}
+            onPointerDown={(e) => { viewport.down(e); if (editor.editing && !(e.target as Element).closest('[data-plan-item]')) editor.setIds([]); }}
+            onPointerMove={(e) => { viewport.move(e); editor.move(viewport.roomPoint(e.clientX, e.clientY)); }}
+            onPointerUp={(e) => { viewport.up(e); editor.up(); }}
+            onPointerCancel={(e) => { viewport.up(e); editor.up(); }}
             viewBox={`${worldX} ${worldY} ${worldW} ${worldH}`}
             preserveAspectRatio="xMidYMid meet"
             aria-label={c.floor}
@@ -244,7 +273,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
                 width={40}
                 height={40}
                 patternUnits="userSpaceOnUse"
-                patternTransform={`translate(${cx} ${cy}) scale(${zoom}) translate(${-cx} ${-cy})`}
+                patternTransform={viewport.transform}
               >
                 <path
                   d="M 40 0 L 0 0 0 40"
@@ -262,21 +291,31 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
             </defs>
             <rect x={gridX} y={gridY} width={gridW} height={gridH} fill={`url(#grid-${uid})`} />
             <g
-              transform={`translate(${cx} ${cy}) scale(${zoom}) translate(${-cx} ${-cy})`}
+              ref={viewport.group}
+              transform={viewport.transform}
             >
+              {objects.map((o) => <g key={o.id} data-plan-item={o.id} transform={`translate(${o.x} ${o.y}) rotate(${o.rotation} ${o.w / 2} ${o.h / 2})`} role={editor.editing ? "button" : undefined} tabIndex={editor.editing ? 0 : undefined} aria-label={editor.editing ? o.label : undefined} onPointerDown={(e) => editor.down(e, o, viewport.roomPoint(e.clientX, e.clientY), "move")} onClick={() => editor.editing && editor.setIds([o.id])} onKeyDown={(e) => { if (editor.editing && (e.key === "Enter" || e.key === " ")) editor.setIds([o.id]); }} className={editor.editing ? "room-edit-object" : "pointer-events-none"}>
+                <rect width={o.w} height={o.h} rx={o.type === "plant" || o.type === "pillar" ? Math.min(o.w, o.h) / 2 : 4} fill={o.type === "label" ? "transparent" : o.color ?? "var(--muted-foreground)"} fillOpacity={o.type === "area" ? 0.18 : 0.55} />
+                {(o.type === "label" || o.type === "area" || o.type === "bar") && <text x={o.w / 2} y={o.h / 2 + 5} textAnchor="middle" fontSize={14} fill={o.type === "label" ? o.color ?? "var(--foreground)" : "var(--foreground)"}>{o.label}</text>}
+                {editor.editing && editor.ids.includes(o.id) && <EditHandles item={o} editor={editor} viewport={viewport} />}
+              </g>)}
               {positioned.map((t) => {
                 const ts = tableState(t.id, res, r.late_tolerance_minutes, now),
                   s = ts.state === "late" ? "reserved" : ts.state;
-                if (page && filter !== 'all' && filter !== s) return null;
+                if (!editor.editing && page && filter !== 'all' && filter !== s) return null;
                 return (
                   <g
                     key={t.id}
+                    data-plan-item={t.id}
+                    onPointerDown={(e) => { const i = editor.items.find(i => i.id === t.id); if (i) editor.down(e, i, viewport.roomPoint(e.clientX, e.clientY), "move"); }}
                     transform={`translate(${t.x} ${t.y}) rotate(${t.rotation} ${t.w / 2} ${t.h / 2})`}
-                    className={`room-table room-table-${s}`}
+                    className={`room-table room-table-${s} ${editor.editing ? "room-edit-object" : ""}`}
+                    style={editor.editing || s === "free" ? { color: t.color ?? undefined, opacity: !t.active ? 0.4 : 1 } : undefined}
                     role="button"
                     tabIndex={0}
-                    aria-label={`${c.table} ${t.label} · ${c[s]} · ${t.seats} ${c.party.toLowerCase()}`}
+                    aria-label={editor.editing ? `${pc.editTable} ${t.label}` : `${c.table} ${t.label} · ${c[s]} · ${t.seats} ${c.party.toLowerCase()}`}
                     onClick={() => {
+                      if (editor.editing) return;
                       setSelected(t.id);
                       setShowOrders(false);
                       setShowNext(false);
@@ -284,7 +323,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
-                        setSelected(t.id);
+                        if (editor.editing) editor.setIds([t.id]); else setSelected(t.id);
                       }
                     }}
                   >
@@ -294,7 +333,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
                       width={t.w}
                       height={t.h}
                       rx={t.shape === "round" ? Math.min(t.w, t.h) / 2 : 12}
-                      fill={`url(#${s}-${uid})`}
+                      fill={editor.editing ? t.color ?? "var(--secondary)" : s === "free" && t.color ? t.color : `url(#${s}-${uid})`}
                       className="room-table-top"
                       strokeWidth={1.5}
                     />
@@ -318,7 +357,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
                       {t.label}
                     </text>
                     {page && <text x={t.w / 2} y={t.h / 2 + 17} textAnchor="middle" className="room-table-number" fontSize={11}>{t.seats} {pc.capacity}</text>}
-                    {(s !== "free" || pendingOrderTables.has(t.id)) && (
+                    {!editor.editing && (s !== "free" || pendingOrderTables.has(t.id)) && (
                       <g transform={`translate(${t.w / 2 - 9} -12)`}>
                         <rect width={18} height={18} rx={6} className="room-status-badge" />
                         {s === "seated" || pendingOrderTables.has(t.id) ? (
@@ -339,6 +378,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
                         {pendingOrderTables.has(t.id) && <circle cx={17} cy={1} r={2.8} className="fill-destructive" aria-label="Pedidos por entregar"><title>Pedidos por entregar</title></circle>}
                       </g>
                     )}
+                    {editor.editing && editor.ids.includes(t.id) && <EditHandles item={editor.items.find(i => i.id === t.id)!} editor={editor} viewport={viewport} />}
                   </g>
                 );
               })}
@@ -350,7 +390,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
           </div>
         )}
         <Dialog
-          open={!!pick && !!state}
+          open={!editor.editing && !!pick && !!state}
           onOpenChange={(o) => {
             if (!o) {
               setSelected(null);
@@ -489,6 +529,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
               {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
             </button>
           </div>
+          {canAccess(r.role, r.permissions, "room_edit") && <ModeItem icon={editor.editing ? <Check /> : <Pencil />} label={editor.editing ? ec.done : ec.title} active={editor.editing} pressed={editor.editing} onClick={() => editor.editing ? editor.requestExit(() => {}) : beginEditing()} />}
           <ModeItem icon={<Minimize2 />} label={pc.modeExit} onClick={exitMode} />
           <div className="room-mode-date when-open">
             <button type="button" className="room-mode-mini" title={pc.previous} aria-label={pc.previous} onClick={() => roomMode.onShift(-1)}>
@@ -516,7 +557,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
             active={zoneId === "all"}
             onClick={() => {
               setZoneId("all");
-              setZoom(1);
+              viewport.reset();
             }}
           />
           {zones.map((z) => (
@@ -529,7 +570,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
               onClick={() => {
                 setZoneId(z.id);
                 setSelected(null);
-                setZoom(1);
+                viewport.reset();
               }}
             />
           ))}
@@ -546,7 +587,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
             />
           ))}
           {roomMode.actions.length > 0 && <p className="room-mode-section">{pc.modeActions}</p>}
-          {roomMode.actions.map((a) => (
+          {roomMode.actions.filter(a => !editor.editing || a.id === "add-zone").map((a) => (
             <ModeItem key={a.id} icon={a.icon} label={a.label} onClick={a.onClick} />
           ))}
           <div className="room-mode-foot">
@@ -557,7 +598,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
                 title={c.zoomOut}
                 aria-label={c.zoomOut}
                 disabled={zoom <= 0.5}
-                onClick={() => setZoom((z) => Math.max(0.5, z / 1.25))}
+                onClick={() => viewport.zoomBy(1 / 1.25)}
               >
                 <Minus />
               </button>
@@ -568,7 +609,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
                 title={c.zoomIn}
                 aria-label={c.zoomIn}
                 disabled={zoom >= 4}
-                onClick={() => setZoom((z) => Math.min(4, z * 1.25))}
+                onClick={() => viewport.zoomBy(1.25)}
               >
                 <Plus />
               </button>
@@ -583,7 +624,9 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
             </span>
           </header>
           {canvas}
+          {editPanel}
         </div>
+        <RoomEditorExit editor={editor} />
         {operationEl}
       </div>,
       document.body,
@@ -631,7 +674,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
           role="tablist"
           aria-label={c.floor}
         >
-          {page && <Button role="tab" aria-selected={zoneId === "all"} variant="ghost" className="!h-7 shrink-0 px-2 text-[11px]" onClick={() => { setZoneId("all"); setZoom(1); }}>{pc.all}</Button>}
+          {page && <Button role="tab" aria-selected={zoneId === "all"} variant="ghost" className="!h-7 shrink-0 px-2 text-[11px]" onClick={() => { setZoneId("all"); viewport.reset(); }}>{pc.all}</Button>}
           {zones.map((z) => (
             <Button
               key={z.id}
@@ -642,7 +685,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
               onClick={() => {
                 setZoneId(z.id);
                 setSelected(null);
-                setZoom(1);
+                viewport.reset();
               }}
             >
               {z.name}
@@ -668,7 +711,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
             className="!h-6 !w-6"
             aria-label={c.zoomOut}
             disabled={zoom <= 0.5}
-            onClick={() => setZoom((z) => Math.max(0.5, z / 1.25))}
+            onClick={() => viewport.zoomBy(1 / 1.25)}
           >
             <Minus className="h-3 w-3" />
           </Button>
@@ -681,7 +724,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
             className="!h-6 !w-6"
             aria-label={c.zoomIn}
             disabled={zoom >= 4}
-            onClick={() => setZoom((z) => Math.min(4, z * 1.25))}
+            onClick={() => viewport.zoomBy(1.25)}
           >
             <Plus className="h-3 w-3" />
           </Button>

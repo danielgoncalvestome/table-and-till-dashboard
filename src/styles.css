@@ -3792,3 +3792,21 @@ html.panel .editor-model-art[data-layout="bento"] i:last-child { width: 94%; hei
 .menu-experience[data-experience="deck"] .experience-add { color: var(--m-bg) !important; }
 .menu-experience :is(.experience-focus,.experience-caption,.experience-grid article) { border-radius: var(--experience-radius, 24px); }
 .menu-experience[data-experience="newspaper"] .experience-grid article { border-radius: 0; }
+
+/* Editing is a layer on the existing Room Mode canvas, never a second plan. */
+.room-edit-object { cursor: move; touch-action: none; }
+.room-edit-handles { color: var(--primary); }
+.room-edit-handles > rect:last-child { cursor: nwse-resize; }
+.room-edit-handles > circle { cursor: grab; }
+.room-editor-panel { position: absolute; z-index: 3; right: 14px; top: 64px; bottom: 14px; width: 280px; display: flex; flex-direction: column; border: 1px solid var(--panel-hairline); border-radius: 20px; background: var(--card); box-shadow: var(--shadow-control); animation: room-surface-in 180ms ease-out both; overflow: hidden; }
+.room-editor-panel > header { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-bottom: 1px solid var(--panel-hairline); font-size: 13px; }
+.room-editor-panel .room-editor-body { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 12px; }
+html.panel .room-editor-panel button svg { width: 14px; height: 14px; }
+html.panel .room-editor-panel button { font-size: 11px; }
+html.panel .room-editor-panel input, html.panel .room-editor-panel [role="combobox"] { height: 30px; min-width: 0; font-size: 12px; }
+.room-editor-history { display: flex; align-items: center; gap: 2px; border-block: 1px solid var(--panel-hairline); padding-block: 5px; }
+.room-editor-history span { margin-left: auto; font-size: 10px; }
+.room-editor-empty { display: flex; align-items: center; flex-direction: column; gap: 10px; color: var(--muted-foreground); font-size: 12px; text-align: center; padding: 24px 10px; }
+.room-editor-panel > footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding: 10px; border-top: 1px solid var(--panel-hairline); flex-shrink: 0; }
+@media (max-width: 700px) { .room-editor-panel { top: auto; bottom: 10px; right: 10px; width: min(280px, calc(100% - 86px)); max-height: 48dvh; } }
+@media (prefers-reduced-motion: reduce) { .room-editor-panel { animation: none; } }

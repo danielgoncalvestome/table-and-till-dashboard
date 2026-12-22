@@ -203,7 +203,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
     gridX = cx - gridW / 2,
     gridY = cy - gridH / 2;
   const viewport = useRoomViewport(zoom, setZoom, cx, cy);
-  const editPanel = editor.editing && <RoomEditorPanel editor={editor} zones={zones} zoneId={zone?.id ?? null} x={Math.round(cx + editor.items.filter(i => i.id.startsWith("new-")).length * 20)} y={Math.round(cy)} onAddZone={roomMode?.onAddZone} onDone={() => editor.requestExit(() => {})} />;
+  const editPanel = editor.editing && <RoomEditorPanel editor={editor} zones={zones} zoneId={zone?.id ?? null} x={Math.round(cx + editor.items.filter(i => i.id.startsWith("new-")).length * 20)} y={Math.round(cy)} {...(roomMode?.onAddZone ? { onAddZone: roomMode.onAddZone } : {})} onDone={() => editor.requestExit(() => {})} />;
   const pick = tables.find((t) => t.id === selected);
   const state = pick ? tableState(pick.id, res, r.late_tolerance_minutes, now) : null;
   const counts = { free: 0, seated: 0, reserved: 0 };
@@ -294,7 +294,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
               ref={viewport.group}
               transform={viewport.transform}
             >
-              {objects.map((o) => <g key={o.id} data-plan-item={o.id} transform={`translate(${o.x} ${o.y}) rotate(${o.rotation} ${o.w / 2} ${o.h / 2})`} role={editor.editing ? "button" : undefined} tabIndex={editor.editing ? 0 : undefined} aria-label={editor.editing ? o.label : undefined} onPointerDown={(e) => editor.down(e, o, viewport.roomPoint(e.clientX, e.clientY), "move")} onClick={() => editor.editing && editor.setIds([o.id])} onKeyDown={(e) => { if (editor.editing && (e.key === "Enter" || e.key === " ")) editor.setIds([o.id]); }} className={editor.editing ? "room-edit-object" : "pointer-events-none"}>
+              {objects.map((o) => <g key={o.id} data-plan-item={o.id} transform={`translate(${o.x} ${o.y}) rotate(${o.rotation} ${o.w / 2} ${o.h / 2})`} role={editor.editing ? "button" : undefined} tabIndex={editor.editing ? 0 : undefined} aria-label={editor.editing ? o.label : undefined} onPointerDown={(e) => editor.down(e, o, viewport.roomPoint(e.clientX, e.clientY), "move")}  onKeyDown={(e) => { if (editor.editing && (e.key === "Enter" || e.key === " ")) editor.setIds([o.id]); }} className={editor.editing ? "room-edit-object" : "pointer-events-none"}>
                 <rect width={o.w} height={o.h} rx={o.type === "plant" || o.type === "pillar" ? Math.min(o.w, o.h) / 2 : 4} fill={o.type === "label" ? "transparent" : o.color ?? "var(--muted-foreground)"} fillOpacity={o.type === "area" ? 0.18 : 0.55} />
                 {(o.type === "label" || o.type === "area" || o.type === "bar") && <text x={o.w / 2} y={o.h / 2 + 5} textAnchor="middle" fontSize={14} fill={o.type === "label" ? o.color ?? "var(--foreground)" : "var(--foreground)"}>{o.label}</text>}
                 {editor.editing && editor.ids.includes(o.id) && <EditHandles item={o} editor={editor} viewport={viewport} />}

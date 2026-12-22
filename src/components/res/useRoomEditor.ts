@@ -35,7 +35,12 @@ export function useRoomEditor(source: PlanItem[], restaurantId: string, allowed:
     if (kind === "decor" && !zoneId) return;
     const id = `${kind === "table" ? NEW_PREFIX : ""}${crypto.randomUUID()}`;
     const seats = type === "rect" ? 6 : 4;
-    commit([...items, { id, kind, type, label: kind === "table" ? nextLabel(items) : label, seats: kind === "table" ? seats : 0, min: kind === "table" ? 1 : 0, max: kind === "table" ? seats : 0, x, y, w, h, rotation: 0, color: null, zoneId, online: kind === "table", active: true }]);
+    // Find a clear place in the current room, instead of burying a new object under a table.
+    let px = x, py = y;
+    for (let n = 0; n < 100 && items.some(i => i.zoneId === zoneId && px < i.x + i.w + 12 && px + w + 12 > i.x && py < i.y + i.h + 12 && py + h + 12 > i.y); n++) {
+      px = x + (n % 4) * (w + 30); py = y + Math.floor(n / 4) * (h + 30);
+    }
+    commit([...items, { id, kind, type, label: kind === "table" ? nextLabel(items) : label, seats: kind === "table" ? seats : 0, min: kind === "table" ? 1 : 0, max: kind === "table" ? seats : 0, x: px, y: py, w, h, rotation: 0, color: null, zoneId, online: kind === "table", active: true }]);
     setIds([id]);
   };
   const duplicate = () => {

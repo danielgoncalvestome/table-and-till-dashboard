@@ -164,6 +164,6 @@
 - [x] Verificar interações, apresentação móvel e compatibilidade com os modelos existentes (dados demonstrativos, sem alterar o espaço)
 
 ## Edição integrada da sala
-- [ ] Ativar edição diretamente sobre Modo Sala e eliminar a planta de edição antiga
-- [ ] Selecionar, arrastar, redimensionar, rodar, duplicar e adicionar mesas/objetos, com cores e ajustes
-- [ ] Verificar gravação, regresso ao modo operacional e proteção das alterações
+- [x] Ativar edição diretamente sobre Modo Sala e eliminar a planta de edição antiga
+- [x] Selecionar, arrastar, redimensionar, rodar, duplicar e adicionar mesas/objetos, com cores e ajustes
+- [x] Verificar gravação, regresso ao modo operacional e proteção das alterações (dados demonstrativos isolados; sem escrever no espaço real)

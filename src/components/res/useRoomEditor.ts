@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useBlocker } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { moved, resized, turned, planWrites, nextLabel, tableRow, NEW_PREFIX, type PlanItem } from "@/lib/room-plan";
@@ -19,6 +20,7 @@ export function useRoomEditor(source: PlanItem[], restaurantId: string, allowed:
   const drag = useRef<{ mode: "move" | "resize" | "rotate"; start: { x: number; y: number }; orig: PlanItem[]; ids: string[]; target: PlanItem } | null>(null);
   const dirty = editing && JSON.stringify(items) !== JSON.stringify(before.current);
   const busyRef = useRef(false);
+  const leave = useBlocker({ shouldBlockFn: ({ current, next }) => dirty && current.pathname !== next.pathname, enableBeforeUnload: () => dirty, withResolver: true });
   const selected = items.filter((i) => ids.includes(i.id));
   const begin = () => {
     if (!allowed || editing) return;
@@ -82,6 +84,8 @@ export function useRoomEditor(source: PlanItem[], restaurantId: string, allowed:
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Não foi possível guardar a sala."),
   });
+  useEffect(() => { if (leave.status === "blocked") setPendingExit(() => () => leave.proceed()); }, [leave.status]);
+  const cancelExit = () => { setPendingExit(null); if (leave.status === "blocked") leave.reset(); };
   const requestExit = (after: () => void) => { if (save.isPending) return; if (dirty) setPendingExit(() => after); else { setEditing(false); after(); } };
   const discardExit = () => { setItems(before.current); setEditing(false); setPendingExit(null); pendingExit?.(); };
   const saveExit = async () => { if (await save.mutateAsync().catch(() => false)) { setEditing(false); setPendingExit(null); pendingExit?.(); } };
@@ -112,6 +116,6 @@ export function useRoomEditor(source: PlanItem[], restaurantId: string, allowed:
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
-  return { editing, items, ids, setIds, selected, dirty, snap, setSnap, past, future, begin, commit, update, updateOne, add, duplicate, remove, undo, redo, save, requestExit, pendingExit, setPendingExit, discardExit, saveExit, down, move, up };
+  return { editing, items, ids, setIds, selected, dirty, snap, setSnap, past, future, begin, commit, update, updateOne, add, duplicate, remove, undo, redo, save, requestExit, pendingExit, setPendingExit, cancelExit, discardExit, saveExit, down, move, up };
 }
 export type RoomEditorState = ReturnType<typeof useRoomEditor>;

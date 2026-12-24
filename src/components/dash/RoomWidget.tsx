@@ -137,7 +137,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
   const seenRequest = useRef(0);
   function beginEditing() { setEditBounds(planBounds(source)); setSelected(null); setFilter("all"); setMode(true); editor.begin(); }
   useEffect(() => {
-    if (editRequest && editRequest !== seenRequest.current && qc.getQueryState(["tables", r.id])?.status === "success") { seenRequest.current = editRequest; beginEditing(); }
+    if (editRequest && editRequest !== seenRequest.current && qc.getQueryState(["tables", r.id])?.status === "success" && qc.getQueryState(["zones", r.id])?.status === "success") { seenRequest.current = editRequest; beginEditing(); }
   }, [editRequest, source]);
   const uid = useId().replace(/:/g, "");
   const [zoneId, setZoneId] = useState(page ? "all" : "");
@@ -151,6 +151,12 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
     const saved = localStorage.getItem(MODE_COLLAPSED_KEY);
     setCollapsed(saved ? saved === "1" : window.innerWidth < 700);
   }, []);
+  useEffect(() => {
+    const phone = window.matchMedia("(max-width: 700px)");
+    const fit = () => { if (phone.matches && editor.editing) setCollapsed(true); };
+    fit(); phone.addEventListener("change", fit);
+    return () => phone.removeEventListener("change", fit);
+  }, [editor.editing]);
   function toggleCollapsed() {
     setCollapsed((v) => {
       localStorage.setItem(MODE_COLLAPSED_KEY, v ? "0" : "1");
@@ -168,9 +174,9 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
   useEffect(() => {
     if (!mode) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || e.defaultPrevented) return;
       // A dialog or list that is open takes the Escape for itself.
-      if (document.querySelector('[role="dialog"], [role="listbox"], [role="menu"]')) return;
+      if (document.querySelector('[role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"], [data-radix-popper-content-wrapper] [data-state="open"]')) return;
       editor.requestExit(() => { setMode(false); onExit?.(); });
     };
     document.addEventListener("keydown", onKey);

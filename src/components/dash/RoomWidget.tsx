@@ -169,7 +169,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
   }, [wantOpen]);
   const onExit = roomMode?.onExit;
   function exitMode() {
-    editor.requestExit(() => { setMode(false); onExit?.(); });
+    editor.requestExit(() => { if (onExit) onExit(); else setMode(false); });
   }
   useEffect(() => {
     if (!mode) return;
@@ -177,7 +177,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
       if (e.key !== "Escape" || e.defaultPrevented) return;
       // A dialog or list that is open takes the Escape for itself.
       if (document.querySelector('[role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"], [data-radix-popper-content-wrapper] [data-state="open"]')) return;
-      editor.requestExit(() => { setMode(false); onExit?.(); });
+      editor.requestExit(() => { if (onExit) onExit(); else setMode(false); });
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -638,6 +638,7 @@ export function RoomWidget({ now, expanded = false, date = todayStr(), page = fa
       document.body,
     );
   }
+  if (wantOpen) return null;
   return (
     <div className={`room-widget flex h-full min-h-0 flex-col ${page ? "room-page-widget" : ""}`}>
       <header className="widget-drag-handle flex shrink-0 items-center gap-1.5 pb-2">

@@ -1,8 +1,6 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Layers, Pencil, CalendarPlus, DoorOpen, ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Layers, CalendarPlus, DoorOpen } from "lucide-react";
 import { RoomWidget, type RoomModeMenu } from "@/components/dash/RoomWidget";
 import { WorkspaceOperation } from "@/components/dash/WorkspaceOperations";
 import { RoomSetupDialog } from "@/components/res/RoomSetupDialog";
@@ -20,7 +18,8 @@ export const Route = createFileRoute("/_authenticated/dashboard/room")({
 
 function Room() {
   const search = Route.useSearch();
-  const navigate = useNavigate();
+  const router = useRouter();
+  const { roomNavigation } = Route.useRouteContext();
   const { restaurant: r } = useRestaurant();
   const c = useRoomPageCopy();
   const canEdit = canAccess(r.role, r.permissions, "room_edit");
@@ -28,7 +27,7 @@ function Room() {
   const [date, setDate] = useState(todayStr());
   const [now, setNow] = useState(() => Date.now());
   const [setup, setSetup] = useState<"zone" | null>(null);
-  const [editRequest, setEditRequest] = useState(search.manage ? 1 : 0);
+  const [editRequest] = useState(search.manage ? 1 : 0);
   const [operation, setOperation] = useState<"seat" | "new-reservation" | null>(null);
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(timer); }, []);
   function shift(n: number) { const d = new Date(`${date}T12:00:00`); d.setDate(d.getDate() + n); setDate(todayStr(d)); }
@@ -37,8 +36,8 @@ function Room() {
     onAddZone: () => setSetup("zone"),
     onShift: shift,
     onDate: setDate,
-    open: !!search.full,
-    onExit: () => { if (search.full) void navigate({ to: "/dashboard/room", search: {}, replace: true }); },
+    open: true,
+    onExit: () => { void router.navigate({ href: roomNavigation.returnTo, replace: true }); },
     actions: [
       ...(canBook ? [
         { id: "walkin", label: c.walkin, icon: <DoorOpen />, onClick: () => setOperation("seat") },
@@ -51,15 +50,8 @@ function Room() {
   };
   if (r.booking_simple_mode) return <ReservationCalendar initialView="agenda" canEditRoom={false} />;
   return <section className="room-page">
-    <header className="room-page-toolbar">
-      <div className="room-date-nav"><Button variant="ghost" size="icon" aria-label={c.previous} title={c.previous} onClick={() => shift(-1)}><ChevronLeft /></Button><div className="relative flex items-center gap-2"><CalendarDays className="h-3.5 w-3.5 text-muted-foreground" /><Input type="date" aria-label={c.date} value={date} onChange={e => e.target.value && setDate(e.target.value)} className="!w-auto !border-0 !bg-transparent !px-0 !text-xs !shadow-none" /></div><Button variant="ghost" size="icon" aria-label={c.next} title={c.next} onClick={() => shift(1)}><ChevronRight /></Button>{date !== todayStr() && <Button variant="ghost" size="sm" onClick={() => setDate(todayStr())}>{c.today}</Button>}</div>
-      <div className="room-page-actions">
-        {canBook && <><Button variant="ghost" size="sm" title={c.walkin} aria-label={c.walkin} onClick={() => setOperation("seat")}><DoorOpen /><span>{c.walkin}</span></Button><Button variant="ghost" size="sm" title={c.newReservation} aria-label={c.newReservation} onClick={() => setOperation("new-reservation")}><CalendarPlus /><span>{c.newReservation}</span></Button></>}
-        {canEdit && <><span className="room-toolbar-divider" /><Button variant="ghost" size="sm" title={c.addZone} aria-label={c.addZone} onClick={() => setSetup("zone")}><Layers /><span>{c.addZone}</span></Button><Button variant="ghost" size="sm" title={c.editPlan} aria-label={c.editPlan} onClick={() => setEditRequest(n => n + 1)}><Pencil /><span>{c.editPlan}</span></Button></>}
-      </div>
-    </header>
     <RoomWidget now={now} date={date} page roomMode={roomMode} />
-    {setup && canEdit && <RoomSetupDialog initial={setup} onClose={() => { setSetup(null); if (search.manage) void navigate({ to: "/dashboard/room", search: {}, replace: true }); }} />}
+    {setup && canEdit && <RoomSetupDialog initial={setup} onClose={() => setSetup(null)} />}
     {operation && <WorkspaceOperation action={operation} date={date} onClose={() => setOperation(null)} />}
   </section>;
 }

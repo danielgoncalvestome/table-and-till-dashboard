@@ -55,7 +55,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient; roomNavigation: { readonly returnTo: string } }>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },

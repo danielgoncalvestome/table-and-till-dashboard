@@ -167,3 +167,8 @@
 - [x] Ativar edição diretamente sobre Modo Sala e eliminar a planta de edição antiga
 - [x] Selecionar, arrastar, redimensionar, rodar, duplicar e adicionar mesas/objetos, com cores e ajustes
 - [x] Verificar gravação, regresso ao modo operacional e proteção das alterações (dados demonstrativos isolados; sem escrever no espaço real)
+
+## Página exclusiva de Modo Sala
+- [ ] Abrir a Sala diretamente em Modo Sala, retirando a apresentação antiga
+- [ ] Regressar à página anterior ao sair, mantendo proteção de alterações
+- [ ] Verificar entrada, saída e acesso direto

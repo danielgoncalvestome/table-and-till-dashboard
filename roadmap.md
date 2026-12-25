@@ -169,6 +169,11 @@
 - [x] Verificar gravação, regresso ao modo operacional e proteção das alterações (dados demonstrativos isolados; sem escrever no espaço real)
 
 ## Página exclusiva de Modo Sala
-- [ ] Abrir a Sala diretamente em Modo Sala, retirando a apresentação antiga
-- [ ] Regressar à página anterior ao sair, mantendo proteção de alterações
-- [ ] Verificar entrada, saída e acesso direto
+- [x] Abrir a Sala diretamente em Modo Sala, retirando a apresentação antiga
+- [x] Regressar à página anterior ao sair, mantendo proteção de alterações
+- [x] Verificar entrada, saída e acesso direto (dados demonstrativos)
+
+## Reformulação de Menu Intelligence
+- [ ] Criar áreas dedicadas e colapsáveis, foco por assunto, gráficos e navegação minimalista
+- [ ] Elaborar dicas fundamentadas nos dados, com imagens, explicação e passos práticos
+- [ ] Verificar interações, estados sem dados, apresentação móvel e cálculos

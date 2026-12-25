@@ -20,10 +20,12 @@ export function useRoomEditor(source: PlanItem[], restaurantId: string, allowed:
   const drag = useRef<{ mode: "move" | "resize" | "rotate"; start: { x: number; y: number }; orig: PlanItem[]; ids: string[]; target: PlanItem } | null>(null);
   const dirty = editing && JSON.stringify(items) !== JSON.stringify(before.current);
   const busyRef = useRef(false);
-  const leave = useBlocker({ shouldBlockFn: ({ current, next }) => dirty && current.pathname !== next.pathname, enableBeforeUnload: () => dirty, withResolver: true });
+  const exitApproved = useRef(false);
+  const leave = useBlocker({ shouldBlockFn: ({ current, next }) => !exitApproved.current && dirty && current.pathname !== next.pathname, enableBeforeUnload: () => !exitApproved.current && dirty, withResolver: true });
   const selected = items.filter((i) => ids.includes(i.id));
   const begin = () => {
     if (!allowed || editing) return;
+    exitApproved.current = false;
     before.current = source;
     setItems(source); setIds([]); setPast([]); setFuture([]); setEditing(true);
   };
@@ -87,8 +89,8 @@ export function useRoomEditor(source: PlanItem[], restaurantId: string, allowed:
   useEffect(() => { if (leave.status === "blocked") setPendingExit(() => () => leave.proceed()); }, [leave.status]);
   const cancelExit = () => { setPendingExit(null); if (leave.status === "blocked") leave.reset(); };
   const requestExit = (after: () => void) => { if (save.isPending) return; if (dirty) setPendingExit(() => after); else { setEditing(false); after(); } };
-  const discardExit = () => { setItems(before.current); setEditing(false); setPendingExit(null); pendingExit?.(); };
-  const saveExit = async () => { if (await save.mutateAsync().catch(() => false)) { setEditing(false); setPendingExit(null); pendingExit?.(); } };
+  const discardExit = () => { exitApproved.current = true; setItems(before.current); setEditing(false); setPendingExit(null); pendingExit?.(); };
+  const saveExit = async () => { if (await save.mutateAsync().catch(() => false)) { exitApproved.current = true; setEditing(false); setPendingExit(null); pendingExit?.(); } };
 
   const down = (e: PointerEvent<SVGElement>, target: PlanItem, point: { x: number; y: number }, mode: "move" | "resize" | "rotate") => {
     if (!editing || !allowed || busyRef.current) return;

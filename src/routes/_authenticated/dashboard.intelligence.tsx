@@ -1,161 +1,104 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Brain, Crown, Eye, Flame, HelpCircle, Image as ImageIcon, Lightbulb, MousePointerClick, Search, ShoppingBag, Sparkles, Star, TrendingDown, Utensils, type LucideIcon } from "lucide-react";
-import { CartesianGrid, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis, Cell } from "recharts";
+import { ArrowUpRight, BarChart3, Brain, ChevronLeft, ChevronRight, Eye, Image, Info, Lightbulb, ListFilter, RefreshCw, Search, Settings2, ShoppingBag, Sparkles, Star, Target, TrendingUp } from "lucide-react";
+import { Area, AreaChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
 import { useRestaurant } from "@/lib/restaurant";
-import { useCatalog } from "@/lib/use-catalog";
-import { fetchEvents, summarize } from "@/lib/analytics";
-import { fetchOrders, summarizeOrders } from "@/lib/insights";
+import { useCatalog, useDishRatings } from "@/lib/use-catalog";
+import { fetchEvents } from "@/lib/analytics";
+import { dailyViews } from "@/lib/menu-stats";
+import { useI18n } from "@/lib/i18n";
 import { formatPrice } from "@/lib/menu";
-import { supabase } from "@/integrations/supabase/client";
-import { Panel, Stat } from "@/components/dash/ui";
+import { buildMenuIntelligence, INTELLIGENCE_TOPICS, type IntelligenceTopic } from "@/lib/menu-intelligence";
+import { fetchIntelligenceOrders } from "@/lib/menu-intelligence-data";
+import { PageTitle } from "@/components/dash/ui";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Checkbox } from "@/components/ui/checkbox";
+import { IntelligenceProductCard, IntelligenceProductDialog, IntelligenceSection, IntelligenceTipCard, intelligenceGroups } from "@/components/intelligence/IntelligenceSections";
 
-const META = "Matriz de engenharia de menu: popularidade, preço, avaliações e oportunidades por produto.";
+const META = "Oportunidades, procura, apresentação e avaliações: decisões de menu apoiadas nos dados do seu espaço.";
 export const Route = createFileRoute("/_authenticated/dashboard/intelligence")({
   head: () => ({ meta: [{ title: "Menu Intelligence — Crumb" }, { name: "description", content: META }, { property: "og:title", content: "Menu Intelligence — Crumb" }, { property: "og:description", content: META }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
+  validateSearch: (s: Record<string, unknown>): { days?: number; focus?: string; topics?: string[]; q?: string; category?: string; sort?: string; page?: number } => ({
+    ...(typeof s["days"] === "number" ? { days: s["days"] } : {}),
+    ...(typeof s["focus"] === "string" ? { focus: s["focus"] } : {}),
+    ...(Array.isArray(s["topics"]) ? { topics: s["topics"].filter((x): x is string => typeof x === "string") } : {}),
+    ...(typeof s["q"] === "string" ? { q: s["q"] } : {}),
+    ...(typeof s["category"] === "string" ? { category: s["category"] } : {}),
+    ...(typeof s["sort"] === "string" ? { sort: s["sort"] } : {}),
+    ...(typeof s["page"] === "number" ? { page: s["page"] } : {}),
+  }),
   component: Intelligence,
 });
 
-type Q = "star" | "plow" | "puzzle" | "dog";
-const QUAD: Record<Q, { label: string; hint: string; icon: LucideIcon; color: string; tip: string }> = {
-  star: { label: "Estrelas", hint: "Populares e de valor alto", icon: Crown, color: "var(--chart-1)", tip: "Destaque no topo do menu e mantenha a qualidade." },
-  plow: { label: "Cavalos de trabalho", hint: "Populares, valor baixo", icon: Flame, color: "var(--chart-2)", tip: "Teste um pequeno aumento de preço ou um acompanhamento." },
-  puzzle: { label: "Enigmas", hint: "Valor alto, pouca procura", icon: HelpCircle, color: "var(--chart-4)", tip: "Melhore foto e descrição ou recomende-o mais." },
-  dog: { label: "A rever", hint: "Pouca procura, valor baixo", icon: TrendingDown, color: "var(--chart-5)", tip: "Pense em reformular ou retirar do menu." },
+const topicMeta = {
+  all: { pt: "Visão geral", en: "Overview", icon: Brain },
+  demand: { pt: "Vendas e procura", en: "Sales & demand", icon: ShoppingBag },
+  presentation: { pt: "Fotos e apresentação", en: "Photos & presentation", icon: Image },
+  ratings: { pt: "Avaliações e qualidade", en: "Ratings & quality", icon: Star },
+  pricing: { pt: "Preços e posicionamento", en: "Pricing & positioning", icon: Target },
 };
 
 function Intelligence() {
   const { restaurant: r } = useRestaurant();
-  const [days, setDays] = useState(30);
-  const [focus, setFocus] = useState<Q | null>(null);
-  const [q, setQ] = useState("");
-  const [sort, setSort] = useState<"score" | "views" | "orders" | "price" | "rating">("score");
-  const [sel, setSel] = useState<string | null>(null);
-  const { data: ev } = useQuery({ queryKey: ["events", r.id, days], queryFn: () => fetchEvents(r.id, days) });
-  const { data: ord } = useQuery({ queryKey: ["an-orders", r.id, days], queryFn: () => fetchOrders(r.id, days) });
-  const { data: cat } = useCatalog(r.id);
-  const { data: ratings } = useQuery({ queryKey: ["ratings", r.id], queryFn: async () => (await supabase.rpc("dish_rating_summary", { _restaurant_id: r.id })).data ?? [] });
+  const { lang } = useI18n();
+  const pt = lang === "pt";
+  const l = (a: string, b: string) => pt ? a : b;
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const days = [7, 30, 90].includes(search.days ?? 30) ? search.days ?? 30 : 30;
+  const enabled = (search.topics ?? INTELLIGENCE_TOPICS.filter(t => t !== "all")).filter((t): t is Exclude<IntelligenceTopic, "all"> => INTELLIGENCE_TOPICS.includes(t as IntelligenceTopic) && t !== "all");
+  const focus: IntelligenceTopic = enabled.includes(search.focus as Exclude<IntelligenceTopic, "all">) ? search.focus as IntelligenceTopic : "all";
+  const [selected, setSelected] = useState<string | null>(null);
+  const [showAllTips, setShowAllTips] = useState(false);
+  const ev = useQuery({ queryKey: ["events", r.id, days], queryFn: () => fetchEvents(r.id, days) });
+  const orders = useQuery({ queryKey: ["intelligence-orders", r.id, days], queryFn: () => fetchIntelligenceOrders(r.id, days) });
+  const catalog = useCatalog(r.id);
+  const ratings = useDishRatings(r.id);
+  const model = useMemo(() => buildMenuIntelligence(catalog.data?.dishes ?? [], catalog.data?.cats ?? [], ev.data ?? [], orders.data?.rows ?? [], ratings.data ?? []), [catalog.data, ev.data, orders.data, ratings.data]);
+  const timeline = useMemo(() => dailyViews(ev.data ?? [], days, Date.now(), days).days, [ev.data, days]);
+  const busy = [ev, orders, catalog, ratings].some(q => q.isPending);
+  const error = [ev, orders, catalog, ratings].some(q => q.isError);
+  const refresh = () => { void ev.refetch(); void orders.refetch(); void catalog.refetch(); void ratings.refetch(); };
+  const category = catalog.data?.cats?.some(c => c.id === search.category) ? search.category : undefined;
+  const rows = model.rows.filter(i => (!category || i.category_id === category) && i.name.toLocaleLowerCase().includes((search.q ?? "").toLocaleLowerCase()));
+  const tips = model.tips.filter(t => enabled.includes(t.topic) && (focus === "all" || t.topic === focus) && (!category || t.item.category_id === category) && t.item.name.toLocaleLowerCase().includes((search.q ?? "").toLocaleLowerCase()));
+  const sort = ["views", "orders", "rating", "price"].includes(search.sort ?? "orders") ? search.sort ?? "orders" : "orders";
+  const sorted = [...rows].sort((a, b) => (Number(b[sort as "orders"]) || 0) - (Number(a[sort as "orders"]) || 0) || a.name.localeCompare(b.name));
+  const pageCount = Math.max(1, Math.ceil(sorted.length / 8));
+  const page = Math.min(pageCount, Math.max(1, Math.floor(search.page ?? 1) || 1));
+  const selectedItem = model.rows.find(i => i.id === selected);
+  const limited = (ev.data?.length ?? 0) >= 20000 || orders.data?.limited || (catalog.data?.dishes?.length ?? 0) >= 1000;
+  const canShow = (t: IntelligenceTopic) => enabled.includes(t as Exclude<IntelligenceTopic, "all">) && (focus === "all" || focus === t);
+  const setFocus = (t: IntelligenceTopic) => { setShowAllTips(false); void navigate({ to: ".", search: prev => ({ ...prev, focus: t === "all" ? undefined : t, page: undefined }), replace: true, resetScroll: false }); };
+  const toggleTopic = (t: Exclude<IntelligenceTopic, "all">) => { const next = enabled.includes(t) ? enabled.filter(x => x !== t) : [...enabled, t]; void navigate({ to: ".", search: prev => ({ ...prev, topics: next, focus: next.includes(prev.focus as Exclude<IntelligenceTopic, "all">) ? prev.focus : undefined }), replace: true, resetScroll: false }); };
 
-  const rows = useMemo(() => {
-    if (!ev || !ord || !cat) return [];
-    const s = summarize(ev), o = summarizeOrders(ord);
-    const views = new Map(s.topDishes), clicks = new Map(s.recClicks), sold = new Map(o.topItems);
-    const rat = new Map((ratings ?? []).map((x) => [x.dish_id, { avg: Number(x.avg_stars), n: Number(x.total) }]));
-    const list = cat.dishes.filter((d) => !d.archived).map((d) => {
-      const v = views.get(d.id) ?? 0, n = sold.get(d.name) ?? 0, price = Number(d.price ?? 0);
-      return { id: d.id, name: d.name, img: d.image_url as string | null, cat: cat.cats.find((c) => c.id === d.category_id)?.name ?? "—", available: d.available, price, views: v, orders: n, clicks: clicks.get(d.id) ?? 0, rating: rat.get(d.id), pop: n * 3 + v, conv: v ? n / v : 0 };
-    });
-    const avgPop = list.length ? list.reduce((a, x) => a + x.pop, 0) / list.length : 0;
-    const prices = list.map((x) => x.price).sort((a, b) => a - b);
-    const medPrice = prices.length ? (prices[Math.floor(prices.length / 2)] ?? 0) : 0;
-    const maxPop = Math.max(1, ...list.map((x) => x.pop)), maxPrice = Math.max(1, ...prices);
-    return list.map((x) => {
-      const quad: Q = x.pop >= avgPop ? (x.price >= medPrice ? "star" : "plow") : x.price >= medPrice ? "puzzle" : "dog";
-      const score = Math.round(55 * (x.pop / maxPop) + 25 * (x.price / maxPrice) + 20 * ((x.rating?.avg ?? 3) / 5));
-      return { ...x, quad, score, avgPop, medPrice };
-    });
-  }, [ev, ord, cat, ratings]);
+  return <div className="intelligence-page">
+    <PageTitle title="Menu Intelligence" sub={l("Menos ruído. Mais clareza sobre o próximo passo do seu menu.", "Less noise. More clarity on your menu’s next step.")} icon={Brain} action={<div className="intel-toolbar"><div role="group" aria-label={l("Período da análise", "Analysis period")} className="intel-period">{[7, 30, 90].map(d => <Button key={d} variant="ghost" size="sm" aria-pressed={days === d} onClick={() => { setShowAllTips(false); void navigate({ to: ".", search: prev => ({ ...prev, days: d, page: undefined }), replace: true, resetScroll: false }); }}>{d} {l("dias", "days")}</Button>)}</div><Button variant="ghost" size="icon" aria-label={l("Atualizar análise", "Refresh analysis")} disabled={busy || [ev, orders, catalog, ratings].some(q => q.isFetching)} onClick={refresh}><RefreshCw size={16} /></Button></div>} />
+    <div className="intel-focus-bar"><nav className="intel-focus-nav" aria-label={l("Assuntos da análise", "Analysis topics")}>{INTELLIGENCE_TOPICS.filter(t => t === "all" || enabled.includes(t)).map(t => { const Icon = topicMeta[t].icon; return <span key={t} data-active={focus === t}><Button variant="ghost" size="sm" aria-pressed={focus === t} onClick={() => setFocus(t)}><Icon size={15} />{topicMeta[t][lang]}</Button></span>; })}</nav><Popover><PopoverTrigger asChild><Button variant="ghost" size="sm" aria-label={l("Personalizar assuntos", "Customize topics")}><Settings2 size={15} /><span className="hidden sm:inline">{l("O meu foco", "My focus")}</span></Button></PopoverTrigger><PopoverContent align="end" className="w-72 rounded-2xl p-4"><p className="mb-1 text-sm font-semibold">{l("O que quer acompanhar?", "What would you like to follow?")}</p><p className="mb-4 text-xs text-muted-foreground">{l("Escolha os assuntos visíveis. No topo, destaque um de cada vez.", "Choose visible topics. Highlight one at a time at the top.")}</p><div className="space-y-3">{INTELLIGENCE_TOPICS.filter((t): t is Exclude<IntelligenceTopic, "all"> => t !== "all").map(t => <label key={t} className="flex cursor-pointer items-center gap-3 text-xs"><Checkbox checked={enabled.includes(t)} onCheckedChange={() => toggleTopic(t)} />{topicMeta[t][lang]}</label>)}</div></PopoverContent></Popover></div>
 
-  if (!ev || !ord || !cat) return <p className="text-muted-foreground">A carregar…</p>;
-  const count = (k: Q) => rows.filter((x) => x.quad === k).length;
-  const shown = rows.filter((x) => (!focus || x.quad === focus) && x.name.toLowerCase().includes(q.toLowerCase()))
-    .sort((a, b) => sort === "rating" ? (b.rating?.avg ?? 0) - (a.rating?.avg ?? 0) : (b[sort] as number) - (a[sort] as number));
-  const pick = rows.find((x) => x.id === sel) ?? null;
-  const totViews = rows.reduce((a, x) => a + x.views, 0), totOrders = rows.reduce((a, x) => a + x.orders, 0);
-  const rated = rows.filter((x) => x.rating);
-  const avgRating = rated.length ? rated.reduce((a, x) => a + x.rating!.avg, 0) / rated.length : 0;
-  const health = rows.length ? Math.round(rows.reduce((a, x) => a + x.score, 0) / rows.length) : 0;
-
-  const tips: { icon: LucideIcon; text: string; id?: string }[] = [];
-  for (const x of rows.filter((x) => x.quad === "puzzle").slice(0, 2)) tips.push({ icon: Sparkles, text: `“${x.name}” tem valor alto mas pouca procura — ative-o como recomendação.`, id: x.id });
-  for (const x of rows.filter((x) => x.views > 0 && !x.img).sort((a, b) => b.views - a.views).slice(0, 2)) tips.push({ icon: ImageIcon, text: `“${x.name}” é visto ${x.views}× sem foto — uma imagem aumenta pedidos.`, id: x.id });
-  for (const x of rows.filter((x) => x.quad === "plow").slice(0, 1)) tips.push({ icon: Flame, text: `“${x.name}” vende bem a ${formatPrice(x.price)} — há margem para ajustar o preço.`, id: x.id });
-  for (const x of rows.filter((x) => x.rating && x.rating.avg < 3.5).slice(0, 1)) tips.push({ icon: Star, text: `“${x.name}” tem avaliação ${x.rating!.avg.toFixed(1)} — reveja a receita.`, id: x.id });
-  for (const x of rows.filter((x) => x.views >= 5 && x.orders === 0).slice(0, 1)) tips.push({ icon: MousePointerClick, text: `“${x.name}” desperta curiosidade (${x.views} vistas) mas ninguém pede.`, id: x.id });
-
-  return (
-    <div className="space-y-6">
-      <div className="flex justify-end"><div className="flex rounded-full border bg-card p-1 shadow-sm">{[7, 30, 90].map((d) => (
-          <button key={d} onClick={() => setDays(d)} className={`rounded-full px-3 py-1 text-xs font-medium transition ${days === d ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{d} dias</button>))}</div></div>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat icon={Brain} label="Saúde do menu" value={`${health}/100`} />
-        <Stat icon={Eye} label="Produtos vistos" value={totViews} />
-        <Stat icon={ShoppingBag} label="Unidades pedidas" value={totOrders} />
-        <Stat icon={Star} label="Avaliação média" value={avgRating ? avgRating.toFixed(1) : "—"} />
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {(Object.keys(QUAD) as Q[]).map((k) => { const Q_ = QUAD[k]; const on = focus === k; return (
-          <button key={k} onClick={() => setFocus(on ? null : k)} className={`dash-card group flex items-start gap-3 p-4 text-left transition hover:-translate-y-0.5 ${on ? "ring-2 ring-primary" : ""}`}>
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-primary-foreground shadow-sm" style={{ background: Q_.color }}><Q_.icon className="h-5 w-5" /></span>
-            <span className="min-w-0"><span className="flex items-baseline gap-2"><span className="text-2xl font-bold">{count(k)}</span><span className="text-sm font-semibold">{Q_.label}</span></span>
-              <span className="block text-xs text-muted-foreground">{Q_.hint}</span><span className="mt-1 block text-xs text-muted-foreground opacity-0 transition group-hover:opacity-100">{Q_.tip}</span></span>
-          </button>); })}
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2"><Panel title="Matriz do menu">
-          <p className="mb-2 text-xs text-muted-foreground">Cada bolha é um produto: à direita mais procura, acima preço mais alto, maior = mais vendido. Clique numa bolha para ver detalhes.</p>
-          <div className="h-80">{rows.length ? (
-            <ResponsiveContainer width="100%" height="100%"><ScatterChart margin={{ top: 10, right: 10, bottom: 10, left: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-              <XAxis type="number" dataKey="pop" name="Procura" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" />
-              <YAxis type="number" dataKey="price" name="Preço" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" />
-              <ZAxis type="number" dataKey="orders" range={[60, 400]} />
-              <ReferenceLine x={rows[0]?.avgPop ?? 0} stroke="var(--muted-foreground)" strokeDasharray="4 4" />
-              <ReferenceLine y={rows[0]?.medPrice ?? 0} stroke="var(--muted-foreground)" strokeDasharray="4 4" />
-              <Tooltip cursor={{ strokeDasharray: "3 3" }} content={({ payload }) => { const x = payload?.[0]?.payload; return x ? (
-                <div className="rounded-lg border bg-popover px-3 py-2 text-xs shadow-md"><p className="font-semibold">{x.name}</p><p>{formatPrice(x.price)} · {x.views} vistas · {x.orders} pedidos</p><p className="text-muted-foreground">{QUAD[x.quad as Q]?.label ?? ""}</p></div>) : null; }} />
-              <Scatter data={focus ? rows.filter((x) => x.quad === focus) : rows} onClick={(d) => setSel((d as unknown as { id: string }).id)} className="cursor-pointer">
-                {(focus ? rows.filter((x) => x.quad === focus) : rows).map((x) => <Cell key={x.id} fill={QUAD[x.quad].color} fillOpacity={sel && sel !== x.id ? 0.35 : 0.85} />)}
-              </Scatter>
-            </ScatterChart></ResponsiveContainer>) : <p className="grid h-full place-items-center text-sm text-muted-foreground">Ainda não há produtos.</p>}</div>
-        </Panel></div>
-
-        <Panel title={pick ? "Detalhe do produto" : "Oportunidades"}>
-          {pick ? (
-            <div className="space-y-3">
-              {pick.img ? <img src={pick.img} alt={pick.name} className="h-32 w-full rounded-xl object-cover" /> : <div className="grid h-32 place-items-center rounded-xl bg-muted text-muted-foreground"><ImageIcon className="h-6 w-6" /></div>}
-              <div><p className="font-semibold">{pick.name}</p><p className="text-xs text-muted-foreground">{pick.cat} · {formatPrice(pick.price)}</p></div>
-              <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium text-primary-foreground" style={{ background: QUAD[pick.quad].color }}>{QUAD[pick.quad].label}</span>
-              <div className="grid grid-cols-2 gap-2 text-sm">
-                {[["Vistas", pick.views], ["Pedidos", pick.orders], ["Conversão", `${Math.round(pick.conv * 100)}%`], ["Avaliação", pick.rating ? `${pick.rating.avg.toFixed(1)} (${pick.rating.n})` : "—"], ["Cliques recomend.", pick.clicks], ["Pontuação", pick.score]].map(([k, v]) => (
-                  <div key={k as string} className="rounded-lg bg-muted/60 p-2"><p className="text-[11px] text-muted-foreground">{k}</p><p className="font-semibold">{v}</p></div>))}
-              </div>
-              <p className="rounded-lg border border-dashed p-2 text-xs"><Lightbulb className="mr-1 inline h-3.5 w-3.5 text-primary" />{QUAD[pick.quad].tip}</p>
-              <div className="flex gap-2"><Link to="/dashboard/menus" className="flex-1 rounded-lg bg-primary px-3 py-2 text-center text-xs font-medium text-primary-foreground">Editar no menu</Link>
-                <button onClick={() => setSel(null)} className="rounded-lg border px-3 py-2 text-xs">Fechar</button></div>
-            </div>
-          ) : tips.length ? (
-            <ul className="space-y-2">{tips.map((x, i) => (
-              <li key={i}><button onClick={() => x.id && setSel(x.id)} className="flex w-full items-start gap-2 rounded-lg p-2 text-left text-sm transition hover:bg-muted">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground"><x.icon className="h-4 w-4" /></span>{x.text}</button></li>))}</ul>
-          ) : <p className="text-sm text-muted-foreground">Sem sugestões por agora — mais visitas trazem mais pistas.</p>}
-        </Panel>
-      </div>
-
-      <Panel title="Desempenho por produto">
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <div className="relative"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Procurar produto…" className="h-9 rounded-lg border bg-background pl-8 pr-3 text-sm" /></div>
-          <div className="flex flex-wrap gap-1">{([["score", "Pontuação"], ["views", "Vistas"], ["orders", "Pedidos"], ["price", "Preço"], ["rating", "Avaliação"]] as const).map(([k, l]) => (
-            <button key={k} onClick={() => setSort(k)} className={`rounded-full px-3 py-1 text-xs ${sort === k ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}>{l}</button>))}</div>
-          {focus && <button onClick={() => setFocus(null)} className="ml-auto rounded-full border px-3 py-1 text-xs">Filtro: {QUAD[focus].label} ✕</button>}
-        </div>
-        <div className="divide-y">{shown.map((x) => (
-          <button key={x.id} onClick={() => setSel(x.id)} className={`flex w-full items-center gap-3 py-2.5 text-left transition hover:bg-muted/50 ${sel === x.id ? "bg-muted/60" : ""}`}>
-            {x.img ? <img src={x.img} alt="" className="h-9 w-9 rounded-lg object-cover" /> : <span className="grid h-9 w-9 place-items-center rounded-lg bg-muted"><Utensils className="h-4 w-4 text-muted-foreground" /></span>}
-            <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{x.name}</span><span className="text-xs text-muted-foreground">{x.cat} · {formatPrice(x.price)}{!x.available && " · indisponível"}</span></span>
-            <span className="hidden w-16 text-right text-xs sm:block"><Eye className="mr-1 inline h-3 w-3" />{x.views}</span>
-            <span className="hidden w-16 text-right text-xs sm:block"><ShoppingBag className="mr-1 inline h-3 w-3" />{x.orders}</span>
-            <span className="hidden w-14 text-right text-xs md:block"><Star className="mr-1 inline h-3 w-3" />{x.rating ? x.rating.avg.toFixed(1) : "—"}</span>
-            <span className="w-24"><span className="block h-1.5 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full" style={{ width: `${x.score}%`, background: QUAD[x.quad].color }} /></span><span className="text-[11px] text-muted-foreground">{x.score}</span></span>
-          </button>))}
-          {!shown.length && <p className="py-6 text-center text-sm text-muted-foreground">Nenhum produto encontrado.</p>}
-        </div>
-      </Panel>
-    </div>
-  );
+    {busy ? <div role="status" className="intel-loading"><Sparkles size={24} /><p>{l("A reunir os sinais do seu menu…", "Gathering your menu’s signals…")}</p></div> : error ? <div role="alert" className="intel-empty"><Info size={24} /><h2>{l("Não foi possível concluir a análise", "Could not complete the analysis")}</h2><p>{l("Os dados não estão disponíveis. Tente novamente; não apresentamos resultados incompletos como se fossem reais.", "Data is unavailable. Try again; incomplete results are not presented as real findings.")}</p><Button variant="ghost" onClick={refresh}>{l("Tentar novamente", "Try again")}</Button></div> : <>
+      <div className="intel-summary">{[{ icon: Eye, label: l("Visualizações de produtos", "Item views"), value: model.totalViews, hint: l(`Últimos ${days} dias`, `Last ${days} days`) }, { icon: ShoppingBag, label: l("Unidades pedidas", "Units ordered"), value: model.totalUnits, hint: l("Pedidos registados · sem cancelados", "Recorded orders · cancellations excluded") }, { icon: Lightbulb, label: l("Oportunidades no foco", "Opportunities in focus"), value: tips.length, hint: l("Pistas com um próximo passo", "Clues with a next step") }, { icon: Star, label: l("Avaliação do menu", "Menu rating"), value: model.averageRating?.toFixed(1) ?? "—", hint: l(`${model.ratingCount} avaliações · global`, `${model.ratingCount} ratings · all time`) }].map(s => <div key={s.label} className="intel-stat"><s.icon size={16} /><p>{s.label}</p><strong>{s.value}</strong><span>{s.hint}</span></div>)}</div>
+      {limited && <p role="status" className="intel-notice"><Info size={15} />{l("Volume elevado: esta análise usa uma amostra limitada. Escolha um período mais curto para maior cobertura.", "High volume: this analysis uses a limited sample. Choose a shorter period for better coverage.")}</p>}
+      {!model.rows.length ? <div className="intel-empty"><Brain size={32} strokeWidth={1.4} /><h2>{l("O seu menu é o ponto de partida", "Your menu is the starting point")}</h2><p>{l("Adicione produtos para descobrir oportunidades de apresentação. Com visitas, pedidos e avaliações, surgem novas pistas — sem inventar dados.", "Add items to discover presentation opportunities. Visits, orders and ratings bring more clues — without invented data.")}</p><Link to="/dashboard/menus" className="intel-text-link">{l("Abrir menus", "Open menus")}<ArrowUpRight size={14} /></Link></div> : <>
+      <div className="intel-filter-bar"><div className="relative min-w-0 flex-1"><Search size={15} className="absolute left-3 top-3 text-muted-foreground" /><Input aria-label={l("Procurar produto na análise", "Search analysis items")} placeholder={l("Procurar produto…", "Search items…")} value={search.q ?? ""} onChange={e => void navigate({ to: ".", search: prev => ({ ...prev, q: e.target.value || undefined, page: undefined }), replace: true, resetScroll: false })} className="pl-9" /></div><Select value={category ?? "all"} onValueChange={value => void navigate({ to: ".", search: prev => ({ ...prev, category: value === "all" ? undefined : value, page: undefined }), replace: true, resetScroll: false })}><SelectTrigger aria-label={l("Filtrar categoria", "Filter category")} className="w-full sm:w-48"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">{l("Todas as categorias", "All categories")}</SelectItem>{catalog.data?.cats?.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></div>
+      <IntelligenceSection key={`tips-${focus}`} title={l("O próximo passo", "Your next step")} description={l("Prioridades do foco escolhido, com contexto e um plano prático.", "Priorities for your chosen focus, with context and a practical plan.")} icon={Lightbulb} action={<span className="intel-count">{tips.length}</span>}>
+        {!enabled.length ? <div className="intel-empty-small"><Target size={24} /><p>{l("Escolha os assuntos em «O meu foco» para ver recomendações.", "Choose topics in “My focus” to see recommendations.")}</p></div> : tips.length ? <><div className="intel-tips-grid">{(showAllTips ? tips : tips.slice(0, 4)).map(t => <IntelligenceTipCard key={t.id} tip={t} pt={pt} onSelect={setSelected} />)}</div>{tips.length > 4 && <Button variant="ghost" className="mt-4" onClick={() => setShowAllTips(!showAllTips)}>{showAllTips ? l("Mostrar só prioridades", "Show priorities only") : l(`Ver todas as ${tips.length} oportunidades`, `See all ${tips.length} opportunities`)}</Button>}</> : <div className="intel-empty-small"><Sparkles size={24} /><p>{l("Sem recomendações específicas neste foco. Isto não significa que tudo esteja perfeito: acompanhe mais dados ou escolha outro assunto.", "No specific recommendations in this focus. This does not mean everything is perfect: collect more data or choose another topic.")}</p></div>}
+      </IntelligenceSection>
+      {canShow("demand") && <div className="intel-chart-grid">
+        <IntelligenceSection title={l("Ritmo das visitas", "Visit rhythm")} description={l("Aberturas do menu por dia, para perceber a regularidade da procura.", "Daily menu opens, to understand how steady demand is.")} icon={TrendingUp}><div className="intel-chart" role="img" aria-label={l(`Gráfico de visitas ao menu nos últimos ${days} dias`, `Menu visits chart for the last ${days} days`)}>{timeline.some(d => d.views > 0) ? <ResponsiveContainer width="100%" height="100%"><AreaChart data={timeline} margin={{ top: 15, right: 10, left: -25, bottom: 0 }}><CartesianGrid stroke="var(--border)" strokeDasharray="3 5" vertical={false} /><XAxis dataKey="date" tickFormatter={d => String(d).slice(5)} tick={{ fontSize: 10 }} minTickGap={32} stroke="var(--muted-foreground)" /><YAxis allowDecimals={false} tick={{ fontSize: 10 }} stroke="var(--muted-foreground)" /><Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 12, color: "var(--popover-foreground)", fontSize: 12 }} /><Area type="monotone" dataKey="views" name={l("Visitas", "Visits")} stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.12} strokeWidth={2} isAnimationActive={false} /></AreaChart></ResponsiveContainer> : <div className="intel-empty-small"><Eye size={22} /><p>{l("Ainda não há visitas registadas neste período.", "No visits recorded in this period yet.")}</p></div>}</div><p className="intel-footnote">{l(`${timeline.reduce((n, d) => n + d.views, 0)} aberturas do menu. As visualizações de produtos são contadas separadamente.`, `${timeline.reduce((n, d) => n + d.views, 0)} menu opens. Item views are counted separately.`)}</p></IntelligenceSection>
+        <IntelligenceSection title={l("Onde está a procura", "Where demand is")} description={l("Categorias comparadas pelas unidades pedidas neste período.", "Categories compared by units ordered in this period.")} icon={BarChart3}><div className="intel-category-bars">{model.categories.length ? [...model.categories].sort((a, b) => b.orders - a.orders).map(c => <div key={c.name}><div className="flex items-center justify-between gap-3 text-xs"><span className="truncate">{c.name}</span><strong>{c.orders} <span className="font-normal text-muted-foreground">{l("unidades", "units")}</span></strong></div><div className="intel-bar-track"><span style={{ width: `${c.orders / Math.max(1, ...model.categories.map(x => x.orders)) * 100}%` }} /></div><p className="intel-footnote">{c.views} {l("visualizações", "views")} · {c.items} {l("produtos", "items")}</p></div>) : <p className="intel-footnote">{l("Sem categorias para comparar.", "No categories to compare.")}</p>}</div></IntelligenceSection>
+      </div>}
+      {canShow("presentation") && <IntelligenceSection title={l("A primeira impressão", "The first impression")} description={l("Fotos e descrições ajudam a escolher. Comece pelos produtos que já despertam interesse.", "Photos and descriptions help people choose. Start with items already attracting interest.")} icon={Image}><div className="intel-quality-grid">{[{ title: l("Com fotografia", "With a photo"), count: rows.filter(i => i.image_url).length }, { title: l("Com descrição", "With a description"), count: rows.filter(i => i.description?.trim()).length }, { title: l("Disponíveis", "Available"), count: rows.filter(i => i.available).length }].map(x => <div key={x.title}><span>{x.title}</span><strong>{x.count}<small> / {rows.length}</small></strong><div className="intel-bar-track"><span style={{ width: `${rows.length ? x.count / rows.length * 100 : 0}%` }} /></div></div>)}</div><p className="intel-footnote">{l("Completude da informação, não uma previsão de vendas. Os ajustes são feitos no menu e aparecem aqui ao atualizar.", "Information completeness, not a sales forecast. Changes are made in the menu and appear here when refreshed.")}</p></IntelligenceSection>}
+      {canShow("ratings") && <IntelligenceSection title={l("A voz dos clientes", "The customer’s voice")} description={l("Média e tamanho da amostra, sempre lado a lado. Avaliações globais, não apenas do período.", "Average and sample size, always together. All-time ratings, not only this period.")} icon={Star}><div className="intel-rating-list">{rows.filter(i => i.rating !== null).sort((a, b) => (a.rating ?? 0) - (b.rating ?? 0)).slice(0, 8).map(i => <Button key={i.id} variant="ghost" className="intel-rating-item" onClick={() => setSelected(i.id)}><span className="truncate text-xs font-medium">{i.name}</span><span className="flex items-center gap-1 text-xs"><Star size={13} />{i.rating?.toFixed(1)}<span className="ml-2 text-muted-foreground">{i.ratingCount} {l("avaliações", "ratings")}</span></span></Button>)}</div>{!rows.some(i => i.rating !== null) && <p className="intel-footnote">{l("Ainda não há avaliações. Não atribuímos uma média fictícia aos produtos.", "No ratings yet. Items are not assigned a fictional average.")}</p>}</IntelligenceSection>}
+      {canShow("pricing") && <IntelligenceSection title={l("Preço e procura, sem adivinhar margens", "Price and demand, without guessing margins")} description={l("Cada ponto é um produto. Selecione-o para ver dados e próximos passos.", "Each point is an item. Select it for data and next steps.")} icon={Target}><div className="intel-matrix-layout"><div className="intel-chart" role="img" aria-label={l("Matriz de preço e procura dos produtos", "Item price and demand matrix")}><ResponsiveContainer width="100%" height="100%"><ScatterChart margin={{ top: 10, right: 10, bottom: 10, left: -10 }}><CartesianGrid stroke="var(--border)" strokeDasharray="3 5" /><XAxis type="number" dataKey={model.demandIsOrders ? "orders" : "views"} name={l("Procura", "Demand")} allowDecimals={false} tick={{ fontSize: 10 }} stroke="var(--muted-foreground)" /><YAxis type="number" dataKey="price" name={l("Preço", "Price")} tickFormatter={v => `${v} €`} tick={{ fontSize: 10 }} stroke="var(--muted-foreground)" /><ZAxis type="number" dataKey="views" range={[60, 180]} /><ReferenceLine x={model.averageDemand} stroke="var(--muted-foreground)" strokeDasharray="4 4" /><ReferenceLine y={model.median} stroke="var(--muted-foreground)" strokeDasharray="4 4" /><Tooltip content={({ payload }) => { const x = payload?.[0]?.payload; return x ? <div className="intel-chart-tooltip"><strong>{String(x.name)}</strong><p>{formatPrice(Number(x.price))} · {Number(x.orders)} {l("unidades", "units")} · {Number(x.views)} {l("vistas", "views")}</p></div> : null; }} /><Scatter data={rows} onClick={point => { if (typeof point.id === "string") setSelected(point.id); }} isAnimationActive={false}>{rows.map(i => <Cell key={i.id} fill={intelligenceGroups[i.group].color} fillOpacity={0.8} />)}</Scatter></ScatterChart></ResponsiveContainer></div><div className="intel-matrix-guide"><p className="text-sm font-semibold">{l("Como ler", "How to read")}</p><p className="intel-footnote">{l(`À direita: mais ${model.demandIsOrders ? "unidades pedidas" : "visualizações"}. Acima: preço maior. As linhas mostram a procura média e o preço mediano (${formatPrice(model.median)}).`, `Right: more ${model.demandIsOrders ? "units ordered" : "views"}. Up: a higher price. Lines show average demand and median price (${formatPrice(model.median)}).`)}</p>{Object.entries(intelligenceGroups).filter(([key]) => model.rows.some(i => i.group === key)).map(([key, g]) => <span key={key} className="intel-group-label"><i style={{ background: g.color }} />{g[lang]}</span>)}<p className="intel-footnote">{l("Preços de categorias diferentes não são diretamente comparáveis. Filtre uma categoria antes de tirar conclusões. Sem custos, não calculamos lucro.", "Prices across different categories are not directly comparable. Filter a category before drawing conclusions. Without costs, we do not calculate profit.")}</p></div></div></IntelligenceSection>}
+      <IntelligenceSection title={l("Explore os produtos", "Explore items")} description={l("Os números por trás das dicas. Abra um produto para uma análise mais próxima.", "The numbers behind the tips. Open an item for a closer look.")} icon={ListFilter} action={<Select value={sort} onValueChange={value => void navigate({ to: ".", search: prev => ({ ...prev, sort: value, page: undefined }), replace: true, resetScroll: false })}><SelectTrigger aria-label={l("Ordenar produtos", "Sort items")} className="w-32"><SelectValue /></SelectTrigger><SelectContent>{[["orders", l("Pedidos", "Orders")], ["views", l("Vistas", "Views")], ["rating", l("Avaliação", "Rating")], ["price", l("Preço", "Price")]].map(([value, label]) => <SelectItem key={value} value={value ?? "orders"}>{label}</SelectItem>)}</SelectContent></Select>}><div className="intel-products-grid">{sorted.slice((page - 1) * 8, page * 8).map(i => <IntelligenceProductCard key={i.id} item={i} pt={pt} onSelect={setSelected} />)}</div>{!rows.length && <p className="intel-footnote">{l("Nenhum produto corresponde à pesquisa.", "No items match your search.")}</p>}{pageCount > 1 && <div className="intel-pagination"><Button variant="ghost" size="icon" disabled={page === 1} aria-label={l("Página anterior de produtos", "Previous item page")} onClick={() => void navigate({ to: ".", search: prev => ({ ...prev, page: page - 1 }), replace: true, resetScroll: false })}><ChevronLeft size={16} /></Button><span>{page} / {pageCount}</span><Button variant="ghost" size="icon" disabled={page === pageCount} aria-label={l("Página seguinte de produtos", "Next item page")} onClick={() => void navigate({ to: ".", search: prev => ({ ...prev, page: page + 1 }), replace: true, resetScroll: false })}><ChevronRight size={16} /></Button></div>}</IntelligenceSection>
+      </>}
+      <IntelligenceSection title={l("O que esta análise sabe — e o que não sabe", "What this analysis knows — and what it does not")} description={l("Dados, limites e critérios numa linguagem simples.", "Data, limitations and criteria in plain language.")} icon={Info} defaultOpen={false}><div className="intel-method"><p>{l(`Usamos os produtos do seu espaço, eventos do menu e pedidos registados nos últimos ${days} dias. Pedidos cancelados são excluídos; avaliações são globais e a média é ponderada pelo número de avaliações.`, `We use your venue’s items, menu events and recorded orders from the last ${days} days. Cancelled orders are excluded; ratings are all time and the average is weighted by rating count.`)}</p><p>{l("As dicas são regras explicáveis sobre estes sinais, não previsões de inteligência artificial. Não há dados sobre custos, lucro, pedidos feitos fora da Crumb nem ligação individual entre uma visita e um pedido.", "Tips are explainable rules based on these signals, not AI forecasts. There is no data about costs, profit, orders outside Crumb or individual links between visits and orders.")}</p><p>{l("Fotografias e descrições em falta originam sugestões de apresentação. A partir de 5 vistas sem pedidos aparece uma pista de interesse; com menos de 5 avaliações, o feedback é tratado como amostra pequena. Os grupos da matriz usam procura média e preço mediano, nunca margem.", "Missing photos and descriptions generate presentation tips. From 5 views without orders, an interest clue appears; fewer than 5 ratings are treated as a small sample. Matrix groups use average demand and median price, never margin.")}</p>{model.unmatched > 0 && <p>{l(`${model.unmatched} unidades em linhas históricas não puderam ser associadas a um produto. Não as atribuímos por semelhança de nome.`, `${model.unmatched} units in historical lines could not be matched to an item. We do not assign them by name similarity.`)}</p>}</div></IntelligenceSection>
+    </>}
+    <IntelligenceProductDialog item={selectedItem} tips={model.tips} pt={pt} onClose={() => setSelected(null)} />
+  </div>;
 }

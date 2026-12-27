@@ -174,6 +174,6 @@
 - [x] Verificar entrada, saída e acesso direto (dados demonstrativos)
 
 ## Reformulação de Menu Intelligence
-- [ ] Criar áreas dedicadas e colapsáveis, assuntos visíveis e destaque escolhidos pelo espaço, gráficos e navegação minimalista
-- [ ] Elaborar dicas fundamentadas nos dados, com imagens, explicação e passos práticos
-- [ ] Verificar interações, estados sem dados, apresentação móvel e cálculos
+- [x] Criar áreas dedicadas e colapsáveis, assuntos visíveis e destaque escolhidos pelo espaço, gráficos e navegação minimalista
+- [x] Elaborar dicas fundamentadas nos dados, com imagens, explicação e passos práticos
+- [x] Verificar interações, estados sem dados, apresentação móvel e cálculos (dados demonstrativos; sem alterar o espaço)

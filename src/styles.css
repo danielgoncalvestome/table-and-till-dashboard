@@ -3814,6 +3814,11 @@ html.panel .room-editor-panel input, html.panel .room-editor-panel [role="combob
 /* Menu Intelligence: calm, data-led surfaces; motion only in opacity/transform. */
 html.panel .intelligence-page { min-width: 0; max-width: 100%; padding-bottom: 28px; }
 .intel-toolbar, .intel-period, .intel-focus-bar, .intel-focus-nav { display: flex; align-items: center; gap: 6px; }
+.intel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.manual-units-list { max-height: min(42vh, 320px); overflow-y: auto; scrollbar-width: none; }
+.manual-units-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 5px 2px; }
+.manual-units-row img, .manual-units-row .manual-units-thumb { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; background: var(--muted); }
+.manual-units-qty { width: 44px; height: 30px; padding: 0; text-align: center; font-variant-numeric: tabular-nums; }
 .intel-period { padding: 3px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
 html.panel .intel-period button[aria-pressed="true"] { background: var(--muted); }
 .intel-focus-bar { justify-content: space-between; border-bottom: 1px solid var(--border); margin-bottom: 24px; padding-bottom: 12px; }

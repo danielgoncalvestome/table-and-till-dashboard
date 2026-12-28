@@ -302,6 +302,13 @@
       "when": 1797352016620,
       "tag": "0042_calendar_events",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798416464798,
+      "tag": "0043_manual_unit_entries",
+      "breakpoints": true
     }
   ]
 }

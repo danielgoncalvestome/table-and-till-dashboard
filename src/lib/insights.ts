@@ -1,8 +1,10 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { CartLine } from "@/lib/orders";
+import { fetchManualOrderRows } from "@/lib/manual-units-data";
 
 export type ResRow = { starts_at: string; created_at: string; party: number; status: string; source: string; phone: string | null; email: string | null; name: string };
-export type OrderRow = { created_at: string; status: string; total: number; items: unknown };
+/** `manual`: units recorded by hand for item statistics; not an order and no revenue. */
+export type OrderRow = { created_at: string; status: string; total: number; items: unknown; manual?: boolean };
 
 const since = (days: number) => new Date(Date.now() - days * 864e5).toISOString();
 export async function fetchReservations(restaurantId: string, days: number): Promise<ResRow[]> {
@@ -11,8 +13,8 @@ export async function fetchReservations(restaurantId: string, days: number): Pro
   return data ?? [];
 }
 export async function fetchOrders(restaurantId: string, days: number): Promise<OrderRow[]> {
-  const { data } = await supabase.from("table_orders").select("created_at,status,total,items").eq("restaurant_id", restaurantId).gte("created_at", since(days)).limit(5000);
-  return data ?? [];
+  const [{ data }, manual] = await Promise.all([supabase.from("table_orders").select("created_at,status,total,items").eq("restaurant_id", restaurantId).gte("created_at", since(days)).limit(5000), fetchManualOrderRows(restaurantId, days)]);
+  return [...(data ?? []), ...manual];
 }
 
 function lisbon(iso: string) {
@@ -55,15 +57,18 @@ export function summarizeReservations(rows: ResRow[], now = Date.now()) {
 }
 
 export function summarizeOrders(rows: OrderRow[]) {
-  const ok = rows.filter((o) => o.status !== "cancelled");
+  const all = rows.filter((o) => !o.manual);
+  const ok = all.filter((o) => o.status !== "cancelled");
   const revenue = ok.reduce((a, o) => a + Number(o.total), 0);
   const dish = new Map<string, number>();
   const hours = Array(24).fill(0) as number[];
+  const lines = (o: OrderRow) => { for (const l of (Array.isArray(o.items) ? o.items : []) as CartLine[]) dish.set(l.name, (dish.get(l.name) ?? 0) + (l.qty || 1)); };
   for (const o of ok) {
     hours[lisbon(o.created_at).hour] = (hours[lisbon(o.created_at).hour] ?? 0) + 1;
-    for (const l of (Array.isArray(o.items) ? o.items : []) as CartLine[]) dish.set(l.name, (dish.get(l.name) ?? 0) + (l.qty || 1));
+    lines(o);
   }
-  return { count: ok.length, cancelled: rows.length - ok.length, revenue, avg: ok.length ? revenue / ok.length : 0, topItems: [...dish.entries()].sort((a, b) => b[1] - a[1]), hours };
+  for (const o of rows) if (o.manual) lines(o);
+  return { count: ok.length, cancelled: all.length - ok.length, revenue, avg: ok.length ? revenue / ok.length : 0, topItems: [...dish.entries()].sort((a, b) => b[1] - a[1]), hours };
 }
 
 const WD = { pt: ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"], en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] };

@@ -49,7 +49,7 @@ function Analytics() {
       if (e.session_id && !seen.has(`${k}|${e.session_id}`)) { seen.add(`${k}|${e.session_id}`); x.sessoes++; }
     }
     for (const x of resRows ?? []) if (x.status !== "cancelled") { const d = m.get(key(new Date(x.starts_at))); if (d) { d.reservas++; d.pessoas += x.party; } }
-    for (const o of ordRows ?? []) if (o.status !== "cancelled") { const d = m.get(key(new Date(o.created_at))); if (d) { d.pedidos++; d.valor += Number(o.total); } }
+    for (const o of ordRows ?? []) if (o.status !== "cancelled" && !o.manual) { const d = m.get(key(new Date(o.created_at))); if (d) { d.pedidos++; d.valor += Number(o.total); } }
     return [...m.values()];
   }, [ev, resRows, ordRows, days]);
   if (!ev || !cat || !resRows || !ordRows) return <p className="text-muted-foreground">{t("common.loading")}</p>;

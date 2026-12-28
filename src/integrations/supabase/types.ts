@@ -687,6 +687,52 @@ export type Database = {
           },
         ]
       }
+      manual_unit_entries: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          dish_id: string
+          id: string
+          qty: number
+          restaurant_id: string
+          sold_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          dish_id: string
+          id?: string
+          qty: number
+          restaurant_id: string
+          sold_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          dish_id?: string
+          id?: string
+          qty?: number
+          restaurant_id?: string
+          sold_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "manual_unit_entries_dish_id_fkey"
+            columns: ["dish_id"]
+            isOneToOne: false
+            referencedRelation: "dishes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "manual_unit_entries_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       menus: {
         Row: {
           created_at: string

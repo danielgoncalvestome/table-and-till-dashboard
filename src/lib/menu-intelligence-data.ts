@@ -1,9 +1,11 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { OrderRow } from "./insights";
+import { fetchManualOrderRows } from "./manual-units-data";
 
 /** Bounded, ordered pages; partial coverage is explicitly shown in the UI. */
 export async function fetchIntelligenceOrders(restaurantId: string, days: number) {
   const since = new Date(Date.now() - days * 864e5).toISOString();
+  const manual = await fetchManualOrderRows(restaurantId, days);
   const rows: OrderRow[] = [];
   const limit = 20000;
   while (rows.length < limit) {
@@ -12,8 +14,8 @@ export async function fetchIntelligenceOrders(restaurantId: string, days: number
       .order("created_at", { ascending: false }).order("id", { ascending: false })
       .range(rows.length, rows.length + 999);
     if (error) throw error;
-    if (!data?.length) return { rows, limited: false };
+    if (!data?.length) return { rows: [...rows, ...manual], limited: false };
     rows.push(...data);
   }
-  return { rows, limited: true };
+  return { rows: [...rows, ...manual], limited: true };
 }

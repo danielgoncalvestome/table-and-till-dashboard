@@ -14,6 +14,7 @@ import { fetchOrders, fetchReservations, menuInsights, reservationInsights, summ
 import { STATUS_LABEL, type ResStatus } from "@/lib/reservations";
 import { formatPrice } from "@/lib/menu";
 import { AnalyticsSummary, type SummaryMetric } from "@/components/dash/AnalyticsSummary";
+import { ManualUnitsDialog } from "@/components/intelligence/ManualUnitsDialog";
 import { buildReportPdf, type Report, type ReportSection } from "@/lib/analytics-report";
 
 function downloadCsv(rows: (string | number)[][], name: string) {
@@ -197,6 +198,7 @@ function Analytics() {
           <h1 className="mt-1 text-2xl md:text-4xl">{t("an.title")}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <ManualUnitsDialog restaurantId={r.id} items={cat.dishes.filter(d => !d.archived)} pt={pt} />
           <div className="flex rounded-full border bg-card p-1">
             {[7, 30, 90, 365].map((d) => <button key={d} onClick={() => setDays(d)} className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${days === d ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{d === 365 ? (pt ? "1 ano" : "1 year") : `${d}d`}</button>)}
           </div>
@@ -238,7 +240,7 @@ function Analytics() {
         <div className="grid gap-4 md:grid-cols-2">
           <Card title={pt ? "Valor por dia" : "Value per day"}><Chart><BarChart data={daily} margin={{ left: -16 }}><XAxis dataKey="day" {...axis} minTickGap={16} /><YAxis {...axis} /><Tooltip {...tip} formatter={(v: number) => formatPrice(v)} /><Bar dataKey="valor" name={pt ? "Valor" : "Value"} fill="var(--chart-1)" radius={[6, 6, 0, 0]} /></BarChart></Chart></Card>
           <Card title={pt ? "Pedidos por hora" : "Orders by hour"}><Chart><BarChart data={hourData} margin={{ left: -24 }}><XAxis dataKey="h" {...axis} interval={0} minTickGap={0} /><YAxis {...axis} allowDecimals={false} /><Tooltip {...tip} /><Bar dataKey="pedidos" name={pt ? "Pedidos" : "Orders"} fill="var(--chart-2)" radius={[6, 6, 0, 0]} /></BarChart></Chart></Card>
-          <Card title={pt ? "Produtos mais pedidos" : "Most ordered items"}><BarList items={os.topItems.slice(0, 8)} empty={pt ? "Ainda sem pedidos." : "No orders yet."} /></Card>
+          <Card title={pt ? "Produtos mais pedidos" : "Most ordered items"}><BarList items={os.topItems.slice(0, 8)} empty={pt ? "Ainda sem pedidos." : "No orders yet."} /><p className="mt-3 text-xs text-muted-foreground">{pt ? "Inclui unidades registadas manualmente, sem alterar pedidos nem valor." : "Includes units recorded by hand, without changing orders or value."}</p></Card>
           <Card title={pt ? "Resumo" : "Summary"}><div className="grid grid-cols-2 gap-3 text-center"><Mini label={pt ? "Pedidos" : "Orders"} value={os.count} /><Mini label={pt ? "Valor total" : "Total"} value={formatPrice(os.revenue)} /><Mini label={pt ? "Valor médio" : "Average"} value={formatPrice(os.avg)} /><Mini label={pt ? "Cancelados" : "Cancelled"} value={os.cancelled} /></div></Card>
         </div>
       )}

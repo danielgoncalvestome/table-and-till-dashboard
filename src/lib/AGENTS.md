@@ -21,3 +21,7 @@
 - Save receipts are silent; retiredNotification removes obsolete save receipts and allergen-confirmation reminders from restored notification history too, preserving errors and operational events. Why: saving and allergen selection require no extra acknowledgement.
 - Notification history uses retainedHistory for seven-day expiry and manual clearing, always preserving pinned entries; NotificationProvider persists the cleared flag so fallback alerts cannot repopulate a cleared history. Why: one retention rule for display and restoration.
 - Only identified venue events pass persistentNotification into history and the notification center, including restored entries; action feedback stays on the transient toaster. Why: publication, copy confirmations and action errors must not clutter either list.
+
+# Manual units
+
+- Hand-recorded units live in `manual_unit_entries` and reach statistics as `OrderRow`s flagged `manual` (manual-units helpers): they add item units in Analytics and Menu Intelligence but never order counts, hours or revenue. Why: one path for item demand without faking orders.

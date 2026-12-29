@@ -24,6 +24,10 @@ describe("units recorded by hand", () => {
   it("ignores empty or invalid quantities", () => {
     expect(manualOrderRows([entry("a", 0), entry("a", -2), entry("a", 1.5)])).toEqual([]);
   });
+  it("resolves earlier days in the venue timezone, not the device timezone", () => {
+    expect(manualSoldAt("2026-07-01", new Date("2026-07-02T12:00:00Z"), "Europe/Lisbon")).toBe("2026-07-01T11:00:00.000Z");
+    expect(manualSoldAt("2026-07-01", new Date("2026-07-02T12:00:00Z"), "America/New_York")).toBe("2026-07-01T16:00:00.000Z");
+  });
   it("records today at the current instant and an earlier day on that day", () => {
     const now = new Date(2026, 11, 27, 18, 57);
     expect(manualSoldAt("2026-12-27", now)).toBe(now.toISOString());

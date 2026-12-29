@@ -3574,7 +3574,7 @@ html.panel .daily-card .daily-card-image { width: 100%; aspect-ratio: 4 / 3; ove
 .daily-chip { display: inline-flex; border-radius: 9999px; background: var(--panel-field); }
 html.panel .daily-chip > button { border-radius: inherit; }
 .menu-dish-image { position: relative; }
-.menu-soldout-badge { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: 9999px; font-size: 10.5px; font-weight: 600; background: var(--foreground); color: var(--background); }
+.menu-soldout-badge { display: inline-flex; flex-shrink: 0; align-items: center; border-radius: 6px; padding: 2px 6px; background: var(--muted); color: var(--muted-foreground); font-size: 10px; font-weight: 500; line-height: 1.4; }
 .menu-dish-row .menu-soldout-badge { display: none; }
 :is(.menu-dish-card, .menu-dish-row)[data-soldout="true"] .menu-dish-image > :is(img, .menu-no-photo) { opacity: 0.45; filter: grayscale(0.7); transition: opacity 200ms ease, filter 200ms ease; }
 :is(.menu-dish-card, .menu-dish-row)[data-soldout="true"] .menu-dish-name { opacity: 0.6; }

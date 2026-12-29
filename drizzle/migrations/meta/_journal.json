@@ -309,6 +309,13 @@
       "when": 1798416464798,
       "tag": "0043_manual_unit_entries",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798544516674,
+      "tag": "0044_manual_unit_totals",
+      "breakpoints": true
     }
   ]
 }

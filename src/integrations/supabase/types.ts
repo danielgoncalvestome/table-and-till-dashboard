@@ -1905,6 +1905,14 @@ export type Database = {
         Returns: boolean
       }
       is_true_owner: { Args: { _restaurant_id: string }; Returns: boolean }
+      manual_unit_totals: {
+        Args: { _restaurant_id: string; _since: string }
+        Returns: {
+          dish_id: string
+          name: string
+          qty: number
+        }[]
+      }
       mark_support_read: {
         Args: { _as_support: boolean; _restaurant_id: string }
         Returns: undefined

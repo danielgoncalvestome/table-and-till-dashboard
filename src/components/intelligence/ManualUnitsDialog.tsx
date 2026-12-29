@@ -5,16 +5,21 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { venueToday } from "@/lib/daily-dishes";
+import { useRestaurant } from "@/lib/restaurant";
 import { MANUAL_QTY_MAX, manualSoldAt } from "@/lib/manual-units";
 import { addManualUnits, fetchManualUnits, removeManualUnits } from "@/lib/manual-units-data";
 
 type Item = { id: string; name: string; image_url: string | null };
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+
 
 /** Quick entry of units sold outside the app. Statistics only: no order is created. */
 export function ManualUnitsDialog({ restaurantId, items, pt }: { restaurantId: string; items: Item[]; pt: boolean }) {
   const l = (a: string, b: string) => (pt ? a : b);
   const qc = useQueryClient();
+  const { restaurant } = useRestaurant();
+  const timezone = restaurant.timezone || "Europe/Lisbon";
+  const today = () => venueToday(timezone);
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [day, setDay] = useState(today);
@@ -24,7 +29,7 @@ export function ManualUnitsDialog({ restaurantId, items, pt }: { restaurantId: s
   const lines = Object.entries(qty).filter(([, n]) => n > 0).map(([dish_id, n]) => ({ dish_id, qty: n }));
   const total = lines.reduce((n, x) => n + x.qty, 0);
   const save = useMutation({
-    mutationFn: () => addManualUnits(restaurantId, lines, manualSoldAt(day)),
+    mutationFn: () => addManualUnits(restaurantId, lines, manualSoldAt(day, new Date(), timezone)),
     onSuccess: () => { setQty({}); setQ(""); refresh(); },
     onError: () => toast.error(l("Não foi possível registar as unidades. Tente novamente.", "Could not record the units. Please try again.")),
   });
@@ -59,6 +64,8 @@ export function ManualUnitsDialog({ restaurantId, items, pt }: { restaurantId: s
           {!shown.length && <li className="py-4 text-center text-xs text-muted-foreground">{items.length ? l("Nenhum produto corresponde à pesquisa.", "No items match your search.") : l("Ainda não há produtos no menu.", "There are no items in the menu yet.")}</li>}
         </ul>
         <Button disabled={!total || save.isPending} onClick={() => save.mutate()}>{save.isPending ? l("A registar…", "Recording…") : total ? l(`Registar ${total} ${total === 1 ? "unidade" : "unidades"}`, `Record ${total} ${total === 1 ? "unit" : "units"}`) : l("Registar unidades", "Record units")}</Button>
+        {save.isSuccess && <p role="status" className="text-xs text-muted-foreground">{l("Unidades registadas nas estatísticas.", "Units recorded in the statistics.")}</p>}
+        {recent.isError && <p role="alert" className="text-xs text-muted-foreground">{l("Não foi possível carregar os registos recentes.", "Could not load recent entries.")}</p>}
         {!!recent.data?.length && (
           <div>
             <p className="mb-1 text-xs font-semibold text-muted-foreground">{l("Registos recentes", "Recent entries")}</p>

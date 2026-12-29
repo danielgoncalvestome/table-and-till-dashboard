@@ -177,3 +177,9 @@
 - [x] Criar áreas dedicadas e colapsáveis, assuntos visíveis e destaque escolhidos pelo espaço, gráficos e navegação minimalista
 - [x] Elaborar dicas fundamentadas nos dados, com imagens, explicação e passos práticos
 - [x] Verificar interações, estados sem dados, apresentação móvel e cálculos (dados demonstrativos; sem alterar o espaço)
+
+## Unidades manuais e rótulo de disponibilidade
+- [x] Registar unidades manuais por produto e dia e ligá-las à Análise e Menu Intelligence, sem criar pedidos ou valor
+- [x] Retirar o título, ícone e subtítulo do Menu Intelligence
+- [x] Retirar «Esgotado» de cima da imagem do produto
+- [x] Verificar registo, remoção, totais e apresentação dos produtos com dados demonstrativos isolados (sem escrever no espaço real)

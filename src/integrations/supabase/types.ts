@@ -1898,6 +1898,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_takeaway_plan: { Args: { _restaurant_id: string }; Returns: boolean }
       is_member: { Args: { _restaurant_id: string }; Returns: boolean }
       is_owner: { Args: { _restaurant_id: string }; Returns: boolean }
       is_public_restaurant: {
@@ -2043,6 +2044,14 @@ export type Database = {
       submit_floor_plan: { Args: { _restaurant_id: string }; Returns: number }
       username_available: { Args: { _username: string }; Returns: boolean }
       venue_closed_dow: { Args: { _hours: Json }; Returns: number[] }
+      venue_plan: { Args: { _restaurant_id: string }; Returns: string }
+      venue_plans: {
+        Args: { _ids: string[] }
+        Returns: {
+          plan: string
+          restaurant_id: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "user"

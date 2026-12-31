@@ -183,3 +183,11 @@
 - [x] Retirar o título, ícone e subtítulo do Menu Intelligence
 - [x] Retirar «Esgotado» de cima da imagem do produto
 - [x] Verificar registo, remoção, totais e apresentação dos produtos com dados demonstrativos isolados (sem escrever no espaço real)
+
+## Preparação final do lançamento
+- [ ] Notificações: Limpar todas e deslize no telemóvel, preservando fixadas
+- [ ] Planos Menu 9 €, Take Away 12 €, Restaurante 18 €: apresentação, pagamentos e acessos sincronizados; sem referências comerciais a dispositivos
+- [ ] Período grátis com todas as funções (confirmado)
+- [ ] Revisão final: testes automáticos, navegação real, estados de erro, estética e desempenho no computador e telemóvel
+- [ ] Publicar e confirmar os três preços no catálogo real (novo plano sincroniza na publicação)
+- [ ] Reencaminhamento de suporte@crumb.pt para Gmail privado: aguarda configuração externa

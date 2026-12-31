@@ -1,3 +1,5 @@
+import { usePlans } from "@/lib/use-plans";
+import { formatPrice } from "@/lib/menu";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode, type PointerEvent as RPE } from "react";
 import { ArrowRight, Brain, CalendarCheck, CalendarPlus, Check, ChefHat, Clock, DoorOpen, Expand, FileText, Gauge, Globe, Hand, LayoutGrid, Mail, Map as MapIcon, Minus, Move, Plus, QrCode, RefreshCw, Send, Shield, ShoppingBag, Smartphone, Sparkles, Star, TrendingUp, Users, Zap } from "lucide-react";
@@ -334,18 +336,19 @@ function PlatformSections() {
 }
 
 function TablesPricing() {
+  const plan = usePlans().find(p => p.reservations);
   const inc = ["Reservas online e manuais", "Editor de planta e várias salas", "Pedidos com cartões e pedido pela mesa", "Menu Intelligence e dashboard", "Menu digital por QR e NFC incluído", "Equipa com permissões por pessoa"];
   return (
     <section className="mx-auto max-w-6xl px-5 py-24">
       <Reveal className="mx-auto max-w-3xl text-center">
         <p className="eyebrow text-primary">Preço</p>
-        <h2 className="mt-3 text-4xl">Um plano. Tudo incluído.</h2>
+        <h2 className="mt-3 text-4xl">Restaurante. Tudo incluído.</h2>
         <div className="relative mt-10 overflow-hidden rounded-3xl border bg-card p-8 text-left shadow-xl md:p-10">
           <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-primary/10 blur-3xl" aria-hidden />
           <div className="relative grid gap-8 md:grid-cols-2 md:items-center">
             <div>
-              <p className="text-sm font-semibold">Gestão e Reservas</p>
-              <p className="mt-3 text-5xl">19,90 € <span className="text-lg text-muted-foreground">/ mês</span></p>
+              <p className="text-sm font-semibold">Restaurante</p>
+              <p className="mt-3 text-5xl">{formatPrice((plan?.cents ?? 1800) / 100, "pt")} <span className="text-lg text-muted-foreground">/ mês</span></p>
               <p className="mt-3 text-sm text-muted-foreground">10 dias grátis, sem cartão. Cancele quando quiser.</p>
               <div className="mt-6 flex flex-wrap gap-2">
                 <Button asChild size="lg"><Link to="/auth" search={{ mode: "signup" }}>Começar agora <ArrowRight /></Link></Button>

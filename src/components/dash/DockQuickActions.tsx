@@ -1,3 +1,5 @@
+import { useVenuePlan } from "@/lib/use-plans";
+import { planFeature } from "@/lib/billing-rules";
 import {
   Check,
   Plus,
@@ -127,6 +129,7 @@ export function QuickActionIcon({
 export function DockQuickActions() {
   const { actions } = useDashboardCustomization();
   const { restaurant: r } = useRestaurant();
+  const { data: venuePlan } = useVenuePlan(r.id);
   const [open, setOpen] = useState<DockActionId | null>(null);
   const c = useWorkspaceCopy();
   const pc = useRoomPageCopy();
@@ -146,7 +149,7 @@ export function DockQuickActions() {
     <>
       {actions.map((id) => {
         const action = DOCK_ACTIONS.find((a) => a.id === id);
-        if (!action || !bookingActionVisible(id, r.booking_simple_mode) || !canAccess(r.role, r.permissions, action.permission)) return null;
+        if (!action || !bookingActionVisible(id, r.booking_simple_mode) || (!canAccess(r.role, r.permissions, action.permission) || !planFeature(venuePlan ?? null, action.permission))) return null;
         return (
           <Button
             key={id}
@@ -192,6 +195,7 @@ export function DockConfigurator() {
     toggleAction,
   } = useDashboardCustomization();
   const { restaurant: r } = useRestaurant();
+  const { data: venuePlan } = useVenuePlan(r.id);
   const c = useWorkspaceCopy();
   const pc = useRoomPageCopy();
   const panel = useRef<HTMLDivElement>(null);
@@ -237,7 +241,7 @@ export function DockConfigurator() {
         </Button>
       </div>
         <div className="grid grid-cols-3 gap-2 py-3">
-          {DOCK_ACTIONS.filter((a) => bookingActionVisible(a.id, r.booking_simple_mode) && canAccess(r.role, r.permissions, a.permission)).map(
+          {DOCK_ACTIONS.filter((a) => bookingActionVisible(a.id, r.booking_simple_mode) && canAccess(r.role, r.permissions, a.permission) && planFeature(venuePlan ?? null, a.permission)).map(
             (action) => (
               <Button
                 key={action.id}

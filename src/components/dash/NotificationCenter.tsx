@@ -1,14 +1,14 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { useNavigate } from "@tanstack/react-router";
-import { Bell, BellOff, BellPlus, ChevronUp, X } from "lucide-react";
+import { Bell, BellOff, BellPlus, ChevronUp, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useNotificationMute } from "@/lib/notification-preferences";
 import { MUTE_COPY, muteDeadline, type MuteDuration } from "@/lib/notification-mute";
 import { VenueAlertDialog } from "./VenueAlerts";
 import { useI18n, useNotificationCopy } from "@/lib/i18n";
-import { groupNotifications } from "@/lib/notification-rules";
+import { groupNotifications, notificationSwipe } from "@/lib/notification-rules";
 import { useNotifications, type HistoryEntry } from "./NotificationProvider";
 
 type Bar = { left: number; bottom: number };
@@ -58,11 +58,44 @@ function tuck(group: Element | null, done: () => void) {
   };
 }
 
-function Card({ item, extra, reveal, onOpen, onClose, closeLabel }: { item: HistoryEntry; extra?: string; reveal?: number; onOpen: () => void; onClose: (button: HTMLElement) => void; closeLabel: string }) {
+function Card({ item, extra, reveal, onOpen, onClose, closeLabel, onSwipe }: { onSwipe?: (() => void) | undefined; item: HistoryEntry; extra?: string; reveal?: number; onOpen: () => void; onClose: (button: HTMLElement) => void; closeLabel: string }) {
   const Icon = item.icon ?? Bell;
+  const start = useRef<{ x: number; y: number; id: number } | null>(null);
+  const horizontal = useRef(false);
+  const suppressClick = useRef(false);
+  const [dx, setDx] = useState(0);
+  const reset = () => { start.current = null; horizontal.current = false; setDx(0); };
+
   return (
     // Panel buttons are always unfilled, so the glass sits on this wrapper and the buttons inside only take the clicks.
-    <div className={`notification-card${reveal ? " notification-card-reveal" : ""}`} style={reveal ? ({ "--i": reveal } as CSSProperties) : undefined}>
+    <div className={`notification-card${reveal ? " notification-card-reveal" : ""}`}
+      style={{ ...(reveal ? { "--i": reveal } : {}), ...(dx ? { transform: `translateX(${dx}px)`, opacity: Math.max(.25, 1 - Math.abs(dx) / 350), transition: "none" } : {}), touchAction: "pan-y" } as CSSProperties}
+      onClickCapture={event => { if (suppressClick.current) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}
+      onPointerDown={event => {
+        if (event.pointerType !== "touch" || !onSwipe || !window.matchMedia("(max-width: 767px)").matches) return;
+        suppressClick.current = false;
+        start.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      }}
+      onPointerMove={event => {
+        const first = start.current;
+        if (!first || first.id !== event.pointerId) return;
+        const x = event.clientX - first.x, y = event.clientY - first.y;
+        if (!horizontal.current) {
+          if (Math.abs(y) > 12 && Math.abs(y) >= Math.abs(x)) { reset(); return; }
+          if (Math.abs(x) <= 12 || Math.abs(x) <= Math.abs(y) * 1.5) return;
+          horizontal.current = true;
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }
+        suppressClick.current = true;
+        setDx(x);
+      }}
+      onPointerUp={event => {
+        const first = start.current;
+        const swiped = first && horizontal.current && notificationSwipe(event.clientX - first.x, event.clientY - first.y, event.currentTarget.clientWidth);
+        reset();
+        if (swiped) leave(event.currentTarget, () => onSwipe?.());
+      }}
+      onPointerCancel={reset}>
       <button type="button" className="notification-card-open" onClick={onOpen}>
         <span className="notification-card-icon"><Icon className="h-4 w-4" /></span>
         <span className="block min-w-0 flex-1">
@@ -81,7 +114,7 @@ function Card({ item, extra, reveal, onOpen, onClose, closeLabel }: { item: Hist
 
 /** Notification screen: recent notifications stacked by subject under the top bar, over a blurred page. */
 export function NotificationCenter() {
-  const { items, dismiss, centerOpen, setCenterOpen, canCreate, overview: { r } } = useNotifications();
+  const { items, log, clearHistory, remove, dismiss, centerOpen, setCenterOpen, canCreate, overview: { r } } = useNotifications();
   const c = useNotificationCopy();
   const { lang } = useI18n();
   const m = MUTE_COPY[lang];
@@ -145,10 +178,10 @@ export function NotificationCenter() {
             const label = labels[group] ?? c.title;
             const all = list.map((item) => item.id);
             const closeBlock = (button: HTMLElement) => leave(button.closest("[data-notification-block]"), () => dismiss(all));
-            if (list.length === 1) return <div key={group} data-notification-block><Card item={first} closeLabel={c.close} onOpen={() => open(first)} onClose={closeBlock} /></div>;
+            if (list.length === 1) return <div key={group} data-notification-block><Card item={first} closeLabel={c.close} onSwipe={log.find(x => x.id === first.id)?.pinned ? undefined : () => remove(first.id)} onOpen={() => open(first)} onClose={closeBlock} /></div>;
             if (!expanded.includes(group)) return (
               <div key={group} data-notification-block className="notification-stack">
-                <Card item={first} extra={`+${list.length - 1} ${c.more} · ${label}`} closeLabel={c.closeAll} onOpen={() => setExpanded((old) => [...old, group])} onClose={closeBlock} />
+                <Card item={first} extra={`+${list.length - 1} ${c.more} · ${label}`} closeLabel={c.closeAll} onSwipe={log.find(x => x.id === first.id)?.pinned ? undefined : () => remove(first.id)} onOpen={() => setExpanded((old) => [...old, group])} onClose={closeBlock} />
                 <span className="notification-stack-layer" aria-hidden />
                 {list.length > 2 && <span className="notification-stack-layer notification-stack-layer-2" aria-hidden />}
               </div>
@@ -160,13 +193,14 @@ export function NotificationCenter() {
                   <button type="button" className="notification-group-action" onClick={(event) => tuck(event.currentTarget.closest(".notification-group"), () => setExpanded((old) => old.filter((g) => g !== group)))}><ChevronUp className="h-3 w-3" />{c.showLess}</button>
                   <button type="button" className="notification-group-action" title={c.closeAll} aria-label={c.closeAll} onClick={(event) => closeBlock(event.currentTarget)}><X className="h-3 w-3" /></button>
                 </div>
-                {list.map((item, index) => <Card key={item.id} item={item} reveal={index} closeLabel={c.close} onOpen={() => open(item)} onClose={(button) => leave(button.closest(".notification-card"), () => dismiss([item.id]))} />)}
+                {list.map((item, index) => <Card key={item.id} item={item} reveal={index} closeLabel={c.close} onSwipe={log.find(x => x.id === item.id)?.pinned ? undefined : () => remove(item.id)} onOpen={() => open(item)} onClose={(button) => leave(button.closest(".notification-card"), () => dismiss([item.id]))} />)}
               </div>
             );
           })}
           <div className="notification-center-actions" data-testid="notification-center-actions">
             {mute.muted && <p role="status" className="mb-2 text-center text-xs text-muted-foreground">{m.active}{mute.until && mute.until !== "forever" ? ` · ${m.until} ${new Date(mute.until).toLocaleString(lang === "pt" ? "pt-PT" : "en-GB", { timeZone: r.timezone, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""}</p>}
             <div className="flex flex-wrap items-center justify-center gap-1">
+              <Button type="button" variant="ghost" size="sm" disabled={!log.some(item => !item.pinned)} onClick={clearHistory}><Trash2 className="h-4 w-4" />{lang === "pt" ? "Limpar todas" : "Clear all"}</Button>
               <Button type="button" variant="ghost" size="sm" disabled={!canCreate} title={canCreate ? c.create : c.permission} onClick={() => setCreateOpen(true)}><BellPlus className="h-4 w-4" />{c.create}</Button>
               <Button type="button" variant="ghost" size="sm" disabled={!canCreate || !mute.ready} title={!canCreate ? c.permission : undefined} onClick={() => { setMuteError(false); setMuteOpen(true); }}>{mute.muted ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}{mute.muted ? m.resume : m.title}</Button>
             </div>

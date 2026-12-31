@@ -99,16 +99,16 @@ const pt = {
   "plans.switchConfirm": "Mudar para {p}? O novo plano é cobrado já, por inteiro.",
   "admin.subs": "Subscrições",
   "plans.free":
-    "Todos os planos incluem a plataforma completa. O plano Gestão e Reservas acrescenta a gestão de mesas, reservas e pedidos.",
+    "Menu inclui Análise e Menu Intelligence. Take Away acrescenta pedidos para recolha. Restaurante acrescenta reservas, mesas, salas, pedidos por mesa e equipa.",
   "plans.devices": "{n} dispositivos compatíveis",
   "plans.digital":
-    "O Crumb é um serviço exclusivamente digital (software). Não vendemos, fornecemos nem enviamos dispositivos, cartões ou etiquetas — utiliza os seus próprios suportes compatíveis com QR code ou NFC.",
+    "Crumb é um serviço digital. Todos os planos incluem 10 dias grátis, sem cartão, a partir da primeira publicação.",
   "plans.more": "Pode mudar de plano a qualquer momento.",
-  "pricing.title": "Tudo incluído. Escolha o seu plano.",
+  "pricing.title": "Escolha o plano do seu espaço.",
   "pricing.per": "/mês",
   "pricing.vat": "IVA incluído",
   "pricing.items":
-    "Alojamento digital do espaço em servidor|Link QR & NFC permanente|Menus, categorias e pratos ilimitados|Tradução para inglês|Alergénios e etiquetas alimentares|Recomendações|Análise, Estatística e Menu Intelligence|Personalização completa",
+    "Alojamento digital do espaço em servidor|Link QR & NFC permanente|Menus, categorias e produtos ilimitados|Menu em seis idiomas|Alergénios e etiquetas alimentares|Recomendações|Análise, Estatística e Menu Intelligence|Personalização completa",
   "pricing.trial":
     "10 dias grátis, contados apenas a partir da publicação do seu menu. Sem cartão.",
   "faq.title": "Perguntas frequentes",
@@ -454,12 +454,12 @@ const en: Record<Key, string> = {
   "plans.switchConfirm": "Switch to {p}? The new plan is charged in full now.",
   "admin.subs": "Subscriptions",
   "plans.free":
-    "Every plan includes the full platform. The Bookings plan adds table and booking management.",
+    "Menu includes Analytics and Menu Intelligence. Take Away adds pickup orders. Restaurante adds bookings, tables, rooms, table orders and team.",
   "plans.devices": "Up to {n} compatible devices",
   "plans.digital":
-    "Crumb is a purely digital (software) service. We do not sell, supply or ship any devices, cards or tags — you use your own QR- or NFC-compatible supports.",
+    "Crumb is a digital service. All plans include 10 days free, no card, from first publication.",
   "plans.more": "You can change plan at any time.",
-  "pricing.title": "Everything included. Choose your plan.",
+  "pricing.title": "Choose the plan for your venue.",
   "pricing.per": "/month",
   "pricing.vat": "VAT included where applicable",
   "pricing.items":

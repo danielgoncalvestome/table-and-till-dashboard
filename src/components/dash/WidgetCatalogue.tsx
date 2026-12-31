@@ -1,3 +1,4 @@
+import { planWidget } from "@/lib/billing-rules";
 import { WidgetFit } from "@/components/dash/WidgetFit";
 import { useEffect } from "react";
 import { Plus, RotateCcw, X } from "lucide-react";
@@ -23,7 +24,7 @@ export function WidgetCatalogue({ data }: { data: ReturnType<typeof useOverviewD
     return () => document.removeEventListener("keydown", close);
   }, [editing, setEditing, catalogueOpen, setCatalogueOpen]);
   if (!editing || !catalogueOpen) return null;
-  const available = layout.filter((item) => item.hidden && bookingWidgetVisible(item.id, data.r.booking_simple_mode));
+  const available = layout.filter((item) => item.hidden && bookingWidgetVisible(item.id, data.r.booking_simple_mode) && planWidget(data.venuePlan, item.id));
   return (
     <aside className="widget-catalogue" aria-label={c.widgets}>
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b px-4 py-3">

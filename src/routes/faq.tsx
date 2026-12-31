@@ -96,23 +96,23 @@ const CATS: Cat[] = [
     ] } },
   { id: "team", icon: Users, pt: "Equipa", en: "Team", qa: {
     pt: [
-      ["Posso convidar a minha equipa?", "Sim. Em Definições → Equipa convide membros e escolha o que cada um pode fazer."],
+      ["Posso convidar a minha equipa?", "Sim, com o plano Restaurante. Em Definições → Equipa convide membros e escolha o que cada um pode fazer."],
       ["A equipa vê a faturação?", "Não. A subscrição e os dados de pagamento são geridos apenas pelo dono do espaço."],
     ],
     en: [
-      ["Can I invite my team?", "Yes. In Settings → Team invite members and choose what each can do."],
+      ["Can I invite my team?", "Yes, with the Restaurante plan. In Settings → Team invite members and choose what each can do."],
       ["Does staff see billing?", "No. Subscription and payment details are managed by the venue owner only."],
     ] } },
   { id: "billing", icon: CreditCard, pt: "Planos e pagamento", en: "Plans & billing", qa: {
     pt: [
-      ["Que planos existem?", "Menu Digital, e Gestão de Reservas e Pedidos, que acrescenta planta da sala, reservas e pedidos. Veja os preços na página de planos."],
+      ["Que planos existem?", "Menu: 9 €/mês, com menu digital, Análise e Menu Intelligence. Take Away: 12 €/mês, acrescenta pedidos take-away. Restaurante: 18 €/mês, acrescenta reservas, mesas, salas, pedidos por mesa e equipa."],
       ["Como funciona o período experimental?", "Tem 10 dias grátis a partir do momento em que publica o menu. Não pedimos cartão."],
       ["Serei cobrado automaticamente?", "Nunca sem a sua autorização expressa. A subscrição só começa depois de a confirmar."],
       ["Posso mudar de plano?", "Sim, a qualquer momento, nas Definições → Subscrição."],
       ["Posso cancelar?", "Sim, a qualquer momento. Os seus dados e menus são preservados."],
     ],
     en: [
-      ["Which plans are there?", "Digital Menu, and Bookings & Orders, which adds the floor plan, bookings, orders and Menu Intelligence. See prices on the plans page."],
+      ["Which plans are there?", "Menu: €9/month, with digital menu, Analytics and Menu Intelligence. Take Away: €12/month, adds pickup orders. Restaurante: €18/month, adds bookings, tables, rooms, table orders and team."],
       ["How does the trial work?", "You get 10 free days from the moment you publish your menu. No card required."],
       ["Will I be charged automatically?", "Never without your explicit authorisation. The subscription only starts once you confirm it."],
       ["Can I change plans?", "Yes, anytime, in Settings → Subscription."],

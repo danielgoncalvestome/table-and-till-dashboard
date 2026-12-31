@@ -1,3 +1,4 @@
+import { planWidget } from "@/lib/billing-rules";
 import { WidgetFit } from "@/components/dash/WidgetFit";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -52,7 +53,7 @@ function Overview() {
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  const visible = layout.filter((x) => !x.hidden && bookingWidgetVisible(x.id, data.r.booking_simple_mode));
+  const visible = layout.filter((x) => !x.hidden && bookingWidgetVisible(x.id, data.r.booking_simple_mode) && planWidget(data.venuePlan, x.id));
   const capsuleIds: SectionId[] = ["occupancy", "reservations", "people", "clock", "peak"];
   const mobileCards = visible.filter((item) => !capsuleIds.includes(item.id));
   const commit = (next: Layout[], _old: Layout, moved: Layout) =>

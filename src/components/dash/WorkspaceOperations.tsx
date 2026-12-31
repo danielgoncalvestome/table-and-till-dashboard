@@ -1,3 +1,5 @@
+import { useVenuePlan } from "@/lib/use-plans";
+import { planFeature } from "@/lib/billing-rules";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -38,6 +40,7 @@ export function WorkspaceOperation({
 }) {
   const copy = useWorkspaceCopy();
   const { restaurant: r } = useRestaurant();
+  const { data: venuePlan } = useVenuePlan(r.id);
   const { tables, res, zones } = useResData(date);
   const { data: catalog } = useCatalog(r.id);
   const qc = useQueryClient();
@@ -86,7 +89,7 @@ export function WorkspaceOperation({
         : action === "new-dish"
           ? copy.newDish
           : copy.waitlist;
-  const shown = tables.filter(
+  const shown = (planFeature(venuePlan ?? null, "table") ? tables : []).filter(
     (t) =>
       t.active && (action !== "release" || tableState(t.id, res, r.late_tolerance_minutes).seated),
   );

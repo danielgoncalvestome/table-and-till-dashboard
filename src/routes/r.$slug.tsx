@@ -43,15 +43,16 @@ async function loadMenu(slug: string) {
   const { data: r } = await supabase.from("restaurants").select("*").eq("slug", slug).maybeSingle(); // RLS: anon sees published only; members can preview drafts
   if (!r) return null;
   const today = venueToday(bookingRules(r.booking_rules).timezone ?? r.timezone);
-  const [menus, cats, dishes, recs, ratings, daily] = await Promise.all([
+  const [menus, cats, dishes, recs, ratings, daily, booking] = await Promise.all([
     supabase.from("menus").select("*").eq("restaurant_id", r.id).eq("published", true).order("position"),
     supabase.from("categories").select("*").eq("restaurant_id", r.id).order("position"),
     supabase.from("dishes").select("*").eq("restaurant_id", r.id).eq("archived", false).order("position"),
     supabase.from("recommendations").select("*").eq("restaurant_id", r.id),
     supabase.rpc("dish_rating_summary", { _restaurant_id: r.id }),
     supabase.from("daily_dish_days").select("dish_id").eq("restaurant_id", r.id).eq("day", today),
+    supabase.rpc("public_booking_info", { _slug: slug }),
   ]);
-  return { r, menus: menus.data ?? [], cats: cats.data ?? [], dishes: dishes.data ?? [], recs: recs.data ?? [], ratings: ratings.data ?? [], daily: (daily.data ?? []).map((x) => x.dish_id) };
+  return { r: { ...r, booking_enabled: r.booking_enabled && !!booking.data?.length }, menus: menus.data ?? [], cats: cats.data ?? [], dishes: dishes.data ?? [], recs: recs.data ?? [], ratings: ratings.data ?? [], daily: (daily.data ?? []).map((x) => x.dish_id) };
 }
 type Data = NonNullable<Awaited<ReturnType<typeof loadMenu>>>;
 type Dish = Data["dishes"][number];

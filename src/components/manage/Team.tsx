@@ -46,7 +46,7 @@ export function Team({ embedded = false }: { embedded?: boolean } = {}) {
     e.preventDefault(); setBusy(true);
     try {
       const res = await create({ data: { restaurantId: r.id, ...f, username: f.username.trim().toLowerCase(), permissions: perms } });
-      if ("error" in res) toast.error(res.error === "taken" ? "Este username já existe." : res.error === "plan" ? "Disponível só no plano Gestão e Reservas." : t("common.error"));
+      if ("error" in res) toast.error(res.error === "taken" ? "Este username já existe." : res.error === "plan" ? "Disponível só no plano Restaurante." : t("common.error"));
       else {
         toast.success("Membro criado. Já pode entrar com o username e a password.");
         setF({ name: "", username: "", password: "" }); setPerms({ reservations: true, orders: true }); setOpen(false); refresh();
@@ -59,7 +59,7 @@ export function Team({ embedded = false }: { embedded?: boolean } = {}) {
       {!embedded && <PageTitle icon={UsersIcon} title={t("dash.team")} sub={t("team.sub")} />}
       <Panel title={t("team.title")}>
         {hasPlan === false ? <div className="rounded-md border border-dashed p-5 text-sm">
-          <p>Criar contas para funcionários, com permissões por página, está disponível no plano <b>Gestão e Reservas</b>.</p>
+          <p>Criar contas para funcionários, com permissões por página, está disponível no plano <b>Restaurante</b>.</p>
           <Button asChild size="sm" className="mt-3"><Link to="/dashboard/manage" search={{ s: "subscription" }}>Ver planos</Link></Button>
         </div> : <>
           {staff.length ? <ul className="space-y-3">

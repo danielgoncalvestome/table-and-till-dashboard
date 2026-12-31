@@ -1,3 +1,5 @@
+import { useVenuePlan } from "@/lib/use-plans";
+import { planFeature } from "@/lib/billing-rules";
 import {
   IconDashboard,
   IconReservas,
@@ -125,6 +127,7 @@ function DashboardLayout() {
   const { data: pendingCount } = useQuery({ queryKey: ["pending-reservations-count", currentId], enabled: !!currentId, queryFn: async () => currentId ? (await supabase.from("reservations").select("id", { count: "exact", head: true }).eq("restaurant_id", currentId).eq("status", "pending")).count ?? 0 : 0 });
   const list = extra ? [...(mine ?? []), { role: "owner" as const, ...extra }] : mine;
   const current = list?.find((r) => r.id === currentId) ?? list?.[0];
+  const venuePlan = useVenuePlan(current?.id);
   useBookingRealtime(current?.slug ?? "", current?.id);
 
   useEffect(() => {
@@ -201,7 +204,7 @@ function DashboardLayout() {
   ] as const;
   const perms = (current as { permissions?: Record<string, boolean> }).permissions;
   const allowed = (perm?: string) =>
-    !perm || canAccess(current.role, perms, perm as Permission | "team" | "subscription");
+    !perm || (canAccess(current.role, perms, perm as Permission | "team" | "subscription") && planFeature(venuePlan.data ?? null, perm));
   async function publish() {
     if (!current || publishing || !allowed("settings")) return;
     setPublishing(true);
@@ -536,7 +539,7 @@ function DashboardLayout() {
             >
               {blocked ? (
                 <p className="py-20 text-center text-muted-foreground">
-                  Não tem permissão para aceder a esta página. Peça ao proprietário do espaço.
+                  {lang === "pt" ? "Esta página não está incluída no plano ou nas suas permissões. Consulte Definições → Subscrição." : "This page is not included in your plan or permissions. See Settings → Subscription."}
                 </p>
               ) : (
                 overview ? <Outlet /> : (

@@ -69,3 +69,11 @@ export function alertInstant(date: string, time: string, timezone = "Europe/Lisb
 export function validAlert(message: string, scheduledAt: string | null, now = Date.now()) {
   return message.trim().length > 0 && message.trim().length <= 500 && scheduledAt !== null && Date.parse(scheduledAt) > now;
 }
+/** Horizontal touch gesture only; preserve normal vertical scrolling. */
+export function notificationSwipe(dx: number, dy: number, width: number) {
+  return Math.abs(dx) >= Math.max(64, width * .25) && Math.abs(dx) > Math.abs(dy) * 1.5;
+}
+/** Clearing one notification never removes a pinned entry. */
+export function removeNotification<T extends { id: string | number }>(items: T[], id: string | number, pinned: (string | number)[]) {
+  return pinned.includes(id) ? items : items.filter(item => item.id !== id);
+}

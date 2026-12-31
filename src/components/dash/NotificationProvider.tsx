@@ -1,3 +1,4 @@
+import { planFeature } from "@/lib/billing-rules";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -12,7 +13,7 @@ import { canAccess } from "@/lib/team-rules";
 import { hhmm } from "@/lib/reservations";
 import { formatPrice } from "@/lib/menu";
 import { ORDER_STATUS_LABEL } from "@/lib/orders";
-import { insightAllowed, notificationGroup, persistentNotification, retainedHistory, retiredNotification, sortPinned } from "@/lib/notification-rules";
+import { insightAllowed, notificationGroup, persistentNotification, retainedHistory, removeNotification, retiredNotification, sortPinned } from "@/lib/notification-rules";
 import { notificationMuteUntil, notificationsMuted } from "@/lib/notification-mute";
 import { useNotificationMute, useVenueNotificationPreferences } from "@/lib/notification-preferences";
 import { eventOption, feedbackOption, notificationEnabled, optionEnabled, type NotificationOption } from "@/lib/notification-options";
@@ -37,7 +38,7 @@ function useVenueAlerts(restaurantId: string) {
   });
 }
 
-type Context = { overview: ReturnType<typeof useOverviewData>; alerts: ReturnType<typeof useVenueAlerts>; history: HistoryEntry[]; items: HistoryEntry[]; log: (HistoryEntry & { pinned: boolean })[]; togglePin: (id: string | number) => void; clearHistory: () => void; dismiss: (ids: (string | number)[]) => void; centerOpen: boolean; setCenterOpen: (open: boolean | ((open: boolean) => boolean)) => void; canCreate: boolean; muted: boolean };
+type Context = { overview: ReturnType<typeof useOverviewData>; alerts: ReturnType<typeof useVenueAlerts>; history: HistoryEntry[]; items: HistoryEntry[]; log: (HistoryEntry & { pinned: boolean })[]; togglePin: (id: string | number) => void; clearHistory: () => void; remove: (id: string | number) => void; dismiss: (ids: (string | number)[]) => void; centerOpen: boolean; setCenterOpen: (open: boolean | ((open: boolean) => boolean)) => void; canCreate: boolean; muted: boolean };
 const NotificationContext = createContext<Context | null>(null);
 export function useNotifications() {
   const context = useContext(NotificationContext);
@@ -183,7 +184,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     for (const alert of overview.alerts) {
       if (allowed(alert.to)) enqueue({ id: alert.id, title: alert.title, detail: alert.detail, icon: alert.icon, to: alert.to });
     }
-    if (canAccess(r.role, r.permissions, "orders")) {
+    if (canAccess(r.role, r.permissions, "orders") && planFeature(overview.venuePlan, "orders")) {
       for (const order of overview.allOrders) {
         const id = `order:${order.id}`;
         const previous = status.current.get(id);
@@ -195,7 +196,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         status.current.set(id, order.status);
       }
     }
-    if (canAccess(r.role, r.permissions, "reservations")) {
+    if (canAccess(r.role, r.permissions, "reservations") && planFeature(overview.venuePlan, "reservations")) {
       for (const reservation of overview.res) {
         const id = `reservation:${reservation.id}`;
         const previous = status.current.get(id);
@@ -276,6 +277,13 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     setHistory(retainedHistory(all, pinned, now, true));
     setHistoryCleared(true);
   };
+  const remove = (id: string | number) => {
+    if (pinned.includes(id)) return;
+    toast.dismiss(id);
+    dismiss([id]);
+    setHistory(removeNotification(all, id, pinned));
+    setHistoryCleared(true);
+  };
   /** Notification screen: what has not been opened or closed yet. */
   const items = useMemo(() => optionEnabled(preferences.data, "enabled") ? all.filter((item) => !dismissed.has(item.id)) : [], [all, dismissed, preferences.data]);
   /** History: everything, with the pinned notifications first. */
@@ -285,7 +293,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const hiddenSelectors = hiddenFeedback.map((type) => `html.panel .apple-notifications [data-sonner-toast][data-type="${type}"]:not(.notification-event)`);
   if (!notificationEnabled(preferences.data, "information")) hiddenSelectors.push("html.panel .apple-notifications [data-sonner-toast]:not([data-type]):not(.notification-event)");
   if (muted || !optionEnabled(preferences.data, "enabled") || !optionEnabled(preferences.data, "popups")) hiddenSelectors.push("html.panel .apple-notifications");
-  return <NotificationContext.Provider value={{ overview, alerts, history: all, items, log, togglePin, clearHistory, dismiss, centerOpen, setCenterOpen, canCreate: canAccess(r.role, r.permissions, "settings"), muted }}>
+  return <NotificationContext.Provider value={{ overview, alerts, history: all, items, log, togglePin, clearHistory, remove, dismiss, centerOpen, setCenterOpen, canCreate: canAccess(r.role, r.permissions, "settings"), muted }}>
     {hiddenSelectors.length > 0 && <style>{`${hiddenSelectors.join(",")} { display: none !important; }`}</style>}
     {children}
   </NotificationContext.Provider>;

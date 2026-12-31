@@ -1,3 +1,5 @@
+import { useVenuePlan } from "@/lib/use-plans";
+import { planFeature } from "@/lib/billing-rules";
 import { withDetailDefaults } from "@/lib/menu-sections";
 import { DesignDeviceGate } from "@/components/menu/DesignDeviceGate";
 import { translateMenu } from '@/lib/menu-translate';
@@ -39,13 +41,15 @@ type Target = (typeof TARGETS)[number];
 
 function Design() {
   const { restaurant, refresh } = useRestaurant();
+  const { data: venuePlan } = useVenuePlan(restaurant.id);
   const { t } = Route.useSearch();
   const { lang } = useI18n();
-  return <DesignDeviceGate lang={lang}><DesignWorkspace key={restaurant.id} r={restaurant} refresh={refresh} initialTarget={t ?? "menu"} /></DesignDeviceGate>;
+  return <DesignDeviceGate lang={lang}><DesignWorkspace key={restaurant.id} r={restaurant} refresh={refresh} initialTarget={(t === "reservas" && !planFeature(venuePlan ?? null, "booking")) || (t === "emails" && !planFeature(venuePlan ?? null, "takeaway")) ? "menu" : t ?? "menu"} /></DesignDeviceGate>;
 }
 
 function DesignWorkspace({ r, refresh, initialTarget }: { r: Row; refresh: () => void; initialTarget: Target }) {
   const { lang } = useI18n(); const c = useVisualDesignCopy(); const ec = useCreativeEditorCopy(); const dc = useProductDetailCopy(); const mc = useEmailEditorCopy();
+  const { data: venuePlan } = useVenuePlan(r.id);
   const [detailProduct, setDetailProduct] = useState<string>("");
   const workspaceRef = useRef<HTMLDivElement>(null);
   const initialCatalog = useRef<PreviewData | null>(null);
@@ -218,7 +222,7 @@ function DesignWorkspace({ r, refresh, initialTarget }: { r: Row; refresh: () =>
   return <div ref={workspaceRef} className="design-workspace creative-workspace">
     <header className="design-toolbar">
       <div className="flex min-w-0 flex-wrap items-center gap-1">
-        {([["menu", UtensilsCrossed, c.menu], ["reservas", CalendarDays, c.booking], ["detail", ImageIcon, dc.detail], ["emails", Mail, mc.tab]] as const).map(([id, Icon, label]) => <Button key={id} variant="ghost" size="sm" aria-pressed={target === id} onClick={() => { setTarget(id); lastEdit.current = 0; }}><Icon /><span>{label}</span></Button>)}
+        {([["menu", UtensilsCrossed, c.menu], ["reservas", CalendarDays, c.booking], ["detail", ImageIcon, dc.detail], ["emails", Mail, mc.tab]] as const).filter(([id]) => planFeature(venuePlan ?? null, id === "reservas" ? "booking" : id === "emails" ? "takeaway" : "menus")).map(([id, Icon, label]) => <Button key={id} variant="ghost" size="sm" aria-pressed={target === id} onClick={() => { setTarget(id); lastEdit.current = 0; }}><Icon /><span>{label}</span></Button>)}
         <span className="mx-1 h-4 border-l" />
         <div className="creative-mode-switch">
           <Button variant="ghost" size="sm" aria-pressed={editing && mode === "design"} onClick={() => { setEditing(true); setMode("design"); }}><Palette /><span>{ec.design}</span></Button>

@@ -1,3 +1,5 @@
+import { useVenuePlan } from "@/lib/use-plans";
+import { planFeature } from "@/lib/billing-rules";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Bell, Mail, MailCheck, CalendarCheck, ShoppingBag, Users, CreditCard, Store, LifeBuoy, Search, ChevronRight, Sparkles, type LucideIcon } from "lucide-react";
@@ -43,10 +45,11 @@ function Manage() {
   const emailCopy = useEmailEditorCopy();
   const venueEmailCopy = VENUE_EMAIL_COPY[useI18n().lang];
   const { restaurant: r } = useRestaurant();
+  const { data: venuePlan } = useVenuePlan(r.id);
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const [q, setQ] = useState("");
-  const allowed = SECTIONS.map(s => s.key === "reservations" ? { ...s, title: bookingCopy.title, desc: bookingCopy.description } : s.key === "orders" ? { ...s, title: orderCopy.settings, desc: orderCopy.settingsDescription } : s.key === "notifications" ? { ...s, title: notificationCopy.title, desc: notificationCopy.description } : s.key === "venue-emails" ? { ...s, title: venueEmailCopy.title, desc: venueEmailCopy.description } : s.key === "emails" ? { ...s, title: emailCopy.settings, desc: emailCopy.settingsDescription } : s).filter((s) => !s.perm || canAccess(r.role, r.permissions, s.perm));
+  const allowed = SECTIONS.map(s => s.key === "reservations" ? { ...s, title: bookingCopy.title, desc: bookingCopy.description } : s.key === "orders" ? { ...s, title: orderCopy.settings, desc: orderCopy.settingsDescription } : s.key === "notifications" ? { ...s, title: notificationCopy.title, desc: notificationCopy.description } : s.key === "venue-emails" ? { ...s, title: venueEmailCopy.title, desc: venueEmailCopy.description } : s.key === "emails" ? { ...s, title: emailCopy.settings, desc: emailCopy.settingsDescription } : s).filter((s) => (!s.perm || canAccess(r.role, r.permissions, s.perm)) && planFeature(venuePlan ?? null, s.key === "emails" ? "takeaway" : s.key));
   const active = allowed.find((s) => s.key === search.s) ?? allowed[0];
   const filtered = useMemo(() => {
     const n = q.trim().toLowerCase();

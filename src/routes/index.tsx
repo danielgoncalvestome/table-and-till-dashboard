@@ -1,3 +1,6 @@
+import { usePlans } from "@/lib/use-plans";
+import { planFeatures } from "@/lib/billing-rules";
+import { formatPrice } from "@/lib/menu";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, BarChart3, Check, ChevronDown, ChevronUp, Brain, Image as ImageIcon, Languages, Layers, Leaf, Palette, Plus, QrCode, ShieldCheck, ShoppingBag, Smartphone, Sparkles, Star, Sun, Tag, ToggleRight, TrendingUp, UserPlus, Users, UtensilsCrossed, Zap } from "lucide-react";
@@ -62,7 +65,7 @@ const C = {
     anStudyT: "Com nomes descritivos comuns, acrescentar fotografias melhorou:",
     anStudy: ["A avaliação dos pratos pelos consumidores", "A intenção de compra", "A disposição para pagar"],
     anStudySrc: "Hou, Yang & Sun (2017), “Do pictures help? The effects of pictures and food names on menu evaluations”, International Journal of Hospitality Management, 60, 94–103.",
-    prEy: "PREÇO", prT: "Um plano simples, tudo incluído.", prNote: "10 dias grátis, sem cartão. Cancele quando quiser.", prLink: "Experimentar",
+    prEy: "PREÇO", prT: "O plano certo para o seu espaço.", prNote: "10 dias grátis, sem cartão. Cancele quando quiser.", prLink: "Experimentar",
     faqEy: "Perguntas frequentes", faqT: "Antes de começar.",
     faqs: [["Os meus clientes precisam de instalar alguma app?", "Não. O menu abre diretamente no navegador do telemóvel, sem app e sem criar conta."], ["Se mudar um preço, tenho de reimprimir o QR?", "Não. O QR e a etiqueta NFC apontam sempre para o mesmo endereço; as alterações aparecem de imediato."], ["Como funciona o NFC?", "O cliente aproxima o telemóvel de uma etiqueta NFC e o menu abre automaticamente."], ["Que dados recolhem de quem consulta o menu?", "Apenas estatísticas anónimas, sem cookies de rastreio nem dados pessoais."], ["A minha equipa pode ajudar a gerir o menu?", "Sim. Convide colaboradores, cada um com acesso apenas ao seu espaço."]],
     more: "Ver todas as perguntas", ctaEy: "Comece hoje", ctaT: "Um atalho para o seu menu. Para sempre.",
@@ -102,7 +105,7 @@ const C = {
     anStudyT: "With common descriptive names, adding photos improved:",
     anStudy: ["Consumers' evaluation of the dishes", "Purchase intention", "Willingness to pay"],
     anStudySrc: "Hou, Yang & Sun (2017), “Do pictures help? The effects of pictures and food names on menu evaluations”, International Journal of Hospitality Management, 60, 94–103.",
-    prEy: "Pricing", prT: "One simple plan, everything included.", prNote: "10 days free, no card. Cancel anytime.", prLink: "See pricing",
+    prEy: "Pricing", prT: "The right plan for your venue.", prNote: "10 days free, no card. Cancel anytime.", prLink: "See pricing",
     faqEy: "FAQ", faqT: "Before you start.",
     faqs: [["Do my guests need to install an app?", "No. The menu opens straight in the phone browser, no app or account."], ["If I change a price, do I reprint the QR?", "No. The QR and NFC tag always point to the same address; changes show instantly."], ["How does NFC work?", "Guests hold their phone near an NFC tag and the menu opens."], ["What data do you collect from visitors?", "Only anonymous statistics, no tracking cookies or personal data."], ["Can my team help manage the menu?", "Yes. Invite staff, each with access only to your venue."]],
     more: "See all questions", ctaEy: "Start today", ctaT: "One link for your menu. Forever.",
@@ -131,6 +134,7 @@ function HomeSwitch({ active }: { active: "menu" | "reservas" }) {
 }
 
 function Index() {  const { lang } = useI18n();
+  const plans = usePlans();
   const c = C[lang] ?? C.pt;
   const { p } = Route.useSearch();
   if (p === "reservas") {
@@ -273,22 +277,22 @@ function Index() {  const { lang } = useI18n();
       <section className="border-y bg-card">
         <div className="mx-auto max-w-6xl px-5 py-20">
           <Reveal className="text-center"><Eyebrow>{c.prEy}</Eyebrow><h2 className="mt-3 text-4xl">{c.prT}</h2></Reveal>
-          <Reveal className="mx-auto mt-10 max-w-md">
-            <div className="relative overflow-hidden rounded-2xl border-2 border-primary bg-background p-8 shadow-xl transition-transform hover:-translate-y-1">
-              <div aria-hidden className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-primary/10 blur-2xl" />
-              <p className="text-sm font-semibold uppercase tracking-wider text-primary">Menu digital</p>
-              <p className="mt-3 text-5xl">10 € <span className="text-lg text-muted-foreground">/ {lang === "en" ? "month" : "mês"}</span></p>
-              <p className="mt-2 text-sm text-muted-foreground">{c.prNote}</p>
-              <ul className="mt-6 space-y-2 text-sm">
-                {c.feats.map(([t]) => <li key={t} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-primary" />{t}</li>)}
-                <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-primary" />{c.anT}</li>
-              </ul>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Button asChild size="lg" className="group flex-1"><Link to="/auth" search={{ mode: "signup" }}>{c.start} <ArrowRight className="transition-transform group-hover:translate-x-1" /></Link></Button>
-                <Button asChild size="lg" variant="outline"><Link to="/pricing">{c.prLink}</Link></Button>
+          <div className="mx-auto mt-10 grid max-w-6xl gap-5 lg:grid-cols-3">
+            {plans.map(plan => <Reveal key={plan.priceId}>
+              <div className="relative flex h-full flex-col rounded-2xl border bg-background p-7 shadow-sm">
+                <h3 className="text-sm font-semibold text-primary">{plan.name}</h3>
+                <p className="mt-3 text-5xl">{formatPrice(plan.cents / 100, lang)} <span className="text-lg text-muted-foreground">/ {lang === "en" ? "month" : "mês"}</span></p>
+                <p className="mt-2 text-sm text-muted-foreground">{c.prNote}</p>
+                <ul className="mt-6 flex-1 space-y-2 text-sm">
+                  {planFeatures(plan, lang).map(feature => <li key={feature} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-primary" />{feature}</li>)}
+                </ul>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Button asChild size="lg" className="group flex-1"><Link to="/auth" search={{ mode: "signup" }}>{c.start} <ArrowRight /></Link></Button>
+                  <Button asChild size="lg" variant="outline"><Link to="/pricing">{lang === "pt" ? "Ver planos" : "See plans"}</Link></Button>
+                </div>
               </div>
-            </div>
-          </Reveal>
+            </Reveal>)}
+          </div>
         </div>
       </section>
 

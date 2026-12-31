@@ -60,3 +60,18 @@ describe("notification screen grouping", () => {
     expect(sortPinned(items, ["d", "b"]).map((x) => x.id)).toEqual(["d", "b", "a", "c"]);
   });
 });
+
+import { notificationSwipe, removeNotification } from "@/lib/notification-rules";
+describe("mobile clearing", () => {
+  it("clears on either horizontal direction but not vertical scroll or a short gesture", () => {
+    expect(notificationSwipe(120, 15, 356)).toBe(true);
+    expect(notificationSwipe(-120, 15, 356)).toBe(true);
+    expect(notificationSwipe(120, 150, 356)).toBe(false);
+    expect(notificationSwipe(30, 0, 356)).toBe(false);
+  });
+  it("removes an individual notification but preserves pins", () => {
+    const items = [{ id: "a" }, { id: "b" }];
+    expect(removeNotification(items, "a", ["b"])).toEqual([{ id: "b" }]);
+    expect(removeNotification(items, "b", ["b"])).toEqual(items);
+  });
+});

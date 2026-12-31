@@ -1,3 +1,5 @@
+import { useVenuePlan } from "@/lib/use-plans";
+import { planFeature } from "@/lib/billing-rules";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -54,6 +56,7 @@ import { MENU_STAT_WIDGETS, MenuStatsWidget, type MenuStatId } from "./MenuStats
 
 export function useOverviewData() {
   const { restaurant: r, refresh } = useRestaurant();
+  const { data: venuePlan } = useVenuePlan(r.id);
   const { lang } = useI18n();
   const c = useWorkspaceCopy();
   const qc = useQueryClient();
@@ -268,6 +271,7 @@ export function useOverviewData() {
   }
   async function flag(key: "published" | "booking_enabled" | "orders_enabled" | "takeaway_enabled" | "booking_require_confirmation", v: boolean) {
     const patch: { published?: boolean; booking_enabled?: boolean; orders_enabled?: boolean; takeaway_enabled?: boolean; booking_require_confirmation?: boolean } = {};
+    if (!planFeature(venuePlan ?? null, key === "takeaway_enabled" ? "takeaway" : key === "orders_enabled" ? "table" : key.startsWith("booking_") ? "booking" : "menus")) return;
     patch[key] = v;
     const { error } = await supabase.from("restaurants").update(patch).eq("id", r.id);
     if (error) {
@@ -286,6 +290,7 @@ export function useOverviewData() {
   }
   return {
     r,
+    venuePlan: venuePlan ?? null,
     c,
     lang,
     now,
@@ -693,7 +698,7 @@ export function OverviewWidget({ id, data: d, notifications, onPin, onClearHisto
               ["takeaway_enabled", "Take-away", "orders"],
               ["booking_require_confirmation", d.lang === "pt" ? "Confirmação manual de reservas" : "Manual booking confirmation", "reservations"],
             ] as const
-          ).map(([key, label, perm]) => (
+          ).filter(([key]) => planFeature(d.venuePlan, key === "takeaway_enabled" ? "takeaway" : key === "orders_enabled" ? "table" : key.startsWith("booking_") ? "booking" : "menus")).map(([key, label, perm]) => (
             <label
               key={key}
               className="flex items-center justify-between gap-2 border-t py-2 text-xs"

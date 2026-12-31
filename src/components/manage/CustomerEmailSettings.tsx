@@ -1,3 +1,5 @@
+import { useVenuePlan } from "@/lib/use-plans";
+import { planFeature } from "@/lib/billing-rules";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CalendarCheck, PackageCheck, Palette, ShoppingBag, Users, type LucideIcon } from "lucide-react";
@@ -15,6 +17,7 @@ const ICONS: Record<EmailKind, LucideIcon> = { reservation: CalendarCheck, takea
 /** What is sent and where replies go; how the emails look is edited in Design. Both write the same stored design. */
 export function CustomerEmailSettings() {
   const { restaurant: r, refresh } = useRestaurant();
+  const { data: plan } = useVenuePlan(r.id);
   const c = useEmailEditorCopy();
   const design = emailDesign(r.email_design);
   const [saving, setSaving] = useState(false);
@@ -36,21 +39,21 @@ export function CustomerEmailSettings() {
   }
   const row = (kind: EmailKind) => { const Icon = ICONS[kind]; return <label key={kind} className="flex items-center justify-between gap-4 rounded-xl border bg-card p-4">
     <span className="flex min-w-0 items-center gap-3"><Icon className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="min-w-0"><span className="block text-sm font-medium">{c.kinds[kind]}</span><span className="block text-xs text-muted-foreground">{c.kindHints[kind]}</span></span></span>
-    <Switch aria-label={c.kinds[kind]} checked={design.emails[kind].enabled} disabled={saving} onCheckedChange={(on) => void toggle(kind, on)} />
+    <Switch aria-label={c.kinds[kind]} checked={design.emails[kind].enabled} disabled={saving || !planFeature(plan ?? null, kind === "reservation" ? "booking" : "takeaway")} onCheckedChange={(on) => void toggle(kind, on)} />
   </label>; };
   return <div className="space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
       <p className="min-w-0 text-sm text-muted-foreground">{c.sender(r.name)}</p>
       <Button variant="ghost" size="sm" asChild><Link to="/dashboard/design" search={{ t: "emails" }}><Palette />{c.edit}</Link></Button>
     </div>
-    <section className="space-y-2">
+    {planFeature(plan ?? null, "booking") && <section className="space-y-2">
       <h3 className="text-xs font-semibold text-muted-foreground">{c.reservationsGroup}</h3>
       {row("reservation")}
       <label className="flex items-center justify-between gap-4 rounded-xl border bg-card p-4">
         <span className="flex items-center gap-3 text-sm font-medium"><Users className="h-4 w-4 text-muted-foreground" />{c.staff}</span>
         <Switch aria-label={c.staff} checked={design.staff_bookings} disabled={saving || !design.emails.reservation.enabled} onCheckedChange={(on) => void save({ ...design, staff_bookings: on })} />
       </label>
-    </section>
+    </section>}
     <section className="space-y-2">
       <h3 className="text-xs font-semibold text-muted-foreground">{c.takeawayGroup}</h3>
       {row("takeaway_received")}

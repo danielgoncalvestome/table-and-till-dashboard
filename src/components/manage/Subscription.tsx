@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useRestaurant } from "@/lib/restaurant";
 import { formatDate, formatPrice } from "@/lib/menu";
-import { planByPrice } from "@/lib/billing-rules";
+import { planByPrice, planSummary } from "@/lib/billing-rules";
 import { usePlans } from "@/lib/use-plans";
 
 
@@ -87,14 +87,13 @@ export function Subscription({ embedded = false }: { embedded?: boolean } = {}) 
           <p className="mt-3 text-xs text-muted-foreground">{t("sub.keep")}</p>
         </Panel>
       </div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mt-6 grid gap-4 lg:grid-cols-3">
         {PLANS.map(p => (
           <div key={p.priceId} className={`rounded-md border bg-card p-5 ${current?.priceId === p.priceId && running ? "border-primary" : ""}`}>
             <p className="font-display text-3xl text-primary">{formatPrice(p.cents / 100, lang)}<span className="text-sm text-muted-foreground">{t("pricing.per")}</span></p>
             <p className="mt-1 text-xs text-muted-foreground">{t("pricing.vat")}</p>
             <p className="mt-3 text-sm font-medium">{p.name}</p>
-            <p className="text-xs text-muted-foreground">{t(p.reservations ? "plans.withRes" : "plans.menuOnly")}</p>
-                <p className="text-xs text-muted-foreground">{p.devices === "per_table" ? t("plans.perTable") : t("plans.devices").replace("{n}", String(p.devices))}</p>
+            <p className="text-xs text-muted-foreground">{planSummary(p, lang)}</p>
             {owner && (current?.priceId === p.priceId && running
               ? <p className="mt-4 text-sm text-primary">{t("plans.current")}</p>
               : running ? <Button className="mt-4 w-full" variant="outline" disabled={!!busy} onClick={() => switchTo(p.priceId, p.name)}><CreditCard />{busy === p.priceId ? t("common.loading") : t("plans.switch")}</Button>

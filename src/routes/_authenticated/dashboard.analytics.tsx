@@ -1,3 +1,5 @@
+import { useVenuePlan } from "@/lib/use-plans";
+import { planFeature } from "@/lib/billing-rules";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useI18n } from "@/lib/i18n";
@@ -30,6 +32,7 @@ function Analytics() {
   const { t, lang } = useI18n();
   const pt = lang === "pt";
   const { restaurant: r } = useRestaurant();
+  const { data: venuePlan } = useVenuePlan(r.id);
   const [days, setDays] = useState(30);
   const [tab, setTab] = useState<"menu" | "res" | "orders">("menu");
   const { data: ev } = useQuery({ queryKey: ["events", r.id, days], queryFn: () => fetchEvents(r.id, days) });
@@ -208,7 +211,7 @@ function Analytics() {
       </div>
 
       <div className="flex w-fit rounded-full border bg-card p-1">
-        {([["menu", pt ? "Menu" : "Menu", Utensils], ["res", pt ? "Reservas" : "Bookings", CalendarDays], ["orders", pt ? "Pedidos" : "Orders", ChefHat]] as const).map(([k, l, I]) => (
+        {([["menu", pt ? "Menu" : "Menu", Utensils], ["res", pt ? "Reservas" : "Bookings", CalendarDays], ["orders", pt ? "Pedidos" : "Orders", ChefHat]] as const).filter(([k]) => planFeature(venuePlan ?? null, k === "res" ? "reservations" : k)).map(([k, l, I]) => (
           <button key={k} onClick={() => setTab(k)} className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${tab === k ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}><I className="h-4 w-4" />{l}</button>
         ))}
       </div>

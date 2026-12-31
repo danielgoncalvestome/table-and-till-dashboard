@@ -9,6 +9,8 @@ type Ctx = { supabase: any; userId: string };
 
 async function assertOwner(ctx: Ctx, restaurantId: string) {
   const { data } = await ctx.supabase.from("restaurant_members").select("role").eq("restaurant_id", restaurantId).eq("user_id", ctx.userId).maybeSingle();
+  const { data: plan } = await ctx.supabase.rpc("has_orders_plan", { _restaurant_id: restaurantId });
+  if (!plan) throw new Error("A equipa está incluída no plano Restaurante");
   if (data?.role !== "owner") throw new Error("Apenas o proprietário pode gerir a equipa");
 }
 async function staffMember(restaurantId: string, memberId: string) {

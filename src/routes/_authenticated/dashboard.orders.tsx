@@ -1,3 +1,5 @@
+import { useVenuePlan } from "@/lib/use-plans";
+import { planFeature } from "@/lib/billing-rules";
 import { emailTakeawayReady } from "@/lib/customer-email-notify";
 import { ChefHat, Info, ShoppingBag, Settings, X } from "lucide-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -74,6 +76,7 @@ function Orders() {
   const search = Route.useSearch();
   const navigate = useNavigate();
   const { restaurant: r, refresh } = useRestaurant();
+  const { data: venuePlan } = useVenuePlan(r.id);
   const [full, setFull] = useState(!!search.full);
   const [showSettings, setShowSettings] = useState(false);
   const [filter, setFilter] = useState("open");
@@ -83,7 +86,6 @@ function Orders() {
   useEffect(() => { if (search.full) enterFs(); }, [search.full]);
   function closeFull() { exitFs(); setFull(false); if (search.full) navigate({ to: "/dashboard/orders", search: {}, replace: true }); }
   const opt = orderOptions(r.order_options);
-  const { data: hasPlan } = useQuery({ queryKey: ["orders-plan", r.id], queryFn: async () => (await supabase.rpc("has_orders_plan", { _restaurant_id: r.id })).data ?? false });
   const { data: orders, refetch } = useQuery({ queryKey: ["orders", r.id], refetchInterval: 15000, queryFn: async () => (await supabase.from("table_orders").select("*").eq("restaurant_id", r.id).eq("cleared", false).order("created_at")).data ?? [] });
   const soundRef = useRef(opt.sound); soundRef.current = opt.sound;
   const mute = useNotificationMute(r.id);
@@ -135,7 +137,7 @@ function Orders() {
     <>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-1" role="group" aria-label={c.sources}>
-          {([['all', c.all], ['table', c.tables], ['takeaway', c.title]] as const).map(([key, label]) => <Button key={key} size="sm" variant={source === key ? "secondary" : "ghost"} aria-pressed={source === key} onClick={() => setSource(key)}>{key === 'takeaway' && <ShoppingBag />}{label}<span className="text-xs tabular-nums text-muted-foreground">{(orders ?? []).filter((o) => matchesOrderSource(o, key)).length}</span></Button>)}
+          {([['all', c.all], ['table', c.tables], ['takeaway', c.title]] as const).filter(([key]) => planFeature(venuePlan ?? null, key)).map(([key, label]) => <Button key={key} size="sm" variant={source === key ? "secondary" : "ghost"} aria-pressed={source === key} onClick={() => setSource(key)}>{key === 'takeaway' && <ShoppingBag />}{label}<span className="text-xs tabular-nums text-muted-foreground">{(orders ?? []).filter((o) => matchesOrderSource(o, key)).length}</span></Button>)}
         </div>
         {canAccess(r.role, r.permissions, "settings") && <Button variant="ghost" size="icon" aria-label={c.settings} title={c.settings} onClick={() => navigate({ to: '/dashboard/manage', search: { s: 'orders' } })}><Settings /></Button>}
       </div>
@@ -195,13 +197,13 @@ function Orders() {
 
   return (
     <div>
-      {hasPlan === false && <div className="mb-4 rounded-xl border border-st-reserved/40 bg-card p-4 text-sm">Os pedidos pelo menu estão incluídos no plano <strong>Gestão e Reservas (19,90 €/mês)</strong>. Pode configurar já, mas só aparecem no menu com esse plano ativo.</div>}
+      {!planFeature(venuePlan ?? null, "orders") && <div className="mb-4 rounded-xl border border-st-reserved/40 bg-card p-4 text-sm">Os pedidos pelo menu estão incluídos no plano <strong>Take Away ou Restaurante</strong>. Pode configurar já, mas só aparecem no menu com esse plano ativo.</div>}
       {showSettings && (
         <div className="mb-6 rounded-2xl border bg-card p-4 animate-in fade-in slide-in-from-top-2 duration-200">
           <TooltipProvider delayDuration={200}>
             <label className="flex items-center justify-between gap-3 font-medium">
               <span className="flex items-center gap-1.5">Aceitar pedidos pelo menu<InfoTip text="Liga ou desliga os pedidos: quando ativo, os clientes podem pedir diretamente a partir do menu, através do link da mesa." /></span>
-              <Switch checked={r.orders_enabled} onCheckedChange={(v) => saveOpt({ enabled: v })} />
+              <Switch disabled={!planFeature(venuePlan ?? null, "table")} checked={r.orders_enabled} onCheckedChange={(v) => saveOpt({ enabled: v })} />
             </label>
             <div className="mt-3 grid gap-2 sm:grid-cols-4">
               {toggles.map(([k, l, tip]) => (
